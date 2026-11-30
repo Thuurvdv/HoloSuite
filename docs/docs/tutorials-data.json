@@ -45,6 +45,16 @@
         }
       ]
     },
+    "holosuite-buddy": {
+      "quickStart": {
+        "steps": [
+          "As GM, open Buddy from the HoloSuite launcher.",
+          "In Identity, choose one of the four built-in Buddies or create your own. Use Reactions to write dialogue and Assets to add expression portraits and sounds.",
+          "Use Test Reaction to preview the current draft on your screen, then save the profile.",
+          "In Behaviour, assign the Buddy to an actor or item and choose who can see its reactions. To assign it to a weapon in an actor's inventory, select that specific item."
+        ]
+      }
+    },
     "holosuite-galactic-records": {
       "quickStart": {
         "steps": [
