@@ -28,8 +28,8 @@
       "tier": "free",
       "category": "Looting",
       "compatibility": "Foundry v13-v14",
-      "image": "assets/featured-modules/holosuite-loot.svg",
-      "imageAlt": "HoloSuite Loot icon",
+      "image": "assets/Loot.webp",
+      "imageAlt": "HoloSuite Loot item and currency lists in blue and brown themes",
       "summary": "Let players inspect items and collect loot directly from NPC tokens in Foundry VTT.",
       "installation": [
         "Requires Foundry V13 or V14 and HoloSuite Core.",
@@ -38,6 +38,24 @@
       ],
       "moduleUrl": "https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/holosuite-loot/module.json",
       "moduleActionLabel": "Foundry Manifest"
+    },
+    {
+      "id": "holosuite-buddy",
+      "name": "HoloSuite Buddy",
+      "tier": "premium",
+      "category": "Companions",
+      "compatibility": "Foundry v12-v14",
+      "image": "assets/Buddy.webp",
+      "imageAlt": "HoloSuite Buddy Studio showing Cr0z and a preview of its dialogue",
+      "summary": "Assign a companion to an actor or weapon and customize how it reacts to rolls, damage, equipment, and supported HoloSuite events.",
+      "installation": [
+        "Subscribe to Mage Tower Studios on Patreon at a tier that includes the premium modules.",
+        "Link that Patreon account to the Foundry account that owns your server's license, then check Subscribed Content in your Foundry profile.",
+        "In Foundry Setup, open Add-on Modules > Install Module. Find HoloSuite Buddy under Premium Content and install it. Install HoloSuite Core if needed.",
+        "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and HoloSuite Buddy, and save."
+      ],
+      "moduleUrl": "https://www.patreon.com/MageTowerStudios",
+      "moduleActionLabel": "Get Premium Access"
     },
     {
       "id": "cybercall",
