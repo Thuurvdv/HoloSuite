@@ -1,0 +1,307 @@
+/* Database only. The physical themes keep their own material and type treatments. */
+.csi-toolkit :is(.csi-board-shell.csi-theme-database, .csi-manager-shell, .csi-browser-shell),
+.csi-toolkit:is(.csi-board-item-editor:has(.csi-database-editor), .csi-database-dialog) {
+  --csi-bg: #08151e;
+  --csi-panel: #102b38;
+  --csi-raised: #1e4254;
+  --csi-line: #355565;
+  --csi-text: #e1f1f5;
+  --csi-muted: #a0bbc6;
+  --csi-cyan: #64d9e8;
+  --csi-amber: #e7b76b;
+  --csi-red: #ffa9b1;
+  --csi-control: #142a36;
+  --csi-surface: #112633;
+  --csi-board-surface: #102530;
+  --csi-board-border: #2e4a5a;
+  --csi-field: #0c202a;
+  --csi-card-well: #0b1c26;
+  --hs-surface-bg: var(--csi-bg);
+  --hs-surface-card: var(--csi-surface);
+  --hs-surface-control: var(--csi-control);
+  --hs-surface-control-hover: #233e4d;
+  --hs-window-header-bg: var(--csi-board-surface);
+  --hs-field: var(--csi-field);
+  --hs-text: var(--csi-text);
+  --hs-text-primary: var(--csi-text);
+  --hs-color-primary: var(--csi-cyan);
+  --hs-border-subtle: var(--csi-line);
+  --hs-border-strong: var(--csi-cyan);
+  --hs-glow-cyan: none;
+  color: var(--csi-text);
+  color-scheme: dark;
+}
+
+.csi-toolkit .csi-theme-database {
+  --csi-card-accent: var(--csi-cyan);
+}
+.csi-toolkit .csi-theme-database .csi-card--suspect { --csi-card-accent: var(--csi-amber); }
+.csi-toolkit .csi-theme-database .csi-card--location { --csi-card-accent: #87d9ba; }
+.csi-toolkit .csi-theme-database .csi-card--timeline { --csi-card-accent: #c9b9f4; }
+
+.csi-toolkit .csi-theme-database .csi-board-header {
+  background: linear-gradient(105deg, #193746, #10232f 55%, #0c1e28);
+  border-color: #3a5666;
+}
+.csi-toolkit .csi-theme-database .csi-board-header h1 {
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+.csi-toolkit .csi-theme-database .csi-board-header .csi-kicker {
+  color: var(--csi-muted);
+  letter-spacing: .075em;
+}
+.csi-toolkit .csi-theme-database .csi-window-grip .csi-identity-mark {
+  border-color: #5a5a4d;
+  background: #112a38;
+}
+.csi-toolkit .csi-theme-database .csi-board-actions-compact { gap: 5px; }
+.csi-toolkit .csi-theme-database .csi-board-actions-compact :is(button, summary) {
+  align-content: center;
+  background: var(--hs-surface-control) !important;
+  border-color: var(--hs-border-subtle) !important;
+}
+.csi-toolkit .csi-theme-database .csi-board-actions-compact :is(button, summary):is(:hover, :focus-visible) {
+  border-color: var(--csi-cyan) !important;
+  background: var(--hs-surface-control-hover) !important;
+}
+.csi-toolkit .csi-theme-database .csi-case-view-switch {
+  gap: 2px;
+  margin-inline-end: 4px;
+  padding: 2px;
+  border: 1px solid #3d5967;
+  border-radius: 4px;
+  background: #091a23;
+}
+.csi-toolkit .csi-theme-database .csi-case-view-switch button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  background: transparent !important;
+  border-color: transparent !important;
+  font-weight: 600;
+}
+.csi-toolkit .csi-theme-database .csi-case-view-switch button[aria-pressed="true"] {
+  --hs-text-primary: #092630;
+  color: var(--hs-text-primary) !important;
+  background: #8bdde7 !important;
+  border-color: #a9e7ee !important;
+  box-shadow: none;
+  font-weight: 750;
+}
+.csi-toolkit .csi-theme-database .csi-board-actions-compact [data-csi-window-close] {
+  margin-inline-start: 4px;
+  --hs-border-subtle: #546776;
+}
+.csi-toolkit .csi-theme-database .csi-board-actions-compact [data-csi-window-close]:hover {
+  --hs-text-primary: var(--csi-red);
+  color: var(--csi-red);
+  border-color: var(--csi-red) !important;
+}
+.csi-toolkit .csi-theme-database .csi-board-actions-compact :is([aria-expanded="true"], details[open] > summary) {
+  --hs-border-subtle: #64a7b3;
+  --hs-surface-control: #244652;
+}
+
+.csi-toolkit .csi-theme-database :is(.csi-board-viewport, .csi-timeline-viewport) {
+  background:
+    linear-gradient(90deg, #7aabba21 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(#7aabba21 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, #729aa60e 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#729aa60e 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 38% 18%, #1a3b4a 0%, #102734 54%, transparent 92%),
+    var(--csi-bg);
+  box-shadow: inset 0 0 0 1px #6f9caa1a;
+}
+.csi-toolkit .csi-theme-database .csi-board-status {
+  background: #0d212b;
+  border-color: var(--csi-board-border);
+}
+.csi-toolkit .csi-theme-database .csi-board-status i { color: #88adb8; }
+
+.csi-toolkit .csi-theme-database .csi-board-card {
+  --csi-card-stroke: color-mix(in srgb, var(--csi-card-accent) 46%, #172f3b);
+  --hs-surface-card: linear-gradient(155deg, #203e4c, #102634 67%);
+  background: var(--hs-surface-card);
+  border-color: var(--csi-card-stroke);
+}
+.csi-toolkit .csi-theme-database .csi-board-card::before { opacity: .43; }
+.csi-toolkit .csi-theme-database .csi-card-classification {
+  --csi-category-wash: color-mix(in srgb, var(--csi-card-accent) 16%, #132a37);
+  background: linear-gradient(90deg, var(--csi-category-wash), #142b37 92%);
+  box-shadow: inset 3px 0 var(--csi-card-accent);
+  border-bottom-color: #52697759;
+  letter-spacing: .045em;
+}
+.csi-toolkit .csi-theme-database .csi-board-card.is-selected .csi-card-classification {
+  --csi-category-wash: color-mix(in srgb, var(--csi-card-accent) 25%, #132a37);
+}
+.csi-toolkit .csi-theme-database .csi-board-card:is(:hover, :focus-within) { border-color: var(--csi-card-accent); }
+.csi-toolkit .csi-theme-database .csi-board-card.is-selected:not(.is-link-source) {
+  border-color: var(--csi-card-accent);
+  box-shadow: inset 0 0 0 1px var(--csi-card-accent), inset 0 0 16px #94dce717;
+}
+.csi-toolkit .csi-theme-database .csi-board-card.is-selected::before { opacity: .9; }
+.csi-toolkit .csi-theme-database .csi-board-card.is-link-source { border-color: var(--csi-amber); }
+.csi-toolkit .csi-theme-database .csi-board-card.csi-layer-private { border-style: dashed; }
+.csi-toolkit .csi-theme-database .csi-card-excerpt { color: #bed4dc; }
+.csi-toolkit .csi-theme-database .csi-card-subtitle { color: var(--csi-muted); }
+.csi-toolkit .csi-theme-database .csi-card-time { letter-spacing: .025em; }
+
+.csi-toolkit .csi-theme-database :is(.csi-card-media, .csi-inspector-art) {
+  position: relative;
+  background: var(--csi-card-well);
+  border: 1px solid #3a5867;
+  box-shadow: inset 0 0 0 2px #06141b65;
+}
+.csi-toolkit .csi-theme-database .csi-card--suspect .csi-card-media {
+  width: min(112px, calc(100% - 14px));
+}
+.csi-toolkit .csi-theme-database :is(.csi-card--suspect, .csi-card--location) .csi-card-media {
+  border-color: color-mix(in srgb, var(--csi-card-accent) 46%, var(--csi-card-well));
+}
+.csi-toolkit .csi-theme-database .csi-card-art {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+}
+.csi-toolkit .csi-theme-database .csi-card-image { object-fit: contain; }
+.csi-toolkit .csi-theme-database .csi-card-image--placeholder {
+  color: var(--csi-card-accent);
+  background: linear-gradient(145deg, #1d3845, #102631 70%);
+}
+.csi-toolkit .csi-theme-database :is(.csi-card--evidence .csi-card-media, .csi-card--suspect .csi-card-media, .csi-inspector-art)::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) top left / 8px 1px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) top left / 1px 8px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) top right / 8px 1px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) top right / 1px 8px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) bottom left / 8px 1px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) bottom left / 1px 8px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) bottom right / 8px 1px,
+    linear-gradient(var(--csi-card-accent), var(--csi-card-accent)) bottom right / 1px 8px;
+  background-repeat: no-repeat;
+  opacity: .7;
+}
+.csi-toolkit .csi-theme-database .csi-inspector-art img:is([src^="icons/svg/"], [src^="/icons/svg/"]) { padding: 23px; }
+
+.csi-toolkit .csi-theme-database .csi-connection-visible { stroke-width: 2.85px; }
+.csi-toolkit .csi-theme-database .csi-connection-group:is(:hover, :focus-within, .is-selected-link) .csi-connection-visible {
+  stroke-width: 3.75px;
+  filter: drop-shadow(0 0 2px var(--csi-link-color, #8bdde7));
+}
+.csi-toolkit .csi-theme-database .csi-connection-label {
+  fill: var(--csi-text);
+  stroke: #08151e;
+  stroke-width: 6px;
+  font-size: 13px;
+}
+
+.csi-toolkit .csi-theme-database :is(.csi-board-dossier, .csi-board-inspector) {
+  background: linear-gradient(165deg, #172f3c, #0d202b 68%);
+  border-color: #405c6b;
+  scrollbar-color: #597984 transparent;
+}
+.csi-toolkit .csi-theme-database .csi-workspace-heading {
+  background: #1a3543;
+  border-color: #42616e;
+}
+.csi-toolkit .csi-theme-database .csi-workspace-heading .csi-section-label { color: var(--csi-text); }
+.csi-toolkit .csi-theme-database .csi-workspace-heading .csi-section-label i { color: #90b8c5; }
+.csi-toolkit .csi-theme-database .csi-board-dossier .csi-frame {
+  --hs-surface-card: transparent;
+  background: transparent;
+  border-bottom: 1px solid #49708063;
+  clip-path: none;
+  box-shadow: none;
+}
+.csi-toolkit .csi-theme-database .csi-board-dossier .csi-frame::after { content: none; }
+.csi-toolkit .csi-theme-database .csi-board-dossier :is(.csi-report, .csi-board-section) h2 { color: #b7cfd7; }
+.csi-toolkit .csi-theme-database .csi-timeline time { color: #d3c5f8; }
+.csi-toolkit .csi-theme-database .csi-timeline li::before {
+  background: #c9b9f4;
+  border-radius: 50%;
+  transform: none;
+}
+.csi-toolkit .csi-theme-database .csi-inspector-record { padding: 5px 7px 12px; }
+.csi-toolkit .csi-theme-database .csi-inspector-record h3 { font-size: 18px; font-weight: 720; }
+.csi-toolkit .csi-theme-database .csi-inspector-fields dt {
+  color: var(--csi-muted);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+.csi-toolkit .csi-theme-database .csi-inspector-fields .csi-inspector-time {
+  color: #e2d7ff;
+  font-family: var(--hs-font-mono, monospace);
+  font-weight: 650;
+}
+.csi-toolkit .csi-theme-database .csi-inspector-fields .csi-inspector-note-label { color: var(--csi-amber); }
+.csi-toolkit .csi-theme-database .csi-inspector-note-label + dd { padding-inline-start: 8px; border-inline-start: 2px solid #a87e49; }
+.csi-toolkit .csi-theme-database .csi-inspector-links .csi-section-label { color: var(--csi-muted); }
+.csi-toolkit .csi-theme-database .csi-inspector-links li {
+  margin-top: 5px;
+  padding: 6px 3px;
+  border-bottom: 1px solid #41606d58;
+}
+.csi-toolkit .csi-theme-database .csi-inspector-links li div { line-height: 1.4; }
+.csi-toolkit .csi-theme-database .csi-inspector-links li span { font-size: 12px; }
+.csi-toolkit .csi-theme-database .csi-board-inspector .csi-empty-state { color: var(--csi-muted); }
+
+.csi-toolkit .csi-theme-database .csi-timeline-workspace {
+  --csi-time-surface: linear-gradient(165deg, #1a3444, #102633 72%);
+  --csi-time-accent: #dccbff;
+  --csi-time-text: var(--csi-text);
+  --csi-time-muted: var(--csi-muted);
+  --csi-time-axis: #8c81a9;
+  --csi-time-marker-fill: #cfb8f5;
+  --csi-time-marker-ring: #132732;
+  --csi-time-border: #566478;
+  --csi-time-note-input: var(--csi-field);
+}
+.csi-toolkit .csi-theme-database button.csi-timeline-event { border-inline-start: 3px solid #9a8abd; }
+.csi-toolkit .csi-theme-database button.csi-timeline-event[aria-pressed="true"] {
+  --hs-border-subtle: #bcaae8;
+  border-inline-start-color: #dccbff;
+}
+.csi-toolkit .csi-theme-database .csi-timeline-event-description { color: #bed4dc; }
+.csi-toolkit .csi-theme-database .csi-timeline-notes-heading h3 { color: #b4cfda; }
+.csi-toolkit .csi-theme-database .csi-timeline-notes { border-color: #416172; }
+
+.csi-toolkit .csi-theme-database :is(.csi-board-dim-options, .csi-board-context-menu) {
+  background: #122835;
+  border-color: #547886;
+  box-shadow: 0 6px 16px #07141bb3;
+}
+.csi-toolkit .csi-theme-database .csi-board-dim-options label {
+  text-transform: none;
+}
+.csi-toolkit .csi-theme-database input[type="checkbox"] { accent-color: var(--csi-cyan); }
+
+.csi-toolkit :is(.csi-theme-database, .csi-database-editor, .csi-manager-shell, .csi-browser-shell) :is(button, summary, input, select, textarea):focus-visible,
+.csi-toolkit.csi-database-dialog button:focus-visible {
+  outline: 2px solid var(--csi-cyan);
+  outline-offset: -3px;
+}
+.csi-toolkit .csi-theme-database .csi-case-view-switch button[aria-pressed="true"]:focus-visible {
+  outline-color: #194654;
+}
+.csi-toolkit:is(.csi-board-item-editor:has(.csi-database-editor), .csi-database-dialog) > .window-header {
+  background: linear-gradient(90deg, #183542, #102530) !important;
+  border-color: #486573 !important;
+}
+.csi-toolkit :is(.csi-database-editor, .csi-manager-shell, .csi-browser-shell) {
+  background: linear-gradient(145deg, #152e3b, var(--csi-bg) 75%);
+}
+.csi-toolkit :is(.csi-database-editor, .csi-manager-shell, .csi-browser-shell) :is(input:not([type="checkbox"]), select, textarea) {
+  background: var(--csi-field) !important;
+  color: var(--csi-text) !important;
+}
+.csi-toolkit .csi-database-editor .csi-item-editor-heading h2 { font-weight: 720; }
+.csi-toolkit .csi-database-editor .csi-item-editor-heading .csi-kicker { color: var(--csi-muted); }
+.csi-toolkit .csi-database-editor .csi-board-edit-actions { background: #0e222e; }
+.csi-toolkit.csi-database-dialog > .window-content { background: #102530 !important; color: var(--csi-text); }

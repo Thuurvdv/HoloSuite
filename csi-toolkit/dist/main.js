@@ -511,7 +511,7 @@ function St(t) {
       };
     }
     activateListeners(e) {
-      var g, b, k;
+      var g, b, E;
       super.activateListeners(e), e.off(".csiBoard"), this._timeline.unmount(), e.find("[data-action='open-manager']").on("click", () => _()), e.find("[data-action='refresh-board']").on("click", () => this._caseView === "timeline" ? this.render(!0) : this._reloadSharedBoard()), e.find("[data-action='publish-layout']").on("click", () => this._publishLayout()), e.find("[data-action='zoom-in']").on("click", () => this._zoomBy(0.1)), e.find("[data-action='zoom-out']").on("click", () => this._zoomBy(-0.1)), e.find("[data-action='fit-board']").on("click", () => this._fitBoard()), e.find("[data-csi-case-view]").on("click", (d) => this._switchCaseView(d.currentTarget.dataset.csiCaseView)), e.find("[data-action='cancel-connection']").on("click", () => this._cancelConnection(e[0])), e.on("click.csiBoard", "[data-action='locate-card']", (d) => this._locateCard(d.currentTarget.dataset.itemId)), e.on("click.csiBoard", "[data-action='locate-on-board']", (d) => {
         this._switchCaseView("board", d.currentTarget.dataset.itemId);
       }), e.on("click.csiBoard", "[data-action='view-scene']", (d) => {
@@ -574,7 +574,7 @@ function St(t) {
       if (this._syncDimControls(), this._applyDimmedKinds(), i && this._queueConnectionLineUpdate(), this._locateAfterView) {
         const d = this._locateAfterView;
         this._locateAfterView = null, this._locateCard(d);
-      } else this._focusAfterView && ((k = e[0].querySelector(`[data-csi-case-view="${this._focusAfterView}"]`)) == null || k.focus({ preventScroll: !0 }));
+      } else this._focusAfterView && ((E = e[0].querySelector(`[data-csi-case-view="${this._focusAfterView}"]`)) == null || E.focus({ preventScroll: !0 }));
       this._focusAfterView = null;
     }
     _switchCaseView(e, i) {
@@ -609,19 +609,19 @@ function St(t) {
         ...B,
         otherId: B.fromId === f.id ? B.toId : B.fromId,
         otherLabel: B.fromId === f.id ? B.toLabel : B.fromLabel
-      })), b = (w = f.linkedItemIds) == null ? void 0 : w.map((B) => e.find((X) => X.id === B)).filter(Boolean), k = this._caseView === "timeline", d = l || Y(f);
+      })), b = (w = f.linkedItemIds) == null ? void 0 : w.map((B) => e.find((X) => X.id === B)).filter(Boolean), E = this._caseView === "timeline", d = l || Y(f);
       return {
         card: f,
         links: g,
         isGM: l,
         canEditBoard: h,
-        timelineView: k,
-        linkedRecords: k ? b : [],
-        linkedLabels: k ? [] : b == null ? void 0 : b.map((B) => B.label),
+        timelineView: E,
+        linkedRecords: E ? b : [],
+        linkedLabels: E ? [] : b == null ? void 0 : b.map((B) => B.label),
         timingSummary: d && f.timing ? We(f.timing) : "",
         timingPrecision: d ? (M = f.timing) == null ? void 0 : M.precision : "",
         reliability: d ? f.reliability : "",
-        canReorder: h && k && f.collection === "timeline",
+        canReorder: h && E && f.collection === "timeline",
         canViewScene: !!this._getViewableScene(f.sceneId)
       };
     }
@@ -634,8 +634,8 @@ function St(t) {
       var h;
       const i = e.querySelector(".csi-board-layout"), l = i && i.clientWidth <= 860 && this._dossierOpen && this._inspectorOpen;
       for (const [f, g] of [["dossier", this._dossierOpen], ["inspector", this._inspectorOpen]]) {
-        const b = !!(g && (!l || f === this._preferredPanel)), k = e.querySelector(`[data-csi-${f}]`);
-        k && k.hidden === b && (k.hidden = !b, b && (k.scrollTop = this._panelScroll[k.id] ?? 0)), (h = e.querySelector(`.csi-board-actions [data-action="toggle-${f}"]`)) == null || h.setAttribute("aria-expanded", String(b));
+        const b = !!(g && (!l || f === this._preferredPanel)), E = e.querySelector(`[data-csi-${f}]`);
+        E && E.hidden === b && (E.hidden = !b, b && (E.scrollTop = this._panelScroll[E.id] ?? 0)), (h = e.querySelector(`.csi-board-actions [data-action="toggle-${f}"]`)) == null || h.setAttribute("aria-expanded", String(b));
       }
     }
     _syncCardSelection(e) {
@@ -653,15 +653,15 @@ function St(t) {
     }
     _activateRecord(e, i, l = !0, h = !0) {
       var b;
-      if (!((b = this._boardData.cards) != null && b.some((k) => k.id === e))) return;
+      if (!((b = this._boardData.cards) != null && b.some((E) => E.id === e))) return;
       if (l && this._pendingConnection) return this._completeConnection(e);
       const f = this._selectedCardId !== e;
       this._selectedCardId = e, h && (this._inspectorOpen = !0, this._preferredPanel = "inspector");
       const g = i.querySelector("[data-csi-inspector-content]");
       if (g && (this._syncPanels(i), this._syncCardSelection(i), f)) {
         g.innerHTML = Handlebars.partials[Ke](this._getInspectorData());
-        const k = g.closest("aside");
-        this._panelScroll[k.id] = k.scrollTop = 0;
+        const E = g.closest("aside");
+        this._panelScroll[E.id] = E.scrollTop = 0;
         for (const d of g.querySelectorAll("img"))
           d.complete && !d.naturalWidth && this._showImageFallback(d);
       }
@@ -679,8 +679,8 @@ function St(t) {
     _revealCard(e) {
       const i = e.closest("[data-csi-board-viewport]");
       if (!i) return;
-      const { x: l, y: h, width: f, height: g, centerX: b, centerY: k } = this._getCardBoardRect(e), d = this._getLayout(), w = d.view, M = this._getVisibleViewport(i), B = w.x + l * w.scale, X = w.y + h * w.scale;
-      B >= M.left && X >= 0 && B + f * w.scale <= M.left + M.width && X + g * w.scale <= i.clientHeight || (w.x = Math.round(M.left + M.width / 2 - b * w.scale), w.y = Math.round(i.clientHeight / 2 - k * w.scale), this._applyView(w), this._saveLayout(d));
+      const { x: l, y: h, width: f, height: g, centerX: b, centerY: E } = this._getCardBoardRect(e), d = this._getLayout(), w = d.view, M = this._getVisibleViewport(i), B = w.x + l * w.scale, X = w.y + h * w.scale;
+      B >= M.left && X >= 0 && B + f * w.scale <= M.left + M.width && X + g * w.scale <= i.clientHeight || (w.x = Math.round(M.left + M.width / 2 - b * w.scale), w.y = Math.round(i.clientHeight / 2 - E * w.scale), this._applyView(w), this._saveLayout(d));
     }
     _getVisibleViewport(e) {
       const i = e.closest(".csi-board-layout"), l = i == null ? void 0 : i.querySelector("aside:not([hidden])"), h = l && getComputedStyle(l).position === "absolute" ? l : null;
@@ -765,8 +765,8 @@ function St(t) {
       if (!f || this._drag || this._pan) return;
       const g = this._getVisibleViewport(f);
       i ?? (i = g.left + g.width / 2), l ?? (l = f.clientHeight / 2);
-      const { view: b } = h, k = ce(b.scale + e, _e, Ce);
-      b.x = Math.round(i - (i - b.x) * k / b.scale), b.y = Math.round(l - (l - b.y) * k / b.scale), b.scale = k, this._applyView(h.view), this._saveLayout(h);
+      const { view: b } = h, E = ce(b.scale + e, _e, Ce);
+      b.x = Math.round(i - (i - b.x) * E / b.scale), b.y = Math.round(l - (l - b.y) * E / b.scale), b.scale = E, this._applyView(h.view), this._saveLayout(h);
     }
     _fitBoard() {
       var h;
@@ -774,9 +774,9 @@ function St(t) {
       if (!e || this._drag || this._pan) return;
       const i = Array.from(this._getBoardCardMap().values(), (f) => this._getCardBoardRect(f)), l = this._getLayout();
       if (i.length) {
-        const f = this._getVisibleViewport(e), g = Math.min(...i.map((M) => M.x)), b = Math.min(...i.map((M) => M.y)), k = Math.max(...i.map((M) => M.x + M.width)) - g, d = Math.max(...i.map((M) => M.y + M.height)) - b, w = ce(Math.min((f.width - 40) / k, (e.clientHeight - 40) / d), _e, Ce);
+        const f = this._getVisibleViewport(e), g = Math.min(...i.map((M) => M.x)), b = Math.min(...i.map((M) => M.y)), E = Math.max(...i.map((M) => M.x + M.width)) - g, d = Math.max(...i.map((M) => M.y + M.height)) - b, w = ce(Math.min((f.width - 40) / E, (e.clientHeight - 40) / d), _e, Ce);
         l.view = {
-          x: Math.round(f.left + f.width / 2 - (g + k / 2) * w),
+          x: Math.round(f.left + f.width / 2 - (g + E / 2) * w),
           y: Math.round(e.clientHeight / 2 - (b + d / 2) * w),
           scale: w
         };
@@ -827,18 +827,18 @@ function St(t) {
       const l = this.element[0];
       if (!l) return;
       const h = i ?? this._getBoardCardMap(), f = e ?? Array.from(l.querySelectorAll("[data-csi-connection-group]")), g = /* @__PURE__ */ new Map();
-      for (const { dataset: { fromId: b, toId: k } } of f)
-        for (const d of [b, k])
+      for (const { dataset: { fromId: b, toId: E } } of f)
+        for (const d of [b, E])
           !g.has(d) && h.has(d) && g.set(d, this._getCardBoardRect(h.get(d)));
       for (const b of f) {
-        const k = g.get(b.dataset.fromId), d = g.get(b.dataset.toId);
-        if (!k || !d) continue;
-        const w = G(k, d), M = G(d, k);
+        const E = g.get(b.dataset.fromId), d = g.get(b.dataset.toId);
+        if (!E || !d) continue;
+        const w = G(E, d), M = G(d, E);
         if (!I(w) || !I(M)) continue;
         const B = Math.min(110, Math.hypot(M.x - w.x, M.y - w.y) * 0.42), X = (J, Z) => {
           const re = J.x - Z.centerX, le = J.y - Z.centerY;
           return Math.abs(re / Z.width) >= Math.abs(le / Z.height) ? { x: J.x + Math.sign(re) * B, y: J.y } : { x: J.x, y: J.y + Math.sign(le) * B };
-        }, ee = X(w, k), ne = X(M, d), se = `M ${w.x} ${w.y} C ${ee.x} ${ee.y}, ${ne.x} ${ne.y}, ${M.x} ${M.y}`;
+        }, ee = X(w, E), ne = X(M, d), se = `M ${w.x} ${w.y} C ${ee.x} ${ee.y}, ${ne.x} ${ne.y}, ${M.x} ${M.y}`;
         for (const J of b.querySelectorAll("[data-csi-connection-line], [data-csi-connection-hit]"))
           J.setAttribute("d", se);
         const te = b.querySelector("[data-csi-connection-label]");
@@ -865,9 +865,9 @@ function St(t) {
       S(this.caseId) && new a(this.caseId, e, i).render(!0);
     }
     _viewCardArt(e) {
-      var k, d, w, M;
+      var E, d, w, M;
       e.preventDefault(), e.stopPropagation();
-      const i = (d = (k = e.currentTarget) == null ? void 0 : k.dataset) == null ? void 0 : d.imageSrc;
+      const i = (d = (E = e.currentTarget) == null ? void 0 : E.dataset) == null ? void 0 : d.imageSrc;
       if (!i) return;
       const l = e.currentTarget.closest("[data-csi-board-card]");
       if (l && this._pendingConnection) return this._activateCard(l);
@@ -956,8 +956,8 @@ function St(t) {
       if (!h) return;
       const f = e.getBoundingClientRect();
       this._contextBoardPosition = this._clientToBoardPosition(i, l), h.hidden = !1;
-      const g = h.offsetWidth || 156, b = h.offsetHeight || 180, k = Math.max(4, e.clientWidth - g - 4), d = Math.max(4, e.clientHeight - b - 4);
-      h.style.left = `${ce(i - f.left, 4, k)}px`, h.style.top = `${ce(l - f.top, 4, d)}px`, (B = (M = this.element[0]) == null ? void 0 : M.querySelector("[data-action='open-add-menu']")) == null || B.setAttribute("aria-expanded", "true"), this._boundContextClose && document.removeEventListener("click", this._boundContextClose);
+      const g = h.offsetWidth || 156, b = h.offsetHeight || 180, E = Math.max(4, e.clientWidth - g - 4), d = Math.max(4, e.clientHeight - b - 4);
+      h.style.left = `${ce(i - f.left, 4, E)}px`, h.style.top = `${ce(l - f.top, 4, d)}px`, (B = (M = this.element[0]) == null ? void 0 : M.querySelector("[data-action='open-add-menu']")) == null || B.setAttribute("aria-expanded", "true"), this._boundContextClose && document.removeEventListener("click", this._boundContextClose);
       const w = this._boundContextClose = () => this._hideContextMenu();
       globalThis.setTimeout(() => {
         this._boundContextClose === w && document.addEventListener("click", w, { once: !0 });
@@ -994,8 +994,8 @@ function St(t) {
       const h = m(this.caseId);
       if (!h) return;
       if (l && !((g = game.user) != null && g.isGM)) {
-        const b = ["evidence", "suspects", "locations", "timeline"].flatMap((k) => h[k]);
-        if (![i, e].every((k) => b.some((d) => d.id === k && Y(d)))) return;
+        const b = ["evidence", "suspects", "locations", "timeline"].flatMap((E) => h[E]);
+        if (![i, e].every((E) => b.some((d) => d.id === E && Y(d)))) return;
       }
       const f = pe({
         id: j(),
@@ -1144,7 +1144,7 @@ function Tt(t) {
       }), (l = x == null ? void 0 : x.querySelector("[data-csi-add-linked-record]")) == null || l.addEventListener("change", (h) => {
         const f = h.currentTarget;
         if (!f.value) return;
-        const g = x.querySelector("[name=linkedItemIds]"), b = new Set(g.value.split(",").map((k) => k.trim()).filter(Boolean));
+        const g = x.querySelector("[name=linkedItemIds]"), b = new Set(g.value.split(",").map((E) => E.trim()).filter(Boolean));
         b.add(f.value), g.value = [...b].join(", "), f.value = "";
       }), I.find("[data-action='pick-image']").on("click", (h) => this._pickImage(h.currentTarget)), I.find("[data-action='delete-board-item']").on("click", (h) => this._delete(h));
     }
@@ -1185,10 +1185,10 @@ function Tt(t) {
       return I.preventDefault(), I.stopPropagation(), (x = I.stopImmediatePropagation) == null || x.call(I), this.isNew || await N(this.caseId, this.collection, this.itemId, { confirm: !0 }) && this.close(), !1;
     }
     _pickImage(I) {
-      var e, i, l, h, f, g, b, k, d, w, M, B, X;
+      var e, i, l, h, f, g, b, E, d, w, M, B, X;
       const D = (e = I.closest(".csi-image-field")) == null ? void 0 : e.querySelector("input");
       if (!D) return;
-      const x = (typeof FilePicker < "u" ? FilePicker : null) ?? globalThis.FilePicker ?? ((h = (l = (i = globalThis.foundry) == null ? void 0 : i.applications) == null ? void 0 : l.apps) == null ? void 0 : h.FilePicker) ?? ((b = (g = (f = globalThis.foundry) == null ? void 0 : f.applications) == null ? void 0 : g.api) == null ? void 0 : b.FilePicker) ?? ((w = (d = (k = globalThis.foundry) == null ? void 0 : k.appv1) == null ? void 0 : d.api) == null ? void 0 : w.FilePicker);
+      const x = (typeof FilePicker < "u" ? FilePicker : null) ?? globalThis.FilePicker ?? ((h = (l = (i = globalThis.foundry) == null ? void 0 : i.applications) == null ? void 0 : l.apps) == null ? void 0 : h.FilePicker) ?? ((b = (g = (f = globalThis.foundry) == null ? void 0 : f.applications) == null ? void 0 : g.api) == null ? void 0 : b.FilePicker) ?? ((w = (d = (E = globalThis.foundry) == null ? void 0 : E.appv1) == null ? void 0 : d.api) == null ? void 0 : w.FilePicker);
       if (!x) {
         (B = (M = ui.notifications) == null ? void 0 : M.warn) == null || B.call(M, `${a}: Foundry FilePicker is unavailable.`);
         return;
@@ -1386,20 +1386,20 @@ function Bt() {
     return r[s] ? K(r[s]) : null;
   }
   async function N(s, { notify: r = !0, render: o = !0, updateReason: u = null, userName: p = null } = {}) {
-    var E;
+    var k;
     const y = K(s);
-    if (!((E = game.user) != null && E.isGM))
+    if (!((k = game.user) != null && k.isGM))
       return _(y), mt(y), L(y, { notify: r, render: o });
     const v = C();
     return v[y.id] = y, await S(v), r && g(y.id, { reason: u, userName: p }), o && Z(y.id), y;
   }
   async function L(s, { render: r = !0, notify: o = !0 } = {}) {
-    var u, p, y, v, E, P;
+    var u, p, y, v, k, P;
     return (u = game.socket) != null && u.emit ? $() ? (game.socket.emit(ue, {
       type: "save-case-request",
       caseData: s,
       userId: (v = game.user) == null ? void 0 : v.id,
-      userName: (E = game.user) == null ? void 0 : E.name
+      userName: (k = game.user) == null ? void 0 : k.name
     }), o && ((P = ui.notifications) == null || P.info(`${O}: Board update sent to the GM.`)), s) : ((y = ui.notifications) == null || y.warn(`${O}: No active GM is connected to save board changes.`), s) : ((p = ui.notifications) == null || p.warn(`${O}: A GM must be connected to save board changes.`), s);
   }
   async function R(s = {}) {
@@ -1413,11 +1413,11 @@ function Bt() {
     return o ? (delete r[s], await S(r), et(s), g(s), (u = ui.notifications) == null || u.info(`${O}: Deleted case "${o.title}".`), !0) : !1;
   }
   async function I(s, r, o, { confirm: u = !0 } = {}) {
-    var E, P, H;
+    var k, P, H;
     if (!Ue.includes(r) || !o) return !1;
     const p = A(s);
     if (!p) return !1;
-    const y = (E = p[r]) == null ? void 0 : E.find((F) => F.id === o);
+    const y = (k = p[r]) == null ? void 0 : k.find((F) => F.id === o);
     if (!y || r === "timeline" && !((P = game.user) != null && P.isGM) && !Y(y)) return !1;
     const v = qe(y, r);
     return u && !await Oe({
@@ -1464,9 +1464,9 @@ function Bt() {
     return c.browser || (c.browser = new w()), c.browser.render(!0), c.browser;
   }
   function l(s, r = {}) {
-    var E, P, H;
+    var k, P, H;
     if (!s)
-      return (E = ui.notifications) == null || E.warn(`${O}: No case id provided.`), null;
+      return (k = ui.notifications) == null || k.warn(`${O}: No case id provided.`), null;
     if (!A(s))
       return (P = ui.notifications) == null || P.warn(`${O}: Case "${s}" was not found.`), null;
     const u = r.playerMode ?? !((H = game.user) != null && H.isGM), p = `${s}:${u ? "player" : "gm"}`, y = c.boards.get(p);
@@ -1476,7 +1476,7 @@ function Bt() {
     return c.boards.set(p, v), v.open(), v;
   }
   async function h(s, r) {
-    var u, p, y, v, E, P, H;
+    var u, p, y, v, k, P, H;
     const o = Q(r);
     for (const F of ((u = A(s)) == null ? void 0 : u.timeline) ?? [])
       Y(F) || delete o.cards[F.id];
@@ -1484,7 +1484,7 @@ function Bt() {
       type: "publish-layout-request",
       caseId: s,
       boardLayout: o,
-      userId: (E = game.user) == null ? void 0 : E.id,
+      userId: (k = game.user) == null ? void 0 : k.id,
       userName: (P = game.user) == null ? void 0 : P.name
     }), (H = ui.notifications) == null || H.info(`${O}: Layout publish request sent to the GM.`), !0) : ((v = ui.notifications) == null || v.warn(`${O}: No active GM is connected to publish the board layout.`), !1) : ((y = ui.notifications) == null || y.warn(`${O}: A GM must be connected to publish the board layout.`), !1);
   }
@@ -1492,12 +1492,12 @@ function Bt() {
     var H, F;
     const v = A(s);
     if (!v) return !1;
-    const E = Q(v.boardLayout), P = Q(r);
+    const k = Q(v.boardLayout), P = Q(r);
     if (o !== ((H = game.user) == null ? void 0 : H.id))
       for (const W of v.timeline)
-        Y(W) || (E.cards[W.id] ? P.cards[W.id] = E.cards[W.id] : delete P.cards[W.id]);
+        Y(W) || (k.cards[W.id] ? P.cards[W.id] = k.cards[W.id] : delete P.cards[W.id]);
     return v.boardLayout = Q({
-      ...E,
+      ...k,
       cards: P.cards
     }), await N(v, {
       render: !1,
@@ -1514,8 +1514,8 @@ function Bt() {
     if (s) {
       if (s.type === "save-case-request") {
         if (!((r = game.user) != null && r.isGM) || !s.caseData) return;
-        const E = (o = game.users) == null ? void 0 : o.get(s.userId), P = A(s.caseData.id);
-        if (!(E != null && E.active) || E.isGM || !gt(s.caseData, P)) return;
+        const k = (o = game.users) == null ? void 0 : o.get(s.userId), P = A(s.caseData.id);
+        if (!(k != null && k.active) || k.isGM || !gt(s.caseData, P)) return;
         const H = K(s.caseData);
         H.visibility = P.visibility, _(H, P), yt(H, P), N(H, { render: !1 }).then((F) => {
           var W;
@@ -1528,8 +1528,8 @@ function Bt() {
       }
       if (s.type === "publish-layout-request") {
         if (!((u = game.user) != null && u.isGM) || !s.caseId || !s.boardLayout) return;
-        const E = (p = game.users) == null ? void 0 : p.get(s.userId);
-        if (!(E != null && E.active) || E.isGM) return;
+        const k = (p = game.users) == null ? void 0 : p.get(s.userId);
+        if (!(k != null && k.active) || k.isGM) return;
         f(s.caseId, s.boardLayout, {
           userId: s.userId,
           userName: s.userName
@@ -1546,7 +1546,7 @@ function Bt() {
       }
     }
   }
-  const k = Tt({
+  const E = Tt({
     LegacyApplication: t,
     moduleId: z,
     moduleTitle: O,
@@ -1561,7 +1561,7 @@ function Bt() {
   }), d = St({
     WorkstationWindow: n,
     moduleId: z,
-    CSIBoardItemEditor: k,
+    CSIBoardItemEditor: E,
     getCase: A,
     prepareBoardData: ee,
     openCaseManager: e,
@@ -1624,7 +1624,7 @@ function Bt() {
     }
     async getData() {
       var y;
-      const r = C(), o = Object.values(r).map((v) => K(v)).sort((v, E) => v.title.localeCompare(E.title));
+      const r = C(), o = Object.values(r).map((v) => K(v)).sort((v, k) => v.title.localeCompare(k.title));
       !this.selectedCaseId && o.length && (this.selectedCaseId = o[0].id), this.selectedCaseId && !r[this.selectedCaseId] && (this.selectedCaseId = ((y = o[0]) == null ? void 0 : y.id) ?? null);
       const u = this.selectedCaseId ? K(r[this.selectedCaseId]) : null, p = u ? J(u) : [];
       return {
@@ -1691,7 +1691,7 @@ function Bt() {
       r && (this.selectedCaseId = r.id, this.render(!1));
     }
     _pickImage(r) {
-      var y, v, E;
+      var y, v, k;
       const o = (y = r.closest(".csi-image-field")) == null ? void 0 : y.querySelector("input");
       if (!o) return;
       const u = tt();
@@ -1706,7 +1706,7 @@ function Bt() {
           o.value = P, o.dispatchEvent(new Event("change", { bubbles: !0 }));
         }
       });
-      typeof p.browse == "function" ? p.browse() : (E = p.render) == null || E.call(p, !0);
+      typeof p.browse == "function" ? p.browse() : (k = p.render) == null || k.call(p, !0);
     }
     async _importFromFile(r) {
       var u, p;
@@ -1749,8 +1749,8 @@ function Bt() {
   function X(s, r) {
     var y;
     const o = (v) => {
-      var E;
-      return ((E = r.querySelector(`[name="${v}"]`)) == null ? void 0 : E.value) ?? "";
+      var k;
+      return ((k = r.querySelector(`[name="${v}"]`)) == null ? void 0 : k.value) ?? "";
     }, u = "players", p = { id: r.dataset.itemId || j(), visibility: u };
     if (s === "evidence")
       return Ae({
@@ -1783,9 +1783,9 @@ function Bt() {
         notes: o("notes")
       });
     if (s === "timeline") {
-      const { timing: v, error: E } = at(o);
-      if (E) {
-        (y = ui.notifications) == null || y.warn(E);
+      const { timing: v, error: k } = at(o);
+      if (k) {
+        (y = ui.notifications) == null || y.warn(k);
         const P = r.querySelector("[data-csi-time-details]");
         return P && (P.open = !0), null;
       }
@@ -1822,7 +1822,7 @@ function Bt() {
     };
     for (const V of ["evidence", "suspects", "locations", "timeline", "connections"])
       y[V] = v(y[V]);
-    const E = ne(y), P = new Map(E.map((V) => [V.id, V])), H = y.connections.map((V) => {
+    const k = ne(y), P = new Map(k.map((V) => [V.id, V])), H = y.connections.map((V) => {
       const ie = P.get(V.fromId), de = P.get(V.toId), ge = V.label || fe(V.type), Ne = Array.from(ge);
       return {
         ...V,
@@ -1838,7 +1838,7 @@ function Bt() {
     }).filter((V) => V.hasVisibleEnds);
     return {
       case: y,
-      cards: E,
+      cards: k,
       connections: H,
       boardSize: { width: lt, height: dt },
       viewStyle: `transform: translate(${y.boardLayout.view.x}px, ${y.boardLayout.view.y}px) scale(${y.boardLayout.view.scale});`,
@@ -1893,8 +1893,8 @@ function Bt() {
   }
   function J(s, r = !1) {
     const o = [], u = (p, y, v) => {
-      for (const E of p)
-        (!r || Y(E)) && o.push({ id: E.id, label: `${y}: ${E[v]}` });
+      for (const k of p)
+        (!r || Y(k)) && o.push({ id: k.id, label: `${y}: ${k[v]}` });
     };
     return u(s.evidence, "Evidence", "title"), u(s.suspects, "Suspect", "name"), u(s.locations, "Location", "name"), u(s.timeline, "Timeline", "title"), o;
   }
@@ -1944,10 +1944,10 @@ function Bt() {
     var u, p, y, v;
     const o = (typeof Dialog < "u" ? Dialog : null) ?? globalThis.Dialog ?? ((p = (u = foundry == null ? void 0 : foundry.appv1) == null ? void 0 : u.api) == null ? void 0 : p.Dialog);
     if (o != null && o.confirm) {
-      const E = ["dialog", "csi-toolkit", "csi-native-dialog"];
-      return r === "noir" && E.push("csi-detective-dialog"), r === "fantasy" && E.push("csi-fantasy-dialog"), o.confirm({
+      const k = ["dialog", "csi-toolkit", "csi-native-dialog"];
+      return r === "noir" ? k.push("csi-detective-dialog") : r === "fantasy" ? k.push("csi-fantasy-dialog") : k.push("csi-database-dialog"), o.confirm({
         ...s,
-        options: { classes: E, height: "auto" }
+        options: { classes: k, height: "auto" }
       });
     }
     return Promise.resolve((v = globalThis.confirm) == null ? void 0 : v.call(globalThis, ((y = s.content) == null ? void 0 : y.replace(/<[^>]+>/g, "")) ?? s.title));

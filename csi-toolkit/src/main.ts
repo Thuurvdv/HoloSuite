@@ -969,7 +969,8 @@ declare const ui: any;
     if (DialogClass?.confirm) {
       const classes = ["dialog", "csi-toolkit", "csi-native-dialog"];
       if (theme === "noir") classes.push("csi-detective-dialog");
-      if (theme === "fantasy") classes.push("csi-fantasy-dialog");
+      else if (theme === "fantasy") classes.push("csi-fantasy-dialog");
+      else classes.push("csi-database-dialog");
       return DialogClass.confirm({
         ...options,
         options: { classes, height: "auto" }
