@@ -1,0 +1,82 @@
+{{#if card}}
+  <div class="csi-inspector-record csi-card--{{card.kind}}">
+    {{#if card.image}}
+      <div class="csi-inspector-art">
+        <img src="{{card.image}}" alt="" />
+      </div>
+    {{/if}}
+    <p class="csi-kicker">{{card.kindLabel}}</p>
+    <div class="csi-inspector-title">
+      <h3>{{card.label}}</h3>
+      {{#if card.image}}
+        <button type="button" class="csi-inspector-icon" data-csi-card-art data-image-src="{{card.image}}" data-image-title="{{card.label}}" data-tooltip="View full image" aria-label="View full image"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
+      {{/if}}
+    </div>
+    {{#if card.status}}<span class="csi-pill csi-pill--{{card.status}}">{{csiLabel card.status}}</span>{{/if}}
+    {{#if card.hidden}}<span class="csi-pill">Dimmed on board</span>{{/if}}
+    <dl class="csi-inspector-fields">
+      {{#if card.type}}<dt>Type</dt><dd>{{csiLabel card.type}}</dd>{{/if}}
+      {{#if card.alias}}<dt>Alias</dt><dd>{{card.alias}}</dd>{{/if}}
+      {{#if card.sceneId}}<dt>Scene</dt><dd class="csi-inspector-references">
+        <span class="csi-inspector-reference">
+          <span>{{card.sceneId}}</span>
+          {{#if canViewScene}}
+            <button type="button" class="csi-inspector-icon" data-action="view-scene" data-scene-id="{{card.sceneId}}" data-tooltip="View scene" aria-label="View scene"><i class="fas fa-external-link-alt" aria-hidden="true"></i></button>
+          {{/if}}
+        </span>
+      </dd>{{/if}}
+      {{#if card.time}}<dt>Time</dt><dd>{{card.time}}</dd>{{/if}}
+      {{#if timingSummary}}<dt>Timeline coordinates</dt><dd>{{timingSummary}}</dd>{{/if}}
+      {{#if timingPrecision}}<dt>Timing precision</dt><dd>{{csiLabel timingPrecision}}</dd>{{/if}}
+      {{#if reliability}}<dt>Information reliability</dt><dd>{{csiLabel reliability}}</dd>{{/if}}
+      {{#if card.description}}<dt>Description</dt><dd>{{card.description}}</dd>{{/if}}
+      {{#if card.motive}}<dt>Motive</dt><dd>{{card.motive}}</dd>{{/if}}
+      {{#if card.alibi}}<dt>Alibi</dt><dd>{{card.alibi}}</dd>{{/if}}
+      {{#if linkedLabels.length}}<dt>Linked timeline items</dt><dd>{{csiJoin linkedLabels}}</dd>{{/if}}
+      {{#if linkedRecords.length}}<dt>Linked records</dt><dd class="csi-inspector-references">{{#each linkedRecords}}
+        <span class="csi-inspector-reference">
+          <span>{{label}}</span>
+          <button type="button" class="csi-inspector-icon" data-action="locate-on-board" data-item-id="{{id}}" data-tooltip="Locate on Board" aria-label="Locate {{label}} on Board"><i class="fas fa-crosshairs" aria-hidden="true"></i></button>
+        </span>
+      {{/each}}</dd>{{/if}}
+      {{#if isGM}}{{#if card.notes}}<dt class="csi-inspector-note-label">GM Notes</dt><dd>{{card.notes}}</dd>{{/if}}{{/if}}
+    </dl>
+    {{#if timelineView}}
+      <div class="csi-timeline-inspector-nav">
+        <button type="button" class="csi-inspector-icon" data-action="locate-on-board" data-item-id="{{card.id}}" data-tooltip="Locate on Board" aria-label="Locate on Board"><i class="fas fa-crosshairs" aria-hidden="true"></i></button>
+        {{#if canReorder}}<span class="csi-timeline-order-inspector" role="group" aria-label="Move in case sequence">
+          <button type="button" class="csi-inspector-icon" data-action="move-timeline-item" data-item-id="{{card.id}}" data-direction="up" data-tooltip="Move earlier" aria-label="Move earlier"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+          <button type="button" class="csi-inspector-icon" data-action="move-timeline-item" data-item-id="{{card.id}}" data-direction="down" data-tooltip="Move later" aria-label="Move later"><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+        </span>{{/if}}
+      </div>
+    {{/if}}
+    {{#if canEditBoard}}
+      <div class="csi-inspector-actions">
+        <button type="button" class="csi-inspector-icon" data-action="edit-card" data-collection="{{card.collection}}" data-item-id="{{card.id}}" data-tooltip="Edit record" aria-label="Edit record"><i class="fas fa-edit" aria-hidden="true"></i></button>
+        <button type="button" class="csi-inspector-icon" data-action="start-connection" data-collection="{{card.collection}}" data-item-id="{{card.id}}" data-tooltip="Link record" aria-label="Link record"><i class="fas fa-link" aria-hidden="true"></i></button>
+        <details class="csi-inspector-more">
+          <summary class="csi-inspector-icon" data-tooltip="More record actions" aria-label="More record actions"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></summary>
+          <button type="button" class="csi-inspector-icon csi-danger" data-action="delete-board-item" data-collection="{{card.collection}}" data-item-id="{{card.id}}" data-tooltip="Delete record" aria-label="Delete record"><i class="fas fa-trash" aria-hidden="true"></i></button>
+        </details>
+      </div>
+    {{/if}}
+  </div>
+  <section class="csi-inspector-links" aria-label="Connections">
+    <h3 class="csi-section-label">Connections</h3>
+    <ul>
+      {{#each links}}
+        <li>
+          <div><strong>{{otherLabel}}</strong><span>{{relationshipLabel}}</span></div>
+          <button type="button" class="csi-inspector-icon" data-action="{{#if ../timelineView}}locate-on-board{{else}}locate-card{{/if}}" data-item-id="{{otherId}}" data-tooltip="Locate connected card" aria-label="Locate {{otherLabel}}"><i class="fas fa-crosshairs" aria-hidden="true"></i></button>
+          {{#if ../canEditBoard}}
+            <button type="button" class="csi-inspector-icon" data-action="edit-card" data-collection="connections" data-item-id="{{id}}" data-tooltip="Edit connection" aria-label="Edit connection"><i class="fas fa-edit" aria-hidden="true"></i></button>
+          {{/if}}
+        </li>
+      {{else}}
+        <li class="csi-empty-state">No connections recorded.</li>
+      {{/each}}
+    </ul>
+  </section>
+{{else}}
+  <p class="csi-empty-state"><i class="fas fa-crosshairs" aria-hidden="true"></i> Select a card to review its record and connections.</p>
+{{/if}}

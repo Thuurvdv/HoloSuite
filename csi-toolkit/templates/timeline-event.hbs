@@ -1,0 +1,9 @@
+<button type="button" class="csi-timeline-event" data-timeline-event-id="{{id}}" tabindex="-1" aria-pressed="false" title="{{title}} · {{csiFallback time 'Time not recorded'}}">
+  <span class="csi-timeline-event-time">{{csiFallback time 'Time not recorded'}}</span>
+  <strong class="csi-timeline-event-title">{{title}}</strong>
+  {{#if description}}<span class="csi-timeline-event-description">{{description}}</span>{{/if}}
+  <span class="csi-timeline-event-meta">
+    <span>{{csiLabel (csiFallback timing.precision 'unknown')}} time</span>
+    {{#if reliability}}<span class="csi-time-reliability csi-time-reliability--{{reliability}}">{{csiLabel reliability}}</span>{{/if}}
+  </span>
+</button>

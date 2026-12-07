@@ -1,4 +1,8 @@
-<section class="csi-shell csi-manager-shell">
+<section class="csi-shell csi-manager-shell" aria-label="Investigation Archive">
+  <div class="csi-frame-drag-edge" data-csi-window-grip aria-hidden="true"></div>
+  <div class="csi-frame-window-actions">
+    <button type="button" data-csi-window-close title="{{localize 'Close'}}" aria-label="{{localize 'Close'}}"><i class="fas fa-times" aria-hidden="true"></i></button>
+  </div>
   <aside class="csi-case-list">
     <header class="csi-panel-header">
       <div>
@@ -12,10 +16,12 @@
 
     <div class="csi-case-list-scroll">
       {{#each cases}}
-        <button type="button" class="csi-case-row {{#if (csiEq ../selected.id id)}}is-active{{/if}}" data-action="select-case" data-case-id="{{id}}">
+        <button type="button" class="csi-case-row csi-frame {{#if (csiEq ../selected.id id)}}is-active{{/if}}" data-action="select-case" data-case-id="{{id}}" aria-pressed="{{#if (csiEq ../selected.id id)}}true{{else}}false{{/if}}">
           <span class="csi-case-row-title">{{title}}</span>
+          {{#if subtitle}}<span class="csi-case-row-subtitle">{{subtitle}}</span>{{/if}}
           <span class="csi-case-row-meta">
             <span class="csi-pill csi-pill--{{status}}">{{csiLabel status}}</span>
+            <span>{{csiLabel boardLayout.theme}}</span>
           </span>
         </button>
       {{else}}
@@ -38,8 +44,9 @@
         <header class="csi-editor-header">
           <div>
             <p class="csi-kicker">Case Configuration</p>
-            <h1>{{selected.title}}</h1>
+            <h2>{{selected.title}}</h2>
             <p>{{csiFallback selected.subtitle "No subtitle"}}</p>
+            <p class="csi-archive-access"><i class="fas fa-users" aria-hidden="true"></i> Shared with players</p>
           </div>
           <div class="csi-editor-actions">
             <button type="button" data-action="open-board">
@@ -61,7 +68,8 @@
           </div>
         </header>
 
-        <section class="csi-form-grid csi-case-basics">
+        <section class="csi-form-grid csi-case-basics csi-frame" aria-label="Case details">
+          <h2 class="csi-section-label csi-span-2">Case details</h2>
           <label>
             <span>Title</span>
             <input type="text" name="title" value="{{selected.title}}" />
@@ -99,7 +107,7 @@
           </label>
         </section>
 
-        <section class="csi-manager-section">
+        <section class="csi-manager-section csi-frame">
           <header>
             <h2>Board Contents</h2>
             <button type="button" data-action="open-board">

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="180" viewBox="0 0 288 180">
+  <defs>
+    <linearGradient id="oak" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1c110b"/>
+      <stop offset=".04" stop-color="#533725"/>
+      <stop offset=".46" stop-color="#422b1c"/>
+      <stop offset=".96" stop-color="#302017"/>
+      <stop offset="1" stop-color="#21150e"/>
+    </linearGradient>
+    <path id="grain" d="M0 16c35 0 65-10 99-7s62 11 89 6 63-4 100 1M0 26c40 3 54 1 87-2s55-1 86 0 65-4 115 2M0 39c28-2 57 3 89-3s57-5 80-2 58 5 119 5M0 51c36-5 68-7 101-3s58 7 90 2 70-2 97 1"/>
+    <filter id="fibers" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".041 .57" numOctaves="2" seed="23" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .11  0 0 0 0 .06  0 0 0 0 .03  .25 .20 .17 0 -.19"/>
+    </filter>
+  </defs>
+  <g fill="url(#oak)">
+    <rect width="288" height="60"/><rect y="60" width="288" height="60"/><rect y="120" width="288" height="60"/>
+  </g>
+  <rect width="288" height="180" filter="url(#fibers)" opacity=".75"/>
+  <g fill="none" stroke="#cf995f" opacity=".07">
+    <use href="#grain"/><use href="#grain" transform="translate(288 60) scale(-1 1)"/><use href="#grain" y="120"/>
+  </g>
+  <g fill="none" stroke="#1c110c" opacity=".43">
+    <path d="M0 30c62 0 67-4 103-2s59 4 89 3 55-4 96-1M0 86c48-3 58-5 91-1s60 3 89 1 66 3 108 0M0 158c42 2 74-11 110-5s74 6 102 4 51-3 76 1" />
+    <path d="M46 0v59m139 1v59m-67 1v59" stroke="#24170f"/>
+  </g>
+</svg>

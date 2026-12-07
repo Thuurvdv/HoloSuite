@@ -2,7 +2,6 @@ import {
   BOARD_ADD_COLLECTIONS,
   BOARD_HEIGHT,
   BOARD_WIDTH,
-  CARD_WIDTH,
   CASE_STATUSES,
   COLLECTIONS,
   CONNECTION_COLORS,
@@ -24,14 +23,18 @@ import {
   randomId
 } from "./case-model";
 import { createCSICaseBoardClass } from "./board-app";
+import { createCSIWorkstationWindowClass } from "./workstation-window";
 import { createCSIBoardItemEditorClass } from "./item-editor-app";
 import { MODULE_ID, MODULE_TITLE, SOCKET_NAME, TEMPLATE_PATHS } from "./constants";
 import { registerSettings } from "./settings";
 import { registerHandlebarsHelpers } from "./handlebars";
 import { escapeHtml, labelize, slugify } from "./text-utils";
+import { canApplyPlayerTimeline, isTimelineVisible, restoreProtectedTimeline, stripProtectedTimeline } from "./timeline-access";
+import { normalizeReliability, readTimingForm } from "./timeline-time";
 import { getLegacyApplicationBase } from "../../shared/src/application-base";
 
 declare const foundry: any;
+declare const Dialog: any;
 declare const FilePicker: any;
 declare const game: any;
 declare const Hooks: any;
@@ -43,6 +46,7 @@ declare const ui: any;
   "use strict";
 
   const LegacyApplication = getLegacyApplicationBase();
+  const WorkstationWindow = createCSIWorkstationWindowClass(LegacyApplication);
 
   const state: any = {
     manager: null,
@@ -52,7 +56,11 @@ declare const ui: any;
   };
 
   Hooks.once("init", async () => {
-    registerSettings();
+    registerSettings(() => {
+      for (const board of state.boards.values()) {
+        if (board.rendered) board.render(true);
+      }
+    });
     registerHandlebarsHelpers();
     await loadTemplates(TEMPLATE_PATHS);
     console.log(`${MODULE_TITLE} | Initialized`);
@@ -85,6 +93,7 @@ declare const ui: any;
     if (!api?.registerApp) return false;
 
     api.registerApp({
+      brandingInApp: true,
       id: MODULE_ID,
       title: "CSI Toolkit",
       icon: "fa-solid fa-fingerprint",
@@ -97,7 +106,28 @@ declare const ui: any;
   }
 
   function getCases() {
-    return duplicateData(game.settings.get(MODULE_ID, "cases") ?? {});
+    const cases: Record<string, any> = duplicateData(game.settings.get(MODULE_ID, "cases") ?? {});
+    if (!game.user?.isGM) {
+      for (const csiCase of Object.values(cases)) {
+        maskGMNotes(csiCase);
+        for (const event of Array.isArray(csiCase?.timeline) ? csiCase.timeline : []) {
+          if (!event || isTimelineVisible(event)) continue;
+          delete event.timing;
+          delete event.reliability;
+        }
+      }
+    }
+    return cases;
+  }
+
+  function maskGMNotes(csiCase, storedCase = null) {
+    for (const collection of ["evidence", "suspects", "locations"]) {
+      if (!Array.isArray(csiCase?.[collection])) continue;
+      const byId = new Map((storedCase?.[collection] ?? []).map(item => [item.id, item.notes]));
+      for (const item of csiCase[collection]) {
+        if (item && typeof item === "object") item.notes = byId.get(item.id) ?? "";
+      }
+    }
   }
 
   async function setCases(cases) {
@@ -116,7 +146,11 @@ declare const ui: any;
 
   async function saveCase(caseData: any, { notify = true, render = true, updateReason = null, userName = null } = {}) {
     const csiCase = normalizeCase(caseData);
-    if (!game.user?.isGM) return requestCaseSave(csiCase, { notify, render });
+    if (!game.user?.isGM) {
+      maskGMNotes(csiCase);
+      stripProtectedTimeline(csiCase);
+      return requestCaseSave(csiCase, { notify, render });
+    }
 
     const cases = getCases();
     cases[csiCase.id] = csiCase;
@@ -176,6 +210,7 @@ declare const ui: any;
 
     const item = csiCase[collection]?.find(candidate => candidate.id === itemId);
     if (!item) return false;
+    if (collection === "timeline" && !game.user?.isGM && !isTimelineVisible(item)) return false;
     const itemTitle = getItemTitle(item, collection);
 
     if (confirm) {
@@ -185,7 +220,7 @@ declare const ui: any;
         yes: () => true,
         no: () => false,
         defaultYes: false
-      });
+      }, csiCase.boardLayout.theme);
       if (!confirmed) return false;
     }
 
@@ -281,18 +316,21 @@ declare const ui: any;
     const key = `${caseId}:${playerMode ? "player" : "gm"}`;
     const existing = state.boards.get(key);
     if (existing) {
-      existing.render(true);
+      existing.open();
       return existing;
     }
 
     const board = new CSICaseBoard(caseId, { playerMode });
     state.boards.set(key, board);
-    board.render(true);
+    board.open();
     return board;
   }
 
   async function requestLayoutPublish(caseId, layout) {
     const normalized = normalizeBoardLayout(layout);
+    for (const event of getCase(caseId)?.timeline ?? []) {
+      if (!isTimelineVisible(event)) delete normalized.cards[event.id];
+    }
     if (!game.socket?.emit) {
       ui.notifications?.warn(`${MODULE_TITLE}: A GM must be connected to publish the board layout.`);
       return false;
@@ -320,6 +358,13 @@ declare const ui: any;
 
     const currentLayout = normalizeBoardLayout(csiCase.boardLayout);
     const publishedLayout = normalizeBoardLayout(layout);
+    if (userId !== game.user?.id) {
+      for (const event of csiCase.timeline) {
+        if (isTimelineVisible(event)) continue;
+        if (currentLayout.cards[event.id]) publishedLayout.cards[event.id] = currentLayout.cards[event.id];
+        else delete publishedLayout.cards[event.id];
+      }
+    }
     csiCase.boardLayout = normalizeBoardLayout({
       ...currentLayout,
       cards: publishedLayout.cards
@@ -344,7 +389,14 @@ declare const ui: any;
 
     if (message.type === "save-case-request") {
       if (!game.user?.isGM || !message.caseData) return;
-      saveCase(message.caseData, { render: false })
+      const requester = game.users?.get(message.userId);
+      const stored = getCase(message.caseData.id);
+      if (!requester?.active || requester.isGM || !canApplyPlayerTimeline(message.caseData, stored)) return;
+      const playerCase = normalizeCase(message.caseData);
+      playerCase.visibility = stored.visibility;
+      maskGMNotes(playerCase, stored);
+      restoreProtectedTimeline(playerCase, stored);
+      saveCase(playerCase, { render: false })
         .then(csiCase => {
           if (csiCase) {
             renderOpenSurfaces(csiCase.id);
@@ -360,6 +412,8 @@ declare const ui: any;
 
     if (message.type === "publish-layout-request") {
       if (!game.user?.isGM || !message.caseId || !message.boardLayout) return;
+      const requester = game.users?.get(message.userId);
+      if (!requester?.active || requester.isGM) return;
       publishSharedLayout(message.caseId, message.boardLayout, {
         userId: message.userId,
         userName: message.userName
@@ -396,9 +450,8 @@ declare const ui: any;
   });
 
   const CSICaseBoard = createCSICaseBoardClass({
-    LegacyApplication,
+    WorkstationWindow,
     moduleId: MODULE_ID,
-    moduleTitle: MODULE_TITLE,
     CSIBoardItemEditor,
     getCase,
     prepareBoardData,
@@ -417,7 +470,7 @@ declare const ui: any;
     }
   });
 
-  class CSICaseBrowser extends LegacyApplication {
+  class CSICaseBrowser extends WorkstationWindow {
     static get defaultOptions() {
       return foundry.utils.mergeObject(super.defaultOptions, {
         id: "csi-case-browser",
@@ -456,7 +509,7 @@ declare const ui: any;
     }
   }
 
-  class CSICaseManager extends LegacyApplication {
+  class CSICaseManager extends WorkstationWindow {
     constructor(options: any = {}) {
       super(options);
       this.selectedCaseId = options.caseId ?? null;
@@ -636,7 +689,7 @@ declare const ui: any;
       status: formData.get("status"),
       description: formData.get("description"),
       image: formData.get("image"),
-      visibility: "players",
+      visibility: existing.visibility,
       evidence: existing.evidence,
       suspects: existing.suspects,
       locations: existing.locations,
@@ -693,11 +746,21 @@ declare const ui: any;
     }
 
     if (collection === "timeline") {
+      const { timing, error } = readTimingForm(field);
+      if (error) {
+        ui.notifications?.warn(error);
+        const advanced = element.querySelector("[data-csi-time-details]");
+        if (advanced) advanced.open = true;
+        return null;
+      }
       return normalizeTimelineItem({
         ...base,
-        time: field("time"),
+        time: field("time") || (field("timeEntry") === "clock" && field("timeClock")
+          ? `Day ${field("timeDay")} · ${field("timeClock")}` : ""),
         title: field("title"),
         description: field("description"),
+        timing,
+        reliability: normalizeReliability(field("reliability")),
         linkedItemIds: field("linkedItemIds").split(",").map(value => value.trim()).filter(Boolean)
       });
     }
@@ -714,39 +777,34 @@ declare const ui: any;
     });
   }
 
-  function prepareBoardData(caseId, { playerMode = false, layoutOverride = null } = {}) {
+  function prepareBoardData(caseId, { playerMode = false, layoutOverride = null, timelineView = false } = {}) {
     const csiCase = getCase(caseId);
     if (!csiCase) return { isMissing: true, playerMode, isGM: game.user?.isGM };
 
     const boardCase = duplicateData(csiCase);
-    if (layoutOverride) boardCase.boardLayout = normalizeBoardLayout(layoutOverride);
-    boardCase.evidence = visibleCollection(boardCase.evidence);
-    boardCase.suspects = visibleCollection(boardCase.suspects);
-    boardCase.locations = visibleCollection(boardCase.locations);
-    boardCase.timeline = visibleCollection(boardCase.timeline);
+    if (layoutOverride) {
+      boardCase.boardLayout = normalizeBoardLayout({ ...layoutOverride, theme: boardCase.boardLayout.theme });
+    }
+    const allowed = (collection) => timelineView && !game.user?.isGM ? collection.filter(isTimelineVisible) : collection;
+    for (const key of ["evidence", "suspects", "locations", "timeline", "connections"]) {
+      boardCase[key] = allowed(boardCase[key]);
+    }
 
     const cards = buildBoardCards(boardCase);
     const index = new Map(cards.map(card => [card.id, card]));
 
-    boardCase.timeline = boardCase.timeline.map(item => ({
-      ...item,
-      linkedLabels: (item.linkedItemIds ?? []).map(id => index.get(id)?.label).filter(Boolean)
-    }));
-
-    const connections = visibleCollection(boardCase.connections)
+    const connections = boardCase.connections
       .map(connection => {
         const from = index.get(connection.fromId);
         const to = index.get(connection.toId);
+        const relationshipLabel = connection.label || labelize(connection.type);
+        const characters = Array.from(relationshipLabel);
         return {
           ...connection,
           fromLabel: from?.label ?? connection.fromId,
           toLabel: to?.label ?? connection.toId,
-          x1: from ? from.x + CARD_WIDTH / 2 : 0,
-          y1: from ? from.y + 94 : 0,
-          x2: to ? to.x + CARD_WIDTH / 2 : 0,
-          y2: to ? to.y + 94 : 0,
-          labelX: from && to ? Math.round((from.x + to.x + CARD_WIDTH) / 2) : 0,
-          labelY: from && to ? Math.round((from.y + to.y) / 2 + 84) : 0,
+          relationshipLabel,
+          shortLabel: characters.length > 38 ? `${characters.slice(0, 37).join("")}…` : relationshipLabel,
           typeClass: `csi-connection--${connection.type}`,
           styleClass: `csi-connection-line--${connection.style}`,
           colorClass: `csi-connection-color--${connection.color}`,
@@ -763,6 +821,9 @@ declare const ui: any;
       viewStyle: `transform: translate(${boardCase.boardLayout.view.x}px, ${boardCase.boardLayout.view.y}px) scale(${boardCase.boardLayout.view.scale});`,
       zoomPercent: Math.round(boardCase.boardLayout.view.scale * 100),
       themeClass: `csi-theme-${boardCase.boardLayout.theme}`,
+      isCorkboard: boardCase.boardLayout.theme === "noir",
+      isFantasy: boardCase.boardLayout.theme === "fantasy",
+      usesThread: ["noir", "fantasy"].includes(boardCase.boardLayout.theme),
       playerMode,
       isGM: game.user?.isGM,
       canEditBoard: canUserEditBoard(csiCase),
@@ -778,11 +839,6 @@ declare const ui: any;
         connections: connections.length
       }
     };
-  }
-
-  function visibleCollection(collection) {
-    const items = Array.isArray(collection) ? collection : [];
-    return items;
   }
 
   function buildBoardCards(csiCase) {
@@ -820,12 +876,17 @@ declare const ui: any;
     };
   }
 
-  function buildItemChoices(csiCase) {
+  function buildItemChoices(csiCase, timelineOnlyVisibility = false) {
     const choices = [];
-    for (const item of csiCase.evidence) choices.push({ id: item.id, label: `Evidence: ${item.title}` });
-    for (const item of csiCase.suspects) choices.push({ id: item.id, label: `Suspect: ${item.name}` });
-    for (const item of csiCase.locations) choices.push({ id: item.id, label: `Location: ${item.name}` });
-    for (const item of csiCase.timeline) choices.push({ id: item.id, label: `Timeline: ${item.title}` });
+    const add = (items, type, field) => {
+      for (const item of items) {
+        if (!timelineOnlyVisibility || isTimelineVisible(item)) choices.push({ id: item.id, label: `${type}: ${item[field]}` });
+      }
+    };
+    add(csiCase.evidence, "Evidence", "title");
+    add(csiCase.suspects, "Suspect", "name");
+    add(csiCase.locations, "Location", "name");
+    add(csiCase.timeline, "Timeline", "title");
     return choices;
   }
 
@@ -901,9 +962,19 @@ declare const ui: any;
     return Number.isFinite(point?.x) && Number.isFinite(point?.y);
   }
 
-  function confirmDialog(options) {
-    const DialogClass = (globalThis as any).Dialog ?? (globalThis as any).foundry?.appv1?.api?.Dialog;
-    if (DialogClass?.confirm) return DialogClass.confirm(options);
+  function confirmDialog(options, theme = "database") {
+    const DialogClass = (typeof Dialog !== "undefined" ? Dialog : null)
+      ?? (globalThis as any).Dialog
+      ?? foundry?.appv1?.api?.Dialog;
+    if (DialogClass?.confirm) {
+      const classes = ["dialog", "csi-toolkit", "csi-native-dialog"];
+      if (theme === "noir") classes.push("csi-detective-dialog");
+      if (theme === "fantasy") classes.push("csi-fantasy-dialog");
+      return DialogClass.confirm({
+        ...options,
+        options: { classes, height: "auto" }
+      });
+    }
     return Promise.resolve(globalThis.confirm?.(options.content?.replace(/<[^>]+>/g, "") ?? options.title));
   }
 

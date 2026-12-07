@@ -1,7 +1,9 @@
+import { normalizeReliability, normalizeTiming } from "./timeline-time";
+
 export const CASE_STATUSES = ["open", "cold", "solved", "classified"];
 export const VISIBILITIES = ["gm", "players"];
-export const THEMES = ["database", "noir"];
-export const EVIDENCE_TYPES = ["physical", "digital", "biological", "weapon", "document", "testimony", "other"];
+export const THEMES = ["database", "noir", "fantasy"];
+export const EVIDENCE_TYPES = ["physical", "digital", "biological", "magical", "weapon", "document", "testimony", "other"];
 export const EVIDENCE_STATUSES = ["unknown", "relevant", "red_herring", "confirmed"];
 export const SUSPECT_STATUSES = ["unknown", "cleared", "person_of_interest", "prime_suspect", "arrested", "dead"];
 export const CONNECTION_TYPES = ["link", "supports", "contradicts", "location", "timeline", "identity"];
@@ -13,6 +15,8 @@ export const CARD_WIDTH = 220;
 export const CARD_HEIGHT = 246;
 export const BOARD_WIDTH = 5200;
 export const BOARD_HEIGHT = 3600;
+export const BOARD_MIN_ZOOM = 0.05;
+export const BOARD_MAX_ZOOM = 1.8;
 
 export function normalizeCase(data: any = {}, { forceNewId = false }: any = {}) {
   return {
@@ -81,6 +85,8 @@ export function normalizeTimelineItem(data: any = {}) {
     title: String(data.title || "Timeline Event"),
     description: String(data.description || ""),
     linkedItemIds: Array.isArray(data.linkedItemIds) ? data.linkedItemIds.map(String) : [],
+    ...(data.timing ? { timing: normalizeTiming(data.timing) } : {}),
+    ...(normalizeReliability(data.reliability) ? { reliability: normalizeReliability(data.reliability) } : {}),
     visibility: normalizeEnum(data.visibility, VISIBILITIES, "players"),
     hidden: Boolean(data.hidden)
   };
@@ -105,7 +111,7 @@ export function normalizeBoardLayout(data: any = {}) {
     view: {
       x: Number(data.view?.x) || 0,
       y: Number(data.view?.y) || 0,
-      scale: clamp(Number(data.view?.scale) || 1, 0.45, 1.8)
+      scale: clamp(Number(data.view?.scale) || 1, BOARD_MIN_ZOOM, BOARD_MAX_ZOOM)
     },
     cards: Object.fromEntries(Object.entries(data.cards ?? {}).map(([id, position]: any) => [id, {
       x: Number(position?.x) || 0,

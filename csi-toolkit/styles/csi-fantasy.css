@@ -1,0 +1,450 @@
+@font-face {
+  font-family: "Fondamento";
+  src: url("../assets/fonts/fondamento/Fondamento-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.csi-toolkit :is(.csi-board-shell.csi-theme-fantasy, .csi-fantasy-editor, .csi-fantasy-dialog .window-content) {
+  --csi-fantasy-serif: "Fondamento", Georgia, serif;
+  font-family: var(--csi-fantasy-serif);
+}
+
+.csi-toolkit .csi-board-shell.csi-theme-fantasy {
+  --csi-frame: url("../assets/ui/fantasy/frame.svg");
+  --csi-corner: 19px;
+  --csi-slice: 21;
+  --csi-fantasy-paper-edge: url("../assets/ui/fantasy/parchment-edge.svg");
+  --csi-fantasy-wood: url("../assets/ui/fantasy/walnut.svg");
+  --csi-fantasy-fibers: url("../assets/ui/fantasy/fibers.svg");
+  --csi-fantasy-ink: #332419;
+  --csi-fantasy-muted-ink: #594331;
+  --csi-fantasy-oxblood: #792d2a;
+  --csi-fantasy-page: #eddfbd;
+  --csi-fantasy-sheet: linear-gradient(135deg, #f8edcf, #eddfbd 68%, #e8d6af);
+  --csi-fantasy-leather: #492b22;
+  --csi-fantasy-brass: #b39460;
+  --csi-bg: #211710;
+  --csi-panel: #382419;
+  --csi-board-surface: #342218;
+  --csi-board-border: #8d6a41;
+  --csi-line: #a58656;
+  --csi-text: #f7ebd0;
+  --csi-muted: #dec8a3;
+  --csi-cyan: #edd399;
+  --csi-amber: #e9c882;
+  --csi-red: #ffc0ad;
+  --csi-control: #493022;
+  --csi-surface: #382419;
+  --hs-surface-control: var(--csi-control);
+  --hs-surface-control-hover: #60432f;
+  --hs-text-primary: var(--csi-text);
+  --hs-color-primary: var(--csi-cyan);
+  --hs-border-subtle: var(--csi-line);
+  --hs-border-strong: var(--csi-cyan);
+  --hs-glow-cyan: none;
+  padding: 8px;
+  background: #352218;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-header {
+  border: 1px solid #795d39;
+  background: linear-gradient(90deg, #2b1d15, #211710 74%);
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-header h1 {
+  font: 700 23px/1.12 var(--csi-fantasy-serif);
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-header .csi-kicker { color: var(--csi-muted) !important; }
+
+.csi-toolkit .csi-theme-fantasy .csi-window-grip {
+  border: 1px solid #a87e47;
+  border-radius: 2px 2px 8px 8px;
+  background: #5b2925;
+  box-shadow: inset 0 0 0 2px #351915, 0 2px 3px #1e110ca0;
+}
+.csi-toolkit .csi-theme-fantasy .csi-window-grip .csi-identity-mark { border: 0; background: transparent; }
+
+.csi-toolkit .csi-theme-fantasy :is(button, summary) { color: var(--csi-text); }
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-actions, .csi-board-status) :is(button, summary) {
+  box-shadow: inset 0 1px #e6c59133, 0 1px 2px #160e0a90;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-actions :is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: #66462e;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-actions > .csi-pill {
+  border-color: #9c7d52;
+  color: #f3ddae;
+  background: #3b291e;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-actions > .csi-pill--classified {
+  border-color: #b78369;
+  color: #ffdbc8;
+  background: #582722;
+}
+.csi-toolkit .csi-theme-fantasy input[type="checkbox"] { accent-color: var(--csi-amber); }
+
+.csi-toolkit .csi-theme-fantasy .csi-matrix {
+  border: 2px solid #765638;
+  background: #382419;
+}
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-viewport, .csi-timeline-viewport) {
+  background:
+    radial-gradient(ellipse at 42% 28%, #e3b7771b, transparent 78%),
+    var(--csi-fantasy-wood), #382419;
+  box-shadow: inset 0 0 21px #180e0ac9;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-empty {
+  color: var(--csi-text);
+  background: #23170fe8;
+  border: 1px solid #80613d;
+}
+
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-dossier, .csi-board-inspector) {
+  --csi-text: var(--csi-fantasy-ink);
+  --csi-muted: var(--csi-fantasy-muted-ink);
+  --csi-cyan: var(--csi-fantasy-oxblood);
+  --csi-amber: var(--csi-fantasy-oxblood);
+  --csi-red: var(--csi-fantasy-oxblood);
+  --csi-line: #a88a5f;
+  --csi-board-border: #ae946d;
+  --csi-board-surface: #e7d4aa;
+  --csi-surface: #f5e8ca;
+  --csi-control: #e6d3ac;
+  --hs-surface-card: var(--csi-surface);
+  --hs-surface-control: var(--csi-control);
+  --hs-surface-control-hover: #fcf0d7;
+  --hs-text-primary: var(--csi-text);
+  --hs-color-primary: var(--csi-cyan);
+  --hs-border-subtle: var(--csi-line);
+  --hs-border-strong: var(--csi-cyan);
+  --hs-shadow-panel: none;
+  color: var(--csi-text);
+  color-scheme: light;
+  background: var(--csi-fantasy-fibers), var(--csi-fantasy-sheet), var(--csi-fantasy-page);
+  border: 2px solid #88633c;
+  box-shadow: inset 0 0 0 2px #bc9d6652;
+  font-size: 13px;
+  line-height: 1.43;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-dossier {
+  border-left: 6px solid var(--csi-fantasy-leather);
+  box-shadow: inset 3px 0 #b597686a, inset 0 0 8px #9f704d24;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-dossier > .csi-workspace-heading {
+  --csi-text: #f7ebd0;
+  --csi-cyan: #edd399;
+  --csi-amber: #e9c882;
+  --csi-line: #a58656;
+  --csi-control: #462a21;
+  --hs-surface-control: var(--csi-control);
+  --hs-surface-control-hover: #634032;
+  --hs-text-primary: var(--csi-text);
+  --hs-border-subtle: var(--csi-line);
+  --hs-border-strong: var(--csi-cyan);
+  color: var(--csi-text);
+  background: var(--csi-fantasy-leather);
+  border-bottom: 1px dashed #bb965f;
+}
+.csi-toolkit .csi-theme-fantasy .csi-workspace-heading .csi-section-label {
+  font: 700 15px/1.2 var(--csi-fantasy-serif);
+  text-transform: none;
+  letter-spacing: .025em;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-dossier :is(.csi-report, .csi-board-section) {
+  --hs-surface-card: transparent;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 5px;
+  clip-path: none;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-dossier .csi-report { border-bottom: 1px solid var(--csi-board-border); }
+.csi-toolkit .csi-theme-fantasy .csi-report::after { content: none; }
+.csi-toolkit .csi-theme-fantasy .csi-stamp { color: var(--csi-fantasy-oxblood); border-color: currentColor; }
+.csi-toolkit .csi-theme-fantasy :is(.csi-report, .csi-board-section) h2 { font-family: var(--csi-fantasy-serif); }
+.csi-toolkit .csi-theme-fantasy .csi-board-section > header { border-color: var(--csi-board-border); }
+.csi-toolkit .csi-theme-fantasy .csi-timeline h3 { color: var(--csi-text); }
+.csi-toolkit .csi-theme-fantasy .csi-timeline time { font: 700 14px/1.25 var(--csi-fantasy-serif); }
+.csi-toolkit .csi-theme-fantasy .csi-timeline button i { margin: 0; }
+.csi-toolkit .csi-theme-fantasy :is(.csi-timeline-order-actions button, .csi-timeline-title-row > button) {
+  min-height: 25px;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-inspector-record h3 { font: 700 20px/1.15 var(--csi-fantasy-serif); }
+.csi-toolkit .csi-theme-fantasy .csi-inspector-record .csi-kicker { color: var(--csi-fantasy-oxblood) !important; }
+.csi-toolkit .csi-theme-fantasy .csi-inspector-fields :is(dt, dd) { text-shadow: none; }
+.csi-toolkit .csi-theme-fantasy .csi-inspector-fields dt { font: 700 13px/1.3 var(--csi-fantasy-serif); }
+.csi-toolkit .csi-theme-fantasy .csi-inspector-fields dd {
+  padding: 0;
+  margin: 2px 0 0;
+  text-indent: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.csi-toolkit .csi-theme-fantasy .csi-inspector-links li + li { border-top: 1px solid #ac925f78; padding-top: 7px; }
+.csi-toolkit .csi-theme-fantasy .csi-inspector-art {
+  position: relative;
+  height: auto;
+  padding: 5px;
+  background: #f5e8ca !important;
+}
+.csi-toolkit .csi-theme-fantasy .csi-inspector-art img {
+  height: clamp(80px, 16vh, 132px);
+  background: #b7a283;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-status {
+  border: 1px solid #735638;
+  background: #2b1c14;
+}
+@container csi-board (min-width: 720px) {
+  .csi-toolkit .csi-theme-fantasy .csi-board-status { position: relative; }
+  .csi-toolkit .csi-theme-fantasy .csi-board-status::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 66px;
+    height: 7px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, transparent, #b39460, transparent) center / 100% 1px no-repeat;
+    border-block: 1px solid #b3946050;
+    pointer-events: none;
+  }
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-card {
+  --csi-card-stock: #ecdbb3;
+  --csi-card-accent: #76392c;
+  --csi-card-stroke: #9c7d52;
+  --hs-surface-card: var(--csi-fantasy-fibers), radial-gradient(ellipse at 42% 32%, #fff5dc, transparent 90%), var(--csi-card-stock);
+  --hs-border-subtle: var(--csi-card-stroke);
+  --hs-shadow-panel: 1px 3px 6px #160c08a0;
+  color: var(--csi-fantasy-ink);
+  background: var(--hs-surface-card);
+  border: 1px solid var(--csi-card-stroke);
+  border-radius: 2px 4px 3px 5px;
+  box-shadow: var(--hs-shadow-panel);
+  clip-path: none;
+  overflow: visible;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-card:is(:hover, :focus-within, .is-selected, .is-link-source) {
+  --hs-border-subtle: #c39051;
+  border-color: #c39051;
+  box-shadow: 1px 4px 8px #160c08d0;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card.is-selected:not(.is-link-source) {
+  box-shadow: 1px 4px 8px #160c08c4, inset 0 0 0 1px #8e6335;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-board-card::before {
+  inset: -4px auto auto 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%);
+  border: 1px solid #6c4927;
+  border-image: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #fff0b0, #bd9658 45%, #6c4827 82%);
+  box-shadow: 1px 2px 2px #361b0fa0;
+  opacity: 1;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 7px solid transparent;
+  border-image: var(--csi-fantasy-paper-edge) 14 / 7px / 0 stretch;
+  pointer-events: none;
+}
+
+.csi-toolkit .csi-theme-fantasy .csi-card-classification {
+  width: fit-content;
+  max-width: calc(100% - 33px);
+  min-height: 19px;
+  margin: 8px 8px 0;
+  padding: 2px 6px;
+  color: var(--csi-card-accent);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a68b6180;
+  font: 700 11px/1.3 var(--csi-fantasy-serif);
+}
+.csi-toolkit .csi-theme-fantasy .csi-card-private { color: inherit; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card.is-selected .csi-card-classification { background: #d3b27e40; }
+
+.csi-toolkit .csi-theme-fantasy .csi-card-media {
+  position: relative;
+  margin: 5px 8px 0;
+  padding: 3px;
+  border: 1px solid #a48759;
+  border-radius: 0;
+  background: #f1e2bd;
+}
+.csi-toolkit .csi-theme-fantasy :is(.csi-card-media, .csi-inspector-art)::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #76583a 47%, transparent 52%) top left,
+    linear-gradient(225deg, #76583a 47%, transparent 52%) top right,
+    linear-gradient(45deg, #76583a 47%, transparent 52%) bottom left,
+    linear-gradient(315deg, #76583a 47%, transparent 52%) bottom right;
+  background-repeat: no-repeat;
+  background-size: 7px 7px;
+  opacity: .8;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card-art { background: transparent !important; border: 0 !important; }
+.csi-toolkit .csi-theme-fantasy .csi-card-image {
+  color: #604936;
+  background: #cec0a3;
+  object-fit: contain;
+}
+.csi-toolkit .csi-theme-fantasy :is(.csi-card-art, .csi-inspector-art) img:is([src^="icons/svg/"], [src^="/icons/svg/"]) {
+  padding: 16px;
+  background: #786651;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card--evidence .csi-card-image { height: 92px; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card.csi-card--suspect {
+  --csi-card-accent: #782f32;
+  --csi-card-stock: #e8d4a9;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card.csi-card--suspect .csi-card-media {
+  width: min(112px, calc(100% - 16px));
+  margin-inline: auto;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card--suspect .csi-card-image { height: 107px; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card.csi-card--suspect::before {
+  inset: -5px 28px auto auto;
+  width: 21px;
+  height: 25px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url("../assets/ui/fantasy/seal.svg") center / contain no-repeat;
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card.csi-card--location {
+  --csi-card-accent: #42543b;
+  --csi-card-stock: #ded8b4;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card--location .csi-card-image { height: 80px; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card:is(.csi-card--suspect, .csi-card--location) .csi-card-classification {
+  color: #fff3da;
+  background: var(--csi-card-accent);
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card.csi-card--timeline {
+  --csi-card-accent: #65485f;
+  --csi-card-stock: #e8d9ba;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card--timeline .csi-card-classification { border-bottom-color: #8b6a80; }
+.csi-toolkit .csi-theme-fantasy .csi-card-time { color: var(--csi-card-accent); font: 700 17px/1.2 var(--csi-fantasy-serif); }
+.csi-toolkit .csi-theme-fantasy .csi-board-card h3 {
+  color: var(--csi-fantasy-ink);
+  font: 700 15px/1.24 var(--csi-fantasy-serif);
+}
+.csi-toolkit .csi-theme-fantasy .csi-board-card h3 .csi-record-jump { font-family: var(--csi-fantasy-serif) !important; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card .csi-card-excerpt { color: var(--csi-fantasy-ink); }
+.csi-toolkit .csi-theme-fantasy .csi-board-card .csi-card-subtitle { color: var(--csi-fantasy-muted-ink); }
+
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-card, .csi-inspector-record) .csi-pill {
+  border-color: #a7885e;
+  background: #f7ebd1;
+  color: #523823;
+}
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-card, .csi-inspector-record) :is(.csi-pill--confirmed, .csi-pill--cleared) {
+  border-color: #768068;
+  background: #e1e6cd;
+  color: #34462d;
+}
+.csi-toolkit .csi-theme-fantasy :is(.csi-board-card, .csi-inspector-record) :is(.csi-pill--person_of_interest, .csi-pill--prime_suspect, .csi-pill--red_herring) {
+  border-color: #a97a70;
+  background: #edd9ce;
+  color: #6b292b;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card-actions button {
+  border-color: #997343 !important;
+  background: #ecd9b2 !important;
+  color: #4a2d21 !important;
+}
+.csi-toolkit .csi-theme-fantasy .csi-card-actions button:hover { background: #fff1d2 !important; }
+.csi-toolkit .csi-theme-fantasy .csi-board-card button:focus-visible { outline: 2px solid #76392c; outline-offset: -2px; }
+
+.csi-toolkit .csi-theme-fantasy .csi-connection-thread-back {
+  fill: none;
+  stroke: #1e110c;
+  stroke-width: 4.6px;
+  stroke-dasharray: var(--csi-link-dash, none);
+  stroke-linecap: round;
+  transform: translateY(1px);
+  pointer-events: none;
+  opacity: .8;
+}
+.csi-toolkit .csi-theme-fantasy .csi-connection-visible { stroke-width: 2.8px; filter: none; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--cyan { --csi-link-color: #8bcac8; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--red { --csi-link-color: #dc756c; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--green { --csi-link-color: #afbf90; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--amber { --csi-link-color: #e5bf61; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--violet { --csi-link-color: #c8a9c5; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--orange { --csi-link-color: #e49655; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-color--white { --csi-link-color: #f2e7cd; }
+.csi-toolkit .csi-theme-fantasy .csi-connection-label { fill: #332419; stroke: #f3e5c4; }
+
+.csi-toolkit:is(.csi-case-board-window:has(.csi-theme-fantasy), .csi-board-item-editor:has(.csi-fantasy-editor)) :is(.window-resizable-handle, .window-resize-handle) {
+  color: #edd399 !important;
+  background: #352218 !important;
+  border-color: #a58656 !important;
+  box-shadow: none !important;
+}
+.csi-toolkit :is(.csi-fantasy-editor, .csi-fantasy-dialog .window-content) {
+  --csi-bg: #eddfbd;
+  --csi-text: #332419;
+  --csi-muted: #594331;
+  --csi-line: #a88a5f;
+  --csi-cyan: #792d2a;
+  --csi-red: #792d2a;
+  --csi-control: #e6d3ac;
+  --csi-frame: url("../assets/ui/fantasy/frame.svg");
+  --csi-corner: 12px;
+  --csi-slice: 21;
+  --hs-color-primary: var(--csi-cyan);
+  --hs-text-primary: var(--csi-text);
+  --hs-border-subtle: var(--csi-line);
+  --hs-border-strong: var(--csi-cyan);
+  --hs-surface-control: var(--csi-control);
+  --hs-surface-control-hover: #fcf0d7;
+  --hs-field: #fcf0d7;
+  color: var(--csi-text);
+  color-scheme: light;
+  background: var(--csi-bg);
+}
+.csi-toolkit.csi-fantasy-dialog > .window-content {
+  --hs-surface-bg: var(--csi-bg);
+  --hs-text: var(--csi-text);
+}
+.csi-toolkit .csi-fantasy-editor .csi-identity-mark { color: var(--csi-cyan); }
+.csi-toolkit .csi-fantasy-editor :is(.csi-item-editor-heading h2, input, select, textarea) {
+  --hs-font-ui: var(--csi-fantasy-serif);
+  font-family: var(--hs-font-ui);
+}
+.csi-toolkit:is(.csi-board-item-editor:has(.csi-fantasy-editor), .csi-fantasy-dialog) > .window-header {
+  color: #f7ebd0 !important;
+  background: #342218 !important;
+  border-color: #a58656 !important;
+  box-shadow: none;
+}
+.csi-toolkit:is(.csi-board-item-editor:has(.csi-fantasy-editor), .csi-fantasy-dialog) > .window-header :is(.window-title, .header-button, .header-control) {
+  color: inherit;
+}
+.csi-toolkit .csi-fantasy-editor :is(input, select, textarea) {
+  color: var(--csi-text) !important;
+  background: var(--hs-field) !important;
+}

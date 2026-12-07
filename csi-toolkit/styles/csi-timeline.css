@@ -1,0 +1,383 @@
+.csi-toolkit .csi-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.csi-toolkit .csi-case-view-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+.csi-toolkit .csi-case-view-switch button {
+  width: auto;
+  height: 32px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+.csi-toolkit .csi-case-view-switch [aria-pressed="true"] {
+  color: var(--csi-text);
+  box-shadow: inset 0 -2px var(--csi-cyan);
+  font-weight: 700;
+}
+
+.csi-toolkit .csi-timeline-workspace {
+  --csi-time-surface: #10232c;
+  --csi-time-text: #f0f8fa;
+  --csi-time-muted: #a9c5cf;
+  --csi-time-accent: var(--csi-cyan);
+  --csi-time-axis: #6eaeb9;
+  --csi-time-marker-fill: #90deeb;
+  --csi-time-marker-ring: #132b33;
+  --csi-time-border: #426c79;
+  --csi-time-confirmed: #9de0c0;
+  --csi-time-unverified: #f3cf92;
+  --csi-time-disputed: #ffa8ac;
+  --csi-time-note-input: #091820;
+  --csi-time-card-width: 192px;
+  --csi-time-card-height: 140px;
+  --csi-time-rail-y: calc(50% + var(--csi-time-card-height) / 2 + 4px);
+  --csi-time-title-font: var(--hs-font-ui, sans-serif);
+  --csi-time-label-font: var(--hs-font-mono, monospace);
+  display: grid;
+  grid-template-rows: auto minmax(calc(var(--csi-time-card-height) + 52px), 9fr) minmax(0, 11fr);
+  background: var(--csi-board-surface);
+}
+.csi-toolkit .csi-theme-noir .csi-timeline-workspace {
+  --csi-time-surface: #f3e8d2;
+  --csi-time-text: #322319;
+  --csi-time-muted: #624935;
+  --csi-time-accent: #76352d;
+  --csi-time-axis: #72252a;
+  --csi-time-marker-fill: #aa3437;
+  --csi-time-marker-ring: #f0c897;
+  --csi-time-border: #977953;
+  --csi-time-confirmed: #365336;
+  --csi-time-unverified: #694619;
+  --csi-time-disputed: #762f39;
+  --csi-time-note-input: #fff7e4;
+  --csi-time-title-font: var(--csi-detective-type);
+}
+.csi-toolkit .csi-theme-fantasy .csi-timeline-workspace {
+  --csi-time-surface: var(--csi-fantasy-fibers), linear-gradient(135deg, #f8edcf, #eddfbd 68%, #e8d6af);
+  --csi-time-text: var(--csi-fantasy-ink);
+  --csi-time-muted: var(--csi-fantasy-muted-ink);
+  --csi-time-accent: var(--csi-fantasy-oxblood);
+  --csi-time-axis: #d7b97c;
+  --csi-time-marker-fill: #edcc83;
+  --csi-time-marker-ring: #634426;
+  --csi-time-border: #9c7d52;
+  --csi-time-confirmed: #34462d;
+  --csi-time-unverified: #694619;
+  --csi-time-disputed: #6b292b;
+  --csi-time-note-input: #fbf0d7;
+  --csi-time-title-font: var(--csi-fantasy-serif);
+  --csi-time-label-font: var(--csi-fantasy-serif);
+}
+.csi-toolkit .csi-timeline-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--csi-board-border);
+  color: var(--csi-text);
+}
+.csi-toolkit .csi-timeline-toolbar label { min-width: 0; }
+.csi-toolkit .csi-timeline-toolbar :is(input, select) {
+  min-height: 28px;
+  height: 28px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  color: var(--csi-text) !important;
+  background: var(--csi-control) !important;
+  border-color: var(--csi-line);
+  font-size: 12px;
+}
+.csi-toolkit .csi-timeline-toolbar input::placeholder { color: var(--csi-muted); }
+.csi-toolkit .csi-timeline-toolbar .csi-timeline-search { flex: 1 1 95px; max-width: 210px; }
+.csi-toolkit .csi-timeline-toolbar input { width: 100%; }
+.csi-toolkit .csi-timeline-toolbar [data-timeline-clear] { width: auto; font-size: 12px; }
+
+.csi-toolkit .csi-timeline-viewport {
+  grid-row: 2;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--csi-time-axis) transparent;
+  scrollbar-width: thin;
+  cursor: grab;
+  user-select: none;
+}
+.csi-toolkit .csi-timeline-viewport.is-panning { cursor: grabbing; }
+.csi-toolkit .csi-timeline-world {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 max(0px, calc((100% - var(--csi-time-card-width)) / 2)) 32px;
+  list-style: none;
+}
+.csi-toolkit .csi-timeline-world::before {
+  content: "";
+  position: absolute;
+  inset: var(--csi-time-rail-y) 0 auto;
+  border-top: 2px solid var(--csi-time-axis);
+  pointer-events: none;
+}
+.csi-toolkit .csi-timeline-slot {
+  position: relative;
+  flex: 0 0 var(--csi-time-card-width);
+  min-width: 0;
+  height: var(--csi-time-card-height);
+  margin: 0;
+  padding: 0;
+}
+.csi-toolkit .csi-time-anchor {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid var(--csi-time-marker-ring);
+  background: var(--csi-time-marker-fill);
+  pointer-events: none;
+}
+.csi-toolkit .csi-time-anchor::before {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  height: 16px;
+  border-left: 1px solid var(--csi-time-axis);
+}
+.csi-toolkit .csi-time-anchor.is-approximate {
+  background: var(--csi-time-marker-ring);
+  border-color: var(--csi-time-marker-fill);
+}
+.csi-toolkit .csi-time-anchor.is-approximate::before { border-left-style: dashed; }
+.csi-toolkit .csi-timeline-event[aria-pressed="true"] + .csi-time-anchor {
+  outline: 2px solid var(--csi-time-marker-fill);
+  outline-offset: 2px;
+}
+.csi-toolkit .csi-timeline-workspace button.csi-timeline-event {
+  --hs-surface-control: var(--csi-time-surface);
+  --hs-surface-control-hover: var(--csi-time-surface);
+  --hs-text-primary: var(--csi-time-text);
+  --hs-border-subtle: var(--csi-time-border);
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 9px 10px 8px;
+  overflow: hidden;
+  white-space: normal;
+  text-align: left;
+  color: var(--csi-time-text);
+  border: 1px solid var(--csi-time-border);
+  background: var(--csi-time-surface);
+  box-shadow: 1px 3px 4px #160c0873;
+  text-shadow: none;
+}
+.csi-toolkit .csi-timeline-workspace button.csi-timeline-event:is(:hover, [aria-pressed="true"], :focus-visible) {
+  --hs-border-strong: var(--csi-time-accent);
+  --hs-border-subtle: var(--csi-time-accent);
+  background: var(--csi-time-surface);
+  box-shadow: inset 0 0 0 1px var(--csi-time-accent), 1px 3px 4px #160c0873;
+}
+.csi-toolkit .csi-timeline-workspace button.csi-timeline-event:focus-visible { outline: 2px solid var(--csi-time-accent); outline-offset: -3px; }
+.csi-toolkit .csi-timeline-event[aria-pressed="true"] .csi-timeline-event-title { text-decoration: underline; }
+.csi-toolkit .csi-timeline-event-time {
+  color: var(--csi-time-accent);
+  font: 700 13px/1.22 var(--csi-time-label-font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.csi-toolkit .csi-timeline-event-title, .csi-toolkit .csi-timeline-event-description {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.csi-toolkit .csi-timeline-event-title { flex: 0 0 auto; font: 700 15px/1.15 var(--csi-time-title-font); }
+.csi-toolkit .csi-timeline-event-description { -webkit-line-clamp: 3; font-size: 12px; line-height: 1.24; color: var(--csi-time-muted); }
+.csi-toolkit .csi-timeline-event-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--csi-time-muted);
+}
+.csi-toolkit .csi-time-reliability--confirmed { color: var(--csi-time-confirmed); }
+.csi-toolkit .csi-time-reliability--unverified { color: var(--csi-time-unverified); }
+.csi-toolkit .csi-time-reliability--disputed { color: var(--csi-time-disputed); }
+.csi-toolkit :is(.csi-theme-noir, .csi-theme-fantasy) .csi-timeline-event::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--csi-time-marker-ring);
+  background: var(--csi-time-marker-fill);
+  pointer-events: none;
+}
+.csi-toolkit .csi-theme-fantasy .csi-timeline-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 5px solid transparent;
+  border-image: var(--csi-fantasy-paper-edge) 14 / 5px / 0 stretch;
+  pointer-events: none;
+}
+
+.csi-toolkit .csi-timeline-empty {
+  position: absolute;
+  inset: 2rem auto auto 50%;
+  transform: translateX(-50%);
+  width: min(335px, 86%);
+  padding: 10px;
+  color: var(--csi-text);
+  background: var(--csi-board-surface);
+  border: 1px solid var(--csi-board-border);
+  text-align: center;
+  cursor: default;
+}
+.csi-toolkit .csi-timeline-notes {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+  color: var(--csi-time-text);
+  background: var(--csi-time-surface);
+  border-top: 1px solid var(--csi-time-border);
+}
+.csi-toolkit .csi-timeline-notes-heading,
+.csi-toolkit .csi-timeline-note-event,
+.csi-toolkit .csi-timeline-note-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.csi-toolkit .csi-timeline-notes-heading,
+.csi-toolkit .csi-timeline-note-footer { justify-content: space-between; }
+.csi-toolkit .csi-timeline-notes-heading h3 {
+  margin: 0;
+  color: var(--csi-time-accent);
+  font-family: var(--csi-time-title-font);
+}
+.csi-timeline-notes-heading h3 i { margin-right: 4px; }
+.csi-toolkit .csi-timeline-notes-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1 var(--csi-time-label-font);
+  white-space: nowrap;
+}
+.csi-toolkit .csi-timeline-notes-nav button {
+  --hs-text-primary: var(--csi-time-text);
+  width: 27px;
+  height: 27px;
+  min-height: 27px;
+  padding: 0;
+  border-color: var(--csi-time-border) !important;
+  color: var(--hs-text-primary) !important;
+  background: var(--csi-time-note-input) !important;
+}
+.csi-toolkit .csi-timeline-notes-nav button i { margin: 0; }
+.csi-toolkit .csi-timeline-notes-nav button:not(:disabled):hover { --hs-text-primary: var(--csi-time-accent); }
+.csi-toolkit .csi-timeline-note-event { flex-wrap: wrap; }
+.csi-toolkit .csi-timeline-note-event span {
+  color: var(--csi-time-accent);
+  font: 700 13px/1.2 var(--csi-time-label-font);
+}
+.csi-toolkit .csi-timeline-note-event h4 {
+  margin: 0;
+  color: var(--csi-time-text);
+  font: 700 22px/1.15 var(--csi-time-title-font);
+  overflow-wrap: anywhere;
+}
+.csi-toolkit .csi-timeline-note-description {
+  margin: -4px 0 2px;
+  color: var(--csi-time-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.csi-toolkit .csi-timeline-notes textarea {
+  flex: 1 0 88px;
+  min-height: 88px;
+  margin: 0;
+  padding: 12px;
+  resize: none;
+  border-color: var(--csi-time-border) !important;
+  color: var(--csi-time-text) !important;
+  background: var(--csi-time-note-input) !important;
+  line-height: 1.5;
+}
+.csi-toolkit .csi-timeline-notes textarea::placeholder { color: var(--csi-time-muted); }
+.csi-toolkit :is(.csi-theme-noir, .csi-theme-fantasy) .csi-timeline-event-description {
+  font-family: var(--csi-time-title-font);
+}
+.csi-toolkit :is(.csi-theme-noir, .csi-theme-fantasy) .csi-timeline-notes textarea {
+  --hs-font-ui: var(--csi-time-title-font);
+  font-family: var(--hs-font-ui);
+  background:
+    repeating-linear-gradient(transparent 0 calc(1lh - 1px), color-mix(in srgb, var(--csi-time-border) 28%, transparent) 0 1lh)
+      local content-box,
+    var(--csi-time-note-input) !important;
+}
+.csi-toolkit .csi-theme-noir .csi-timeline-notes textarea { font-size: 16px; font-style: italic; }
+.csi-toolkit .csi-theme-fantasy .csi-timeline-notes textarea { font-size: 19px; }
+.csi-toolkit .csi-timeline-note-footer {
+  color: var(--csi-time-muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.csi-toolkit .csi-timeline-inspector-nav, .csi-toolkit .csi-timeline-order-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+@container csi-board (max-width: 860px) {
+  .csi-toolkit .csi-board-layout:has(.csi-timeline-workspace) :is(.csi-board-dossier, .csi-board-inspector) {
+    top: var(--csi-timeline-drawer-top, 0);
+  }
+}
+.csi-toolkit :is(.csi-timeline-workspace, .csi-time-details) [hidden] { display: none; }
+
+.csi-toolkit .csi-time-details { padding: 7px; border: 1px solid var(--csi-line); color: var(--csi-text); }
+.csi-toolkit .csi-time-details summary { font-weight: 700; cursor: pointer; }
+.csi-toolkit .csi-time-details p { color: var(--csi-muted); font-size: 12px; }

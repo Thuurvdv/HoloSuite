@@ -1,13 +1,20 @@
-<form class="csi-board-edit-form" data-csi-board-item-form data-csi-item data-collection="{{collection}}" data-item-id="{{item.id}}">
+<form class="csi-board-edit-form{{#if isCorkboard}} csi-detective-editor{{else if isFantasy}} csi-fantasy-editor{{/if}}" data-csi-board-item-form data-csi-item data-collection="{{collection}}" data-item-id="{{item.id}}">
+  <header class="csi-item-editor-heading">
+    <i class="fas fa-fingerprint csi-identity-mark" aria-hidden="true"></i>
+    <div>
+      <p class="csi-kicker">CSI Toolkit // Record Editor</p>
+      <h2>{{#if isNew}}New{{else}}Edit{{/if}} {{#if isTimeline}}Timeline Event{{else if isConnection}}Connection{{else if isSuspect}}Suspect{{else if isLocation}}Location{{else}}Evidence{{/if}}</h2>
+    </div>
+  </header>
   {{#if item}}
     {{#if isEvidence}}
       <div class="csi-form-grid">
         <label><span>Title</span><input type="text" name="title" value="{{item.title}}" /></label>
         <label><span>Type</span><select name="type">{{#each options.evidenceTypes}}<option value="{{this}}" {{csiOption this ../item.type}}>{{csiLabel this}}</option>{{/each}}</select></label>
         <label><span>Status</span><select name="status">{{#each options.evidenceStatuses}}<option value="{{this}}" {{csiOption this ../item.status}}>{{csiLabel this}}</option>{{/each}}</select></label>
-        <label class="csi-span-2 csi-image-field"><span>Image</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image"><i class="fas fa-image"></i></button></div></label>
+        <label class="csi-span-2 csi-image-field"><span>Image</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image" title="Choose image"><i class="fas fa-image" aria-hidden="true"></i></button></div></label>
         <label class="csi-span-2"><span>Description</span><textarea name="description" rows="4">{{item.description}}</textarea></label>
-        <label class="csi-span-2"><span>Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>
+        {{#if isGM}}<label class="csi-span-2"><span>GM Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>{{/if}}
       </div>
     {{/if}}
 
@@ -16,10 +23,10 @@
         <label><span>Name</span><input type="text" name="name" value="{{item.name}}" /></label>
         <label><span>Alias</span><input type="text" name="alias" value="{{item.alias}}" /></label>
         <label><span>Status</span><select name="status">{{#each options.suspectStatuses}}<option value="{{this}}" {{csiOption this ../item.status}}>{{csiLabel this}}</option>{{/each}}</select></label>
-        <label class="csi-span-2 csi-image-field"><span>Mugshot</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image"><i class="fas fa-image"></i></button></div></label>
+        <label class="csi-span-2 csi-image-field"><span>Mugshot</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image" title="Choose image"><i class="fas fa-image" aria-hidden="true"></i></button></div></label>
         <label><span>Motive</span><textarea name="motive" rows="3">{{item.motive}}</textarea></label>
         <label><span>Alibi</span><textarea name="alibi" rows="3">{{item.alibi}}</textarea></label>
-        <label class="csi-span-2"><span>Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>
+        {{#if isGM}}<label class="csi-span-2"><span>GM Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>{{/if}}
       </div>
     {{/if}}
 
@@ -27,18 +34,40 @@
       <div class="csi-form-grid">
         <label><span>Name</span><input type="text" name="name" value="{{item.name}}" /></label>
         <label><span>Scene ID</span><input type="text" name="sceneId" value="{{item.sceneId}}" /></label>
-        <label class="csi-image-field"><span>Image</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image"><i class="fas fa-image"></i></button></div></label>
+        <label class="csi-image-field"><span>Image</span><div class="csi-field-with-button"><input type="text" name="image" value="{{item.image}}" /><button type="button" data-action="pick-image" title="Choose image"><i class="fas fa-image" aria-hidden="true"></i></button></div></label>
         <label class="csi-span-2"><span>Description</span><textarea name="description" rows="4">{{item.description}}</textarea></label>
-        <label class="csi-span-2"><span>Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>
+        {{#if isGM}}<label class="csi-span-2"><span>GM Notes</span><textarea name="notes" rows="3">{{item.notes}}</textarea></label>{{/if}}
       </div>
     {{/if}}
 
     {{#if isTimeline}}
       <div class="csi-form-grid">
-        <label><span>Time</span><input type="text" name="time" value="{{item.time}}" /></label>
+        <label><span>Time or date label</span><input type="text" name="time" value="{{item.time}}" /></label>
         <label><span>Title</span><input type="text" name="title" value="{{item.title}}" /></label>
+        <label><span>Information reliability</span><select name="reliability"><option value="">Unspecified</option>{{#each options.eventReliabilities}}<option value="{{this}}" {{csiOption this ../item.reliability}}>{{csiLabel this}}</option>{{/each}}</select></label>
+        <label><span>Add linked record</span><select data-csi-add-linked-record><option value="">Choose record</option>{{#each itemChoices}}<option value="{{id}}">{{label}}</option>{{/each}}</select></label>
         <label class="csi-span-2"><span>Linked Item IDs</span><input type="text" name="linkedItemIds" value="{{csiJoin item.linkedItemIds}}" /></label>
         <label class="csi-span-2"><span>Description</span><textarea name="description" rows="4">{{item.description}}</textarea></label>
+        <details class="csi-span-2 csi-time-details" data-csi-time-details>
+          <summary>Timing and duration</summary>
+          <p>Keep the original label above. Optional coordinates record timing and duration for reference in the Inspector.</p>
+          <div class="csi-form-grid">
+            <label><span>Timing precision</span><select name="precision">{{#each options.timePrecisions}}<option value="{{this}}" {{csiOption this ../item.timing.precision}}>{{csiLabel this}}</option>{{/each}}</select></label>
+            <label><span>Enter coordinates as</span><select name="timeEntry"><option value="minutes">Relative minutes</option><option value="clock">Explicit day and clock time</option></select></label>
+            <div class="csi-form-grid csi-span-2" data-csi-relative-fields>
+              <label class="csi-span-2"><span>Time scale</span><input type="text" name="timeDomain" value="{{item.timing.domain}}" placeholder="Case minutes" maxlength="100" /></label>
+              <label><span>Start minute</span><input type="number" step="any" name="timeStart" value="{{item.timing.start}}" /></label>
+              <label><span>End minute (optional)</span><input type="number" step="any" name="timeEnd" value="{{item.timing.end}}" /></label>
+            </div>
+            <div class="csi-form-grid csi-span-2" data-csi-clock-fields hidden>
+              <p class="csi-span-2">Day 0 starts at the case's chosen midnight. Use a later day for an event after midnight.</p>
+              <label><span>Start day</span><input type="number" step="1" name="timeDay" /></label>
+              <label><span>Start time</span><input type="time" name="timeClock" /></label>
+              <label><span>End day (optional)</span><input type="number" step="1" name="timeEndDay" /></label>
+              <label><span>End time (optional)</span><input type="time" name="timeEndClock" /></label>
+            </div>
+          </div>
+        </details>
       </div>
     {{/if}}
 

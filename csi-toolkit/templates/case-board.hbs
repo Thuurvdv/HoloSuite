@@ -1,25 +1,31 @@
-<section class="csi-shell csi-board-shell {{themeClass}} {{#if playerMode}}is-player-mode{{else}}is-gm-mode{{/if}}">
-  {{#if isMissing}}
-    <div class="csi-empty-workspace">
-      <h1>Case File Missing</h1>
-      <p>The requested case record could not be found.</p>
-    </div>
-  {{else}}
-      <header class="csi-board-header">
+<section data-holosuite-branding="csi-toolkit" class="csi-shell csi-board-shell {{themeClass}} {{#if playerMode}}is-player-mode{{else}}is-gm-mode{{/if}}">
+      <header class="csi-board-header" data-csi-window-grip>
         <div class="csi-case-identity">
+          <span class="csi-window-grip" data-holosuite-brand-icon><i class="fas fa-fingerprint csi-identity-mark" aria-hidden="true"></i></span>
           {{#if case.image}}<img src="{{case.image}}" alt="" />{{/if}}
           <div>
-            <p class="csi-kicker">Case File / {{csiLabel case.status}}</p>
-            <h1>{{case.title}}</h1>
-            <p>{{case.subtitle}}</p>
+            <p class="csi-kicker"><span data-holosuite-brand-name>CSI Toolkit</span>{{#unless usesThread}} // {{#if playerMode}}Shared Board{{else}}Investigation Workstation{{/if}}{{/unless}}</p>
+            <h1 title="{{case.title}}">{{csiFallback case.title "Case File Missing"}}</h1>
+            {{#if case.subtitle}}<p class="csi-case-subtitle" title="{{case.subtitle}}">{{case.subtitle}}</p>{{/if}}
           </div>
         </div>
 
         <div class="csi-board-actions csi-board-actions-compact">
-          <span class="csi-pill csi-pill--{{case.status}}">{{csiLabel case.status}}</span>
-          <span class="csi-pill" data-csi-zoom>{{zoomPercent}}%</span>
+          {{#unless isMissing}}
+          {{#if timelineEnabled}}
+          <div class="csi-case-view-switch" role="group" aria-label="Case view">
+            <button type="button" data-csi-case-view="board" aria-pressed="{{#if isTimelineView}}false{{else}}true{{/if}}">Board</button>
+            <button type="button" data-csi-case-view="timeline" aria-pressed="{{#if isTimelineView}}true{{else}}false{{/if}}">Timeline</button>
+          </div>
+          {{/if}}
+          {{#unless (csiEq case.status "open")}}<span class="csi-pill csi-pill--{{case.status}}">{{csiLabel case.status}}</span>{{/unless}}
+          {{#if canEditBoard}}
+            <button type="button" data-action="open-add-menu" {{#if isTimelineView}}title="Add timeline event" aria-label="Add timeline event"{{else}}title="Add board item" aria-label="Add board item" aria-expanded="false"{{/if}}><i class="fas fa-plus" aria-hidden="true"></i></button>
+          {{/if}}
+          <button type="button" data-action="toggle-dossier" title="Case file" aria-label="Case file" aria-expanded="false" aria-controls="{{dossierId}}"><i class="fas fa-book-open" aria-hidden="true"></i></button>
+          <button type="button" data-action="toggle-inspector" title="Inspector" aria-label="Inspector" aria-expanded="false" aria-controls="{{inspectorId}}"><i class="fas fa-id-card" aria-hidden="true"></i></button>
           <details class="csi-board-dim-menu" data-csi-dim-menu>
-            <summary title="Dim entity types"><i class="fas fa-adjust"></i></summary>
+            <summary title="Dim entity types" aria-label="Dim entity types"><i class="fas fa-adjust" aria-hidden="true"></i></summary>
             <div class="csi-board-dim-options">
               <label><input type="checkbox" data-csi-dim-kind value="evidence" /> Evidence</label>
               <label><input type="checkbox" data-csi-dim-kind value="suspects" /> Suspects</label>
@@ -27,27 +33,34 @@
               <label><input type="checkbox" data-csi-dim-kind value="timeline" /> Timeline</label>
             </div>
           </details>
-          <button type="button" data-action="zoom-out" title="Zoom out"><i class="fas fa-search-minus"></i></button>
-          <button type="button" data-action="zoom-in" title="Zoom in"><i class="fas fa-search-plus"></i></button>
           {{#if canEditBoard}}
-            <button type="button" data-action="publish-layout" title="Publish layout"><i class="fas fa-upload"></i></button>
+            <button type="button" data-action="publish-layout" title="Publish layout" aria-label="Publish layout"><i class="fas fa-upload" aria-hidden="true"></i></button>
           {{/if}}
-          <button type="button" data-action="refresh-board" title="Refresh board"><i class="fas fa-sync-alt"></i></button>
+          <button type="button" data-action="refresh-board" title="Refresh board" aria-label="Refresh board"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
           {{#if isGM}}
-            <button type="button" data-action="open-manager" title="Open case manager"><i class="fas fa-folder-open"></i></button>
+            <button type="button" data-action="open-manager" title="Open case manager" aria-label="Open case manager"><i class="fas fa-folder-open" aria-hidden="true"></i></button>
           {{/if}}
+          {{/unless}}
+          <button type="button" data-action="close-board" data-csi-window-close title="{{localize 'Close'}}" aria-label="{{localize 'Close'}}"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
       </header>
 
+  {{#if isMissing}}
+      <div class="csi-empty-workspace"><p>The requested case record could not be found.</p></div>
+  {{else}}
       <main class="csi-board-layout">
-        <aside class="csi-board-dossier">
-          <section class="csi-report">
+        <aside class="csi-board-dossier" data-csi-dossier id="{{dossierId}}" aria-label="Case file" hidden>
+          <header class="csi-workspace-heading">
+            <h2 class="csi-section-label"><i class="fas fa-book-open" aria-hidden="true"></i> Case File</h2>
+            <button type="button" data-action="toggle-dossier" title="Collapse case file" aria-label="Collapse case file"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+          </header>
+          <section class="csi-report csi-frame">
             {{#if (csiEq case.status "classified")}}<div class="csi-stamp">Classified</div>{{/if}}
             <h2>Briefing</h2>
-            <p>{{case.description}}</p>
+            <p>{{csiFallback case.description "No briefing filed."}}</p>
           </section>
 
-          <section class="csi-board-section">
+          <section class="csi-board-section csi-frame">
             <header><h2>Timeline</h2><span>{{counts.timeline}}</span></header>
             <ol class="csi-timeline">
               {{#each case.timeline}}
@@ -63,15 +76,12 @@
                   </div>
                   <div class="csi-timeline-content">
                     <div class="csi-timeline-title-row">
-                      <h3>{{title}}</h3>
+                      <h3><button type="button" class="csi-record-jump" data-action="locate-card" data-item-id="{{id}}" title="Locate timeline card">{{title}}</button></h3>
                       {{#if ../canEditBoard}}
                         <button type="button" data-action="edit-card" data-collection="timeline" data-item-id="{{id}}" title="Edit timeline item"><i class="fas fa-edit"></i></button>
                       {{/if}}
                     </div>
                     <p>{{description}}</p>
-                    {{#if linkedLabels.length}}
-                      <p class="csi-linked">Linked: {{#each linkedLabels}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
-                    {{/if}}
                   </div>
                 </li>
               {{else}}
@@ -81,16 +91,44 @@
           </section>
         </aside>
 
-        <section class="csi-board-viewport" data-csi-board-viewport>
+        {{#if isTimelineView}}
+          {{> "modules/csi-toolkit/templates/timeline-workspace.hbs"}}
+        {{else}}
+        <section class="csi-matrix" aria-label="Investigation board">
+          <div class="csi-board-viewport" data-csi-board-viewport>
           <div class="csi-board-canvas" data-csi-board-canvas style="width: {{boardSize.width}}px; height: {{boardSize.height}}px; {{viewStyle}}">
             <svg class="csi-connection-svg" width="{{boardSize.width}}" height="{{boardSize.height}}" viewBox="0 0 {{boardSize.width}} {{boardSize.height}}">
+              <defs>
+                {{#if isCorkboard}}
+                  <radialGradient id="{{anchorId}}-pin" cx=".32" cy=".27" r=".72">
+                    <stop stop-color="#f6ad95" />
+                    <stop offset=".42" stop-color="#b93d39" />
+                    <stop offset="1" stop-color="#651b1e" />
+                  </radialGradient>
+                {{else if isFantasy}}
+                  <radialGradient id="{{anchorId}}-pin" cx=".28" cy=".24" r=".75">
+                    <stop stop-color="#f8dfa2" />
+                    <stop offset=".48" stop-color="#b48b4e" />
+                    <stop offset="1" stop-color="#654423" />
+                  </radialGradient>
+                {{/if}}
+                <marker id="{{anchorId}}" markerWidth="8" markerHeight="8" refX="4" refY="4" markerUnits="userSpaceOnUse">
+                  {{#if usesThread}}
+                    <circle cx="4" cy="4.6" r="3.3" fill="#34170c" opacity=".65" />
+                    <circle cx="4" cy="4" r="3.1" fill="url(#{{anchorId}}-pin)" />
+                  {{else}}
+                    <circle cx="4" cy="4" r="3" fill="context-stroke" />
+                  {{/if}}
+                </marker>
+              </defs>
               {{#each connections}}
                 <g class="csi-connection-group {{typeClass}} {{styleClass}} {{colorClass}}" data-csi-connection-group data-from-id="{{fromId}}" data-to-id="{{toId}}">
-                  <title>{{csiFallback label "Connection"}}</title>
-                  <line class="csi-connection-hit" data-csi-connection-hit data-connection-id="{{id}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" />
-                  <line class="csi-connection-visible" data-csi-connection-line x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" />
-                  <text class="csi-connection-label" data-csi-connection-label x="{{labelX}}" y="{{labelY}}">
-                    {{csiFallback label "Connection"}}
+                  <title>{{relationshipLabel}}</title>
+                  {{#if ../usesThread}}<path class="csi-connection-thread-back" data-csi-connection-line aria-hidden="true" />{{/if}}
+                  <path class="csi-connection-hit" data-csi-connection-hit data-connection-id="{{id}}" tabindex="0" role="button" aria-label="{{relationshipLabel}} ({{fromLabel}} → {{toLabel}})" />
+                  <path class="csi-connection-visible" data-csi-connection-line marker-start="url(#{{../anchorId}})" marker-end="url(#{{../anchorId}})" />
+                  <text class="csi-connection-label" data-csi-connection-label aria-hidden="true">
+                    {{shortLabel}}
                   </text>
                 </g>
               {{/each}}
@@ -99,7 +137,7 @@
             {{#each cards}}
               {{> "modules/csi-toolkit/templates/item-card.hbs" item=this kind=kind collection=collection playerMode=../playerMode isGM=../isGM canEditBoard=../canEditBoard}}
             {{else}}
-              <p class="csi-empty-state csi-board-empty">No cards on this board yet.</p>
+              <p class="csi-empty-state csi-board-empty"><i class="fas fa-fingerprint" aria-hidden="true"></i> No cards on this board yet.</p>
             {{/each}}
           </div>
           {{#if canEditBoard}}
@@ -111,7 +149,39 @@
               {{/each}}
             </nav>
           {{/if}}
+          </div>
         </section>
+        {{/if}}
+        <aside class="csi-board-inspector" data-csi-inspector id="{{inspectorId}}" aria-label="Evidence inspector" hidden>
+          <header class="csi-workspace-heading">
+            <h2 class="csi-section-label"><i class="fas fa-id-card" aria-hidden="true"></i> Inspector</h2>
+            <button type="button" class="csi-inspector-icon" data-action="toggle-inspector" data-tooltip="Collapse inspector" aria-label="Collapse inspector"><i class="fas fa-angle-double-right" aria-hidden="true"></i></button>
+          </header>
+          <div data-csi-inspector-content>
+            {{> "modules/csi-toolkit/templates/board-inspector.hbs" inspector}}
+          </div>
+        </aside>
       </main>
+      <footer class="csi-board-status">
+        {{#if isTimelineView}}
+          <span><i class="fas fa-clock" aria-hidden="true"></i> <span data-timeline-count aria-live="polite"></span></span>
+        {{else}}
+          <span><i class="fas fa-clone" aria-hidden="true"></i> {{cards.length}} cards</span>
+          <span><i class="fas fa-link" aria-hidden="true"></i> {{connections.length}} connections</span>
+        {{/if}}
+        {{#unless canEditBoard}}<span><i class="fas fa-lock" aria-hidden="true"></i> Read only</span>{{/unless}}
+        <div class="csi-link-instruction" data-csi-link-instruction hidden>
+          <span role="status">{{#if isTimelineView}}Select an event or switch to Board{{else}}Select another card{{/if}}</span>
+          <button type="button" data-action="cancel-connection">Cancel</button>
+        </div>
+        {{#unless isTimelineView}}
+        <div class="csi-board-zoom">
+          <button type="button" data-action="zoom-out" title="Zoom out" aria-label="Zoom out"><i class="fas fa-minus" aria-hidden="true"></i></button>
+          <span data-csi-zoom>{{zoomPercent}}%</span>
+          <button type="button" data-action="zoom-in" title="Zoom in" aria-label="Zoom in"><i class="fas fa-plus" aria-hidden="true"></i></button>
+          <button type="button" data-action="fit-board" title="Fit board to view" aria-label="Fit board to view"><i class="fas fa-expand" aria-hidden="true"></i></button>
+        </div>
+        {{/unless}}
+      </footer>
   {{/if}}
 </section>

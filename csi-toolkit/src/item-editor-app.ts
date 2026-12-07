@@ -8,6 +8,8 @@ import {
   defaultItem,
   randomId
 } from "./case-model";
+import { isTimelineVisible } from "./timeline-access";
+import { EVENT_RELIABILITIES, TIME_PRECISIONS } from "./timeline-time";
 
 declare const foundry: any;
 declare const FilePicker: any;
@@ -36,6 +38,8 @@ export function createCSIBoardItemEditorClass(deps: any) {
     itemId: string;
     isNew: boolean;
     boardPosition: any;
+    private sizeFrame: number | null = null;
+    private sizedToContents = false;
 
     constructor(caseId: string, collection: string, itemId: string | null, options: any = {}) {
       super(options);
@@ -67,17 +71,27 @@ export function createCSIBoardItemEditorClass(deps: any) {
 
     async getData() {
       const csiCase = getCase(this.caseId);
-      const item = this._getItem();
+      const isTimeline = this.collection === "timeline";
+      const filterChoices = isTimeline && !game.user?.isGM;
+      const itemChoices = csiCase ? buildItemChoices(csiCase, filterChoices) : [];
+      let item = this._getItem();
+      if (item && filterChoices) {
+        const allowed = new Set(itemChoices.map((choice: any) => choice.id));
+        item = { ...item, linkedItemIds: item.linkedItemIds.filter((id: string) => allowed.has(id)) };
+      }
       return {
         caseId: this.caseId,
         collection: this.collection,
         item,
+        isGM: game.user?.isGM,
+        isCorkboard: csiCase?.boardLayout.theme === "noir",
+        isFantasy: csiCase?.boardLayout.theme === "fantasy",
         isNew: this.isNew,
-        itemChoices: csiCase ? buildItemChoices(csiCase, !game.user?.isGM) : [],
+        itemChoices,
         isEvidence: this.collection === "evidence",
         isSuspect: this.collection === "suspects",
         isLocation: this.collection === "locations",
-        isTimeline: this.collection === "timeline",
+        isTimeline,
         isConnection: this.collection === "connections",
         options: {
           evidenceTypes: EVIDENCE_TYPES,
@@ -85,7 +99,9 @@ export function createCSIBoardItemEditorClass(deps: any) {
           suspectStatuses: SUSPECT_STATUSES,
           connectionTypes: CONNECTION_TYPES,
           connectionStyles: CONNECTION_STYLES,
-          connectionColors: CONNECTION_COLORS
+          connectionColors: CONNECTION_COLORS,
+          timePrecisions: TIME_PRECISIONS,
+          eventReliabilities: EVENT_RELIABILITIES
         }
       };
     }
@@ -95,14 +111,54 @@ export function createCSIBoardItemEditorClass(deps: any) {
       const root = html[0];
       const form = root?.matches?.("[data-csi-board-item-form]") ? root : root?.querySelector?.("[data-csi-board-item-form]");
       if (form) form.addEventListener("submit", (event: any) => this._save(event));
+      if (form && !this.sizedToContents && this.sizeFrame === null) {
+        this.sizeFrame = requestAnimationFrame(() => {
+          this.sizeFrame = null;
+          this._fitToContents(form);
+        });
+      }
+      form?.querySelector("[name=timeEntry]")?.addEventListener("change", (event: Event) => {
+        const clock = (event.currentTarget as HTMLSelectElement).value === "clock";
+        form.querySelector("[data-csi-relative-fields]").hidden = clock;
+        form.querySelector("[data-csi-clock-fields]").hidden = !clock;
+      });
+      form?.querySelector("[data-csi-add-linked-record]")?.addEventListener("change", (event: Event) => {
+        const select = event.currentTarget as HTMLSelectElement;
+        if (!select.value) return;
+        const field = form.querySelector("[name=linkedItemIds]");
+        const ids = new Set<string>(field.value.split(",").map((id: string) => id.trim()).filter(Boolean));
+        ids.add(select.value);
+        field.value = [...ids].join(", ");
+        select.value = "";
+      });
       html.find("[data-action='pick-image']").on("click", (event: any) => this._pickImage(event.currentTarget));
       html.find("[data-action='delete-board-item']").on("click", (event: any) => this._delete(event));
+    }
+
+    private _fitToContents(form: HTMLElement) {
+      const content = form.closest<HTMLElement>(".window-content");
+      const popup = form.closest<HTMLElement>(".window-app, .application");
+      if (!content || !popup?.isConnected) return;
+      const chromeHeight = popup.offsetHeight - content.offsetHeight;
+      form.classList.add("csi-measure-editor");
+      const formHeight = form.offsetHeight;
+      form.classList.remove("csi-measure-editor");
+      const scale = this.position.scale || 1;
+      const availableHeight = (document.documentElement.clientHeight - 12) / scale;
+      this.setPosition({ height: Math.min(formHeight + chromeHeight + 1, availableHeight) });
+      this.sizedToContents = true;
+    }
+
+    async close(options: any = {}) {
+      if (this.sizeFrame !== null) cancelAnimationFrame(this.sizeFrame);
+      this.sizeFrame = null;
+      return super.close(options);
     }
 
     _getItem() {
       const csiCase = getCase(this.caseId);
       const item = csiCase?.[this.collection]?.find((candidate: any) => candidate.id === this.itemId);
-      if (item) return item;
+      if (item) return this.collection === "timeline" && !game.user?.isGM && !isTimelineVisible(item) ? null : item;
       if (!this.isNew) return null;
       return defaultItem(this.collection, "players", this.itemId);
     }
@@ -125,10 +181,13 @@ export function createCSIBoardItemEditorClass(deps: any) {
         return false;
       }
 
+      const existing = csiCase[this.collection][index];
+      if (this.collection === "timeline" && existing && !game.user?.isGM && !isTimelineVisible(existing)) return false;
       const updated = parseItemElement(this.collection, form);
+      if (!updated) return false;
       updated.id = this.itemId;
-      updated.visibility = "players";
-      updated.hidden = index >= 0 ? Boolean(csiCase[this.collection][index].hidden) : false;
+      updated.visibility = existing?.visibility ?? "players";
+      updated.hidden = Boolean(existing?.hidden);
       if (index >= 0) csiCase[this.collection][index] = updated;
       else csiCase[this.collection].push(updated);
       if (this.isNew && this.collection !== "connections") {

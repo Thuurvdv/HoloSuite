@@ -1,5 +1,7 @@
 import {
   BOARD_ADD_COLLECTIONS,
+  BOARD_MAX_ZOOM,
+  BOARD_MIN_ZOOM,
   CARD_HEIGHT,
   CARD_WIDTH,
   COLLECTIONS,
@@ -8,19 +10,25 @@ import {
   normalizeConnection,
   randomId
 } from "./case-model";
+import { INSPECTOR_TEMPLATE, TIMELINE_CONTENT_TEMPLATE } from "./constants";
+import { isTimelineVisible, reorderTimeline } from "./timeline-access";
+import { timingLabel } from "./timeline-time";
+import { timelineNotes } from "./timeline-notes";
+import { TimelineViewport, withTimingLabel } from "./timeline-viewport";
+import { ENABLE_TIMELINE_VIEW, TOGGLE_TIMELINE_FILTER_BAR } from "./settings";
 
 declare const foundry: any;
 declare const Dialog: any;
 declare const game: any;
 declare const globalThis: any;
+declare const Handlebars: any;
 declare const ImagePopout: any;
 declare const ui: any;
 
 export function createCSICaseBoardClass(deps: any) {
   const {
-    LegacyApplication,
+    WorkstationWindow,
     moduleId,
-    moduleTitle,
     CSIBoardItemEditor,
     getCase,
     prepareBoardData,
@@ -36,7 +44,7 @@ export function createCSICaseBoardClass(deps: any) {
     clearBoardApp
   } = deps;
 
-  return class CSICaseBoard extends LegacyApplication {
+  return class CSICaseBoard extends WorkstationWindow {
     caseId: string;
     playerMode: boolean;
     _drag: any;
@@ -47,11 +55,26 @@ export function createCSICaseBoardClass(deps: any) {
     _contextBoardPosition: any;
     _boundContextClose: any;
     _dimmedKinds: Set<string>;
-    _saveTimer: any;
     _boundDragMove: any;
     _boundDragEnd: any;
     _boundPanMove: any;
     _boundPanEnd: any;
+    _boardData: any;
+    _selectedCardId: string | null = null;
+    _selectedConnectionId: string | null = null;
+    _dossierOpen: boolean | null = null;
+    _inspectorOpen = false;
+    _preferredPanel = "dossier";
+    _panelScroll: Record<string, number> = {};
+    _closing: Promise<void> | null = null;
+    _reopenAfterClose = false;
+    _panelObserver: ResizeObserver | null = null;
+    _connectionFrame: number | null = null;
+    _dragMoved = false;
+    _caseView: "board" | "timeline" = "board";
+    _timeline = new TimelineViewport();
+    _focusAfterView: string | null = null;
+    _locateAfterView: string | null = null;
 
     constructor(caseId: string, options: any = {}) {
       super(options);
@@ -65,7 +88,6 @@ export function createCSICaseBoardClass(deps: any) {
       this._contextBoardPosition = null;
       this._boundContextClose = null;
       this._dimmedKinds = new Set();
-      this._saveTimer = null;
     }
 
     static get defaultOptions() {
@@ -83,49 +105,322 @@ export function createCSICaseBoardClass(deps: any) {
       return `csi-case-board-${this.caseId}-${this.playerMode ? "player" : "gm"}`;
     }
 
-    get title() {
-      const csiCase = getCase(this.caseId);
-      const suffix = this.playerMode ? "Player Board" : "GM Board";
-      return csiCase ? `${csiCase.title} - ${suffix}` : `CSI Toolkit - ${suffix}`;
-    }
-
     async getData() {
-      return prepareBoardData(this.caseId, { playerMode: this.playerMode, layoutOverride: this._localLayout });
+      const timelineEnabled = game.settings.get(moduleId, ENABLE_TIMELINE_VIEW);
+      if (!timelineEnabled && this._caseView === "timeline") this._caseView = "board";
+      const isTimelineView = this._caseView === "timeline";
+      const data = prepareBoardData(this.caseId, { playerMode: this.playerMode, layoutOverride: this._localLayout, timelineView: isTimelineView });
+      this._boardData = data;
+      const inspector = this._getInspectorData();
+      if (this._selectedCardId && !inspector.card) {
+        this._selectedCardId = null;
+        this._inspectorOpen = false;
+      }
+      if (this._pendingConnection && !data.cards?.some((card: any) => card.id === this._pendingConnection.fromId)) {
+        this._pendingConnection = null;
+      }
+      if (this._selectedConnectionId && !data.connections?.some((link: any) => link.id === this._selectedConnectionId)) {
+        this._selectedConnectionId = null;
+      }
+      return {
+        ...data, inspector, isTimelineView, timelineEnabled,
+        showTimelineFilterBar: isTimelineView && game.settings.get(moduleId, TOGGLE_TIMELINE_FILTER_BAR),
+        dossierId: `${this.id}-dossier`,
+        inspectorId: `${this.id}-inspector`,
+        anchorId: `${this.id}-anchor`
+      };
     }
 
     activateListeners(html: any) {
       super.activateListeners(html);
+      // The legacy compatibility wrapper can reuse the same content element on render.
+      html.off(".csiBoard");
+      this._timeline.unmount();
       html.find("[data-action='open-manager']").on("click", () => openCaseManager());
-      html.find("[data-action='refresh-board']").on("click", () => this._reloadSharedBoard());
+      html.find("[data-action='refresh-board']").on("click", () => this._caseView === "timeline" ? this.render(true) : this._reloadSharedBoard());
       html.find("[data-action='publish-layout']").on("click", () => this._publishLayout());
       html.find("[data-action='zoom-in']").on("click", () => this._zoomBy(0.1));
       html.find("[data-action='zoom-out']").on("click", () => this._zoomBy(-0.1));
+      html.find("[data-action='fit-board']").on("click", () => this._fitBoard());
+      html.find("[data-csi-case-view]").on("click", (event: any) => this._switchCaseView(event.currentTarget.dataset.csiCaseView));
+      html.find("[data-action='cancel-connection']").on("click", () => this._cancelConnection(html[0]));
+      html.on("click.csiBoard", "[data-action='locate-card']", (event: any) => this._locateCard(event.currentTarget.dataset.itemId));
+      html.on("click.csiBoard", "[data-action='locate-on-board']", (event: any) => {
+        this._switchCaseView("board", event.currentTarget.dataset.itemId);
+      });
+      html.on("click.csiBoard", "[data-action='view-scene']", (event: any) => this._getViewableScene(event.currentTarget.dataset.sceneId)?.view());
       html.find("[data-action='context-add-board-item']").on("click", (event: any) => this._addBoardItemFromContext(event));
-      html.find("[data-action='edit-card']").on("click", (event: any) => this._editCard(event.currentTarget.dataset.collection, event.currentTarget.dataset.itemId));
-      html.find("[data-action='delete-board-item']").on("click", (event: any) => this._deleteBoardItem(event.currentTarget.dataset.collection, event.currentTarget.dataset.itemId));
-      html.find("[data-action='move-timeline-item']").on("click", (event: any) => this._moveTimelineItem(event.currentTarget.dataset.itemId, event.currentTarget.dataset.direction));
+      html.on("click.csiBoard", "[data-action='edit-card']", (event: any) => this._editCard(event.currentTarget.dataset.collection, event.currentTarget.dataset.itemId));
+      html.on("click.csiBoard", "[data-action='delete-board-item']", (event: any) => this._deleteBoardItem(event.currentTarget.dataset.collection, event.currentTarget.dataset.itemId));
+      html.on("click.csiBoard", "[data-action='move-timeline-item']", (event: any) => this._moveTimelineItem(event.currentTarget.dataset.itemId, event.currentTarget.dataset.direction));
       html.find("[data-csi-connection-hit]").on("dblclick", (event: any) => this._editCard("connections", event.currentTarget.dataset.connectionId));
-      html.find("[data-action='start-connection']").on("click", (event: any) => this._startConnection(event));
+      html.find("[data-csi-connection-hit]").on("click", (event: any) => this._selectConnection(event.currentTarget.dataset.connectionId));
+      html.find("[data-csi-connection-hit][tabindex]").on("keydown", (event: KeyboardEvent) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        const id = (event.currentTarget as SVGElement).dataset.connectionId!;
+        this._selectConnection(id);
+        this._editCard("connections", id);
+      });
+      html.on("click.csiBoard", "[data-action='start-connection']", (event: any) => this._startConnection(event));
       html.find("[data-csi-dim-kind]").on("change", (event: any) => this._toggleDimKind(event.currentTarget));
-      html.find("[data-csi-card-art]").on("click", (event: any) => this._viewCardArt(event));
+      html.on("click.csiBoard", "[data-csi-card-art]", (event: any) => this._viewCardArt(event));
+      html.find("[data-action='toggle-dossier'], [data-action='toggle-inspector']").on("click", (event: any) => {
+        const button = event.currentTarget;
+        const panel = button.dataset.action === "toggle-dossier" ? "dossier" : "inspector";
+        const state = panel === "dossier" ? "_dossierOpen" : "_inspectorOpen";
+        this[state] = html[0].querySelector(`[data-csi-${panel}]`).hidden;
+        this._preferredPanel = panel;
+        this._syncPanels(html[0]);
+        if (!this[state] && button.closest("aside")) {
+          html.find(`.csi-board-actions [data-action='toggle-${panel}']`)[0]?.focus();
+        }
+      });
+      html.find("[data-action='open-add-menu']").on("click", (event: any) => this._caseView === "timeline" ? this._addBoardItem("timeline") : this._openAddMenu(event));
+      html.on("keydown.csiBoard", (event: KeyboardEvent) => {
+        if (event.key !== "Escape") return;
+        const menu = html[0].querySelector("[data-csi-context-menu]:not([hidden])");
+        if (!menu && !this._pendingConnection && !this._selectedConnectionId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (menu?.contains(document.activeElement)) html.find("[data-action='open-add-menu']")[0]?.focus();
+        this._hideContextMenu();
+        if (this._pendingConnection) this._cancelConnection(html[0]);
+        this._selectConnection(null);
+      });
 
       const viewport = html[0].querySelector("[data-csi-board-viewport]");
+      const timeline = html[0].querySelector("[data-csi-timeline-workspace]");
+      const layout = html[0].querySelector(".csi-board-layout");
+      this._panelObserver?.disconnect();
+      if (layout) {
+        this._dossierOpen ??= layout.clientWidth > 860;
+        this._syncPanels(html[0]);
+        this._panelObserver = new ResizeObserver(() => {
+          this._syncPanels(html[0]);
+          if (viewport) this._queueConnectionLineUpdate();
+        });
+        this._panelObserver.observe(layout);
+        for (const panel of html[0].querySelectorAll("[data-csi-dossier], [data-csi-inspector]")) {
+          const key = panel.id;
+          panel.scrollTop = this._panelScroll[key] ?? 0;
+          panel.addEventListener("scroll", () => { if (!panel.hidden) this._panelScroll[key] = panel.scrollTop; });
+        }
+        this._syncCardSelection(html[0]);
+        this._selectConnection(this._selectedConnectionId, html[0]);
+      }
       if (viewport) {
+        for (const card of viewport.querySelectorAll("[data-csi-board-card]")) this._panelObserver?.observe(card);
         viewport.addEventListener("wheel", (event: any) => this._onWheel(event), { passive: false });
         viewport.addEventListener("mousedown", (event: any) => this._onViewportMouseDown(event));
         viewport.addEventListener("contextmenu", (event: any) => this._openContextMenu(event));
       }
+      if (timeline) {
+        const { cards = [] } = this._boardData;
+        this._timeline.mount({
+          root: timeline,
+          selectedId: this._selectedCardId,
+          events: cards.filter((card: any) => card.collection === "timeline").map(withTimingLabel),
+          render: data => Handlebars.partials[TIMELINE_CONTENT_TEMPLATE](data),
+          select: (id, method) => this._activateRecord(id, html[0], method === "inspect", method !== "scroll" && layout.clientWidth > 860),
+          notes: timelineNotes(game.world.id, game.user.id, this.caseId)
+        });
+      }
 
       html.find("[data-csi-board-card]").on("mousedown", (event: any) => this._onCardMouseDown(event));
-      html.find("[data-csi-board-card]").on("click", (event: any) => this._completeConnection(event));
+      html.find("[data-csi-board-card]").on("click", (event: any) => {
+        if (!this._dragMoved && !event.target.closest("button:not([data-action='inspect-card'])")) {
+          this._activateCard(event.currentTarget);
+        }
+        this._dragMoved = false;
+      });
+      html.find("[data-action='inspect-card']").on("focus", (event: any) => {
+        if (event.currentTarget.matches(":focus-visible")) this._revealCard(event.currentTarget.closest("[data-csi-board-card]"));
+      });
       html.find(".csi-card-image").on("load", () => this._queueConnectionLineUpdate());
+      const shell = html[0].matches(".csi-board-shell") ? html[0] : html[0].querySelector(".csi-board-shell");
+      shell?.addEventListener("error", (event: Event) => {
+        if (event.target instanceof HTMLImageElement) this._showImageFallback(event.target);
+      }, true);
+      for (const image of html[0].querySelectorAll(":is([data-csi-card-art], .csi-inspector-art) img")) {
+        if (image.complete && !image.naturalWidth) this._showImageFallback(image);
+      }
       this._syncDimControls();
       this._applyDimmedKinds();
-      this._queueConnectionLineUpdate();
+      if (viewport) this._queueConnectionLineUpdate();
+      if (this._locateAfterView) {
+        const id = this._locateAfterView;
+        this._locateAfterView = null;
+        this._locateCard(id);
+      } else if (this._focusAfterView) {
+        html[0].querySelector(`[data-csi-case-view="${this._focusAfterView}"]`)?.focus({ preventScroll: true });
+      }
+      this._focusAfterView = null;
+    }
+
+    _switchCaseView(view: string, locate?: string) {
+      if (view !== "board" && view !== "timeline") return;
+      if (view === "timeline" && !game.settings.get(moduleId, ENABLE_TIMELINE_VIEW)) return;
+      if (view === this._caseView) {
+        if (locate) this._locateCard(locate);
+        return;
+      }
+      this._endDrag();
+      this._endPan();
+      this._hideContextMenu();
+      this._timeline.unmount();
+      this._caseView = view;
+      this._locateAfterView = locate ?? null;
+      this._focusAfterView = view;
+      this.render(true);
+    }
+
+    _selectConnection(id: string | null, root = this.element[0]) {
+      this._selectedConnectionId = id;
+      for (const hit of root?.querySelectorAll("[data-csi-connection-hit]") ?? []) {
+        hit.parentElement.classList.toggle("is-selected-link", hit.dataset.connectionId === id);
+      }
+    }
+
+    _showImageFallback(image: HTMLImageElement) {
+      const art = image.closest<HTMLElement>("[data-csi-card-art], .csi-inspector-art");
+      if (!art) return;
+      art.hidden = true;
+      const placeholder = art.parentElement?.querySelector<HTMLElement>(".csi-card-image--placeholder");
+      if (placeholder) placeholder.hidden = false;
+      const zoom = art.closest(".csi-inspector-record")?.querySelector<HTMLButtonElement>("[data-csi-card-art]");
+      if (zoom) zoom.hidden = true;
+    }
+
+    _getInspectorData() {
+      const { cards = [], connections = [], isGM, canEditBoard } = this._boardData;
+      const card = cards.find((item: any) => item.id === this._selectedCardId);
+      if (!card) return {};
+      const links = connections
+        .filter((link: any) => link.fromId === card.id || link.toId === card.id)
+        .map((link: any) => ({
+          ...link,
+          otherId: link.fromId === card.id ? link.toId : link.fromId,
+          otherLabel: link.fromId === card.id ? link.toLabel : link.fromLabel
+        }));
+      const linkedRecords = card.linkedItemIds?.map((id: string) => cards.find((item: any) => item.id === id)).filter(Boolean);
+      const timelineView = this._caseView === "timeline";
+      const canShowTiming = isGM || isTimelineVisible(card);
+      return {
+        card, links, isGM, canEditBoard, timelineView,
+        linkedRecords: timelineView ? linkedRecords : [],
+        linkedLabels: timelineView ? [] : linkedRecords?.map((item: any) => item.label),
+        timingSummary: canShowTiming && card.timing ? timingLabel(card.timing) : "",
+        timingPrecision: canShowTiming ? card.timing?.precision : "",
+        reliability: canShowTiming ? card.reliability : "",
+        canReorder: canEditBoard && timelineView && card.collection === "timeline",
+        canViewScene: Boolean(this._getViewableScene(card.sceneId))
+      };
+    }
+
+    _getViewableScene(id: string) {
+      const scene = id ? game.scenes?.get(id) : null;
+      return scene?.visible ? scene : null;
+    }
+
+    _syncPanels(root: HTMLElement) {
+      const layout = root.querySelector<HTMLElement>(".csi-board-layout");
+      const overlay = layout && layout.clientWidth <= 860 && this._dossierOpen && this._inspectorOpen;
+      for (const [panel, open] of [["dossier", this._dossierOpen], ["inspector", this._inspectorOpen]]) {
+        const shown = Boolean(open && (!overlay || panel === this._preferredPanel));
+        const aside = root.querySelector<HTMLElement>(`[data-csi-${panel}]`);
+        if (aside && aside.hidden === shown) {
+          aside.hidden = !shown;
+          if (shown) aside.scrollTop = this._panelScroll[aside.id] ?? 0;
+        }
+        root.querySelector(`.csi-board-actions [data-action="toggle-${panel}"]`)?.setAttribute("aria-expanded", String(shown));
+      }
+    }
+
+    _syncCardSelection(root: HTMLElement) {
+      for (const card of root.querySelectorAll<HTMLElement>("[data-csi-board-card]")) {
+        const selected = card.dataset.itemId === this._selectedCardId;
+        card.classList.toggle("is-selected", selected);
+        card.classList.toggle("is-link-source", card.dataset.itemId === this._pendingConnection?.fromId);
+        card.querySelector("[data-action='inspect-card']")?.setAttribute("aria-pressed", String(selected));
+      }
+      const instruction = root.querySelector<HTMLElement>("[data-csi-link-instruction]");
+      if (instruction) instruction.hidden = !this._pendingConnection;
+      root.querySelector(".csi-matrix")?.classList.toggle("is-linking", Boolean(this._pendingConnection));
+    }
+
+    _activateCard(card: HTMLElement, { completeLink = true } = {}) {
+      const root = card.closest<HTMLElement>(".csi-board-shell");
+      if (card.dataset.itemId && root) this._activateRecord(card.dataset.itemId, root, completeLink);
+    }
+
+    _activateRecord(itemId: string, root: HTMLElement, completeLink = true, showInspector = true) {
+      if (!this._boardData.cards?.some((item: any) => item.id === itemId)) return;
+      if (completeLink && this._pendingConnection) return this._completeConnection(itemId);
+
+      const changed = this._selectedCardId !== itemId;
+      this._selectedCardId = itemId;
+      if (showInspector) {
+        this._inspectorOpen = true;
+        this._preferredPanel = "inspector";
+      }
+      const content = root.querySelector("[data-csi-inspector-content]");
+      if (!content) return;
+      this._syncPanels(root);
+      this._syncCardSelection(root);
+      if (changed) {
+        content.innerHTML = Handlebars.partials[INSPECTOR_TEMPLATE](this._getInspectorData());
+        const aside = content.closest<HTMLElement>("aside")!;
+        this._panelScroll[aside.id] = aside.scrollTop = 0;
+        for (const image of content.querySelectorAll<HTMLImageElement>("img")) {
+          if (image.complete && !image.naturalWidth) this._showImageFallback(image);
+        }
+      }
+    }
+
+    _locateCard(id: string) {
+      if (this._caseView === "timeline") {
+        if (!this._boardData.cards?.some((record: any) => record.id === id && record.collection === "timeline")) return;
+        this._timeline.locate(id);
+        return;
+      }
+      const card = this._getBoardCardMap().get(id);
+      if (!card) return;
+      this._activateCard(card, { completeLink: false });
+      this._revealCard(card);
+      card.querySelector("[data-action='inspect-card']")?.focus({ preventScroll: true });
+    }
+
+    _revealCard(card: HTMLElement) {
+      const viewport = card.closest<HTMLElement>("[data-csi-board-viewport]");
+      if (!viewport) return;
+      const { x, y, width, height, centerX, centerY } = this._getCardBoardRect(card);
+      const layout = this._getLayout();
+      const view = layout.view;
+      const bounds = this._getVisibleViewport(viewport);
+      const left = view.x + x * view.scale;
+      const top = view.y + y * view.scale;
+      if (left >= bounds.left && top >= 0 && left + width * view.scale <= bounds.left + bounds.width &&
+          top + height * view.scale <= viewport.clientHeight) return;
+      view.x = Math.round(bounds.left + bounds.width / 2 - centerX * view.scale);
+      view.y = Math.round(viewport.clientHeight / 2 - centerY * view.scale);
+      this._applyView(view);
+      this._saveLayout(layout);
+    }
+
+    _getVisibleViewport(viewport: HTMLElement) {
+      const root = viewport.closest(".csi-board-layout");
+      const drawer = root?.querySelector<HTMLElement>("aside:not([hidden])");
+      const overlay = drawer && getComputedStyle(drawer).position === "absolute" ? drawer : null;
+      return {
+        left: overlay?.hasAttribute("data-csi-dossier") ? overlay.offsetWidth : 0,
+        width: viewport.clientWidth - (overlay?.offsetWidth ?? 0)
+      };
     }
 
     _onCardMouseDown(event: any) {
-      if (!canUserEditBoard(this.caseId) || event.button !== 0 || event.target.closest("button, [data-csi-card-art]")) return;
+      this._dragMoved = false;
+      if (!canUserEditBoard(this.caseId) || event.button !== 0 || event.target.closest("button")) return;
       const card = event.currentTarget;
       const view = this._getView();
       const layout = this._getLayout();
@@ -191,6 +486,11 @@ export function createCSICaseBoardClass(deps: any) {
       }
       this._applyCardDragPosition(this._drag.x, this._drag.y);
       this._updateConnectionLines(this._drag.connectionGroups, this._drag.cards);
+      this._dragMoved = this._drag.x !== this._drag.startX || this._drag.y !== this._drag.startY;
+      if (!this._dragMoved) {
+        this._drag = null;
+        return;
+      }
       const layout = this._getLayout();
       layout.cards[this._drag.itemId] = {
         ...(layout.cards[this._drag.itemId] ?? {}),
@@ -212,16 +512,16 @@ export function createCSICaseBoardClass(deps: any) {
         startX: view.x,
         startY: view.y
       };
+      this._layoutDraft = this._getLayout();
       document.addEventListener("mousemove", this._boundPanMove = (moveEvent: any) => this._onPan(moveEvent));
       document.addEventListener("mouseup", this._boundPanEnd = () => this._endPan());
     }
 
     _onPan(event: any) {
       if (!this._pan) return;
-      const layout = this._getLayout();
+      const layout = this._layoutDraft;
       layout.view.x = Math.round(this._pan.startX + event.clientX - this._pan.startClientX);
       layout.view.y = Math.round(this._pan.startY + event.clientY - this._pan.startClientY);
-      this._layoutDraft = layout;
       this._applyView(layout.view);
     }
 
@@ -238,12 +538,46 @@ export function createCSICaseBoardClass(deps: any) {
     _onWheel(event: any) {
       event.preventDefault();
       this._hideContextMenu();
-      this._zoomBy(event.deltaY > 0 ? -0.08 : 0.08);
+      const rect = event.currentTarget.getBoundingClientRect();
+      this._zoomBy(event.deltaY > 0 ? -0.08 : 0.08, event.clientX - rect.left, event.clientY - rect.top);
     }
 
-    _zoomBy(delta: number) {
+    _zoomBy(delta: number, x?: number, y?: number) {
       const layout = this._getLayout();
-      layout.view.scale = clamp(Number(layout.view.scale) + delta, 0.45, 1.8);
+      const viewport = this.element[0]?.querySelector("[data-csi-board-viewport]");
+      if (!viewport || this._drag || this._pan) return;
+      const bounds = this._getVisibleViewport(viewport);
+      x ??= bounds.left + bounds.width / 2;
+      y ??= viewport.clientHeight / 2;
+      const { view } = layout;
+      const scale = clamp(view.scale + delta, BOARD_MIN_ZOOM, BOARD_MAX_ZOOM);
+      view.x = Math.round(x - (x - view.x) * scale / view.scale);
+      view.y = Math.round(y - (y - view.y) * scale / view.scale);
+      view.scale = scale;
+      this._applyView(layout.view);
+      this._saveLayout(layout);
+    }
+
+    _fitBoard() {
+      const viewport = this.element[0]?.querySelector("[data-csi-board-viewport]");
+      if (!viewport || this._drag || this._pan) return;
+      const cards = Array.from(this._getBoardCardMap().values(), card => this._getCardBoardRect(card));
+      const layout = this._getLayout();
+      if (cards.length) {
+        const bounds = this._getVisibleViewport(viewport);
+        const left = Math.min(...cards.map(card => card.x));
+        const top = Math.min(...cards.map(card => card.y));
+        const width = Math.max(...cards.map(card => card.x + card.width)) - left;
+        const height = Math.max(...cards.map(card => card.y + card.height)) - top;
+        const scale = clamp(Math.min((bounds.width - 40) / width, (viewport.clientHeight - 40) / height), BOARD_MIN_ZOOM, BOARD_MAX_ZOOM);
+        layout.view = {
+          x: Math.round(bounds.left + bounds.width / 2 - (left + width / 2) * scale),
+          y: Math.round(viewport.clientHeight / 2 - (top + height / 2) * scale),
+          scale
+        };
+      } else {
+        layout.view = { x: 0, y: 0, scale: 1 };
+      }
       this._applyView(layout.view);
       this._saveLayout(layout);
     }
@@ -303,33 +637,48 @@ export function createCSICaseBoardClass(deps: any) {
       if (!root) return;
       const cardMap = cards ?? this._getBoardCardMap();
       const connectionGroups = groups ?? Array.from(root.querySelectorAll("[data-csi-connection-group]"));
+      const rects = new Map<string, ReturnType<typeof this._getCardBoardRect>>();
+      for (const { dataset: { fromId, toId } } of connectionGroups) {
+        for (const id of [fromId, toId]) {
+          if (!rects.has(id) && cardMap.has(id)) rects.set(id, this._getCardBoardRect(cardMap.get(id)));
+        }
+      }
       for (const group of connectionGroups) {
-        const from = cardMap.get(group.dataset.fromId);
-        const to = cardMap.get(group.dataset.toId);
-        if (!from || !to) continue;
-        const fromRect = this._getCardBoardRect(from);
-        const toRect = this._getCardBoardRect(to);
+        const fromRect = rects.get(group.dataset.fromId);
+        const toRect = rects.get(group.dataset.toId);
+        if (!fromRect || !toRect) continue;
         const start = getRectEdgeAnchor(fromRect, toRect);
         const end = getRectEdgeAnchor(toRect, fromRect);
         if (!isFinitePoint(start) || !isFinitePoint(end)) continue;
+        const reach = Math.min(110, Math.hypot(end.x - start.x, end.y - start.y) * 0.42);
+        const control = (anchor: typeof start, rect: typeof fromRect) => {
+          const dx = anchor.x - rect.centerX;
+          const dy = anchor.y - rect.centerY;
+          return Math.abs(dx / rect.width) >= Math.abs(dy / rect.height)
+            ? { x: anchor.x + Math.sign(dx) * reach, y: anchor.y }
+            : { x: anchor.x, y: anchor.y + Math.sign(dy) * reach };
+        };
+        const a = control(start, fromRect);
+        const b = control(end, toRect);
+        const path = `M ${start.x} ${start.y} C ${a.x} ${a.y}, ${b.x} ${b.y}, ${end.x} ${end.y}`;
         for (const line of group.querySelectorAll("[data-csi-connection-line], [data-csi-connection-hit]")) {
-          line.setAttribute("x1", start.x);
-          line.setAttribute("y1", start.y);
-          line.setAttribute("x2", end.x);
-          line.setAttribute("y2", end.y);
+          line.setAttribute("d", path);
         }
         const label = group.querySelector("[data-csi-connection-label]");
         if (label) {
-          label.setAttribute("x", Math.round((start.x + end.x) / 2));
-          label.setAttribute("y", Math.round((start.y + end.y) / 2 - 10));
+          // Evaluate the cubic at t = 0.5 so the label follows the visible curve.
+          label.setAttribute("x", Math.round((start.x + 3 * a.x + 3 * b.x + end.x) / 8));
+          label.setAttribute("y", Math.round((start.y + 3 * a.y + 3 * b.y + end.y) / 8 - 7));
         }
       }
     }
 
     _queueConnectionLineUpdate() {
-      const update = () => this._updateConnectionLines();
-      if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(update);
-      else globalThis.setTimeout(update, 0);
+      if (this._connectionFrame !== null) return;
+      this._connectionFrame = requestAnimationFrame(() => {
+        this._connectionFrame = null;
+        this._updateConnectionLines();
+      });
     }
 
     _getCardBoardRect(card: any) {
@@ -358,7 +707,8 @@ export function createCSICaseBoardClass(deps: any) {
       const image = event.currentTarget?.dataset?.imageSrc;
       if (!image) return;
       const card = event.currentTarget.closest("[data-csi-board-card]");
-      const title = card?.querySelector(".csi-card-body h3")?.textContent?.trim() || "CSI Card Art";
+      if (card && this._pendingConnection) return this._activateCard(card);
+      const title = event.currentTarget.dataset.imageTitle || card?.querySelector(".csi-card-body h3")?.textContent?.trim() || "CSI Card Art";
       const Popout = this.getImagePopoutClass();
       if (Popout) {
         new Popout(image, { title }).render(true);
@@ -379,7 +729,7 @@ export function createCSICaseBoardClass(deps: any) {
         buttons: {
           close: { label: "Close" }
         }
-      }, { classes: ["csi-toolkit"], width: 720 }).render(true);
+      }, { classes: ["dialog", "csi-toolkit", "csi-native-dialog"], width: 720 }).render(true);
     }
 
     _getFoundryGlobal() {
@@ -412,12 +762,7 @@ export function createCSICaseBoardClass(deps: any) {
     async _moveTimelineItem(itemId: string, direction: string) {
       if (!canUserEditBoard(this.caseId) || !itemId) return;
       const csiCase = getCase(this.caseId);
-      const index = csiCase?.timeline?.findIndex((item: any) => item.id === itemId) ?? -1;
-      const offset = direction === "up" ? -1 : direction === "down" ? 1 : 0;
-      const nextIndex = index + offset;
-      if (!csiCase || index < 0 || nextIndex < 0 || nextIndex >= csiCase.timeline.length) return;
-      const [item] = csiCase.timeline.splice(index, 1);
-      csiCase.timeline.splice(nextIndex, 0, item);
+      if (!csiCase || !reorderTimeline(csiCase.timeline, itemId, direction, Boolean(game.user?.isGM))) return;
       await saveCase(csiCase);
     }
 
@@ -464,29 +809,48 @@ export function createCSICaseBoardClass(deps: any) {
       if (!canUserEditBoard(this.caseId)) return;
       if (event.target.closest("[data-csi-board-card], button, input, select, textarea")) return;
 
-      const menu = this.element[0]?.querySelector("[data-csi-context-menu]");
       const viewport = this.element[0]?.querySelector("[data-csi-board-viewport]");
-      if (!menu || !viewport) return;
-
+      if (!viewport) return;
       event.preventDefault();
       event.stopPropagation();
-      this._contextBoardPosition = this._clientToBoardPosition(event.clientX, event.clientY);
+      this._showContextMenu(viewport, event.clientX, event.clientY);
+    }
+
+    _openAddMenu(event: any) {
+      if (!canUserEditBoard(this.caseId)) return;
+      const viewport = this.element[0]?.querySelector("[data-csi-board-viewport]");
+      const rect = viewport?.getBoundingClientRect();
+      if (!rect) return;
+      if (event.currentTarget.getAttribute("aria-expanded") === "true") return this._hideContextMenu();
+      this._showContextMenu(viewport, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      viewport.querySelector("[data-csi-context-menu] button")?.focus();
+    }
+
+    _showContextMenu(viewport: HTMLElement, clientX: number, clientY: number) {
+      const menu = viewport.querySelector<HTMLElement>("[data-csi-context-menu]");
+      if (!menu) return;
+      const rect = viewport.getBoundingClientRect();
+      this._contextBoardPosition = this._clientToBoardPosition(clientX, clientY);
       menu.hidden = false;
       const menuWidth = menu.offsetWidth || 156;
       const menuHeight = menu.offsetHeight || 180;
-      const maxLeft = Math.max(4, globalThis.innerWidth - menuWidth - 4);
-      const maxTop = Math.max(4, globalThis.innerHeight - menuHeight - 4);
-      menu.style.left = `${clamp(event.clientX, 4, maxLeft)}px`;
-      menu.style.top = `${clamp(event.clientY, 4, maxTop)}px`;
+      const maxLeft = Math.max(4, viewport.clientWidth - menuWidth - 4);
+      const maxTop = Math.max(4, viewport.clientHeight - menuHeight - 4);
+      menu.style.left = `${clamp(clientX - rect.left, 4, maxLeft)}px`;
+      menu.style.top = `${clamp(clientY - rect.top, 4, maxTop)}px`;
+      this.element[0]?.querySelector("[data-action='open-add-menu']")?.setAttribute("aria-expanded", "true");
 
       if (this._boundContextClose) document.removeEventListener("click", this._boundContextClose);
-      this._boundContextClose = () => this._hideContextMenu();
-      globalThis.setTimeout(() => document.addEventListener("click", this._boundContextClose, { once: true }), 0);
+      const close = this._boundContextClose = () => this._hideContextMenu();
+      globalThis.setTimeout(() => {
+        if (this._boundContextClose === close) document.addEventListener("click", close, { once: true });
+      }, 0);
     }
 
     _hideContextMenu() {
       const menu = this.element[0]?.querySelector("[data-csi-context-menu]");
       if (menu) menu.hidden = true;
+      this.element[0]?.querySelector("[data-action='open-add-menu']")?.setAttribute("aria-expanded", "false");
       if (this._boundContextClose) document.removeEventListener("click", this._boundContextClose);
       this._boundContextClose = null;
     }
@@ -511,23 +875,32 @@ export function createCSICaseBoardClass(deps: any) {
       const itemId = button.dataset.itemId;
       if (!itemId) return;
 
-      this._pendingConnection = { fromId: itemId };
-      for (const card of this.element[0].querySelectorAll("[data-csi-board-card]")) card.classList.toggle("is-link-source", card.dataset.itemId === itemId);
-      ui.notifications?.info(`${moduleTitle}: Select another card to create a connection.`);
+      this._pendingConnection = { fromId: itemId, fromTimeline: this._caseView === "timeline" };
+      this._syncCardSelection(this.element[0]);
     }
 
-    async _completeConnection(event: any) {
-      if (!this._pendingConnection || event.target.closest("button, input, select, textarea, [data-csi-card-art]")) return;
-      if (!canUserEditBoard(this.caseId)) return;
-
-      const toId = event.currentTarget.dataset.itemId;
-      const fromId = this._pendingConnection.fromId;
+    _cancelConnection(root: HTMLElement) {
+      const from = this._getBoardCardMap().get(this._pendingConnection?.fromId);
       this._pendingConnection = null;
-      for (const card of this.element[0].querySelectorAll("[data-csi-board-card]")) card.classList.remove("is-link-source");
+      this._syncCardSelection(root);
+      if (document.activeElement?.matches("[data-action='cancel-connection']")) {
+        from?.querySelector("[data-action='inspect-card']")?.focus({ preventScroll: true });
+      }
+    }
+
+    async _completeConnection(toId: string) {
+      if (!this._pendingConnection || !canUserEditBoard(this.caseId)) return;
+      const { fromId, fromTimeline } = this._pendingConnection;
+      this._pendingConnection = null;
+      this._syncCardSelection(this.element[0]);
       if (!toId || toId === fromId) return;
 
       const csiCase = getCase(this.caseId);
       if (!csiCase) return;
+      if (fromTimeline && !game.user?.isGM) {
+        const records = ["evidence", "suspects", "locations", "timeline"].flatMap(collection => csiCase[collection]);
+        if (![fromId, toId].every(id => records.some((record: any) => record.id === id && isTimelineVisible(record)))) return;
+      }
 
       const connection = normalizeConnection({
         id: randomId(),
@@ -544,10 +917,27 @@ export function createCSICaseBoardClass(deps: any) {
       new CSIBoardItemEditor(this.caseId, "connections", connection.id).render(true);
     }
 
+    open() {
+      if (this._closing) this._reopenAfterClose = true;
+      else this.render(true);
+    }
+
     async close(options: any = {}) {
+      this._reopenAfterClose = false;
+      if (this._closing) return this._closing;
+      this._timeline.unmount();
+      this._panelObserver?.disconnect();
+      if (this._connectionFrame !== null) cancelAnimationFrame(this._connectionFrame);
+      this._connectionFrame = null;
+      this._endDrag();
+      this._endPan();
       this._hideContextMenu();
-      clearBoardApp(this);
-      return super.close(options);
+      this._closing = Promise.resolve(super.close(options)).finally(() => {
+        this._closing = null;
+        if (this._reopenAfterClose && getCase(this.caseId)) this.render(true);
+        else clearBoardApp(this);
+      });
+      return this._closing;
     }
   };
 }

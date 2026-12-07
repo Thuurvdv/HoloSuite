@@ -2,15 +2,13 @@
 
 The Crime Scene Investigation Toolkit (CSI Toolkit) is a system-agnostic Foundry VTT module for running investigation-driven games. Whether your campaign is a cyberpunk noir, a sci-fi police procedural, a horror mystery, or a classic detective story, this module gives you a visual case board where the GM and players can organize evidence, suspects, locations, and timelines together.
 
-![CSI Board](../images/CSI%20Board.jpg)
-
 ## What Does It Do?
 
 - Provides a full case management system where the GM creates and organizes investigation cases.
 - Each case gets its own interactive board where evidence, suspects, locations, and timeline entries appear as draggable cards.
 - Cards can be connected with visual lines to show relationships, and those lines can be colored and styled (solid, dashed, or dotted) to represent different types of links.
 - Players can open shared case boards, drag cards around, add their own connections, and contribute to the investigation in real time.
-- Two built-in visual themes are available: a sci-fi police database look and a classic noir corkboard look.
+- Three built-in visual themes are available. Choose a sci-fi police database, a noir corkboard, or a fantasy investigator's study.
 - Cases can be imported and exported as JSON files, making it easy to share investigations between worlds or back them up.
 
 ## Tutorial: Using the CSI Toolkit as a GM
@@ -18,15 +16,14 @@ The Crime Scene Investigation Toolkit (CSI Toolkit) is a system-agnostic Foundry
 ### Creating Your First Case
 
 1. Enable **Crime Scene Investigation Toolkit** & **Holosuite-core** in your Foundry world.
-2. Open the **Case Manager** from the HoloSuite launcher.
-3. Click **New Case** to create a blank case. Give it a title, subtitle (like a case number), and a short description.
-4. Set the case visibility to **Players** if you want them to see it, or keep it GM-only until you are ready to reveal it.
-5. Choose a board theme: **Database** for a clean sci-fi look, or **Corkboard** for a noir feel.
+2. Open **CSI Toolkit** from the HoloSuite launcher.
+3. Click **Create case** to start a case. Give it a title, subtitle (like a case number), and a short description.
+4. Set its status and choose a board theme. **Database** uses a sci-fi plotting surface, **Noir** uses a detective corkboard, and **Fantasy** uses a walnut board with parchment records. All cases appear in the shared browser, including cases with a Classified status.
 
 ### Building the Case Board
 
 1. Open your case and switch to the board view.
-2. Right-click on the board (or use the toolbar) to add new cards. Cards can be evidence, suspects, locations, or timeline entries.
+2. Right-click on the board or use **Add** to create evidence, suspects, locations, timeline entries, or connections.
 3. Each card has a title, type, description, image, status, and optional notes. Fill in what you need and leave the rest blank.
 4. Drag cards around the board to arrange them however makes sense for your investigation.
 5. To connect two cards, use the click-to-connect feature: click the connect action on one card, then click the card you want to link it to. A line appears between them.
@@ -35,11 +32,17 @@ The Crime Scene Investigation Toolkit (CSI Toolkit) is a system-agnostic Foundry
 
 ### Running the Investigation During a Session
 
-1. Share the case with players by setting its visibility to **Players**.
-2. Players can open the case from the fingerprint button in the scene controls. They see the same board and can drag cards, add connections, and edit cards.
-3. As new evidence comes in during the session, add cards to the board on the fly.
-4. Reorder timeline entries from the timeline panel to keep the chronology straight.
-5. Board changes sync to all connected players in real time, coordinates for the cards have to be pushed seperatly.
+1. Players can open the shared case from the HoloSuite launcher. They see the same board and can drag cards, add connections, and edit cards.
+2. As new evidence comes in during the session, add cards to the board.
+3. Reorder timeline entries from the **Case File** panel to keep the chronology straight.
+4. Board edits sync to connected players through the GM. Use **Publish layout** to share card positions.
+
+### Reconstructing the Timeline
+
+1. Choose **Timeline** in the case toolbar. It follows the order in the Board's Case File. Use the up and down controls in the Case File or event Inspector to change that order.
+2. The GM can use **Configure Settings → Module Settings → CSI Toolkit** to change **Enable Timeline View** (on by default) and **Toggle Filter Bar** (off by default). Turning on the filter bar adds event search and a reliability filter.
+3. Use **Add timeline event** or edit an existing event. Keep its original time or date label and open **Timing and duration** to enter optional coordinates. Enter relative minutes on a named scale or use a clock with explicit days. For example, 23:59 on Day 0 through 00:01 on Day 1 is a two-minute event. Information reliability is separate from timing precision.
+4. Drag the background to pan, use the mouse wheel or footer buttons to zoom, and use **Fit timeline to view** to return to the visible events. With the canvas focused, use arrow keys to pan, plus and minus to zoom, or Home to fit. Select an event to inspect related records or locate it on the Board.
 
 ### Importing and Exporting
 
@@ -51,20 +54,19 @@ The Crime Scene Investigation Toolkit (CSI Toolkit) is a system-agnostic Foundry
 
 ### Opening a Case
 
-1. Open the **Case Manager** from the HoloSuite launcher.
-2. A case browser opens showing all cases the GM has made visible to players.
+1. Open **CSI Toolkit** from the HoloSuite launcher.
+2. The shared case browser lists the available investigations.
 3. Click on a case to open its board.
 
 ### Working the Board
 
-1. Drag cards around to organize the investigation the way you see it. Your layout changes are shared with everyone.
-2. Click on a card to read its details: description, image, notes, and status.
+1. Drag cards around to organize the investigation. Positions stay local until you choose **Publish layout**.
+2. Click a card or use its **Inspect card** action to see its available details, full image, and relationships.
 3. Create connections between cards by using the connect action on a card and then clicking another card. Use this to map out your theories.
 4. Edit connections to add labels describing the relationship.
 5. Hover over connection lines to see their labels.
 
 ### Things to Know
 
-- You can contribute to any case board the GM has opened for players.
+- You can contribute to shared boards while a GM is connected.
 - Cards and connections can be edited or deleted from the board view.
-- The GM controls which cases are visible. If a case disappears from your browser, the GM has changed its visibility.

@@ -7,72 +7,37 @@
   data-y="{{item.y}}"
   style="{{item.style}}"
 >
-  <div class="csi-card-ribbon">{{item.kindLabel}}</div>
-  <div class="csi-card-kind-icon csi-card-kind-icon--{{kind}}" title="{{item.kindLabel}}">
-    {{#if (csiEq kind "suspect")}}
-      <i class="fas fa-user-secret"></i>
-    {{else}}
-      {{#if (csiEq kind "location")}}
-        <i class="fas fa-map-marker-alt"></i>
-      {{else}}
-        {{#if (csiEq kind "timeline")}}
-          <i class="fas fa-clock"></i>
-        {{else}}
-          <i class="fas fa-fingerprint"></i>
-        {{/if}}
-      {{/if}}
-    {{/if}}
-  </div>
+  <header class="csi-card-classification">
+    <i class="fas {{#if (csiEq kind "suspect")}}fa-user-secret{{else if (csiEq kind "location")}}fa-map-marker-alt{{else if (csiEq kind "timeline")}}fa-clock{{else}}fa-fingerprint{{/if}}" aria-hidden="true"></i>
+    <span>{{item.kindLabel}}</span>
+    {{#if (csiEq item.layer "private")}}<span class="csi-card-private">GM</span>{{/if}}
+  </header>
 
-  {{#if item.image}}
-    <img class="csi-card-image" src="{{item.image}}" alt="" data-csi-card-art data-image-src="{{item.image}}" title="Double-click to view art" />
-  {{else}}
-    <div class="csi-card-image csi-card-image--placeholder">
-      {{#if (csiEq kind "suspect")}}<i class="fas fa-user-secret"></i>{{else}}<i class="fas fa-fingerprint"></i>{{/if}}
+  {{#unless (csiEq kind "timeline")}}
+    <div class="csi-card-media">
+      {{#if item.image}}
+        <button type="button" class="csi-card-art" data-csi-card-art data-image-src="{{item.image}}" data-image-title="{{item.label}}" title="View full image">
+          <img class="csi-card-image" src="{{item.image}}" alt="" draggable="false" />
+        </button>
+      {{/if}}
+      <div class="csi-card-image csi-card-image--placeholder" aria-hidden="true" {{#if item.image}}hidden{{/if}}>
+        <i class="fas {{#if (csiEq kind "suspect")}}fa-user-secret{{else if (csiEq kind "location")}}fa-map-marker-alt{{else}}fa-fingerprint{{/if}}"></i>
+      </div>
     </div>
-  {{/if}}
+  {{/unless}}
 
   <div class="csi-card-body">
-    {{#if (csiEq kind "suspect")}}
-      <h3>{{item.name}}</h3>
-      {{#if item.alias}}<p class="csi-card-subtitle">AKA {{item.alias}}</p>{{/if}}
-      <p class="csi-pill csi-pill--{{item.status}}">{{csiLabel item.status}}</p>
-      {{#if item.motive}}<p><strong>Motive:</strong> {{item.motive}}</p>{{/if}}
-      {{#if item.alibi}}<p><strong>Alibi:</strong> {{item.alibi}}</p>{{/if}}
-    {{else}}
-      {{#if (csiEq kind "location")}}
-        <h3>{{item.name}}</h3>
-        {{#if item.sceneId}}<p class="csi-card-subtitle">Scene: {{item.sceneId}}</p>{{/if}}
-        {{#if item.description}}<p>{{item.description}}</p>{{/if}}
-      {{else}}
-        {{#if (csiEq kind "timeline")}}
-          <h3>{{item.title}}</h3>
-          {{#if item.time}}<p class="csi-card-subtitle">{{item.time}}</p>{{/if}}
-          {{#if item.description}}<p>{{item.description}}</p>{{/if}}
-        {{else}}
-          <h3>{{item.title}}</h3>
-          <p class="csi-pill csi-pill--{{item.status}} csi-evidence-tag--{{item.type}}">{{csiLabel item.status}}</p>
-          {{#if item.type}}<p class="csi-card-subtitle">{{csiLabel item.type}}</p>{{/if}}
-          {{#if item.description}}<p>{{item.description}}</p>{{/if}}
-        {{/if}}
-      {{/if}}
-    {{/if}}
-
-    {{#if isGM}}
-      {{#if item.notes}}
-        <div class="csi-gm-notes">
-          <strong>GM Notes</strong>
-          <p>{{item.notes}}</p>
-        </div>
-      {{/if}}
-    {{/if}}
-
-    {{#if canEditBoard}}
-      <footer class="csi-card-actions">
-        <button type="button" data-action="edit-card" data-collection="{{collection}}" data-item-id="{{item.id}}" title="Edit card"><i class="fas fa-edit"></i></button>
-        <button type="button" data-action="start-connection" data-collection="{{collection}}" data-item-id="{{item.id}}" title="Start connection"><i class="fas fa-link"></i></button>
-        <button type="button" class="csi-danger" data-action="delete-board-item" data-collection="{{collection}}" data-item-id="{{item.id}}" title="Delete card"><i class="fas fa-trash"></i></button>
-      </footer>
-    {{/if}}
+    {{#if item.time}}<time class="csi-card-time" title="{{item.time}}">{{item.time}}</time>{{/if}}
+    <h3><button type="button" class="csi-record-jump" data-action="inspect-card" aria-label="Inspect {{item.label}}" aria-pressed="false" title="{{item.label}}">{{item.label}}</button></h3>
+    {{#if item.status}}<p class="csi-pill csi-pill--{{item.status}} csi-evidence-tag--{{item.type}}">{{csiLabel item.status}}</p>{{/if}}
+    {{#if item.type}}<p class="csi-card-subtitle">{{csiLabel item.type}}</p>{{/if}}
+    {{#if item.alias}}<p class="csi-card-subtitle">AKA {{item.alias}}</p>{{/if}}
+    {{#if item.sceneId}}<p class="csi-card-subtitle">Scene: {{item.sceneId}}</p>{{/if}}
+    {{#if item.description}}<p class="csi-card-excerpt">{{item.description}}</p>{{/if}}
   </div>
+  {{#if canEditBoard}}
+    <div class="csi-card-actions">
+      <button type="button" data-action="start-connection" data-collection="{{collection}}" data-item-id="{{item.id}}" title="Start connection" aria-label="Start connection from {{item.label}}"><i class="fas fa-link" aria-hidden="true"></i></button>
+    </div>
+  {{/if}}
 </article>
