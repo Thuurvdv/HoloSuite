@@ -18,6 +18,34 @@
         ]
       }
     },
+    "holosuite-keycards": {
+      "quickStart": {
+        "steps": [
+          "As GM, open Keycards from the HoloSuite launcher. Under Cards, create a card, select an access type, and set a clearance from 0 to 10. Use Access types to create your own types.",
+          "In Assignments, select an actor and choose Assign card. To grant access through an item, drop it into the card's Inventory item field. Access then follows the item in the actor's inventory.",
+          "Edit the wall that contains the door. Select Enable HoloLock, choose an accepted access type and minimum clearance, then save. Enable Automatically relock if the door should lock again when it closes.",
+          "As a player, control an owned token near the door, click its reader, and scan a card from the wallet. A connected GM validates the scan."
+        ]
+      },
+      "sections": [
+        {
+          "id": "card-designer",
+          "title": "Design and group cards",
+          "paragraphs": [
+            "Use Card Designer to add artwork and a portrait, move or resize text, and save a layout for other cards.",
+            "In Cards, drag one card onto another to make it a child. The parent inherits the access of the cards beneath it. A branch can be up to five levels deep."
+          ]
+        },
+        {
+          "id": "module-integrations",
+          "title": "Use cards with other modules",
+          "bullets": [
+            "HoloSuite Terminal 1.5.0 supports keycard checks for login, individual camera feeds, and utility buttons.",
+            "HoloSuite Vending Machines 1.7.0 supports keycard checks at checkout. Players can browse stock before scanning."
+          ]
+        }
+      ]
+    },
     "holosuite-loot": {
       "quickStart": {
         "steps": [
@@ -188,7 +216,18 @@
           "Save & Test with a controlled/assigned Actor, then enter the linked Region as a player and make a small purchase.",
           "Verify the success entry in Recent Transactions."
         ]
-      }
+      },
+      "sections": [
+        {
+          "id": "keycard-checkout",
+          "title": "Require a keycard at checkout",
+          "steps": [
+            "Keycard checkout starts with Vending Machines 1.7.0 and requires HoloSuite Keycards 1.1.0 or later. Enable Keycards, create a card, and give a player character access to it.",
+            "In the machine editor, choose a Required keycard type and Minimum clearance, then save the machine.",
+            "Players can browse products and fill a basket. At checkout, they present a matching card. A connected GM verifies it before reserving stock or charging the buyer."
+          ]
+        }
+      ]
     },
     "holosuite-blueprint": {
       "quickStart": {
@@ -227,7 +266,7 @@
         "callouts": [
           {
             "title": "Integrations are optional",
-            "text": "Terminal itself works without HoloSuite Hacking or Security Cameras. Hacking buttons and camera feeds require those modules; disabling an integration preserves saved Terminal configuration.",
+            "text": "Enable HoloSuite Hacking for minigames, Security Cameras for live feeds, and HoloSuite Keycards for card scans. Terminal keeps your saved configuration when an integration is disabled.",
             "tone": "info"
           }
         ]
@@ -255,7 +294,19 @@
           "id": "player-workflow",
           "title": "Player Workflow",
           "paragraphs": [
-            "Enter a linked region and accept the prompt to open the terminal, or have the GM open it for you. Access rules, passwords, and hacks still apply."
+            "Enter a linked Region and accept the prompt to open the terminal, or have the GM open it for you. Follow the terminal's configured access and login rules."
+          ]
+        },
+        {
+          "id": "keycard-access",
+          "title": "Require a keycard",
+          "steps": [
+            "Keycard access starts with Terminal 1.5.0 and requires HoloSuite Keycards 1.1.0 or later. Enable Keycards, create a card, and give a player character access to it.",
+            "For login, open Configure > Authentication. Choose a Required HoloAccess keycard type and set the minimum clearance.",
+            "For an individual camera feed or utility button, set its card rule under Cameras > Link Cameras or Utilities > Edit Button."
+          ],
+          "paragraphs": [
+            "A connected GM validates each scan. Players scan when opening a card-locked terminal or using a protected action. If login also requires a password or a hacking challenge, players complete one of those methods as well as scanning the card. Existing Terminal and camera permissions still apply."
           ]
         },
         {
