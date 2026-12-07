@@ -705,7 +705,7 @@ function St(t) {
         frame: null,
         cards: this._getBoardCardMap(),
         connectionGroups: this._getConnectionGroupsForItem(f)
-      }, document.addEventListener("mousemove", this._boundDragMove = (b) => this._onCardDrag(b)), document.addEventListener("mouseup", this._boundDragEnd = () => this._endDrag());
+      }, i.classList.add("is-dragging"), document.addEventListener("mousemove", this._boundDragMove = (b) => this._onCardDrag(b)), document.addEventListener("mouseup", this._boundDragEnd = () => this._endDrag());
     }
     _onCardDrag(e) {
       if (!this._drag) return;
@@ -721,7 +721,7 @@ function St(t) {
     _endDrag() {
       var i;
       if (!this._drag) return;
-      if (document.removeEventListener("mousemove", this._boundDragMove), document.removeEventListener("mouseup", this._boundDragEnd), this._drag.frame && (globalThis.cancelAnimationFrame ? globalThis.cancelAnimationFrame(this._drag.frame) : (i = globalThis.clearTimeout) == null || i.call(globalThis, this._drag.frame), this._drag.frame = null), this._applyCardDragPosition(this._drag.x, this._drag.y), this._updateConnectionLines(this._drag.connectionGroups, this._drag.cards), this._dragMoved = this._drag.x !== this._drag.startX || this._drag.y !== this._drag.startY, !this._dragMoved) {
+      if (document.removeEventListener("mousemove", this._boundDragMove), document.removeEventListener("mouseup", this._boundDragEnd), this._drag.card.classList.remove("is-dragging"), this._drag.frame && (globalThis.cancelAnimationFrame ? globalThis.cancelAnimationFrame(this._drag.frame) : (i = globalThis.clearTimeout) == null || i.call(globalThis, this._drag.frame), this._drag.frame = null), this._applyCardDragPosition(this._drag.x, this._drag.y), this._updateConnectionLines(this._drag.connectionGroups, this._drag.cards), this._dragMoved = this._drag.x !== this._drag.startX || this._drag.y !== this._drag.startY, !this._dragMoved) {
         this._drag = null;
         return;
       }

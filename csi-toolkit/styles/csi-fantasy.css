@@ -249,11 +249,9 @@
   width: 9px;
   height: 9px;
   transform: translateX(-50%);
-  border: 1px solid #6c4927;
+  border: 0;
   border-image: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 24%, #fff0b0, #bd9658 45%, #6c4827 82%);
-  box-shadow: 1px 2px 2px #361b0fa0;
+  background: url("../assets/ui/fantasy/brass-pin.svg") center / contain no-repeat;
   opacity: 1;
 }
 .csi-toolkit .csi-theme-fantasy .csi-board-card::after {

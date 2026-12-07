@@ -442,6 +442,7 @@ export function createCSICaseBoardClass(deps: any) {
         cards: this._getBoardCardMap(),
         connectionGroups: this._getConnectionGroupsForItem(itemId)
       };
+      card.classList.add("is-dragging");
 
       document.addEventListener("mousemove", this._boundDragMove = (moveEvent: any) => this._onCardDrag(moveEvent));
       document.addEventListener("mouseup", this._boundDragEnd = () => this._endDrag());
@@ -479,6 +480,7 @@ export function createCSICaseBoardClass(deps: any) {
       if (!this._drag) return;
       document.removeEventListener("mousemove", this._boundDragMove);
       document.removeEventListener("mouseup", this._boundDragEnd);
+      this._drag.card.classList.remove("is-dragging");
       if (this._drag.frame) {
         if (globalThis.cancelAnimationFrame) globalThis.cancelAnimationFrame(this._drag.frame);
         else globalThis.clearTimeout?.(this._drag.frame);

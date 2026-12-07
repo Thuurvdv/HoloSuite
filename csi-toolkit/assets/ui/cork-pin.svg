@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8">
+  <defs><radialGradient id="pin" cx=".32" cy=".27" r=".72">
+    <stop stop-color="#f6ad95"/><stop offset=".42" stop-color="#b93d39"/><stop offset="1" stop-color="#651b1e"/>
+  </radialGradient></defs>
+  <circle cx="4" cy="4.6" r="3.3" fill="#34170c" opacity=".65"/>
+  <circle cx="4" cy="4" r="3.1" fill="url(#pin)"/>
+</svg>

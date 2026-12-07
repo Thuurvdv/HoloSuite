@@ -122,29 +122,68 @@
 
 .csi-toolkit .csi-theme-database .csi-board-card {
   --csi-card-stroke: color-mix(in srgb, var(--csi-card-accent) 46%, #172f3b);
-  --hs-surface-card: linear-gradient(155deg, #203e4c, #102634 67%);
-  background: var(--hs-surface-card);
-  border-color: var(--csi-card-stroke);
+  --csi-card-frame: url("../assets/ui/frame-floating-record.svg");
+  /* Match the rim's 14px chamfers. Its 16px slices are drawn at native size. */
+  --csi-card-cut: 14px;
+  --csi-card-shadow: 2px 7px 5px #02080dc7;
+  --hs-surface-card: transparent;
+  background: none !important;
+  border: 0;
+  clip-path: none;
+  overflow: visible;
+  pointer-events: none;
+  box-shadow: none !important;
+  filter: drop-shadow(var(--csi-card-shadow));
 }
-.csi-toolkit .csi-theme-database .csi-board-card::before { opacity: .43; }
+.csi-toolkit .csi-theme-database .csi-board-card::before,
+.csi-toolkit .csi-theme-database .csi-board-card::after {
+  content: none;
+}
+.csi-toolkit .csi-theme-database .csi-card-face {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  clip-path: polygon(
+    0 0, calc(100% - var(--csi-card-cut)) 0, 100% var(--csi-card-cut),
+    100% 100%, var(--csi-card-cut) 100%, 0 calc(100% - var(--csi-card-cut))
+  );
+  background: linear-gradient(151deg, #284b59, #193545 34%, #102634 82%);
+  border: 1px solid var(--csi-card-stroke);
+  border-top-color: color-mix(in srgb, var(--csi-card-accent) 62%, #54717e);
+  box-shadow: inset 0 1px #c5eef23b, inset 0 -2px #0618209e;
+}
+.csi-toolkit .csi-theme-database .csi-card-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0 solid transparent;
+  border-image: var(--csi-card-frame) 16 / 16px / 0 stretch;
+  pointer-events: none;
+  opacity: .53;
+}
 .csi-toolkit .csi-theme-database .csi-card-classification {
   --csi-category-wash: color-mix(in srgb, var(--csi-card-accent) 16%, #132a37);
   background: linear-gradient(90deg, var(--csi-category-wash), #142b37 92%);
-  box-shadow: inset 3px 0 var(--csi-card-accent);
+  box-shadow: inset 3px 0 var(--csi-card-accent), inset 0 1px #c5eef23b;
   border-bottom-color: #52697759;
   letter-spacing: .045em;
 }
 .csi-toolkit .csi-theme-database .csi-board-card.is-selected .csi-card-classification {
   --csi-category-wash: color-mix(in srgb, var(--csi-card-accent) 25%, #132a37);
 }
-.csi-toolkit .csi-theme-database .csi-board-card:is(:hover, :focus-within) { border-color: var(--csi-card-accent); }
-.csi-toolkit .csi-theme-database .csi-board-card.is-selected:not(.is-link-source) {
+.csi-toolkit .csi-theme-database .csi-board-card:is(.is-selected, .is-dragging) {
+  --csi-card-shadow: 3px 11px 7px #02080de0;
+}
+.csi-toolkit .csi-theme-database .csi-board-card.is-dragging { z-index: 2; }
+.csi-toolkit .csi-theme-database .csi-board-card.is-dragging .csi-card-face { cursor: grabbing; }
+.csi-toolkit .csi-theme-database .csi-board-card:is(:hover, :focus-within) .csi-card-face { border-color: var(--csi-card-accent); }
+.csi-toolkit .csi-theme-database .csi-board-card.is-selected:not(.is-link-source) .csi-card-face {
   border-color: var(--csi-card-accent);
   box-shadow: inset 0 0 0 1px var(--csi-card-accent), inset 0 0 16px #94dce717;
 }
-.csi-toolkit .csi-theme-database .csi-board-card.is-selected::before { opacity: .9; }
-.csi-toolkit .csi-theme-database .csi-board-card.is-link-source { border-color: var(--csi-amber); }
-.csi-toolkit .csi-theme-database .csi-board-card.csi-layer-private { border-style: dashed; }
+.csi-toolkit .csi-theme-database .csi-board-card.is-selected .csi-card-rim { opacity: .88; }
+.csi-toolkit .csi-theme-database .csi-board-card.is-link-source .csi-card-face { border-color: var(--csi-amber); }
+.csi-toolkit .csi-theme-database .csi-board-card:is(.is-link-source, .csi-layer-private) .csi-card-face { border-style: dashed; }
 .csi-toolkit .csi-theme-database .csi-card-excerpt { color: #bed4dc; }
 .csi-toolkit .csi-theme-database .csi-card-subtitle { color: var(--csi-muted); }
 .csi-toolkit .csi-theme-database .csi-card-time { letter-spacing: .025em; }

@@ -7,6 +7,7 @@
   data-y="{{item.y}}"
   style="{{item.style}}"
 >
+  {{#if floating}}<div class="csi-card-face">{{/if}}
   <header class="csi-card-classification">
     <i class="fas {{#if (csiEq kind "suspect")}}fa-user-secret{{else if (csiEq kind "location")}}fa-map-marker-alt{{else if (csiEq kind "timeline")}}fa-clock{{else}}fa-fingerprint{{/if}}" aria-hidden="true"></i>
     <span>{{item.kindLabel}}</span>
@@ -38,6 +39,10 @@
   {{#if canEditBoard}}
     <div class="csi-card-actions">
       <button type="button" data-action="start-connection" data-collection="{{collection}}" data-item-id="{{item.id}}" title="Start connection" aria-label="Start connection from {{item.label}}"><i class="fas fa-link" aria-hidden="true"></i></button>
+    </div>
+  {{/if}}
+  {{#if floating}}
+    <span class="csi-card-rim" aria-hidden="true"></span>
     </div>
   {{/if}}
 </article>

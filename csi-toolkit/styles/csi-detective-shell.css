@@ -274,11 +274,9 @@
   width: 9px;
   height: 9px;
   transform: translateX(-50%);
-  border: 1px solid #65201c;
+  border: 0;
   border-image: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 24%, #f6b6a0, #b83b34 43%, #74201f 78%);
-  box-shadow: 1px 2px 2px #35170893;
+  background: url("../assets/ui/cork-pin.svg") center / contain no-repeat;
   opacity: 1;
 }
 
@@ -336,10 +334,9 @@
   width: 17px;
   height: 12px;
   transform: none;
-  border: 1px solid #392f28;
-  border-top: 2px solid #b8a491;
+  border: 0;
   border-radius: 2px;
-  background: linear-gradient(#71645a, #3c332c 60%);
+  background: url("../assets/ui/suspect-clip.svg") center / contain no-repeat;
   box-shadow: 1px 2px 2px #34281788;
 }
 .csi-toolkit .csi-theme-noir :is(.csi-card--suspect, .csi-card--location) .csi-card-classification {
@@ -367,7 +364,7 @@
   left: -3px;
   width: 23px;
   height: 10px;
-  background: #be9e6380;
+  background: url("../assets/ui/location-tape.svg") center / contain no-repeat;
   transform: rotate(-24deg);
   pointer-events: none;
 }

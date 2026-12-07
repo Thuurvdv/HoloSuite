@@ -99,26 +99,17 @@
           <div class="csi-board-canvas" data-csi-board-canvas style="width: {{boardSize.width}}px; height: {{boardSize.height}}px; {{viewStyle}}">
             <svg class="csi-connection-svg" width="{{boardSize.width}}" height="{{boardSize.height}}" viewBox="0 0 {{boardSize.width}} {{boardSize.height}}">
               <defs>
-                {{#if isCorkboard}}
-                  <radialGradient id="{{anchorId}}-pin" cx=".32" cy=".27" r=".72">
-                    <stop stop-color="#f6ad95" />
-                    <stop offset=".42" stop-color="#b93d39" />
-                    <stop offset="1" stop-color="#651b1e" />
-                  </radialGradient>
-                {{else if isFantasy}}
-                  <radialGradient id="{{anchorId}}-pin" cx=".28" cy=".24" r=".75">
-                    <stop stop-color="#f8dfa2" />
-                    <stop offset=".48" stop-color="#b48b4e" />
-                    <stop offset="1" stop-color="#654423" />
-                  </radialGradient>
-                {{/if}}
+                {{#unless usesThread}}
+                  <mask id="{{anchorId}}-port" maskUnits="userSpaceOnUse" x="0" y="0" width="8" height="8" mask-type="alpha">
+                    <image href="modules/csi-toolkit/assets/ui/connection-port.svg" width="8" height="8" />
+                  </mask>
+                {{/unless}}
                 <marker id="{{anchorId}}" markerWidth="8" markerHeight="8" refX="4" refY="4" markerUnits="userSpaceOnUse">
                   {{#if usesThread}}
-                    <circle cx="4" cy="4.6" r="3.3" fill="#34170c" opacity=".65" />
-                    <circle cx="4" cy="4" r="3.1" fill="url(#{{anchorId}}-pin)" />
+                    <image href="modules/csi-toolkit/assets/ui/{{#if isFantasy}}fantasy/brass-pin.svg{{else}}cork-pin.svg{{/if}}" width="8" height="8" />
                   {{else}}
-                    <circle cx="4" cy="4" r="3.3" fill="#102735" stroke="context-stroke" stroke-width="1.25" />
-                    <circle cx="4" cy="4" r="1.35" fill="context-stroke" />
+                    <circle cx="4" cy="4" r="3.3" fill="#102735" />
+                    <rect width="8" height="8" fill="context-stroke" mask="url(#{{anchorId}}-port)" />
                   {{/if}}
                 </marker>
               </defs>
@@ -136,7 +127,7 @@
             </svg>
 
             {{#each cards}}
-              {{> "modules/csi-toolkit/templates/item-card.hbs" item=this kind=kind collection=collection playerMode=../playerMode isGM=../isGM canEditBoard=../canEditBoard}}
+              {{> "modules/csi-toolkit/templates/item-card.hbs" item=this kind=kind collection=collection playerMode=../playerMode isGM=../isGM canEditBoard=../canEditBoard floating=(csiEq ../themeClass "csi-theme-database")}}
             {{else}}
               <p class="csi-empty-state csi-board-empty"><i class="fas fa-fingerprint" aria-hidden="true"></i> No cards on this board yet.</p>
             {{/each}}
