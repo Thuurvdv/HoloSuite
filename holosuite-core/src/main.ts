@@ -24,9 +24,9 @@ const SETTING_FORCE_DEVICE_STYLE = "forceDeviceStyle";
 const SETTING_FORM_FACTOR = "formFactor";
 const SETTING_THEMED_APP_COLORS = "themedAppColors";
 const SETTING_APP_ORDER = "appOrder";
-const SETTING_THEME = "theme";
 const SETTING_WHATS_NEW_LAST_SEEN = "whatsNewLastSeen";
 const KEYBINDING_OPEN_LAUNCHER = "openLauncher";
+const DEFAULT_COLOR_THEME = "default-cyan";
 const FOUNDRY_GENERATION_ATTRIBUTE = "data-holosuite-foundry-generation";
 const REDUCED_EFFECTS_ATTRIBUTE = "data-holosuite-debug-no-effects";
 const WHATS_NEW_CATALOG_PATH = `modules/${MODULE_ID}/data/whats-new.json`;
@@ -42,6 +42,7 @@ const BUNDLED_NEWS_LAUNCHER_ICONS = new Set([
   "holosuite-critical-cutin",
   "holosuite-galactic-records",
   "holosuite-hacking",
+  "holosuite-keycards",
   "holosuite-loot",
   "holosuite-terminal",
   "holosuite-vending-machines",
@@ -77,15 +78,8 @@ const FORM_FACTOR_CHOICES = {
   computer: "Computer"
 } as const;
 
-const THEME_CHOICES = {
-  default: "Default Cyan",
-  ember: "Ember",
-  violet: "Violet"
-} as const;
-
 type HoloSuiteDeviceStyle = keyof typeof DEVICE_STYLE_CHOICES;
 type HoloSuiteFormFactor = keyof typeof FORM_FACTOR_CHOICES;
-type HoloSuiteTheme = keyof typeof THEME_CHOICES;
 
 const registeredApps = new Map<string, HoloSuiteAppRegistration>();
 const brandingTargets = new Map<string, HoloSuiteAppRegistration>();
@@ -643,18 +637,6 @@ function registerSettings(): void {
     restricted: false
   });
 
-  game.settings.register(MODULE_ID, SETTING_THEME, {
-    name: "HoloSuite Color Theme",
-    hint: "Changes the shared color theme used by HoloSuite windows.",
-    scope: "world",
-    config: true,
-    type: String,
-    choices: THEME_CHOICES,
-    default: "default",
-    restricted: true,
-    onChange: (value: string) => applyTheme(value)
-  });
-
   game.settings.register(MODULE_ID, SETTING_DISABLE_FOR_PLAYERS, {
     name: "Disable HoloSuite for Players",
     hint: "When enabled, the HoloSuite launcher and all apps are hidden from players.",
@@ -784,10 +766,6 @@ function getEffectiveDeviceStyle(): HoloSuiteDeviceStyle {
   return getForcedDeviceStyle() ?? getUserDeviceStyle();
 }
 
-function normalizeTheme(value: unknown): HoloSuiteTheme {
-  return Object.hasOwn(THEME_CHOICES, String(value)) ? String(value) as HoloSuiteTheme : "default";
-}
-
 function normalizeFormFactor(value: unknown): HoloSuiteFormFactor {
   const formFactor = String(value ?? "");
   return Object.hasOwn(FORM_FACTOR_CHOICES, formFactor) ? formFactor as HoloSuiteFormFactor : "phone";
@@ -828,12 +806,10 @@ function applyDeviceStyle(value: unknown): void {
   }
 }
 
-function applyTheme(value: unknown): void {
-  const theme = normalizeTheme(value);
+function applyDefaultColorTheme(): void {
   const targets = [document.documentElement, document.body].filter(Boolean);
   for (const target of targets) {
-    if (theme === "default") target.removeAttribute("data-holosuite-theme");
-    else target.setAttribute("data-holosuite-theme", theme);
+    target.setAttribute("data-holosuite-theme", DEFAULT_COLOR_THEME);
   }
 }
 
@@ -846,10 +822,6 @@ function applyFormFactor(value: unknown): void {
 
 function applySavedDeviceStyle(): void {
   applyDeviceStyle(getEffectiveDeviceStyle());
-}
-
-function applySavedTheme(): void {
-  applyTheme(safeGetSetting(MODULE_ID, SETTING_THEME));
 }
 
 function applySavedFormFactor(): void {
@@ -1779,7 +1751,7 @@ function collectCoreDiagnostics(): Record<string, unknown> {
       },
       formFactor: getFormFactor(),
       appOrder: getSavedAppOrder(),
-      colorTheme: normalizeTheme(safeGetSetting(MODULE_ID, SETTING_THEME))
+      colorTheme: DEFAULT_COLOR_THEME
     },
     foundry: {
       version: String(release?.version ?? game.version ?? ""),
@@ -2480,7 +2452,7 @@ Hooks.once("ready", () => {
   exposeApi();
   applyFoundryGenerationMarker();
   applySavedDeviceStyle();
-  applySavedTheme();
+  applyDefaultColorTheme();
   applySavedFormFactor();
   if (isApiOnlyMode()) {
     console.warn(`${MODULE_ID} | API-only diagnostic mode is enabled on this browser.`);

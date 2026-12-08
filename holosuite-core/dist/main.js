@@ -1,15 +1,15 @@
-var tn = Object.defineProperty;
-var nn = (e, n, t) => n in e ? tn(e, n, { enumerable: !0, configurable: !0, writable: !0, value: t }) : e[n] = t;
-var x = (e, n, t) => nn(e, typeof n != "symbol" ? n + "" : n, t);
+var Zt = Object.defineProperty;
+var Qt = (e, n, t) => n in e ? Zt(e, n, { enumerable: !0, configurable: !0, writable: !0, value: t }) : e[n] = t;
+var x = (e, n, t) => Qt(e, typeof n != "symbol" ? n + "" : n, t);
 const Oe = [
   "modules/holosuite-core/styles/holosuite-tokens.css",
   "modules/holosuite-core/styles/holosuite-core.css"
 ], ne = "data-holosuite-core-stylesheet";
-function on(e, n) {
+function en(e, n) {
   const t = String(n ?? "").trim();
   return t ? `${e}?v=${encodeURIComponent(t)}` : e;
 }
-function rn(e, n = document, t = "") {
+function tn(e, n = document, t = "") {
   const o = Array.from(
     n.querySelectorAll(`link[${ne}]`)
   );
@@ -31,39 +31,39 @@ function rn(e, n = document, t = "") {
   for (const a of Oe) {
     if (s.has(a)) continue;
     const l = n.createElement("link");
-    l.rel = "stylesheet", l.href = on(a, t), l.setAttribute(ne, a), i.append(l);
+    l.rel = "stylesheet", l.href = en(a, t), l.setAttribute(ne, a), i.append(l);
   }
 }
 function oe(e) {
   return e !== null && typeof e == "object" && !Array.isArray(e);
 }
-function ot(e, n) {
+function nt(e, n) {
   return oe(e) ? n.includes(String(e.name ?? "")) : !1;
 }
-function it(e) {
+function ot(e) {
   if (!oe(e) || !("tools" in e)) return !1;
   const n = String(e.name ?? "");
   return !["measure", "templates", "walls", "lighting", "sounds", "notes", "tiles", "drawings"].includes(n);
 }
-function sn(e, n, t) {
+function nn(e, n, t) {
   if (Array.isArray(e))
-    return e.find((o) => ot(o, n)) ?? (t ? e.find(it) : null) ?? null;
+    return e.find((o) => nt(o, n)) ?? (t ? e.find(ot) : null) ?? null;
   if (!oe(e)) return null;
   for (const o of n)
     if (oe(e[o])) return e[o];
-  return Object.values(e).find((o) => ot(o, n)) ?? (t ? Object.values(e).find(it) : null) ?? null;
+  return Object.values(e).find((o) => nt(o, n)) ?? (t ? Object.values(e).find(ot) : null) ?? null;
 }
-function an(e) {
+function on(e) {
   const n = Object.values(e).map((t) => Number(t == null ? void 0 : t.order)).filter(Number.isFinite);
   return n.length ? Math.max(...n) + 1 : Object.keys(e).length;
 }
-function rt(e, n, t = ["tokens", "token"], o = {}) {
-  const i = sn(e, t, o.allowFallback === !0);
+function it(e, n, t = ["tokens", "token"], o = {}) {
+  const i = nn(e, t, o.allowFallback === !0);
   if (!i) return !1;
   const r = i.tools;
-  return Array.isArray(r) ? r.some((s) => (s == null ? void 0 : s.name) === n.name) ? !1 : (r.push(n), !0) : !oe(r) || r[n.name] ? !1 : (r[n.name] = { ...n, order: n.order ?? an(r) }, !0);
+  return Array.isArray(r) ? r.some((s) => (s == null ? void 0 : s.name) === n.name) ? !1 : (r.push(n), !0) : !oe(r) || r[n.name] ? !1 : (r[n.name] = { ...n, order: n.order ?? on(r) }, !0);
 }
-const z = "branding", P = "holosuite-core", bt = {
+const z = "branding", P = "holosuite-core", pt = {
   "fa-mobile-screen-button": "Phone",
   "fa-terminal": "Terminal",
   "fa-building-columns": "Bank",
@@ -94,7 +94,7 @@ const z = "branding", P = "holosuite-core", bt = {
   "fa-gear": "Gear",
   "fa-arrow-left": "Left arrow",
   "fa-circle-xmark": "Close circle"
-}, ln = {
+}, rn = {
   name: 100,
   label: 48,
   tagline: 160,
@@ -121,13 +121,13 @@ function ce(e) {
 function ue(e) {
   if (!e || typeof e != "object") return {};
   const n = e, t = {};
-  for (const [r, s] of Object.entries(ln)) {
+  for (const [r, s] of Object.entries(rn)) {
     const a = n[r];
     typeof a == "string" && a.trim() && (t[r] = a.trim().slice(0, s));
   }
   for (const r of ["icon", "backIcon", "settingsIcon", "updatesIcon", "closeIcon"]) {
     const s = n[r];
-    typeof s == "string" && Object.hasOwn(bt, s) && (t[r] = s);
+    typeof s == "string" && Object.hasOwn(pt, s) && (t[r] = s);
   }
   const o = ce(n.iconImage), i = ce(n.logo);
   if (o && (t.iconImage = o), i && (t.logo = i), n.text && typeof n.text == "object") {
@@ -136,23 +136,23 @@ function ue(e) {
   }
   return t;
 }
-const st = "[data-holosuite-branding]", He = "data-holosuite-branding-default", at = "data-holosuite-branding-override";
+const rt = "[data-holosuite-branding]", He = "data-holosuite-branding-default", st = "data-holosuite-branding-override";
 function te(e, n) {
   var o;
-  (o = e.querySelector(`:scope > [${at}]`)) == null || o.remove();
+  (o = e.querySelector(`:scope > [${st}]`)) == null || o.remove();
   let t = e.querySelector(`:scope > [${He}]`);
   if (!n) {
     t && t.replaceWith(...t.childNodes);
     return;
   }
-  t || (t = document.createElement("span"), t.setAttribute(He, ""), t.style.display = "none", t.append(...e.childNodes), e.append(t)), n.setAttribute(at, ""), e.append(n);
+  t || (t = document.createElement("span"), t.setAttribute(He, ""), t.style.display = "none", t.append(...e.childNodes), e.append(t)), n.setAttribute(st, ""), e.append(n);
 }
 function Le(e) {
   if (!e) return;
   const n = document.createElement("span");
   return n.textContent = e, n;
 }
-function wt({ logo: e, iconImage: n, icon: t }) {
+function bt({ logo: e, iconImage: n, icon: t }) {
   const o = e || n;
   if (!o && !t) return;
   const i = document.createElement("span");
@@ -161,7 +161,7 @@ function wt({ logo: e, iconImage: n, icon: t }) {
     r.src = o, r.alt = "";
     const s = () => {
       if (!i.parentElement) return;
-      const a = wt({ icon: t });
+      const a = bt({ icon: t });
       a ? i.replaceChildren(...a.childNodes) : te(i.parentElement);
     };
     i.append(r), r.addEventListener("error", s, { once: !0 }), r.complete && !r.naturalWidth && queueMicrotask(s);
@@ -173,8 +173,8 @@ function wt({ logo: e, iconImage: n, icon: t }) {
 }
 function Re(e, n) {
   var o, i, r;
-  const t = [...e.querySelectorAll(st)];
-  e instanceof HTMLElement && e.matches(st) && t.unshift(e);
+  const t = [...e.querySelectorAll(rt)];
+  e instanceof HTMLElement && e.matches(rt) && t.unshift(e);
   for (const s of t) {
     const a = n(s.dataset.holosuiteBranding);
     for (const p of s.querySelectorAll("[data-holosuite-brand-name]"))
@@ -184,7 +184,7 @@ function Re(e, n) {
       te(p, Le((h === "tagline" ? a.tagline : (o = a.text) == null ? void 0 : o[h]) || b));
     }
     for (const p of s.querySelectorAll("[data-holosuite-brand-icon]"))
-      te(p, wt(a));
+      te(p, bt(a));
     const l = (i = s.closest(".app, .application")) == null ? void 0 : i.querySelector(":scope > .window-header"), m = l == null ? void 0 : l.querySelector(".window-title");
     if (m) {
       const p = ((r = m.querySelector(`:scope > [${He}]`)) == null ? void 0 : r.textContent) ?? m.textContent, h = a.name && s.hasAttribute("data-holosuite-brand-title-prefix") && p ? `${a.name} · ${p}` : a.name;
@@ -192,7 +192,7 @@ function Re(e, n) {
     }
   }
 }
-const u = "holosuite-core", be = "apiOnlyForDebugging", we = "disableCoreCssForDebugging", ye = "disableVisualEffectsForDebugging", yt = "disableForPlayers", Be = "deviceStyle", St = "forceDeviceStyle", We = "formFactor", vt = "themedAppColors", qe = "appOrder", Ge = "theme", Ve = "whatsNewLastSeen", cn = "openLauncher", lt = "data-holosuite-foundry-generation", ct = "data-holosuite-debug-no-effects", un = `modules/${u}/data/whats-new.json`, dn = Date.UTC(2026, 7, 1), hn = /* @__PURE__ */ new Set([
+const u = "holosuite-core", be = "apiOnlyForDebugging", we = "disableCoreCssForDebugging", ye = "disableVisualEffectsForDebugging", wt = "disableForPlayers", Be = "deviceStyle", yt = "forceDeviceStyle", We = "formFactor", St = "themedAppColors", qe = "appOrder", Ge = "whatsNewLastSeen", sn = "openLauncher", vt = "default-cyan", at = "data-holosuite-foundry-generation", lt = "data-holosuite-debug-no-effects", an = `modules/${u}/data/whats-new.json`, ln = Date.UTC(2026, 7, 1), cn = /* @__PURE__ */ new Set([
   "bounty-board",
   "csi-toolkit",
   "cybercall",
@@ -203,6 +203,7 @@ const u = "holosuite-core", be = "apiOnlyForDebugging", we = "disableCoreCssForD
   "holosuite-critical-cutin",
   "holosuite-galactic-records",
   "holosuite-hacking",
+  "holosuite-keycards",
   "holosuite-loot",
   "holosuite-terminal",
   "holosuite-vending-machines",
@@ -217,29 +218,25 @@ const u = "holosuite-core", be = "apiOnlyForDebugging", we = "disableCoreCssForD
   base: Ae.base,
   "space-police": Ae["space-police"],
   "cassette-futurism": Ae["cassette-futurism"]
-}, fn = {
+}, un = {
   "": "Allow User Choice",
   ...J
 }, de = {
   phone: "Compact",
   datapad: "Datapad",
   computer: "Computer"
-}, Et = {
-  default: "Default Cyan",
-  ember: "Ember",
-  violet: "Violet"
-}, T = /* @__PURE__ */ new Map(), he = /* @__PURE__ */ new Map();
-function gn() {
-  return [...new Map([...he, ...T]).values()].sort((e, n) => e.title.localeCompare(n.title));
+}, C = /* @__PURE__ */ new Map(), he = /* @__PURE__ */ new Map();
+function dn() {
+  return [...new Map([...he, ...C]).values()].sort((e, n) => e.title.localeCompare(n.title));
 }
 const G = /* @__PURE__ */ new Map(), Y = /* @__PURE__ */ new Map();
-let c = null, ke = null, W = null, le = !1, $t = 0, fe = !1, Tt = null, ut = !1, ee = null, _ = !1, Fe = 0;
-function mn() {
+let c = null, ke = null, W = null, le = !1, $t = 0, fe = !1, Et = null, ct = !1, ee = null, _ = !1, Fe = 0;
+function hn() {
   var t, o, i, r, s, a;
   const e = ((o = (t = globalThis.foundry) == null ? void 0 : t.appv1) == null ? void 0 : o.api) ?? ((i = foundry == null ? void 0 : foundry.appv1) == null ? void 0 : i.api) ?? null, n = ((s = (r = globalThis.foundry) == null ? void 0 : r.applications) == null ? void 0 : s.api) ?? ((a = foundry == null ? void 0 : foundry.applications) == null ? void 0 : a.api) ?? null;
   return globalThis.FormApplication ?? (e == null ? void 0 : e.FormApplication) ?? globalThis.Application ?? (e == null ? void 0 : e.Application) ?? (n == null ? void 0 : n.ApplicationV2);
 }
-const Se = mn();
+const Se = hn();
 function xe(e) {
   return e ? !!e.getLauncherRoot({ includeDocumentFallback: !1 }) : !1;
 }
@@ -255,7 +252,7 @@ function d(e) {
 function ae(e, n, t = `${n}s`) {
   return `${e} ${e === 1 ? n : t}`;
 }
-function v(e, n) {
+function E(e, n) {
   try {
     return game.settings.get(e, n);
   } catch {
@@ -263,20 +260,20 @@ function v(e, n) {
   }
 }
 function A() {
-  return Tt ?? v(u, be) === !0;
+  return Et ?? E(u, be) === !0;
 }
 function Ie(e) {
   var n;
   return ((n = game.modules.get(e)) == null ? void 0 : n.api) ?? null;
 }
-function pn() {
+function fn() {
   var e, n, t;
   return String(((n = (e = game.user) == null ? void 0 : e.character) == null ? void 0 : n.name) ?? ((t = game.user) == null ? void 0 : t.name) ?? "Player");
 }
-function bn(e) {
+function gn(e) {
   var n, t, o, i, r, s;
   if (e === "cybercall") {
-    const a = M(v("cybercall", "contacts")), l = M(v("cybercall", "groupContacts"));
+    const a = M(E("cybercall", "contacts")), l = M(E("cybercall", "groupContacts"));
     return ae(a.length + l.length, "link");
   }
   if (e === "bounty-board") {
@@ -296,7 +293,7 @@ function bn(e) {
 function M(e) {
   return Array.isArray(e) ? e : [];
 }
-function wn(e) {
+function mn(e) {
   const n = String((e == null ? void 0 : e.title) ?? "").trim();
   if (!n) return null;
   const t = M(e == null ? void 0 : e.tags).map((i) => String(i ?? "").trim()).find((i) => /^foundry\b/i.test(i)), o = t ? [t.replace(/-v(?=\d)/i, "–")] : [];
@@ -307,7 +304,7 @@ function wn(e) {
   };
 }
 function Ct(e) {
-  const n = String((e == null ? void 0 : e.moduleId) ?? "").trim(), t = String((e == null ? void 0 : e.title) ?? "").trim(), o = M(e == null ? void 0 : e.entries).map((r) => wn(r)).filter((r) => !!r);
+  const n = String((e == null ? void 0 : e.moduleId) ?? "").trim(), t = String((e == null ? void 0 : e.title) ?? "").trim(), o = M(e == null ? void 0 : e.entries).map((r) => mn(r)).filter((r) => !!r);
   if (!n || !t || o.length === 0)
     return console.warn(`${u} | Ignoring invalid what's new registration.`, e), null;
   const i = String((e == null ? void 0 : e.tier) ?? "free").toLowerCase() === "premium" ? "premium" : "free";
@@ -326,29 +323,29 @@ function X(e) {
   const n = Date.parse(String(e.updated ?? ""));
   return Number.isFinite(n) ? n : 0;
 }
-function je(e, n) {
+function Ve(e, n) {
   return X(n) - X(e) || e.title.localeCompare(n.title);
 }
-function Lt(e) {
+function Tt(e) {
   var n, t;
   return ((t = (n = game.modules) == null ? void 0 : n.has) == null ? void 0 : t.call(n, e)) === !0;
 }
-function yn() {
-  const e = Number(v(u, Ve));
+function pn() {
+  const e = Number(E(u, Ge));
   return Number.isFinite(e) ? e : 0;
 }
-function Sn() {
-  const e = yn();
+function bn() {
+  const e = pn();
   return [...G.values(), ...Y.values()].filter((n) => X(n) > e).reduce((n, t) => n + t.entries.length, 0);
 }
-function vn() {
+function wn() {
   try {
-    game.settings.set(u, Ve, Date.now());
+    game.settings.set(u, Ge, Date.now());
   } catch (e) {
     console.warn(`${u} | Could not update what's new read state.`, e);
   }
 }
-function dt(e) {
+function ut(e) {
   const n = String((e == null ? void 0 : e.id) ?? "").trim(), t = String((e == null ? void 0 : e.title) ?? "").trim(), o = String((e == null ? void 0 : e.icon) ?? "").trim();
   return !n || !t || !o || typeof (e == null ? void 0 : e.open) != "function" ? (console.warn(`${u} | Ignoring invalid app registration.`, e), null) : {
     id: n,
@@ -364,14 +361,14 @@ function dt(e) {
     contextActions: (e.contextActions ?? []).filter((i) => (i == null ? void 0 : i.label) && typeof i.callback == "function")
   };
 }
-function At(e) {
+function Lt(e) {
   return e.replace(/^HoloSuite\s*:?\s*/i, "").trim() || e;
 }
-function C(e) {
-  const n = v(u, z);
+function T(e) {
+  const n = E(u, z);
   return !n || typeof n != "object" || !Object.hasOwn(n, e) ? {} : ue(n[e]);
 }
-function kt(e, n = C(P)) {
+function At(e, n = T(P)) {
   const t = n.name || "HoloSuite";
   return e ? n.gmTitle || `${t} Command Deck` : n.playerTitle || `${t} Player View`;
 }
@@ -387,25 +384,25 @@ function ge(e) {
     n.addEventListener("error", t, { once: !0 }), n.complete && !n.naturalWidth && t();
   });
 }
-function En(e) {
+function yn(e) {
   var i;
   if (A()) return;
   const n = ((i = game.user) == null ? void 0 : i.isGM) === !0;
-  if (!n && Te()) return;
+  if (!n && Ce()) return;
   const t = () => ({
     name: "holosuite-core-launcher",
-    title: kt(n),
-    icon: Pn(),
+    title: At(n),
+    icon: Fn(),
     button: !0,
     visible: !0,
-    onClick: Dt,
-    onChange: An
-  }), o = rt(e, t(), ["tiles", "tile"]);
-  rt(e, t(), ["tokens", "token"], { allowFallback: !o });
+    onClick: It,
+    onChange: Cn
+  }), o = it(e, t(), ["tiles", "tile"]);
+  it(e, t(), ["tokens", "token"], { allowFallback: !o });
 }
-function $n() {
+function Sn() {
   var e;
-  return !A() && (((e = game.user) == null ? void 0 : e.isGM) === !0 || !Te());
+  return !A() && (((e = game.user) == null ? void 0 : e.isGM) === !0 || !Ce());
 }
 function ve() {
   A() || document.querySelectorAll(".holosuite-sidebar-launcher, .holosuite-floating-launcher").forEach((e) => e.remove());
@@ -417,7 +414,7 @@ function D(e) {
   const n = e, t = ((o = n == null ? void 0 : n.get) == null ? void 0 : o.call(n, 0)) ?? (n == null ? void 0 : n[0]);
   return t instanceof HTMLElement ? t : null;
 }
-function Tn(e) {
+function vn(e) {
   var r;
   const n = new Set(document.querySelectorAll("#holosuite-launcher, .holosuite-launcher-window"));
   if (n.size <= 1) return;
@@ -425,36 +422,36 @@ function Tn(e) {
   for (const s of n)
     s !== i && s.remove();
 }
-function It() {
+function kt() {
   document.querySelectorAll("#holosuite-launcher, .holosuite-launcher-window").forEach((e) => {
     e.remove();
   });
 }
-function Ue() {
+function je() {
   return document.querySelector("#holosuite-launcher .holosuite-phone, .holosuite-launcher-window .holosuite-phone") !== null;
 }
-function Cn() {
+function $n() {
   c = null, W = null, le = !1;
 }
-function Ln(e) {
+function En(e) {
   const n = e.find((t) => typeof t == "boolean");
   return typeof n == "boolean" ? n : null;
 }
-function Dt() {
+function It() {
   return $t = Date.now(), q.toggleLauncher();
 }
-function An(...e) {
-  const n = Ln(e);
-  return n === !1 ? (Ce(), null) : n === null && Date.now() - $t < 100 ? null : q.openLauncher();
+function Cn(...e) {
+  const n = En(e);
+  return n === !1 ? (Te(), null) : n === null && Date.now() - $t < 100 ? null : q.openLauncher();
 }
-function kn(e) {
+function Tn(e) {
   var a;
   if (A()) return;
   const n = ((a = game.user) == null ? void 0 : a.isGM) === !0;
-  if (!n && Te()) return;
+  if (!n && Ce()) return;
   const t = D(e) ?? document.querySelector("#controls, #scene-controls");
   if (!t) return;
-  const o = C(P), i = t.querySelectorAll("[data-tool='holosuite-core-launcher'], [data-action='holosuite-core-launcher']");
+  const o = T(P), i = t.querySelectorAll("[data-tool='holosuite-core-launcher'], [data-action='holosuite-core-launcher']");
   if (i.length) {
     o.iconImage && i.forEach((l) => {
       l.querySelector("img.holosuite-brand-image") || (l.insertAdjacentHTML("afterbegin", `<img class="holosuite-brand-image" src="${d(o.iconImage)}" alt="">`), ge(l));
@@ -466,11 +463,11 @@ function kn(e) {
   );
   if (!r) return;
   const s = document.createElement("li");
-  s.className = "control-tool holosuite-scene-control", s.dataset.tool = "holosuite-core-launcher", s.title = kt(n, o), s.innerHTML = U(o, Wt()), ge(s), s.addEventListener("click", (l) => {
-    l.preventDefault(), l.stopPropagation(), Dt();
+  s.className = "control-tool holosuite-scene-control", s.dataset.tool = "holosuite-core-launcher", s.title = At(n, o), s.innerHTML = U(o, _t()), ge(s), s.addEventListener("click", (l) => {
+    l.preventDefault(), l.stopPropagation(), It();
   }), r.appendChild(s);
 }
-function In(e, n) {
+function Ln(e, n) {
   var r;
   const t = D(n);
   if (!t) return;
@@ -484,21 +481,21 @@ function In(e, n) {
   }).filter((s) => s !== null);
   for (const s of i) (r = s.parentElement) == null || r.append(s);
 }
-function Dn() {
+function An() {
   game.settings.register(u, z, {
     scope: "world",
     config: !1,
     type: Object,
     default: {},
     onChange: () => {
-      Re(document, C), Hooks.callAll("holosuite-core.brandingChanged"), !(!fe || A()) && (c == null || c.refreshCurrentView(), ve(), Me());
+      Re(document, T), Hooks.callAll("holosuite-core.brandingChanged"), !(!fe || A()) && (c == null || c.refreshCurrentView(), ve(), Me());
     }
   }), game.settings.registerMenu(u, "brandingEditor", {
     name: "HoloSuite Branding",
     label: "Open HoloSuite Branding",
     hint: "Customize the device and app branding for this world.",
     icon: "fa-solid fa-palette",
-    type: Ke,
+    type: Je,
     restricted: !0
   }), game.settings.register(u, be, {
     name: "Debugging: API-Only Mode (This Browser)",
@@ -508,7 +505,7 @@ function Dn() {
     type: Boolean,
     default: !1,
     restricted: !1,
-    onChange: (e) => Nn(e)
+    onChange: (e) => kn(e)
   }), game.settings.register(u, we, {
     name: "Debugging: Disable HoloSuite Core CSS (This Browser)",
     hint: "Diagnostic only. Temporarily removes Core's shared tokens and launcher styles from this browser. HoloSuite interfaces will appear unstyled. Leave this off during normal play.",
@@ -517,7 +514,7 @@ function Dn() {
     type: Boolean,
     default: !1,
     restricted: !1,
-    onChange: (e) => Nt(e)
+    onChange: (e) => Dt(e)
   }), game.settings.register(u, ye, {
     name: "Debugging: Disable Core Visual Effects (This Browser)",
     hint: "Diagnostic only. Keeps Core's layout and colors while disabling launcher transitions, animations, filters, shadows, and glows on this browser.",
@@ -526,7 +523,7 @@ function Dn() {
     type: Boolean,
     default: !1,
     restricted: !1,
-    onChange: (e) => Ot(e)
+    onChange: (e) => Nt(e)
   }), game.settings.register(u, Be, {
     name: "HoloSuite Theme",
     hint: "Choose the HoloSuite launcher theme for this user.",
@@ -539,13 +536,13 @@ function Dn() {
     onChange: () => {
       Pe(), c == null || c.refreshCurrentView();
     }
-  }), game.settings.register(u, St, {
+  }), game.settings.register(u, yt, {
     name: "Force HoloSuite Theme",
     hint: "When set, every user sees this HoloSuite launcher theme instead of their personal choice.",
     scope: "world",
     config: !0,
     type: String,
-    choices: fn,
+    choices: un,
     default: "",
     restricted: !0,
     onChange: () => {
@@ -561,9 +558,9 @@ function Dn() {
     default: "phone",
     restricted: !1,
     onChange: () => {
-      _t(), c == null || c.refreshCurrentView(), c == null || c.resizeForFormFactor();
+      xt(), c == null || c.refreshCurrentView(), c == null || c.resizeForFormFactor();
     }
-  }), game.settings.register(u, vt, {
+  }), game.settings.register(u, St, {
     name: "Use Themed App Colors",
     hint: "Use the active device theme’s accent for app icons and interaction glow. Uploaded branding images keep their original colors.",
     scope: "client",
@@ -580,17 +577,7 @@ function Dn() {
     type: Array,
     default: [],
     restricted: !1
-  }), game.settings.register(u, Ge, {
-    name: "HoloSuite Color Theme",
-    hint: "Changes the shared color theme used by HoloSuite windows.",
-    scope: "world",
-    config: !0,
-    type: String,
-    choices: Et,
-    default: "default",
-    restricted: !0,
-    onChange: (e) => Pt(e)
-  }), game.settings.register(u, yt, {
+  }), game.settings.register(u, wt, {
     name: "Disable HoloSuite for Players",
     hint: "When enabled, the HoloSuite launcher and all apps are hidden from players.",
     scope: "world",
@@ -598,7 +585,7 @@ function Dn() {
     type: Boolean,
     default: !1,
     restricted: !0
-  }), game.settings.register(u, Ve, {
+  }), game.settings.register(u, Ge, {
     name: "HoloSuite What's New Last Seen",
     hint: "Tracks when this client last opened the HoloSuite What's New view.",
     scope: "client",
@@ -617,7 +604,7 @@ function Dn() {
     label: "Open Diagnostics",
     hint: "Inspect, copy, or download the current HoloSuite and Foundry test state.",
     icon: "fas fa-stethoscope",
-    type: Zt,
+    type: Xt,
     restricted: !0
   });
 }
@@ -632,136 +619,130 @@ async function Me() {
     console.warn(`${u} | Could not rebuild scene controls.`, o);
   }
 }
-function Nn(e = v(u, be)) {
+function kn(e = E(u, be)) {
   const n = e === !0;
-  if (Tt = n, n) {
+  if (Et = n, n) {
     document.querySelectorAll(
       "[data-tool='holosuite-core-launcher'], .holosuite-scene-control, .holosuite-sidebar-launcher, .holosuite-floating-launcher"
-    ).forEach((t) => t.remove()), (c || Ue()) && Ce(), fe && Me(), console.warn(`${u} | API-only diagnostic mode is enabled on this browser.`);
+    ).forEach((t) => t.remove()), (c || je()) && Te(), fe && Me(), console.warn(`${u} | API-only diagnostic mode is enabled on this browser.`);
     return;
   }
-  fe && (Vt(), Me());
+  fe && (Wt(), Me());
 }
-function Nt(e = v(u, we)) {
+function Dt(e = E(u, we)) {
   var o;
   const n = e === !0, t = String(((o = game.modules.get(u)) == null ? void 0 : o.version) ?? "");
-  rn(!n, document, t), n && console.warn(`${u} | Core CSS is disabled on this browser for debugging.`);
+  tn(!n, document, t), n && console.warn(`${u} | Core CSS is disabled on this browser for debugging.`);
 }
-function Ot(e = v(u, ye)) {
+function Nt(e = E(u, ye)) {
   const n = e === !0;
   for (const t of [document.documentElement, document.body].filter(Boolean))
-    n ? t.setAttribute(ct, "true") : t.removeAttribute(ct);
+    n ? t.setAttribute(lt, "true") : t.removeAttribute(lt);
   n && console.warn(`${u} | Core visual effects are disabled on this browser for debugging.`);
 }
-function On() {
+function In() {
   var e, n;
-  (n = (e = game.keybindings) == null ? void 0 : e.register) == null || n.call(e, u, cn, {
+  (n = (e = game.keybindings) == null ? void 0 : e.register) == null || n.call(e, u, sn, {
     name: "Open HoloSuite",
     hint: "Open the HoloSuite launcher and registered app deck.",
     editable: [],
     restricted: !1,
     onDown: () => {
       var t, o, i, r;
-      return A() ? ((o = (t = ui.notifications) == null ? void 0 : t.warn) == null || o.call(t, "HoloSuite Core is in API-only diagnostic mode on this browser."), !1) : $n() ? (q.toggleLauncher(), !0) : ((r = (i = ui.notifications) == null ? void 0 : i.warn) == null || r.call(i, "HoloSuite is disabled for players in this world."), !1);
+      return A() ? ((o = (t = ui.notifications) == null ? void 0 : t.warn) == null || o.call(t, "HoloSuite Core is in API-only diagnostic mode on this browser."), !1) : Sn() ? (q.toggleLauncher(), !0) : ((r = (i = ui.notifications) == null ? void 0 : i.warn) == null || r.call(i, "HoloSuite is disabled for players in this world."), !1);
     }
   });
 }
-function ze(e) {
+function Ue(e) {
   return Object.hasOwn(J, String(e)) ? String(e) : "base";
 }
-function Ee() {
-  const e = String(v(u, St) ?? "");
+function $e() {
+  const e = String(E(u, yt) ?? "");
   return Object.hasOwn(J, e) ? e : null;
 }
-function $e() {
-  return ze(v(u, Be));
+function Ee() {
+  return Ue(E(u, Be));
 }
-function Ht() {
-  return Ee() ?? $e();
+function Ot() {
+  return $e() ?? Ee();
 }
-function Ft(e) {
-  return Object.hasOwn(Et, String(e)) ? String(e) : "default";
-}
-function Ye(e) {
+function ze(e) {
   const n = String(e ?? "");
   return Object.hasOwn(de, n) ? n : "phone";
 }
 function ie() {
-  return Ye(v(u, We));
+  return ze(E(u, We));
 }
-function Hn(e = ie()) {
+function Dn(e = ie()) {
   const n = e === "computer" ? { width: 980, height: 700 } : e === "datapad" ? { width: 760, height: 680 } : { width: 483, height: 700 };
   return {
     width: Math.min(n.width, Math.max(1, window.innerWidth - 32)),
     height: Math.min(n.height, Math.max(1, window.innerHeight - 32))
   };
 }
-function xt() {
-  return v(u, vt) === !0 ? "theme" : "original";
+function Ht() {
+  return E(u, St) === !0 ? "theme" : "original";
 }
-function Mt() {
-  return M(v(u, qe)).map((e) => String(e ?? "").trim()).filter((e, n, t) => !!e && t.indexOf(e) === n);
+function Ft() {
+  return M(E(u, qe)).map((e) => String(e ?? "").trim()).filter((e, n, t) => !!e && t.indexOf(e) === n);
 }
-function Fn(e) {
-  const n = ze(e), t = [document.documentElement, document.body].filter(Boolean);
+function Nn(e) {
+  const n = Ue(e), t = [document.documentElement, document.body].filter(Boolean);
   for (const o of t)
     n === "base" ? o.removeAttribute("data-holosuite-device-style") : o.setAttribute("data-holosuite-device-style", n);
 }
-function Pt(e) {
-  const n = Ft(e), t = [document.documentElement, document.body].filter(Boolean);
-  for (const o of t)
-    n === "default" ? o.removeAttribute("data-holosuite-theme") : o.setAttribute("data-holosuite-theme", n);
+function On() {
+  const e = [document.documentElement, document.body].filter(Boolean);
+  for (const n of e)
+    n.setAttribute("data-holosuite-theme", vt);
 }
-function xn(e) {
-  const n = Ye(e);
+function Hn(e) {
+  const n = ze(e);
   for (const t of [document.documentElement, document.body].filter(Boolean))
     t.setAttribute("data-holosuite-form-factor", n);
 }
 function Pe() {
-  Fn(Ht());
+  Nn(Ot());
 }
-function Mn() {
-  Pt(v(u, Ge));
+function xt() {
+  Hn(ie());
 }
-function _t() {
-  xn(ie());
-}
-function Rt() {
+function Mt() {
   var n, t, o;
   const e = Number(((t = (n = globalThis.game) == null ? void 0 : n.release) == null ? void 0 : t.generation) ?? ((o = game == null ? void 0 : game.release) == null ? void 0 : o.generation));
   return Number.isFinite(e) ? e : null;
 }
-function Bt() {
-  const e = Rt(), n = [document.documentElement, document.body].filter(Boolean);
+function Pt() {
+  const e = Mt(), n = [document.documentElement, document.body].filter(Boolean);
   for (const t of n)
-    e === null ? t.removeAttribute(lt) : t.setAttribute(lt, String(e));
+    e === null ? t.removeAttribute(at) : t.setAttribute(at, String(e));
 }
-function Wt() {
-  return Rt() === 12 ? "fa-solid fa-terminal" : "fa-solid fa-mobile-screen-button";
+function _t() {
+  return Mt() === 12 ? "fa-solid fa-terminal" : "fa-solid fa-mobile-screen-button";
 }
-function Pn() {
-  const e = C(P).icon;
-  return e ? `fa-solid ${e}` : Wt();
+function Fn() {
+  const e = T(P).icon;
+  return e ? `fa-solid ${e}` : _t();
 }
-function Te() {
+function Ce() {
   try {
-    return game.settings.get(u, yt) === !0;
+    return game.settings.get(u, wt) === !0;
   } catch {
     return !1;
   }
 }
 function me(e) {
   var n;
-  return ((n = game.user) == null ? void 0 : n.isGM) === !0 ? !0 : Te() ? !1 : e.playerVisible !== !1;
+  return ((n = game.user) == null ? void 0 : n.isGM) === !0 ? !0 : Ce() ? !1 : e.playerVisible !== !1;
 }
-async function qt(e) {
+async function Rt(e) {
   var t, o, i, r;
-  const n = T.get(e);
+  const n = C.get(e);
   return n ? me(n) ? n.open() : ((r = (i = ui.notifications) == null ? void 0 : i.warn) == null || r.call(i, `${n.title} is not available from the player view.`), null) : ((o = (t = ui.notifications) == null ? void 0 : t.warn) == null || o.call(t, `HoloSuite app "${e}" is not registered.`), null);
 }
-function Gt(e, n = {}) {
+function Bt(e, n = {}) {
   const t = Ct(e);
-  if (!t || X(t) < dn) return null;
+  if (!t || X(t) < ln) return null;
   const o = G.get(t.moduleId);
   if (o) {
     const i = X(o), r = X(t);
@@ -769,23 +750,23 @@ function Gt(e, n = {}) {
   }
   return G.set(t.moduleId, t), A() || c == null || c.render(!1), t;
 }
-function _n(e, n = {}) {
+function xn(e, n = {}) {
   const t = Ct(e);
   return t ? n.replace === !1 && Y.has(t.moduleId) ? Y.get(t.moduleId) ?? null : (Y.set(t.moduleId, t), A() || c == null || c.render(!1), t) : null;
 }
-async function Vt() {
-  if (!(A() || ut))
+async function Wt() {
+  if (!(A() || ct))
     return ee || (ee = (async () => {
       try {
-        const e = await fetch(un, { cache: "no-cache" });
+        const e = await fetch(an, { cache: "no-cache" });
         if (!e.ok) throw new Error(`HTTP ${e.status}`);
         const n = await e.json(), t = M(n == null ? void 0 : n.modules);
         for (const i of t)
-          Gt(i, { replace: !1 });
+          Bt(i, { replace: !1 });
         const o = M(n == null ? void 0 : n.releases);
         for (const i of o)
-          _n(i, { replace: !1 });
-        ut = !0;
+          xn(i, { replace: !1 });
+        ct = !0;
       } catch (e) {
         console.warn(`${u} | Could not load bundled what's new catalog.`, e);
       }
@@ -793,8 +774,8 @@ async function Vt() {
       ee = null;
     }), ee);
 }
-function jt(e) {
-  const n = C(P), t = Sn(), o = t > 0 ? `<span>${d(t)}</span>` : "";
+function qt(e) {
+  const n = T(P), t = bn(), o = t > 0 ? `<span>${d(t)}</span>` : "";
   return `
     <div class="holosuite-header-actions">
       ${e === "apps" ? "" : `
@@ -839,43 +820,43 @@ function jt(e) {
     </div>
   `;
 }
-function _e(e, n = C(e.id)) {
+function _e(e, n = T(e.id)) {
   return `
     <span class="holosuite-app-icon ${n.icon ? "holosuite-brand-glyph" : ""}" data-holosuite-app-icon="${d(e.id)}">
       ${U(n, e.icon)}
     </span>
   `;
 }
-function Xe(e, n = C(e.id)) {
-  const t = At(e.title);
+function Ye(e, n = T(e.id)) {
+  const t = Lt(e.title);
   return n.label || n.name || t;
 }
-function Ut(e, n, t) {
+function Gt(e, n, t) {
   const o = e.description;
   return `${_e(e, n)}
-    <span class="holosuite-app-title">${d(Xe(e, n))}</span>
+    <span class="holosuite-app-title">${d(Ye(e, n))}</span>
     ${t && o ? `<p>${d(o)}</p>` : ""}`;
 }
-function zt() {
+function Vt() {
   var p;
-  const e = ((p = game.user) == null ? void 0 : p.isGM) === !0, n = Mt(), t = new Map(n.map((h, b) => [h, b])), o = [...T.values()].filter(me).sort((h, b) => {
+  const e = ((p = game.user) == null ? void 0 : p.isGM) === !0, n = Ft(), t = new Map(n.map((h, b) => [h, b])), o = [...C.values()].filter(me).sort((h, b) => {
     const f = t.get(h.id), S = t.get(b.id);
     return f !== void 0 || S !== void 0 ? f === void 0 ? 1 : S === void 0 ? -1 : f - S : h.title.localeCompare(b.title);
-  }), i = C(P), r = e ? i.gmHeading || "GM Command Deck" : i.playerHeading || "Player Link", s = e ? i.gmScreen || "Apps" : i.playerScreen || "Commlink", a = e ? "No HoloSuite apps have registered yet." : "No player apps are available yet.", l = e ? "" : `
+  }), i = T(P), r = e ? i.gmHeading || "GM Command Deck" : i.playerHeading || "Player Link", s = e ? i.gmScreen || "Apps" : i.playerScreen || "Commlink", a = e ? "No HoloSuite apps have registered yet." : "No player apps are available yet.", l = e ? "" : `
     <section class="holosuite-player-home">
       <div>
         <span class="holosuite-kicker">${d(i.userLabel || "Active User")}</span>
-        <strong>${d(pn())}</strong>
+        <strong>${d(fn())}</strong>
       </div>
       <div class="holosuite-player-status">
         <span>${d(i.linkStatus || "LINK STABLE")}</span>
       </div>
     </section>
   `, m = o.map((h) => {
-    const b = e ? "" : bn(h.id);
+    const b = e ? "" : gn(h.id);
     return `
         <button type="button" class="holosuite-app-tile" data-holosuite-app="${d(h.id)}">
-          ${Ut(h, C(h.id), e)}
+          ${Gt(h, T(h.id), e)}
           ${b ? `<span class="holosuite-app-count">${d(b)}</span>` : ""}
         </button>
       `;
@@ -900,7 +881,7 @@ function zt() {
     ` : ""}
   `;
 }
-function Rn(e) {
+function Mn(e) {
   return `
     <nav class="holosuite-whats-new-filters" aria-label="What's New filters">
       ${[
@@ -918,7 +899,7 @@ function Rn(e) {
     </nav>
   `;
 }
-function Bn(e) {
+function Pn(e) {
   return `
     <nav class="holosuite-whats-new-tabs" aria-label="What's New tabs">
       ${[
@@ -937,17 +918,17 @@ function Bn(e) {
     </nav>
   `;
 }
-function Wn(e) {
-  return [...G.values()].filter((n) => e === "installed" ? Lt(n.moduleId) : e === "free" || e === "premium" ? n.tier === e : !0).sort(je);
+function _n(e) {
+  return [...G.values()].filter((n) => e === "installed" ? Tt(n.moduleId) : e === "free" || e === "premium" ? n.tier === e : !0).sort(Ve);
 }
-function qn(e) {
-  return [...Y.values()].filter((n) => e === "installed" ? Lt(n.moduleId) : e === "free" || e === "premium" ? n.tier === e : !0).sort(je);
+function Rn(e) {
+  return [...Y.values()].filter((n) => e === "installed" ? Tt(n.moduleId) : e === "free" || e === "premium" ? n.tier === e : !0).sort(Ve);
 }
-function Gn(e) {
-  const n = e.icon || (e.tier === "premium" ? "fa-solid fa-gem" : "fa-solid fa-cube"), t = e.moduleId === "holosuite-buddy" ? "holo-assistant" : e.moduleId, o = T.get(e.moduleId) ?? T.get(t);
-  return o ? _e(o) : hn.has(t) ? _e({ id: t, icon: n }) : U({}, n);
+function Bn(e) {
+  const n = e.icon || (e.tier === "premium" ? "fa-solid fa-gem" : "fa-solid fa-cube"), t = e.moduleId === "holosuite-buddy" ? "holo-assistant" : e.moduleId, o = C.get(e.moduleId) ?? C.get(t);
+  return o ? _e(o) : cn.has(t) ? _e({ id: t, icon: n }) : U({}, n);
 }
-function Vn(e, n) {
+function Wn(e, n) {
   return e.length ? e.map((t) => {
     const o = t.entries.map((r) => {
       var s;
@@ -971,7 +952,7 @@ function Vn(e, n) {
     return `
         <article class="holosuite-whats-new-card">
           <header>
-            <span class="holosuite-whats-new-icon">${Gn(t)}</span>
+            <span class="holosuite-whats-new-icon">${Bn(t)}</span>
             <div>
               <h3>${d(t.title)}</h3>
             </div>
@@ -982,8 +963,8 @@ function Vn(e, n) {
       `;
   }).join("") : `<p class="holosuite-empty">${d(n)}</p>`;
 }
-function Yt(e, n) {
-  const t = Wn(e), o = qn(e), i = n === "releases" ? o : t, r = n === "releases" ? "No releases match this filter yet." : "No updates match this filter yet.";
+function jt(e, n) {
+  const t = _n(e), o = Rn(e), i = n === "releases" ? o : t, r = n === "releases" ? "No releases match this filter yet." : "No updates match this filter yet.";
   return `
     <div class="holosuite-screen-heading">
       <div>
@@ -991,16 +972,16 @@ function Yt(e, n) {
         <h2>What's New</h2>
       </div>
     </div>
-    ${Bn(n)}
-    ${Rn(e)}
+    ${Pn(n)}
+    ${Mn(e)}
     <div class="holosuite-whats-new-list">
-      ${Vn(i, r)}
+      ${Wn(i, r)}
     </div>
   `;
 }
-function Xt() {
+function Ut() {
   var a;
-  const e = Ee(), n = $e(), t = e ?? n, o = ie(), i = e ? `
+  const e = $e(), n = Ee(), t = e ?? n, o = ie(), i = e ? `
     <div class="holosuite-settings-notice">
       <i class="fa-solid fa-lock"></i>
       <span>The GM is overriding the HoloSuite visual theme for this world. Your personal choice is paused until the override is removed.</span>
@@ -1065,17 +1046,17 @@ function Xt() {
     </section>
   `;
 }
-function Jt(e = C(P)) {
+function zt(e = T(P)) {
   return `<span>${e.logo ? `<img class="holosuite-brand-image" src="${d(e.logo)}" alt="">` : ""}${d(e.name || "HoloSuite")}</span>`;
 }
-function ht(e = "apps", n = "all", t = "releases") {
-  const o = e === "whats-new" ? "holosuite-screen--whats-new" : e === "settings" ? "holosuite-screen--settings" : "", i = e === "whats-new" ? Yt(n, t) : e === "settings" ? Xt() : zt();
+function dt(e = "apps", n = "all", t = "releases") {
+  const o = e === "whats-new" ? "holosuite-screen--whats-new" : e === "settings" ? "holosuite-screen--settings" : "", i = e === "whats-new" ? jt(n, t) : e === "settings" ? Ut() : Vt();
   return `
-    <section class="holosuite-phone" data-holosuite-app-colors="${xt()}">
+    <section class="holosuite-phone" data-holosuite-app-colors="${Ht()}">
       <div class="holosuite-phone-shell">
         <header class="holosuite-status-bar">
-          ${Jt()}
-          ${jt(e)}
+          ${zt()}
+          ${qt(e)}
         </header>
         <main class="holosuite-screen ${o}">
           ${i}
@@ -1088,12 +1069,12 @@ function ht(e = "apps", n = "all", t = "releases") {
 function De(e, n) {
   _ = n, e.classList.toggle("is-reordering-apps", n);
 }
-async function jn(e) {
+async function qn(e) {
   const n = [...e.querySelectorAll("[data-holosuite-app]")].map((t) => t.dataset.holosuiteApp ?? "").filter(Boolean);
   await game.settings.set(u, qe, n);
 }
-const Un = 12;
-function zn(e, n, t, o) {
+const Gn = 12;
+function Vn(e, n, t, o) {
   if (e.length === 0) return 0;
   const i = (m) => Math.hypot(
     n - (m.left + m.width / 2),
@@ -1103,13 +1084,13 @@ function zn(e, n, t, o) {
   return e.forEach((m, p) => {
     const h = i(m);
     h < l && (a = p, l = h);
-  }), a !== r && l + Un >= s ? r : a;
+  }), a !== r && l + Gn >= s ? r : a;
 }
-function Yn(e, n, t, o) {
+function jn(e, n, t, o) {
   const r = [...e.querySelectorAll("[data-holosuite-app]")].filter((s) => s !== n)[o] ?? null;
   r ? t.nextElementSibling !== r && e.insertBefore(t, r) : t.nextElementSibling && e.append(t);
 }
-function Xn(e) {
+function Un(e) {
   var t;
   const n = e.querySelector(".holosuite-app-grid");
   n && (De(e, _), (t = e.querySelector("[data-holosuite-action='reorder-done']")) == null || t.addEventListener("click", (o) => {
@@ -1117,8 +1098,8 @@ function Xn(e) {
   }), n.querySelectorAll("[data-holosuite-app]").forEach((o) => {
     let i = null, r = null, s = !1, a = 0, l = 0, m = 0, p = 0, h = null, b = [], f = 0;
     const S = (g) => {
-      const E = o.getBoundingClientRect(), R = [...n.querySelectorAll("[data-holosuite-app]")];
-      b = R.map((re) => re.getBoundingClientRect()), f = Math.max(0, R.indexOf(o)), De(e, !0), s = !0, Fe = Date.now() + 700, m = a - E.left, p = l - E.top, h = document.createElement("div"), h.className = "holosuite-app-placeholder", h.style.height = `${E.height}px`, h.setAttribute("aria-hidden", "true"), o.before(h), o.style.height = `${E.height}px`, o.style.left = `${E.left}px`, o.style.top = `${E.top}px`, o.style.width = `${E.width}px`, o.classList.add("is-being-reordered");
+      const v = o.getBoundingClientRect(), R = [...n.querySelectorAll("[data-holosuite-app]")];
+      b = R.map((re) => re.getBoundingClientRect()), f = Math.max(0, R.indexOf(o)), De(e, !0), s = !0, Fe = Date.now() + 700, m = a - v.left, p = l - v.top, h = document.createElement("div"), h.className = "holosuite-app-placeholder", h.style.height = `${v.height}px`, h.setAttribute("aria-hidden", "true"), o.before(h), o.style.height = `${v.height}px`, o.style.left = `${v.left}px`, o.style.top = `${v.top}px`, o.style.width = `${v.width}px`, o.classList.add("is-being-reordered");
       try {
         o.setPointerCapture(g);
       } catch {
@@ -1133,19 +1114,19 @@ function Xn(e) {
         return;
       }
       g.preventDefault(), o.style.left = `${g.clientX - m}px`, o.style.top = `${g.clientY - p}px`;
-      const E = n.getBoundingClientRect();
-      if (h && g.clientX >= E.left && g.clientX <= E.right && g.clientY >= E.top && g.clientY <= E.bottom) {
-        const R = zn(
+      const v = n.getBoundingClientRect();
+      if (h && g.clientX >= v.left && g.clientX <= v.right && g.clientY >= v.top && g.clientY <= v.bottom) {
+        const R = Vn(
           b,
           g.clientX,
           g.clientY,
           f
         );
-        R !== f && (Yn(n, o, h, R), f = R);
+        R !== f && (jn(n, o, h, R), f = R);
       }
     });
     const L = (g) => {
-      g.pointerId === r && (i !== null && window.clearTimeout(i), i = null, r = null, s && (g.preventDefault(), s = !1, b = [], h == null || h.replaceWith(o), h = null, o.classList.remove("is-being-reordered"), o.style.removeProperty("height"), o.style.removeProperty("left"), o.style.removeProperty("top"), o.style.removeProperty("width"), Fe = Date.now() + 450, jn(n)));
+      g.pointerId === r && (i !== null && window.clearTimeout(i), i = null, r = null, s && (g.preventDefault(), s = !1, b = [], h == null || h.replaceWith(o), h = null, o.classList.remove("is-being-reordered"), o.style.removeProperty("height"), o.style.removeProperty("left"), o.style.removeProperty("top"), o.style.removeProperty("width"), Fe = Date.now() + 450, qn(n)));
     };
     o.addEventListener("pointerup", L), o.addEventListener("pointercancel", L), o.addEventListener("contextmenu", (g) => {
       _ && g.preventDefault();
@@ -1153,20 +1134,20 @@ function Xn(e) {
   }));
 }
 let H = null;
-function ft(e, n, t, o) {
+function ht(e, n, t, o) {
   var h, b;
-  const i = T.get(e);
+  const i = C.get(e);
   if (!i || !me(i) || !((h = i.contextActions) != null && h.length)) return;
   H == null || H();
   const r = document.createElement("div");
   r.className = "holosuite-app-context-menu", r.setAttribute("role", "menu");
-  const s = Xe(i);
+  const s = Ye(i);
   r.setAttribute("aria-label", s), Object.assign(r.style, { position: "fixed", zIndex: "100000", background: "#091923", border: "1px solid #58c8d5", borderRadius: "5px", padding: "5px", minWidth: "200px", boxShadow: "0 8px 30px #0009" });
   const a = new AbortController(), l = () => {
     a.abort(), r.remove(), H = null;
   };
   H = l;
-  const m = [{ label: `Open ${s}`, callback: () => qt(e) }, ...i.contextActions];
+  const m = [{ label: `Open ${s}`, callback: () => Rt(e) }, ...i.contextActions];
   for (const f of m) {
     const S = document.createElement("button");
     S.type = "button", S.setAttribute("role", "menuitem"), S.textContent = f.label, Object.assign(S.style, { display: "block", width: "100%", textAlign: "left", color: "#d8faff", background: "#102c38", border: "1px solid #315967", padding: "8px 12px", margin: "3px 0" }), S.addEventListener("click", async () => {
@@ -1174,8 +1155,8 @@ function ft(e, n, t, o) {
       if (l(), n.focus(), !!me(i))
         try {
           await f.callback();
-        } catch (E) {
-          console.error(`${u} | App action failed`, E), (g = (L = ui.notifications) == null ? void 0 : L.error) == null || g.call(L, `Could not complete ${f.label}.`);
+        } catch (v) {
+          console.error(`${u} | App action failed`, v), (g = (L = ui.notifications) == null ? void 0 : L.error) == null || g.call(L, `Could not complete ${f.label}.`);
         }
     }), r.appendChild(S);
   }
@@ -1190,8 +1171,8 @@ function ft(e, n, t, o) {
     else if (f.key === "Tab") l();
     else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(f.key)) {
       f.preventDefault(), f.stopPropagation();
-      const L = Array.from(r.querySelectorAll("button")), g = L.indexOf(document.activeElement), E = f.key === "Home" ? 0 : f.key === "End" ? L.length - 1 : (g + (f.key === "ArrowDown" ? 1 : -1) + L.length) % L.length;
-      (S = L[E]) == null || S.focus();
+      const L = Array.from(r.querySelectorAll("button")), g = L.indexOf(document.activeElement), v = f.key === "Home" ? 0 : f.key === "End" ? L.length - 1 : (g + (f.key === "ArrowDown" ? 1 : -1) + L.length) % L.length;
+      (S = L[v]) == null || S.focus();
     }
   }, { capture: !0, signal: a.signal });
 }
@@ -1200,22 +1181,22 @@ function Ne(e) {
   e && (ge(e), H == null || H(), e.querySelectorAll("[data-holosuite-app]").forEach((t) => {
     var i, r;
     const o = t.dataset.holosuiteApp ?? "";
-    (r = (i = T.get(o)) == null ? void 0 : i.contextActions) != null && r.length && (t.setAttribute("aria-haspopup", "menu"), t.title = `${Xe(T.get(o))} — Right-click for options`, t.addEventListener("contextmenu", (s) => {
+    (r = (i = C.get(o)) == null ? void 0 : i.contextActions) != null && r.length && (t.setAttribute("aria-haspopup", "menu"), t.title = `${Ye(C.get(o))} — Right-click for options`, t.addEventListener("contextmenu", (s) => {
       if (_) return;
       s.preventDefault(), s.stopPropagation();
       const a = t.getBoundingClientRect();
-      ft(o, t, s.clientX || a.left, s.clientY || a.bottom);
+      ht(o, t, s.clientX || a.left, s.clientY || a.bottom);
     }), t.addEventListener("keydown", (s) => {
       if (s.key !== "ContextMenu" && !(s.shiftKey && s.key === "F10") || _) return;
       s.preventDefault(), s.stopPropagation();
       const a = t.getBoundingClientRect();
-      ft(o, t, a.left, a.bottom);
+      ht(o, t, a.left, a.bottom);
     })), t.addEventListener("click", (s) => {
       if (_ || Date.now() < Fe) {
         s.preventDefault(), s.stopPropagation();
         return;
       }
-      qt(s.currentTarget.dataset.holosuiteApp ?? "");
+      Rt(s.currentTarget.dataset.holosuiteApp ?? "");
     });
   }), e.querySelectorAll("[data-holosuite-action='whats-new']").forEach((t) => {
     t.addEventListener("click", (o) => {
@@ -1229,42 +1210,42 @@ function Ne(e) {
     t.addEventListener("click", (o) => {
       o.preventDefault(), o.stopPropagation(), c == null || c.showSettings();
     });
-  }), (n = e.querySelector("[data-holosuite-action='branding']")) == null || n.addEventListener("click", () => Qt()), e.querySelectorAll("[data-holosuite-device-style]").forEach((t) => {
+  }), (n = e.querySelector("[data-holosuite-action='branding']")) == null || n.addEventListener("click", () => Jt()), e.querySelectorAll("[data-holosuite-device-style]").forEach((t) => {
     t.addEventListener("click", (o) => {
       const i = o.currentTarget.dataset.holosuiteDeviceStyle;
-      c == null || c.setDeviceStyle(ze(i));
+      c == null || c.setDeviceStyle(Ue(i));
     });
   }), e.querySelectorAll("[data-holosuite-form-factor-choice]").forEach((t) => {
     t.addEventListener("click", (o) => {
       const i = o.currentTarget.dataset.holosuiteFormFactorChoice;
-      c == null || c.setFormFactor(Ye(i));
+      c == null || c.setFormFactor(ze(i));
     });
   }), e.querySelectorAll("[data-holosuite-filter]").forEach((t) => {
     t.addEventListener("click", (o) => {
       const i = o.currentTarget.dataset.holosuiteFilter;
-      c == null || c.setWhatsNewFilter(Jn(i));
+      c == null || c.setWhatsNewFilter(zn(i));
     });
   }), e.querySelectorAll("[data-holosuite-whats-new-tab]").forEach((t) => {
     t.addEventListener("click", (o) => {
       const i = o.currentTarget.dataset.holosuiteWhatsNewTab;
-      c == null || c.setWhatsNewTab(Kn(i));
+      c == null || c.setWhatsNewTab(Yn(i));
     });
   }), e.querySelectorAll("[data-holosuite-action='close']").forEach((t) => {
-    t.addEventListener("pointerdown", gt, { capture: !0 }), t.addEventListener("click", gt, { capture: !0 });
-  }), Xn(e));
+    t.addEventListener("pointerdown", ft, { capture: !0 }), t.addEventListener("click", ft, { capture: !0 });
+  }), Un(e));
 }
-function Jn(e) {
+function zn(e) {
   const n = String(e ?? "");
   return n === "free" || n === "premium" || n === "installed" ? n : "all";
 }
-function Kn(e) {
+function Yn(e) {
   return String(e ?? "") === "releases" ? "releases" : "updates";
 }
-function gt(e) {
+function ft(e) {
   var n;
-  e.preventDefault(), e.stopPropagation(), (n = e.stopImmediatePropagation) == null || n.call(e), Ce();
+  e.preventDefault(), e.stopPropagation(), (n = e.stopImmediatePropagation) == null || n.call(e), Te();
 }
-async function Ce() {
+async function Te() {
   var o, i;
   if (H == null || H(), le) return;
   le = !0;
@@ -1278,10 +1259,10 @@ async function Ce() {
     le = !1;
   }
   window.setTimeout(() => {
-    t != null && t.isConnected && t.remove(), c || It();
+    t != null && t.isConnected && t.remove(), c || kt();
   }, 0);
 }
-function Zn() {
+function Xn() {
   var t;
   const e = game.modules;
   return M((e == null ? void 0 : e.contents) ?? Array.from(((t = e == null ? void 0 : e.values) == null ? void 0 : t.call(e)) ?? [])).filter((o) => (o == null ? void 0 : o.active) === !0).map((o) => ({
@@ -1290,7 +1271,7 @@ function Zn() {
     version: String(o.version ?? "")
   })).sort((o, i) => o.id.localeCompare(i.id));
 }
-function Qn() {
+function Jn() {
   const e = Array.from(
     document.querySelectorAll(`link[${ne}]`)
   );
@@ -1304,14 +1285,14 @@ function Qn() {
     };
   });
 }
-function eo() {
+function Kn() {
   var t;
   const e = game.messages, n = Number((e == null ? void 0 : e.size) ?? ((t = e == null ? void 0 : e.contents) == null ? void 0 : t.length) ?? 0);
   return Number.isFinite(n) ? n : 0;
 }
-function Je() {
+function Xe() {
   var a, l, m;
-  const e = v(u, we) === !0, n = A(), t = v(u, ye) === !0, o = Qn(), i = Zn(), r = game.release, s = game.system;
+  const e = E(u, we) === !0, n = A(), t = E(u, ye) === !0, o = Jn(), i = Xn(), r = game.release, s = game.system;
   return {
     schemaVersion: 1,
     generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
@@ -1322,8 +1303,8 @@ function Je() {
       cssDisabled: e,
       visualEffectsDisabled: t,
       stylesheets: o,
-      launcherOpen: xe(c) || Ue(),
-      registeredApps: [...T.values()].map((p) => ({
+      launcherOpen: xe(c) || je(),
+      registeredApps: [...C.values()].map((p) => ({
         id: p.id,
         title: p.title,
         premium: p.premium === !0,
@@ -1331,13 +1312,13 @@ function Je() {
       })),
       registeredWhatsNewModules: [...G.keys()].sort(),
       deviceStyle: {
-        effective: Ht(),
-        client: $e(),
-        forced: Ee()
+        effective: Ot(),
+        client: Ee(),
+        forced: $e()
       },
       formFactor: ie(),
-      appOrder: Mt(),
-      colorTheme: Ft(v(u, Ge))
+      appOrder: Ft(),
+      colorTheme: vt
     },
     foundry: {
       version: String((r == null ? void 0 : r.version) ?? game.version ?? ""),
@@ -1349,7 +1330,7 @@ function Je() {
       isGM: ((m = game.user) == null ? void 0 : m.isGM) === !0
     },
     workload: {
-      chatMessages: eo(),
+      chatMessages: Kn(),
       renderedChatMessages: document.querySelectorAll(".chat-message").length,
       domElements: document.getElementsByTagName("*").length,
       openApplicationWindows: document.querySelectorAll(".window-app, .application").length
@@ -1367,12 +1348,12 @@ function Je() {
     activeModules: i
   };
 }
-function Kt() {
-  return JSON.stringify(Je(), null, 2);
+function Yt() {
+  return JSON.stringify(Xe(), null, 2);
 }
-async function to() {
+async function Zn() {
   var n, t, o, i, r, s;
-  const e = Kt();
+  const e = Yt();
   try {
     if ((n = navigator.clipboard) != null && n.writeText)
       await navigator.clipboard.writeText(e);
@@ -1385,12 +1366,12 @@ async function to() {
     console.warn(`${u} | Could not copy diagnostics.`, a), (s = (r = ui.notifications) == null ? void 0 : r.error) == null || s.call(r, "Could not copy diagnostics. Use Download JSON instead.");
   }
 }
-function no() {
-  const e = new Blob([Kt()], { type: "application/json" }), n = URL.createObjectURL(e), t = document.createElement("a"), o = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+function Qn() {
+  const e = new Blob([Yt()], { type: "application/json" }), n = URL.createObjectURL(e), t = document.createElement("a"), o = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
   t.href = n, t.download = `holosuite-core-diagnostics-${o}.json`, t.click(), window.setTimeout(() => URL.revokeObjectURL(n), 0);
 }
-function mt() {
-  const e = Je(), n = e.core, t = [
+function gt() {
+  const e = Xe(), n = e.core, t = [
     n.apiOnly ? "API-only" : null,
     n.cssDisabled ? "CSS disabled" : null,
     n.visualEffectsDisabled ? "visual effects disabled" : null
@@ -1419,11 +1400,11 @@ function mt() {
     </form>
   `;
 }
-function pt(e, n) {
+function mt(e, n) {
   var t, o, i;
-  e && ((t = e.querySelector("[data-action='refresh']")) == null || t.addEventListener("click", () => n.render(!1)), (o = e.querySelector("[data-action='copy']")) == null || o.addEventListener("click", () => void to()), (i = e.querySelector("[data-action='download']")) == null || i.addEventListener("click", no));
+  e && ((t = e.querySelector("[data-action='refresh']")) == null || t.addEventListener("click", () => n.render(!1)), (o = e.querySelector("[data-action='copy']")) == null || o.addEventListener("click", () => void Zn()), (i = e.querySelector("[data-action='download']")) == null || i.addEventListener("click", Qn));
 }
-class Zt extends Se {
+class Xt extends Se {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "holosuite-core-diagnostics",
@@ -1436,25 +1417,25 @@ class Zt extends Se {
     });
   }
   async _renderInner() {
-    return $(mt());
+    return $(gt());
   }
   activateListeners(n) {
-    super.activateListeners(n), pt(D(n), this);
+    super.activateListeners(n), mt(D(n), this);
   }
   async _renderHTML() {
     const n = document.createElement("template");
-    return n.innerHTML = mt().trim(), n.content;
+    return n.innerHTML = gt().trim(), n.content;
   }
   _replaceHTML(n, t) {
     const o = D(t), i = (o == null ? void 0 : o.querySelector(".window-content")) ?? o;
     if (!i) return;
     const r = n instanceof DocumentFragment || n instanceof HTMLElement ? n : D(n);
-    r ? i.replaceChildren(r) : i.innerHTML = String(n ?? ""), pt(i, this);
+    r ? i.replaceChildren(r) : i.innerHTML = String(n ?? ""), mt(i, this);
   }
   async _updateObject() {
   }
 }
-x(Zt, "DEFAULT_OPTIONS", {
+x(Xt, "DEFAULT_OPTIONS", {
   id: "holosuite-core-diagnostics",
   tag: "section",
   classes: ["holosuite-core-diagnostics-window"],
@@ -1467,11 +1448,11 @@ x(Zt, "DEFAULT_OPTIONS", {
     height: 720
   }
 });
-function Qt(e) {
+function Jt(e) {
   var n, t, o, i;
-  return (n = game.user) != null && n.isGM ? (ke ?? (ke = new Ke()), typeof e == "string" && ke.selectTarget(e), ke.render(Se === ((i = (o = (t = globalThis.foundry) == null ? void 0 : t.applications) == null ? void 0 : o.api) == null ? void 0 : i.ApplicationV2) ? { force: !0 } : !0)) : null;
+  return (n = game.user) != null && n.isGM ? (ke ?? (ke = new Je()), typeof e == "string" && ke.selectTarget(e), ke.render(Se === ((i = (o = (t = globalThis.foundry) == null ? void 0 : t.applications) == null ? void 0 : o.api) == null ? void 0 : i.ApplicationV2) ? { force: !0 } : !0)) : null;
 }
-class Ke extends Se {
+class Je extends Se {
   constructor() {
     super(...arguments);
     x(this, "selected", P);
@@ -1493,14 +1474,14 @@ class Ke extends Se {
     this.selected = t;
   }
   renderEditor() {
-    const t = gn();
+    const t = dn();
     return `<section class="holosuite-branding-editor">
       <p>Choose a device or app. Blank fields use its defaults. Changes apply to this world.</p>
       <label>Branding for <select data-branding-select>
         <option value="${P}">HoloSuite device</option>
         <optgroup label="Apps">${t.map((o) => `<option value="${d(o.id)}">${d(o.title)}</option>`).join("")}</optgroup>
       </select></label>
-      ${T.size ? '<details class="holosuite-branding-apps"><summary>Browse app tiles</summary><div class="holosuite-branding-grid" data-branding-grid></div></details>' : ""}
+      ${C.size ? '<details class="holosuite-branding-apps"><summary>Browse app tiles</summary><div class="holosuite-branding-grid" data-branding-grid></div></details>' : ""}
       <div data-branding-fields></div>
     </section>`;
   }
@@ -1509,16 +1490,16 @@ class Ke extends Se {
     const o = t != null && t.matches(".holosuite-branding-editor") ? t : t == null ? void 0 : t.querySelector(".holosuite-branding-editor");
     if (!o || !((s = game.user) != null && s.isGM)) return;
     const i = o.querySelector("[data-branding-select]"), r = o.querySelector("[data-branding-fields]");
-    !T.has(this.selected) && !he.has(this.selected) && (this.selected = P), i.value = this.selected, i.addEventListener("change", () => {
+    !C.has(this.selected) && !he.has(this.selected) && (this.selected = P), i.value = this.selected, i.addEventListener("change", () => {
       this.selected = i.value, this.renderFields(r), this.renderGrid(o);
     }), this.renderFields(r), this.renderGrid(o);
   }
   renderGrid(t) {
     const o = t.querySelector("[data-branding-grid]");
     if (!o) return;
-    const i = t.querySelector("[data-branding-select]"), r = [...T.values()].sort((s, a) => s.title.localeCompare(a.title));
+    const i = t.querySelector("[data-branding-select]"), r = [...C.values()].sort((s, a) => s.title.localeCompare(a.title));
     o.innerHTML = r.map((s) => `<button type="button" class="holosuite-app-tile" data-holosuite-app="${d(s.id)}"
-      aria-pressed="${s.id === this.selected}">${Ut(s, C(s.id), !1)}</button>`).join(""), o.querySelectorAll("[data-holosuite-app]").forEach((s) => {
+      aria-pressed="${s.id === this.selected}">${Gt(s, T(s.id), !1)}</button>`).join(""), o.querySelectorAll("[data-holosuite-app]").forEach((s) => {
       s.addEventListener("click", () => {
         var a;
         i.value = s.dataset.holosuiteApp, i.dispatchEvent(new Event("change")), (a = t.querySelector('[name="name"]')) == null || a.focus();
@@ -1526,32 +1507,32 @@ class Ke extends Se {
     }), ge(o);
   }
   renderFields(t) {
-    var re, Ze, Qe, et, tt;
-    const o = this.selected, i = T.get(o) ?? he.get(o), r = T.has(o), s = (i == null ? void 0 : i.brandingInApp) === !0, a = this.drafts.get(o) ?? C(o), l = (y, w, k = "", I = 100, F = a[y], N = "") => `<label>${d(w)}${N ? `<small>${d(N)}</small>` : ""}<input name="${d(y)}" maxlength="${I}" value="${d(F)}" placeholder="${d(k)}"></label>`, m = (y, w) => `
+    var re, Ke, Ze, Qe, et;
+    const o = this.selected, i = C.get(o) ?? he.get(o), r = C.has(o), s = (i == null ? void 0 : i.brandingInApp) === !0, a = this.drafts.get(o) ?? T(o), l = (y, w, k = "", I = 100, F = a[y], N = "") => `<label>${d(w)}${N ? `<small>${d(N)}</small>` : ""}<input name="${d(y)}" maxlength="${I}" value="${d(F)}" placeholder="${d(k)}"></label>`, m = (y, w) => `
       <fieldset class="holosuite-branding-asset" ${y === "iconImage" ? "data-custom-icon-image" : ""}>${l(y, w, "PNG or WebP", 2048)}
         <button type="button" data-branding-pick="${y}" aria-label="Browse or upload ${d(w)}"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Browse / Upload</button>
-      </fieldset>`, p = this.drafts.has(o) ? a.icon : a.iconImage ? "custom" : a.icon, h = (y, w, k = a[y]) => `<label>${w}<select name="${y}"><option value="">Use default</option>${Object.entries(bt).map(([I, F]) => `<option value="${I}" ${k === I ? "selected" : ""}>${F}</option>`).join("")}
+      </fieldset>`, p = this.drafts.has(o) ? a.icon : a.iconImage ? "custom" : a.icon, h = (y, w, k = a[y]) => `<label>${w}<select name="${y}"><option value="">Use default</option>${Object.entries(pt).map(([I, F]) => `<option value="${I}" ${k === I ? "selected" : ""}>${F}</option>`).join("")}
         ${y === "icon" ? `<option value="custom" ${k === "custom" ? "selected" : ""}>Custom image</option>` : ""}</select></label>`, b = Object.entries(((re = i == null ? void 0 : i.brandingHeader) == null ? void 0 : re.textFields) ?? {});
     t.innerHTML = `<form class="holosuite-branding-form">
       ${l("name", i ? "Display name" : "Device name", (i == null ? void 0 : i.title) || "HoloSuite")}
       ${r && i ? l(
       "label",
       "Launcher tile label (optional)",
-      At(i.title),
+      Lt(i.title),
       48,
       a.label,
       "Only shown on the HoloSuite launcher tile. Leave blank to use the display name."
     ) : ""}
       ${h("icon", i ? "App icon" : "Launcher icon", p ?? "")}
       ${m("iconImage", s ? "App icon image" : i ? "Tile icon image" : "Launcher icon image")}
-      ${!i || (Ze = i.brandingHeader) != null && Ze.taglineLabel || b.length ? `<details><summary>Advanced branding</summary>
-        ${!i || (Qe = i.brandingHeader) != null && Qe.taglineLabel ? m("logo", i ? "Header logo" : "Device logo") : ""}
+      ${!i || (Ke = i.brandingHeader) != null && Ke.taglineLabel || b.length ? `<details><summary>Advanced branding</summary>
+        ${!i || (Ze = i.brandingHeader) != null && Ze.taglineLabel ? m("logo", i ? "Header logo" : "Device logo") : ""}
         ${b.map(([y, w]) => {
       var N;
       const { label: k, hint: I, placeholder: F } = typeof w == "string" ? { label: w } : w;
       return l(`text.${y}`, k, F, 160, (N = a.text) == null ? void 0 : N[y], I);
     }).join("")}
-        ${i ? `${(et = i.brandingHeader) != null && et.taglineLabel ? l("tagline", i.brandingHeader.taglineLabel, "", 160) : ""}` : `
+        ${i ? `${(Qe = i.brandingHeader) != null && Qe.taglineLabel ? l("tagline", i.brandingHeader.taglineLabel, "", 160) : ""}` : `
           ${l("gmTitle", "GM window title", "HoloSuite Command Deck")}
           ${l("gmHeading", "GM home header", "GM Command Deck", 60)}
           ${l("gmScreen", "GM home title", "Apps", 48)}
@@ -1565,15 +1546,15 @@ class Ke extends Se {
       </details>` : ""}
       <footer><button type="button" data-branding-reset>Reset fields</button><button type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save branding</button></footer>
     </form>`;
-    const f = t.querySelector("form"), S = f.elements.namedItem("icon"), L = f.querySelector("[data-custom-icon-image]"), g = f.elements.namedItem("iconImage"), E = (y = !1) => {
+    const f = t.querySelector("form"), S = f.elements.namedItem("icon"), L = f.querySelector("[data-custom-icon-image]"), g = f.elements.namedItem("iconImage"), v = (y = !1) => {
       const w = Object.fromEntries(new FormData(f));
       (y || S.value === "custom") && (w.iconImage = g.value);
       const k = Object.fromEntries(b.map(([I]) => [I, w[`text.${I}`]]));
       return { ...w, text: k };
     }, R = () => {
-      L.disabled = S.value !== "custom", this.drafts.set(o, E(!0));
+      L.disabled = S.value !== "custom", this.drafts.set(o, v(!0));
     };
-    f.addEventListener("input", R), (tt = f.querySelector("[data-branding-reset]")) == null || tt.addEventListener("click", () => {
+    f.addEventListener("input", R), (et = f.querySelector("[data-branding-reset]")) == null || et.addEventListener("click", () => {
       this.drafts.set(o, {}), this.renderFields(t);
     }), f.querySelectorAll("[data-branding-pick]").forEach((y) => {
       y.addEventListener("click", () => {
@@ -1581,20 +1562,20 @@ class Ke extends Se {
         const w = f.elements.namedItem(y.dataset.brandingPick), k = ((V = (N = (F = (I = globalThis.foundry) == null ? void 0 : I.applications) == null ? void 0 : F.apps) == null ? void 0 : N.FilePicker) == null ? void 0 : V.implementation) ?? ((Z = (j = (K = globalThis.foundry) == null ? void 0 : K.applications) == null ? void 0 : j.apps) == null ? void 0 : Z.FilePicker) ?? globalThis.FilePicker;
         if (!k) return (Q = (B = ui.notifications) == null ? void 0 : B.warn) == null ? void 0 : Q.call(B, "Foundry’s file picker is unavailable.");
         new k({ type: "image", current: w.value, callback: (O) => {
-          var se, nt;
-          if (!ce(O)) return (nt = (se = ui.notifications) == null ? void 0 : se.warn) == null ? void 0 : nt.call(se, "Choose a PNG or WebP image.");
+          var se, tt;
+          if (!ce(O)) return (tt = (se = ui.notifications) == null ? void 0 : se.warn) == null ? void 0 : tt.call(se, "Choose a PNG or WebP image.");
           !f.isConnected || w.matches(":disabled") || (w.value = O, R());
         } }).browse();
       });
     }), f.addEventListener("submit", async (y) => {
       var N, V, K, j, Z, B, Q;
       if (y.preventDefault(), y.stopPropagation(), this.saving || !((N = game.user) != null && N.isGM)) return;
-      const w = E();
+      const w = v();
       if ([w.iconImage, w.logo].some((O) => typeof O == "string" && O.trim() && !ce(O))) {
         (K = (V = ui.notifications) == null ? void 0 : V.warn) == null || K.call(V, "Use a valid PNG or WebP image for branding.");
         return;
       }
-      const k = { ...v(u, z) }, I = ue(w), F = this.drafts.get(o);
+      const k = { ...E(u, z) }, I = ue(w), F = this.drafts.get(o);
       Object.keys(I).length ? Object.defineProperty(k, o, { value: I, enumerable: !0, configurable: !0 }) : delete k[o], this.saving = !0;
       try {
         await game.settings.set(u, z, k), this.drafts.get(o) === F && this.drafts.delete(o);
@@ -1624,7 +1605,7 @@ class Ke extends Se {
   async _updateObject() {
   }
 }
-x(Ke, "DEFAULT_OPTIONS", {
+x(Je, "DEFAULT_OPTIONS", {
   id: "holosuite-branding",
   tag: "section",
   classes: ["holosuite-branding-window"],
@@ -1651,7 +1632,7 @@ class pe extends Se {
   }
   get title() {
     var i;
-    const t = C(P);
+    const t = T(P);
     return (((i = game.user) == null ? void 0 : i.isGM) === !0 ? t.gmTitle : t.playerTitle) || t.name || super.title;
   }
   render(...t) {
@@ -1659,14 +1640,14 @@ class pe extends Se {
     return A() ? ((i = (o = ui.notifications) == null ? void 0 : o.warn) == null || i.call(o, "HoloSuite Core is in API-only diagnostic mode on this browser."), this) : super.render(...t);
   }
   async _renderInner() {
-    return $(ht(this.currentView, this.whatsNewFilter, this.whatsNewTab));
+    return $(dt(this.currentView, this.whatsNewFilter, this.whatsNewTab));
   }
   activateListeners(t) {
     super.activateListeners(t), Ne(D(t)), this.resizeForFormFactor();
   }
   async _renderHTML() {
     const t = document.createElement("template");
-    return t.innerHTML = ht(this.currentView, this.whatsNewFilter, this.whatsNewTab).trim(), t.content;
+    return t.innerHTML = dt(this.currentView, this.whatsNewFilter, this.whatsNewTab).trim(), t.content;
   }
   _replaceHTML(t, o) {
     const i = this.getRenderTarget(o);
@@ -1694,11 +1675,11 @@ class pe extends Se {
     if (!o || !i) return !1;
     const r = document.activeElement, s = r instanceof HTMLElement && i.contains(r) ? r : null, a = s == null ? void 0 : s.dataset.holosuiteDeviceStyle, l = s == null ? void 0 : s.dataset.holosuiteFormFactorChoice;
     o.innerHTML = `
-      ${Jt()}
-      ${jt(this.currentView)}
+      ${zt()}
+      ${qt(this.currentView)}
     `;
     const m = (p = t.closest(".holosuite-launcher-window")) == null ? void 0 : p.querySelector(".window-title");
-    if (m && (m.textContent = this.title), i.innerHTML = this.currentView === "whats-new" ? Yt(this.whatsNewFilter, this.whatsNewTab) : this.currentView === "settings" ? Xt() : zt(), i.classList.toggle("holosuite-screen--whats-new", this.currentView === "whats-new"), i.classList.toggle("holosuite-screen--settings", this.currentView === "settings"), Ne(t), a || l) {
+    if (m && (m.textContent = this.title), i.innerHTML = this.currentView === "whats-new" ? jt(this.whatsNewFilter, this.whatsNewTab) : this.currentView === "settings" ? Ut() : Vt(), i.classList.toggle("holosuite-screen--whats-new", this.currentView === "whats-new"), i.classList.toggle("holosuite-screen--settings", this.currentView === "settings"), Ne(t), a || l) {
       const b = a ? "[data-holosuite-device-style]" : "[data-holosuite-form-factor-choice]";
       (h = [...i.querySelectorAll(b)].find(
         (f) => a ? f.dataset.holosuiteDeviceStyle === a : f.dataset.holosuiteFormFactorChoice === l
@@ -1710,26 +1691,26 @@ class pe extends Se {
     this.currentView = "apps", this.updateRenderedView() || this.render(!1);
   }
   showWhatsNew() {
-    _ = !1, this.currentView = "whats-new", vn(), this.updateRenderedView() || this.render(!1);
+    _ = !1, this.currentView = "whats-new", wn(), this.updateRenderedView() || this.render(!1);
   }
   showSettings() {
     _ = !1, this.currentView = "settings", this.updateRenderedView() || this.render(!1);
   }
   async setDeviceStyle(t) {
-    Ee() || t === $e() || await game.settings.set(u, Be, t);
+    $e() || t === Ee() || await game.settings.set(u, Be, t);
   }
   async setFormFactor(t) {
     t !== ie() && await game.settings.set(u, We, t);
   }
   applyAppColors() {
     const t = this.getLauncherRoot({ includeDocumentFallback: !1 });
-    t && (t.dataset.holosuiteAppColors = xt());
+    t && (t.dataset.holosuiteAppColors = Ht());
   }
   resizeForFormFactor() {
     var m, p;
     const t = (m = this.getLauncherRoot({ includeDocumentFallback: !1 })) == null ? void 0 : m.closest("#holosuite-launcher, .holosuite-launcher-window");
     if (!t) return;
-    const o = Hn(), { left: i, top: r, width: s, height: a } = t.getBoundingClientRect(), l = {
+    const o = Dn(), { left: i, top: r, width: s, height: a } = t.getBoundingClientRect(), l = {
       ...o,
       left: Math.max(16, Math.min(i + (s - o.width) / 2, window.innerWidth - o.width - 16)),
       top: Math.max(16, Math.min(r + (a - o.height) / 2, window.innerHeight - o.height - 16))
@@ -1767,45 +1748,45 @@ x(pe, "DEFAULT_OPTIONS", {
 });
 const q = {
   registerBrandingTarget(e) {
-    const n = dt({ ...e, brandingInApp: !0, open: () => {
+    const n = ut({ ...e, brandingInApp: !0, open: () => {
     } });
     n && he.set(n.id, n);
   },
   registerApp(e) {
-    const n = dt(e);
-    return n ? (T.set(n.id, n), A() || c == null || c.render(!1), n) : null;
+    const n = ut(e);
+    return n ? (C.set(n.id, n), A() || c == null || c.render(!1), n) : null;
   },
   unregisterApp(e) {
-    const n = T.delete(String(e ?? ""));
+    const n = C.delete(String(e ?? ""));
     return n && !A() && (c == null || c.render(!1)), n;
   },
   getApps() {
-    return [...T.values()];
+    return [...C.values()];
   },
-  getBranding: C,
+  getBranding: T,
   hasBrandingMigration(e) {
-    const n = v(u, z);
+    const n = E(u, z);
     return (n == null ? void 0 : n[`migration:${e}`]) === !0;
   },
   async migrateBranding(e, n) {
     var r;
     if (!((r = game.user) != null && r.isGM) || this.hasBrandingMigration(e)) return;
-    const t = { ...v(u, z) }, o = C(e), i = ue(n);
+    const t = { ...E(u, z) }, o = T(e), i = ue(n);
     t[e] = ue({ ...o, ...i, text: { ...o.text, ...i.text } }), t[`migration:${e}`] = !0, await game.settings.set(u, z, t);
   },
-  openBranding: Qt,
+  openBranding: Jt,
   getDiagnostics() {
-    return Je();
+    return Xe();
   },
   registerWhatsNew(e) {
-    return Gt(e);
+    return Bt(e);
   },
   unregisterWhatsNew(e) {
     const n = G.delete(String(e ?? ""));
     return n && !A() && (c == null || c.render(!1)), n;
   },
   getWhatsNew() {
-    return [...G.values()].sort(je);
+    return [...G.values()].sort(Ve);
   },
   async openLauncher() {
     var e, n;
@@ -1816,16 +1797,16 @@ const q = {
       } catch (t) {
         console.warn(`${u} | Recreating launcher after render failure.`, t), c = new pe(), await c.render(!0);
       }
-      return Tn(c), c;
+      return vn(c), c;
     })().finally(() => {
       W = null;
     }), W);
   },
   async toggleLauncher() {
-    return W || (xe(c) ? (await Ce(), null) : (Ue() && It(), Cn(), q.openLauncher()));
+    return W || (xe(c) ? (await Te(), null) : (je() && kt(), $n(), q.openLauncher()));
   }
 };
-function en() {
+function Kt() {
   const e = game.modules.get(u);
   if (game.holosuite = q, globalThis.HoloSuiteCoreApi = q, e)
     try {
@@ -1836,19 +1817,19 @@ function en() {
   Hooks.callAll(`${u}.apiReady`, q);
 }
 Hooks.once("init", () => {
-  Bt(), Dn(), Nt(), Ot(), On(), en(), window.addEventListener("resize", () => c == null ? void 0 : c.resizeForFormFactor());
+  Pt(), An(), Dt(), Nt(), In(), Kt(), window.addEventListener("resize", () => c == null ? void 0 : c.resizeForFormFactor());
 });
-Hooks.on("getSceneControlButtons", En);
-Hooks.on("renderSceneControls", (e, n) => kn(n));
+Hooks.on("getSceneControlButtons", yn);
+Hooks.on("renderSceneControls", (e, n) => Tn(n));
 Hooks.on("renderSidebar", ve);
 Hooks.on("renderSidebarTab", ve);
-Hooks.on("renderSettingsConfig", In);
+Hooks.on("renderSettingsConfig", Ln);
 for (const e of ["renderApplication", "renderApplicationV1", "renderApplicationV2"])
   Hooks.on(e, (n, t) => {
     const o = D(n.element) ?? D(t);
-    o && Re(o, C);
+    o && Re(o, T);
   });
-Hooks.on("holosuite-core.renderBranding", (e) => Re(e, C));
+Hooks.on("holosuite-core.renderBranding", (e) => Re(e, T));
 Hooks.once("ready", () => {
-  fe = !0, en(), Bt(), Pe(), Mn(), _t(), A() ? console.warn(`${u} | API-only diagnostic mode is enabled on this browser.`) : (ve(), Vt()), console.log(`${u} | Ready. API available at game.modules.get("${u}").api`);
+  fe = !0, Kt(), Pt(), Pe(), On(), xt(), A() ? console.warn(`${u} | API-only diagnostic mode is enabled on this browser.`) : (ve(), Wt()), console.log(`${u} | Ready. API available at game.modules.get("${u}").api`);
 });

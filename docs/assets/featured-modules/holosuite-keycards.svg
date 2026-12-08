@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="HoloSuite Keycard.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="9.1171875"
+     inkscape:cx="27.694944"
+     inkscape:cy="15.191088"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="2552"
+     inkscape:window-y="156"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <defs
+     id="defs1">
+    <style
+       id="style1">
+      .cls-1 {
+        fill: none;
+        stroke: #000;
+        stroke-width: 8px;
+        fill-rule: evenodd;
+      }
+    </style>
+  </defs>
+  <ellipse
+     style="fill:none;stroke:#000000;stroke-width:6.23839;stroke-linecap:square;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:6.4;paint-order:fill markers stroke"
+     id="path1"
+     cx="17.897251"
+     cy="18.672354"
+     rx="14.034089"
+     ry="14.502774" />
+  <rect
+     style="display:none;fill:none;stroke:#000000;stroke-width:5;stroke-linecap:square;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:6.4;paint-order:fill markers stroke"
+     id="rect1"
+     width="34.550129"
+     height="2.1936591"
+     x="34.335945"
+     y="-0.35655683"
+     rx="12.945481"
+     ry="2.1936591"
+     transform="rotate(43.704736)" />
+  <rect
+     style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:3.93657;stroke-linecap:square;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:6.4;stroke-opacity:1;paint-order:fill markers stroke"
+     id="rect6"
+     width="43.648426"
+     height="9.6704636"
+     x="40.001644"
+     y="0.77049363"
+     ry="3.7698417"
+     transform="matrix(0.76263368,0.64683063,-0.76706104,0.64157412,0,0)" />
+  <rect
+     style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:square;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:6.4;stroke-opacity:1;paint-order:fill markers stroke"
+     id="rect7"
+     width="8.4537735"
+     height="12.021421"
+     x="67.176712"
+     y="-14.182091"
+     ry="3.5676477"
+     transform="rotate(45)" />
+  <rect
+     style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:square;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:6.4;stroke-opacity:1;paint-order:fill markers stroke"
+     id="rect7-5"
+     width="8.4537735"
+     height="12.021421"
+     x="55.440365"
+     y="-13.148285"
+     ry="3.5676477"
+     transform="rotate(45)" />
+</svg>

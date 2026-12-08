@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26",
+  "updated": "2026-12-07",
   "modules": [
     {
       "moduleId": "holosuite-galactic-records",
@@ -216,11 +216,15 @@
       "moduleId": "holosuite-core",
       "title": "HoloSuite Core",
       "tier": "free",
-      "version": "1.4.0",
-      "updated": "2026-11-26",
+      "version": "1.4.1",
+      "updated": "2026-12-07",
       "icon": "fa-solid fa-tablet-screen-button",
-      "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/holosuite-core-v1.4.0",
+      "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/holosuite-core-v1.4.1",
       "entries": [
+        {
+          "title": "Default Cyan for HoloSuite windows",
+          "summary": "HoloSuite windows now use Default Cyan for shared colors."
+        },
         {
           "title": "HoloSuite Core 1.4.0 adds Cassette Futurism",
           "summary": "The new theme brings the dark teal display, cream lettering, and copper accents of HoloSuite Terminal to the launcher. HoloSuite has a new rounded cyan frame, and Space Police uses black buttons with signal-yellow markings.",
@@ -240,6 +244,22 @@
     }
   ],
   "releases": [
+    {
+      "moduleId": "holosuite-keycards",
+      "title": "HoloSuite Keycards",
+      "tier": "free",
+      "version": "1.1.0",
+      "updated": "2026-12-05",
+      "icon": "fa-solid fa-id-card",
+      "url": "https://github.com/Thuurvdv/HoloSuite-Keycards",
+      "entries": [
+        {
+          "title": "Give your crew keycards",
+          "summary": "Hand out keycards and let players scan them to open locked doors.",
+          "tags": ["Foundry v12-v14"]
+        }
+      ]
+    },
     {
       "moduleId": "holosuite-buddy",
       "title": "HoloSuite Buddy",

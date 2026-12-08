@@ -1,11 +1,12 @@
 {
   "stats": [
-    { "label": "Free Modules", "value": 11, "suffix": "" },
+    { "label": "Free Modules", "value": 12, "suffix": "" },
     { "label": "Premium Modules", "value": 5, "suffix": "" },
     { "label": "Foundry", "value": 12, "prefix": "v", "suffix": "+" }
   ],
   "featuredModules": [
     { "id": "holosuite-core", "icon": "icon-holosuite.png" },
+    { "id": "holosuite-keycards", "icon": "holosuite-keycards.svg", "status": "new" },
     { "id": "holosuite-loot", "icon": "holosuite-loot.svg", "status": "new" },
     { "id": "holosuite-buddy", "icon": "holosuite-buddy.svg" },
     { "id": "cybercall", "icon": "cybercall.svg" },
@@ -34,6 +35,19 @@
       "features": ["Phone-themed GM launcher", "News and release notes", "Several visual themes"],
       "docsUrl": "docs/module.html?id=holosuite-core",
       "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-core"
+    },
+    {
+      "id": "holosuite-keycards",
+      "name": "HoloSuite Keycards",
+      "tier": "free",
+      "category": "Access control",
+      "image": "assets/Keycards.webp",
+      "imageAlt": "HoloSuite Keycards showing the player wallet, card manager, and Card Designer",
+      "pitch": "Design keycards, assign them to characters or link them to inventory items, and let players scan them at locked doors.",
+      "compatibility": "Foundry v12-v14",
+      "features": ["Door readers with access types and clearance levels", "Custom card artwork and a player wallet", "Optional integrations with Terminal and Vending Machines"],
+      "docsUrl": "docs/module.html?id=holosuite-keycards",
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite-Keycards"
     },
     {
       "id": "holosuite-loot",
@@ -164,9 +178,9 @@
       "tier": "free",
       "category": "Commerce",
       "image": "assets/VendingMachinesNew.webp",
-      "pitch": "Stock vending machines, link them to Scene Regions, and let players buy items with their actor's currency.",
+      "pitch": "Stock vending machines, link them to Scene Regions, and let players check out with their actor's currency. Add a keycard check for restricted purchases.",
       "compatibility": "Foundry v12-v14",
-      "features": ["Limited stock and multi-item baskets", "Linked Region access and player prompts", "Four machine styles with system-agnostic currency support"],
+      "features": ["Limited stock and multi-item baskets", "Linked Region access and player prompts", "Four machine styles with system-agnostic currency support", "Optional HoloSuite Keycards checks at checkout"],
       "docsUrl": "docs/module.html?id=holosuite-vending-machines",
       "moduleUrl": "https://github.com/Thuurvdv/holosuite-vending-machines"
     },
@@ -193,9 +207,9 @@
       "tier": "premium",
       "category": "Computers",
       "image": "assets/Terminal_web.webp",
-      "pitch": "Create in-world computers with mail, files, camera feeds, utilities, passwords, and optional hacking.",
+      "pitch": "Create in-world computers with mail, files, camera feeds, and utilities. Set passwords, add hacking challenges, or require a keycard for login and selected actions.",
       "compatibility": "Foundry v12-v14",
-      "features": ["Mail, files, cameras, and utility apps", "Passwords, permissions, and optional hacking", "Four desktop styles and six interface themes"],
+      "features": ["Mail, files, cameras, and utility apps", "Passwords, permissions, and optional hacking", "Optional keycard checks for login, camera feeds, and utility buttons", "Four desktop styles and six interface themes"],
       "docsUrl": "docs/module.html?id=holosuite-terminal",
       "moduleUrl": "https://patreon.com/MageTowerStudios?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink",
       "moduleActionLabel": "Get Premium Access"

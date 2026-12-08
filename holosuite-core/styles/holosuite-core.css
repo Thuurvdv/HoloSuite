@@ -1253,6 +1253,12 @@ img.hs-frame-header {
   --hs-app-accent-rgb: 255, 228, 92;
 }
 
+.holosuite-whats-new-icon > .holosuite-app-icon[data-holosuite-app-icon="holosuite-keycards"],
+.holosuite-app-tile[data-holosuite-app="holosuite-keycards"] {
+  --hs-app-accent: #e6b86a;
+  --hs-app-accent-rgb: 230, 184, 106;
+}
+
 .holosuite-whats-new-icon > .holosuite-app-icon[data-holosuite-app-icon="holosuite-vending-machines"],
 .holosuite-app-tile[data-holosuite-app="holosuite-vending-machines"] {
   --hs-app-accent: #d966ff;
@@ -1445,6 +1451,10 @@ img.hs-frame-header {
   --hs-device-app-icon: url("../assets/device-styles/space-police/icons/holosuite-terminal.svg");
   mask-image: url("../assets/device-styles/space-police/icons/holosuite-terminal.svg");
   -webkit-mask-image: url("../assets/device-styles/space-police/icons/holosuite-terminal.svg");
+}
+
+.holosuite-app-icon[data-holosuite-app-icon="holosuite-keycards"]::before {
+  --hs-device-app-icon: url("../assets/device-styles/space-police/icons/holosuite-keycards.svg");
 }
 
 .holosuite-app-icon[data-holosuite-app-icon="holosuite-vending-machines"]::before {
@@ -1850,6 +1860,16 @@ body[data-holosuite-foundry-generation="12"] .holosuite-app-icon[data-holosuite-
   display: block !important;
   mask-image: url("../assets/device-styles/space-police/icons/holosuite-terminal.svg") !important;
   -webkit-mask-image: url("../assets/device-styles/space-police/icons/holosuite-terminal.svg") !important;
+}
+
+:is(:root, body)[data-holosuite-foundry-generation="12"] .holosuite-app-icon[data-holosuite-app-icon="holosuite-keycards"] i {
+  display: none !important;
+}
+
+:is(:root, body)[data-holosuite-foundry-generation="12"] .holosuite-app-icon[data-holosuite-app-icon="holosuite-keycards"]::before {
+  display: block !important;
+  mask-image: var(--hs-device-app-icon) !important;
+  -webkit-mask-image: var(--hs-device-app-icon) !important;
 }
 
 /* ApplicationV1 in Foundry v12 can preserve the fallback Font Awesome glyph

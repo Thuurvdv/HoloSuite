@@ -23,6 +23,22 @@
       "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-core"
     },
     {
+      "id": "holosuite-keycards",
+      "name": "HoloSuite Keycards",
+      "tier": "free",
+      "category": "Access control",
+      "compatibility": "Foundry v12-v14",
+      "image": "assets/Keycards.webp",
+      "imageAlt": "HoloSuite Keycards showing the player wallet, card manager, and Card Designer",
+      "summary": "Give characters custom keycards and let them scan their cards at HoloLock door readers. Use access types and clearance levels to decide which doors each card opens.",
+      "installation": [
+        "In Foundry Setup, open Add-on Modules > Install Module. Search for HoloSuite Keycards and install it. Install HoloSuite Core if needed.",
+        "In your world, open Game Settings > Manage Modules, enable HoloSuite Core and HoloSuite Keycards, and save."
+      ],
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite-Keycards",
+      "moduleActionLabel": "View on GitHub"
+    },
+    {
       "id": "holosuite-loot",
       "name": "HoloSuite Loot",
       "tier": "free",
@@ -247,7 +263,7 @@
       "category": "Commerce",
       "compatibility": "Foundry v12-v14",
       "image": "assets/VendingMachinesNew.webp",
-      "summary": "Region-linked vending machines with limited stock, baskets, actor currency, and four terminal styles.",
+      "summary": "Region-linked vending machines with limited stock, multi-item baskets, actor currency, and optional keycard checks at checkout.",
       "installation": [
         "In Foundry's Setup screen, open Add-on Modules > Install Module, search for HoloSuite Vending Machines, and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and HoloSuite Vending Machines, and save.",
@@ -285,14 +301,14 @@
       "category": "Computers",
       "compatibility": "Foundry v12-v14",
       "image": "assets/Terminal_web.webp",
-      "summary": "Create in-world computers with mail, files, cameras, utilities, downloads, and hacking.",
+      "summary": "Create in-world computers with mail, files, cameras, utilities, and downloads. Require keycards for login, individual camera feeds, or utility buttons.",
       "installation": [
         "Subscribe to my Mage Tower Studios Patreon at a tier that includes the premium modules.",
         "On the Foundry VTT website, sign in to the account that owns the license used by your server. Link your subscribed Patreon account in your profile.",
         "Check Subscribed Content in your Foundry profile. If your access is missing, refresh the Patreon link and check your subscription tier.",
         "In Foundry's Setup screen, open Add-on Modules > Install Module. Find HoloSuite Terminal under Premium Content and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and HoloSuite Terminal, and save.",
-        "Optionally enable HoloSuite Hacking for minigames and Security Cameras for linked live feeds.",
+        "Optionally enable HoloSuite Hacking for minigames, Security Cameras for linked live feeds, and HoloSuite Keycards for card scans.",
         "Open Terminal from the HoloSuite launcher or the module settings menu."
       ],
       "videos": [],
