@@ -1,0 +1,279 @@
+{
+  "holosuite-core": [
+    {
+      "id": "device-and-branding",
+      "title": "Device style and world branding",
+      "paragraphs": [
+        "Open Settings in the launcher to choose a device style and a Compact, Datapad, or Computer size. Choose Open HoloSuite Branding as GM to customize the device or a specific registered app. Reset fields and save to restore the defaults.",
+        "The launcher’s star opens What’s New. For apps that offer shortcuts, right-click the app tile or focus it and press Shift+F10."
+      ]
+    }
+  ],
+  "holosuite-keycards": [
+    {
+      "id": "test-a-reader",
+      "title": "Test a door reader",
+      "paragraphs": [
+        "Use a player account with an owned token near the door. Check that the card's access type matches the reader and that its clearance meets the minimum. Keep a GM connected for validation."
+      ]
+    }
+  ],
+  "holosuite-loot": [
+    {
+      "id": "linked-actors",
+      "title": "Loot a linked token",
+      "paragraphs": [
+        "In the token HUD's Loot panel, enable Keep linked actor if collecting items should update the shared Actor inventory. Other tokens linked to that Actor share the depleted inventory.",
+        "With Keep linked actor disabled, the first pickup unlinks the token and uses its own inventory. The original Actor's inventory stays intact."
+      ]
+    }
+  ],
+  "holosuite-buddy": [
+    {
+      "id": "random-speech",
+      "title": "Set up random speech",
+      "paragraphs": [
+        "In Reactions, open Random and add a reaction with dialogue, a portrait expression, and an optional sound. Set the wait range and chance, then save. The profile's chance and cooldown still apply.",
+        "Test Reaction plays the draft on your own screen. Use Behaviour to check the assignment and who can see it."
+      ]
+    },
+    {
+      "id": "system-reactions",
+      "title": "Check system reactions",
+      "paragraphs": [
+        "D&D5e reacts to events such as attacks, checks, damage, rests, and item use. Cyberpunk RED reacts to HP loss and zero HP. Lancer reacts to resolved attack hits, critical hits, and Structure loss.",
+        "The compatibility page lists systems with dedicated reactions. Check the available reactions in Studio before writing dialogue for a particular trigger."
+      ]
+    }
+  ],
+  "cybercall": [
+    {
+      "id": "contacts-and-messages",
+      "title": "Contacts and group messages",
+      "paragraphs": [
+        "Add a contact to your personal list or open the shared Group list. Select Call to start a call, or Message to open a conversation. A connected GM is required to save changes to shared contacts.",
+        "Use Messages → New Group to select players and NPC contacts linked to Foundry Actors. GMs can use Reply As to send messages as an NPC."
+      ]
+    },
+    {
+      "id": "outbox-and-history",
+      "title": "Offline messages and history",
+      "paragraphs": [
+        "If no GM is connected, messages wait in the world-saved outbox for the next connected GM to deliver. Clearing Foundry chat leaves the CyberCall inbox intact. Delete Thread hides it for your user.",
+        "CyberCall stores messages in world Journals. The GM can access the records, and a player inspecting the data sent to their browser may be able to read them. Keep sensitive information out of game messages."
+      ]
+    },
+    {
+      "id": "commlink-settings",
+      "title": "Set up contact lists and sounds",
+      "paragraphs": [
+        "As GM, open Contacts → Player Lists to manage each user's assigned contacts. Players can edit their own personal contacts. Assigned contacts appear as read-only.",
+        "Use the console's Configuration tab to set a phone number format. For example, AAA-#### accepts a number like FED-0071. Players can select a ringtone and message sound in CyberCall Settings. The GM can add choices through Additional Ringtones and Manage Notification Sounds in Foundry's module settings."
+      ]
+    }
+  ],
+  "security-cameras": [
+    {
+      "id": "source-and-floor",
+      "title": "Choose the source and floor",
+      "paragraphs": [
+        "Choose Live Canvas and select a Scene to show the tabletop, or use a static image. Live cameras can point to another Scene. Scene Region cropping requires Foundry v13 or later. Foundry v14 adds Level selection for specific floors.",
+        "Use Clean for a clear feed. For other styles, adjust Video Effect Intensity under Configure Settings → Security Cameras. Check Window and Picture-in-Picture with the intended player's access before play."
+      ]
+    },
+    {
+      "id": "feed-states",
+      "title": "Change feed states and performance",
+      "paragraphs": [
+        "Set a camera to Online for the normal view with effects or Clean for a clear picture. Offline shows a no-signal screen, Corrupted adds interference, and Restricted displays an access-denied screen. Save a status change to update already open feeds.",
+        "Under Security Cameras in Configure Settings, Camera Quality controls the frame size and refresh interval. Balanced is the default. Switch to Low or turn off Animate Video Tiles if a view is costly to render. Use Reduced Screen Effects to lower motion and visual effects on your own client."
+      ]
+    }
+  ],
+  "csi-toolkit": [
+    {
+      "id": "themes-and-transfer",
+      "title": "Choose a theme or move a case",
+      "paragraphs": [
+        "Choose Database for a digital case board or Corkboard for a noir board. Use Export in Case Manager to save case data as JSON. Use Import in the destination world to load it.",
+        "Use a player account to check which cards and notes are visible. Select Publish Layout when you want collaborators to receive the updated card arrangement."
+      ]
+    },
+    {
+      "id": "case-collaboration",
+      "title": "Share a case and update the board",
+      "paragraphs": [
+        "Set the case visibility to Players when the group should see it in the case browser. Players can read and edit details and contribute connections in shared cases.",
+        "Use the timeline panel to put events in order. Board dimming fades selected card types while you focus on a lead. Drag cards to arrange your view and use Publish Layout when you want to send your arrangement to collaborators."
+      ]
+    }
+  ],
+  "galaxy-map": [
+    {
+      "id": "systems-and-orbits",
+      "title": "Edit systems and local maps",
+      "paragraphs": [
+        "Right-click empty galaxy space to add a system. Select a marker to edit its details, or drag it to reposition it. Open a system and right-click to add planets, moons, or stations. Locations can have linked Foundry content and an optional 3D detail view.",
+        "Add an orbit ring to a system and attach a location marker. Set the ring's speed and direction if the marker should move during play."
+      ]
+    },
+    {
+      "id": "travel-approval",
+      "title": "Choose who approves travel",
+      "paragraphs": [
+        "Use the edit button in the galaxy viewport to choose GM approval, Majority vote, or Unanimous agreement. Reveal the destination and its route before asking a player to select it and request travel."
+      ]
+    },
+    {
+      "id": "factions-and-transfer",
+      "title": "Track factions and move maps",
+      "paragraphs": [
+        "Open Factions to view territories and faction dossiers. Use Prominence for a faction's influence in the galaxy or in a system. Use Reputation for its standing toward the party.",
+        "Use Map Manager to import and export map JSON. If you are opening a world made with an older Galaxy Map version, have the primary GM enter first so saved maps can be upgraded."
+      ]
+    }
+  ],
+  "bounty-board": [
+    {
+      "id": "publish-contracts",
+      "title": "Publish and resolve a contract",
+      "paragraphs": [
+        "Keep the contract unpublished while you write the dossier and check any linked Journal. Publish it when players should see it in the board's search.",
+        "Use Assign after a player sends a request. When you resolve the job, use Complete or Mark Failed so its board status matches what happened at the table."
+      ]
+    },
+    {
+      "id": "contract-handouts",
+      "title": "Show a contract as a handout",
+      "paragraphs": [
+        "Publish the contract when the party should see it. Open its handout to check the public description before you present it. As GM, use the handout presentation action for the published contract to show it to connected players.",
+        "Use a public description for the briefing and keep behind-the-scenes details in GM notes. Players can browse by contract status once jobs are published."
+      ]
+    }
+  ],
+  "holosuite-critical-cutin": [
+    {
+      "id": "glory-roll",
+      "title": "Run a Glory Roll",
+      "steps": [
+        "As the active GM, select Glory Roll next to the player tabs.",
+        "Choose the roller and enter a Foundry formula such as `2d6 + 3`. Add stakes or a target if needed.",
+        "Choose Show Arena to Table. The selected player clicks Roll & Reveal."
+      ],
+      "paragraphs": [
+        "The target follows the high or low roll setting. If Dice So Nice is enabled, its 3D dice appear in the arena."
+      ]
+    },
+    {
+      "id": "player-effects",
+      "title": "Adjust animation and sound",
+      "paragraphs": [
+        "Players can adjust motion, flash, shake, effect detail, and volume in Module Settings, or hide cut-ins on their own client. Reduced and still motion turn off shake."
+      ]
+    }
+  ],
+  "holosuite-hacking": [
+    {
+      "id": "minigames",
+      "title": "Choose a minigame",
+      "bullets": [
+        "Node Intrusion: Navigate a network and reach the target before the trace runs out.",
+        "Signal Alignment: Tune channels into range and hold them steady to decrypt the signal.",
+        "Packet Switchboard: Route colored packets to their matching exits.",
+        "Prism Lock: Rotate optical rings to light the authorization receptors while avoiding hazards."
+      ]
+    },
+    {
+      "id": "roll-sources",
+      "title": "Choose where the roll comes from",
+      "paragraphs": [
+        "System skill roll opens the game's own check in D&D5e, PF2e, SF2e, Call of Cthulhu 7e, and Cyberpunk RED. The adapter passes the result to Hacking to set puzzle difficulty.",
+        "Use Roll from character sheet and click Use for hacking on the visible chat result. If Hacking cannot read the card, enter the total under Can't use your chat roll? Custom dice roll and Quick Hack also work as alternatives."
+      ]
+    }
+  ],
+  "holodock": [
+    {
+      "id": "ship-power",
+      "title": "Test power and player controls",
+      "paragraphs": [
+        "Set a ship power capacity and configure power draw for each installed equipment item. Use the equipment rail to adjust allocation and durability, then test activation.",
+        "Open Player Rights and review whether players can see the ship, request installs, or activate systems. Check these actions with a player account before the session."
+      ]
+    },
+    {
+      "id": "ship-permissions",
+      "title": "Set player permissions for a ship",
+      "paragraphs": [
+        "In Player Rights, decide whether players can see the profile, install equipment, or activate systems. When a player requests an install that needs approval, review the installation request in chat.",
+        "GMs set up the stat labels, equipment slots, and ship-image pins. Use the same ship image for the group and review the allowed actions from a player client."
+      ]
+    }
+  ],
+  "holosuite-vending-machines": [
+    {
+      "id": "orders-and-restock",
+      "title": "Run a purchase and restock",
+      "paragraphs": [
+        "The connected GM checks ownership, Region access, stock, and payment. Once authorized, the player retrieves the order from the tray. Check Recent Transactions if the purchase fails.",
+        "Use the manager to duplicate a machine, move it with JSON import or export, restock products, or put it offline. Player launcher access starts disabled and can be turned on in Module Settings."
+      ]
+    }
+  ],
+  "holosuite-blueprint": [
+    {
+      "id": "source-and-floors",
+      "title": "Choose a source and add floors",
+      "paragraphs": [
+        "Generate the layout from Scene walls or use a custom floor image. Check alignment in the player preview before adding rooms, markers, and links between floors.",
+        "Use Settings → Player Drawing to set whether players can annotate. Export PNG for a static handout, or publish a saved layout if players should open it from Terminal."
+      ]
+    },
+    {
+      "id": "live-tracking",
+      "title": "Present live tracking",
+      "paragraphs": [
+        "Choose Present to Players to select recipients, or Present to All to share with connected players. Scene-wide tracking can reveal hostile contacts beyond player vision. Hidden tokens are omitted.",
+        "Camera coverage keeps player-owned contacts visible and shows hostile contacts inside active camera Regions that the recipient can access. Set up those feeds in Security Cameras. Use Token Configuration to change how a contact is classified or omit it."
+      ]
+    }
+  ],
+  "holosuite-terminal": [
+    {
+      "id": "profiles-and-templates",
+      "title": "Create, copy, or move a terminal",
+      "paragraphs": [
+        "Choose New Terminal and start with defaults, a preset, or a saved template. The wizard covers the terminal's appearance, apps, security, and placement. After creation, use Terminal Settings to edit the sidebar and save your changes.",
+        "Use Actions → Duplicate for a separate terminal with its own mail and files. Use Save as Template to reuse the setup in the same world, or Export JSON to move it. Treat exported files as private if they include hidden or locked content.",
+        "New imports start GM-only. Reconnect Journals, Regions, cameras, layouts, and macros as needed. Review Player Access before letting players use the imported terminal."
+      ]
+    }
+  ],
+  "holosuite-galactic-records": [
+    {
+      "id": "databases",
+      "title": "Switch databases and share a record",
+      "paragraphs": [
+        "Use the database icon beside the settings cog to switch databases. Players see active databases only. Use Link to all databases to share one record so edits appear in every database.",
+        "Deleting a database removes its local records from the registry. Shared records survive. Removing a shared record itself removes it from every database."
+      ]
+    },
+    {
+      "id": "journal-records",
+      "title": "Create a record from a Journal",
+      "paragraphs": [
+        "Drop a world Journal or text page into the records list, then choose its type and visibility. New Journal records start GM-only. Players need access to the record and to the underlying Journal and page.",
+        "Use Refresh from Journal to replace the copied description after editing the source. Removing the record leaves the Journal intact."
+      ]
+    }
+  ],
+  "pulse-scanner": [
+    {
+      "id": "gm-detection-reports",
+      "title": "Review player detections",
+      "paragraphs": [
+        "In Pulse Scanner 2.2.0, a connected GM receives a private chat report when a player detects signatures or tokens. Turn off Report Player Detections to GMs to stop these reports. The scanner-use chat card has its own setting."
+      ]
+    }
+  ]
+}

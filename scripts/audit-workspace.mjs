@@ -13,6 +13,7 @@ const modules = [
   "holosuite-hacking",
   "holosuite-performance-check",
   "holosuite-loot",
+  "holosuite-presence",
   "security-cameras"
 ];
 
@@ -35,7 +36,8 @@ for (const moduleId of modules) {
   const esmodules = manifest.esmodules ?? [];
   const styles = manifest.styles ?? [];
 
-  const entry = moduleId === "holosuite-loot" ? `dist/main-${manifest.version}.js` : "dist/main.js";
+  const entry = moduleId === "holosuite-loot" ? `dist/main-${manifest.version}.js`
+    : moduleId === "holosuite-presence" ? "src/main.js" : "dist/main.js";
   if (!esmodules.includes(entry)) failures.push(`${moduleId}: manifest must load ${entry}`);
   const standaloneProfiler = moduleId === "holosuite-performance-check";
   const dynamicallyStyledCore = moduleId === "holosuite-core";

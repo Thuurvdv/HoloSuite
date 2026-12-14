@@ -1,13 +1,8 @@
 {
-  "stats": [
-    { "label": "Free Modules", "value": 12, "suffix": "" },
-    { "label": "Premium Modules", "value": 5, "suffix": "" },
-    { "label": "Foundry", "value": 12, "prefix": "v", "suffix": "+" }
-  ],
   "featuredModules": [
     { "id": "holosuite-core", "icon": "icon-holosuite.png" },
-    { "id": "holosuite-keycards", "icon": "holosuite-keycards.svg", "status": "new" },
-    { "id": "holosuite-loot", "icon": "holosuite-loot.svg", "status": "new" },
+    { "id": "holosuite-keycards", "icon": "holosuite-keycards.svg" },
+    { "id": "holosuite-loot", "icon": "holosuite-loot.svg" },
     { "id": "holosuite-buddy", "icon": "holosuite-buddy.svg" },
     { "id": "cybercall", "icon": "cybercall.svg" },
     { "id": "csi-toolkit", "icon": "csi-toolkit.svg" },
@@ -34,7 +29,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Phone-themed GM launcher", "News and release notes", "Several visual themes"],
       "docsUrl": "docs/module.html?id=holosuite-core",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-core"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-core"
     },
     {
       "id": "holosuite-keycards",
@@ -58,7 +53,7 @@
       "imageAlt": "HoloSuite Loot item and currency lists in blue and brown themes",
       "pitch": "Give players a quick way to inspect and collect loot from defeated enemies or tokens prepared by the GM.",
       "compatibility": "Foundry v13-v14",
-      "features": ["Automatic defeat detection in D&D5e and Starfinder Second Edition", "Manual item selection in other systems", "Loot All, configurable loot range, and three popup themes"],
+      "features": ["Automatic defeat detection in supported game systems", "Manual item selection in other systems", "Loot All, configurable loot range, and three popup themes"],
       "docsUrl": "docs/module.html?id=holosuite-loot",
       "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-loot"
     },
@@ -82,11 +77,11 @@
       "tier": "free",
       "category": "Comms",
       "image": "assets/CyberCall_web.webp",
-      "pitch": "Send holographic calls and private messages between the GM, players, and NPC contacts.",
+      "pitch": "Send holographic calls and direct messages between the GM, players, and NPC contacts.",
       "compatibility": "Foundry v12-v14",
       "features": ["Incoming call broadcasts", "Emergency and corrupted styles", "Persistent contacts and messages"],
       "docsUrl": "docs/module.html?id=cybercall",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/cybercall"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/cybercall"
     },
     {
       "id": "security-cameras",
@@ -98,7 +93,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Online, offline, corrupted, and restricted states", "Window and picture-in-picture modes", "Scene Region framing"],
       "docsUrl": "docs/module.html?id=security-cameras",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/security-cameras"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/security-cameras"
     },
     {
       "id": "csi-toolkit",
@@ -110,7 +105,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Draggable cards and connection lines", "Database and noir board themes", "Case JSON import and export"],
       "docsUrl": "docs/module.html?id=csi-toolkit",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/csi-toolkit"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/csi-toolkit"
     },
     {
       "id": "galaxy-map",
@@ -122,7 +117,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Reveal star systems over time", "Animated route movement", "Scene and journal linking"],
       "docsUrl": "docs/module.html?id=galaxy-map",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/galaxy-map"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/galaxy-map"
     },
     {
       "id": "bounty-board",
@@ -134,7 +129,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Post campaign contracts", "Track rewards and target details", "Player browsing with GM management"],
       "docsUrl": "docs/module.html?id=bounty-board",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/bounty-board"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/bounty-board"
     },
     {
       "id": "holosuite-critical-cutin",
@@ -146,7 +141,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Per-character images and sounds", "Critical success and failure support", "Global and per-character thresholds"],
       "docsUrl": "docs/module.html?id=holosuite-critical-cutin",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-critical-cutin"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-critical-cutin"
     },
     {
       "id": "holosuite-hacking",
@@ -158,7 +153,7 @@
       "compatibility": "Foundry v12-v14",
       "features": ["Node Intrusion and Signal Alignment", "Packet Switchboard and Prism Lock", "Roll-based difficulty profiles"],
       "docsUrl": "docs/module.html?id=holosuite-hacking",
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-hacking"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-hacking"
     },
     {
       "id": "holodock",
@@ -209,7 +204,7 @@
       "image": "assets/Terminal_web.webp",
       "pitch": "Create in-world computers with mail, files, camera feeds, and utilities. Set passwords, add hacking challenges, or require a keycard for login and selected actions.",
       "compatibility": "Foundry v12-v14",
-      "features": ["Mail, files, cameras, and utility apps", "Passwords, permissions, and optional hacking", "Optional keycard checks for login, camera feeds, and utility buttons", "Four desktop styles and six interface themes"],
+      "features": ["Mail, files, cameras, and utility apps", "Passwords, permissions, and optional hacking", "Optional keycard checks for login, camera feeds, and utility buttons", "Presets, templates, and independent frame and screen styles"],
       "docsUrl": "docs/module.html?id=holosuite-terminal",
       "moduleUrl": "https://patreon.com/MageTowerStudios?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink",
       "moduleActionLabel": "Get Premium Access"
@@ -222,7 +217,7 @@
       "image": "assets/GalacticRecords.png",
       "pitch": "Turn your campaign's Actors and Tokens into a searchable sci-fi database for people, vessels, and organizations.",
       "compatibility": "Foundry v12-v14",
-      "features": ["People, vessel, and organization records", "Linked warrants, cases, associates, assets, and locations", "Permission-safe player searches"],
+      "features": ["People, vessel, and organization records", "Linked warrants, cases, associates, assets, and locations", "Player search with configurable record visibility"],
       "docsUrl": "docs/module.html?id=holosuite-galactic-records",
       "moduleUrl": "https://patreon.com/MageTowerStudios?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink",
       "moduleActionLabel": "Get Premium Access"
@@ -257,7 +252,7 @@
       "name": "GitHub",
       "icon": "GH",
       "description": "Browse free modules, source code, releases, and documentation.",
-      "url": "https://github.com/Thuurvdv/MageTowerFoundryModules"
+      "url": "https://github.com/Thuurvdv/HoloSuite"
     },
     {
       "name": "Discord",

@@ -1,0 +1,598 @@
+{
+  "holosuite-core": {
+    "capabilities": [
+      [
+        "Open your apps from one launcher",
+        "GMs see registered apps. Players see the apps that allow them access. Open the launcher from Scene controls, a keybinding, or a macro.",
+        "quick-start"
+      ],
+      [
+        "Set up the launcher for your table",
+        "Pick a device style and a Compact, Datapad, or Computer size. GMs can set shared branding for the launcher and installed apps.",
+        "device-and-branding"
+      ],
+      [
+        "Find shortcuts and release notes",
+        "Use the launcher star for What’s New. Right-click a supported app tile to see actions such as creating a hotbar macro.",
+        "device-and-branding"
+      ]
+    ],
+    "developer": {
+      "version": "1.4.1",
+      "calls": [
+        "`openLauncher()` opens the launcher. `toggleLauncher()` closes an open launcher or opens it.",
+        "`getApps()` lists registered apps. Add-on modules use `registerApp(app)` and `unregisterApp(id)` to manage their own tiles."
+      ],
+      "examples": [
+        {
+          "title": "Toggle the launcher",
+          "note": "Use this in a hotbar slot if you want to open and close the launcher with the same button.",
+          "code": "const api = game.modules.get(\"holosuite-core\")?.api;\nawait api?.toggleLauncher();"
+        }
+      ]
+    }
+  },
+  "holosuite-keycards": {
+    "capabilities": [
+      [
+        "Give characters credentials",
+        "Assign cards directly to actors or link them to inventory items so carrying the item grants access. Set an access type and a clearance from 0 to 10.",
+        "quick-start"
+      ],
+      [
+        "Configure doors and readers",
+        "Set the accepted access type and minimum clearance on a door’s HoloLock. Players scan with an owned token near the reader while a GM is connected.",
+        "test-a-reader"
+      ],
+      [
+        "Design and group cards",
+        "Add portraits, artwork, and labels in Card Designer. A parent card inherits access from its children, which lets you build a credential that covers several areas.",
+        "card-designer"
+      ]
+    ],
+    "developer": {
+      "version": "1.1.0",
+      "calls": [
+        "`getAccessTypes()` returns the available access types. `getOwnedKeycards()` lists cards for the actors the current user owns.",
+        "`openCredentialPicker(actor, requirements, options)` starts a scan. Add-on modules should validate their own stored requirements on the GM side with `checkActorKeycard(user, actorId, cardId, requirements)` before authorizing a protected action."
+      ],
+      "examples": [
+        {
+          "title": "Inspect the current user's credentials",
+          "note": "Run this as the player whose assignments you’re checking. The result groups cards by actor.",
+          "code": "const api = game.modules.get(\"holosuite-keycards\")?.api;\nconsole.log(api?.getOwnedKeycards());"
+        },
+        {
+          "title": "Prompt for a credential",
+          "note": "Replace REPLACE_WITH_TYPE_ID with an ID from getAccessTypes(). Run this on the player client with an assigned world character and a connected GM.",
+          "code": "const api = game.modules.get(\"holosuite-keycards\")?.api;\nconst actor = game.user.character;\nif (api && actor) {\n  const result = await api.openCredentialPicker(actor, {\n    acceptedTypeIds: [\"REPLACE_WITH_TYPE_ID\"],\n    minimumClearance: 2\n  }, { label: \"Engineering access\" });\n  console.log(result);\n}"
+        }
+      ]
+    }
+  },
+  "holosuite-loot": {
+    "capabilities": [
+      [
+        "Collect loot straight from a token",
+        "Players inspect loot, take an individual entry, or use Loot All within the configured range. A connected GM handles the transfer.",
+        "quick-start"
+      ],
+      [
+        "Choose when a token can be looted",
+        "Supported adapters can detect defeat and handle system-specific inventory and currency. In manual mode, the GM marks the token Always lootable and selects whole items.",
+        "loot-rules"
+      ],
+      [
+        "Keep a shared inventory or loot one body",
+        "Decide whether taking loot should change the linked world Actor or the token's own inventory. Set tailored quantities and roll them on pickup where the adapter supports it.",
+        "linked-actors"
+      ],
+      [
+        "Change the popup and table rules",
+        "Choose a Holo, Neutral, or Fantasy popup. The GM can set the loot range, character selection, and whether pickups appear in chat.",
+        "settings"
+      ]
+    ],
+    "developer": {
+      "version": "1.4.1",
+      "calls": [
+        "`open(token)` opens the Loot panel for a token or Token Document. The GM gets the configuration panel. Players still need an eligible token and the normal loot permissions.",
+        "`configure(token)` opens the GM rules for that token. Use the supported adapter for system-specific behavior."
+      ],
+      "examples": [
+        {
+          "title": "Open Loot for a selected token",
+          "note": "Run as a GM with one NPC token selected to edit its rules.",
+          "code": "const api = game.modules.get(\"holosuite-loot\")?.api;\nconst token = canvas.tokens.controlled[0];\nif (api && token) await api.open(token);"
+        }
+      ]
+    }
+  },
+  "holosuite-buddy": {
+    "capabilities": [
+      [
+        "Attach a personality to a character or weapon",
+        "Use a built-in Buddy or edit your own profile. Assign it to an actor or a specific inventory item. The item’s Buddy takes priority for relevant item events.",
+        "quick-start"
+      ],
+      [
+        "Write reactions and spontaneous dialogue",
+        "Set expressions, sounds, lines, and visibility. Preview a reaction privately. Add Random entries with their own wait range and chance.",
+        "random-speech"
+      ],
+      [
+        "React to what happens in the world",
+        "Triggers vary by system and can include attacks, skill checks, damage, and item use. Supported HoloSuite modules can also trigger a reaction after their own actions.",
+        "system-reactions"
+      ]
+    ],
+    "developer": {
+      "version": "1.1.0",
+      "calls": [
+        "`getProfiles()` and `getAttachments()` inspect configured Buddies and assignments. `getTriggers()` lists static trigger IDs and `getCapabilities()` describes what the world can detect.",
+        "`triggerForActor(triggerId, actorRef)` and `triggerForItem(triggerId, itemUuid)` request a reaction through the authoritative GM. An unknown trigger or missing assignment produces no reaction."
+      ],
+      "examples": [
+        {
+          "title": "Trigger a check-success reaction",
+          "note": "Run as a GM with one token selected. The selected actor needs a Buddy with a reaction for this trigger.",
+          "code": "const buddy = game.holosuiteBuddy;\nconst actor = canvas.tokens.controlled[0]?.actor;\nif (buddy && actor) await buddy.triggerForActor(\"check.success\", actor.uuid);"
+        }
+      ]
+    }
+  },
+  "cybercall": {
+    "capabilities": [
+      [
+        "Direct calls and transmissions",
+        "Choose who receives a ringing call or a fullscreen transmission. Change the signal strength, portrait, and style, then preview it on the GM client before sending.",
+        "quick-start"
+      ],
+      [
+        "Play out NPC and group conversations",
+        "Players can call NPC contacts. The GM can send or reply as an NPC. Keep personal contact lists, managed contacts, and group conversations in the commlink.",
+        "contacts-and-messages"
+      ],
+      [
+        "Keep messages available between sessions",
+        "The inbox persists separately from Foundry chat. The world outbox hands queued messages to a connected GM. Read the history and privacy notes before using it for sensitive material.",
+        "outbox-and-history"
+      ],
+      [
+        "Set how the commlink sounds",
+        "Players choose their own ringtone and notification sounds. GMs can add audio and configure a shared contact list and phone number format.",
+        "commlink-settings"
+      ]
+    ],
+    "developer": {
+      "version": "2.0.2",
+      "calls": [
+        "`openContacts()` and `openMessages()` open the current user's commlink windows. Player access settings apply.",
+        "`getUnreadMessageCount()` returns the local inbox count. `openComposer()` brings up the call composer for a GM to prepare a transmission."
+      ],
+      "examples": [
+        {
+          "title": "Open the commlink inbox",
+          "note": "Useful as a player hotbar shortcut when CyberCall access is enabled.",
+          "code": "const api = game.modules.get(\"cybercall\")?.api;\nawait api?.openMessages();"
+        }
+      ]
+    }
+  },
+  "security-cameras": {
+    "capabilities": [
+      [
+        "Put another Scene on the screen",
+        "Show a live Scene or a static image. Crop a live view to a Region on v13+, and select a Scene Level on v14.",
+        "source-and-floor"
+      ],
+      [
+        "Choose what players see",
+        "Use Clean for a clear image, Corrupted for interference, Offline for a no-signal view, or Restricted to close off a feed. Open the monitor in a window or in picture-in-picture.",
+        "feed-states"
+      ],
+      [
+        "Tune performance and motion",
+        "Adjust camera quality, reduce effects on a viewer’s client, or switch video tiles to still frames.",
+        "feed-states"
+      ]
+    ],
+    "developer": {
+      "version": "2.0.2",
+      "calls": [
+        "`openMonitor()` opens the camera app. `getCameras()` and `getCamera(cameraId)` inspect saved camera configurations.",
+        "`openCameraFeed(cameraId)` opens a local view and checks the current user's camera access."
+      ],
+      "examples": [
+        {
+          "title": "Open a known camera on this client",
+          "note": "As GM, find the ID in getCameras(). Replace REPLACE_WITH_CAMERA_ID with that ID and test with the user who will run the macro.",
+          "code": "const api = game.modules.get(\"security-cameras\")?.api;\nawait api?.openCameraFeed(\"REPLACE_WITH_CAMERA_ID\");"
+        }
+      ]
+    }
+  },
+  "csi-toolkit": {
+    "capabilities": [
+      [
+        "Lay out a case the group can work on",
+        "Collect evidence, suspects, locations, and timeline cards on a shared board. Use colored, labeled lines to track relationships.",
+        "quick-start"
+      ],
+      [
+        "Reveal a case and collaborate",
+        "Keep a case GM-only until the group is ready. In a shared case, players can read and edit details and contribute connections. Publish the layout when the board arrangement is ready to share.",
+        "case-collaboration"
+      ],
+      [
+        "Focus the board and move cases",
+        "Dim card types while discussing a lead, reorder timeline entries, or move a case between worlds using JSON. Choose Database or Corkboard for the presentation.",
+        "themes-and-transfer"
+      ]
+    ],
+    "developer": {
+      "version": "1.0.6",
+      "calls": [
+        "`openCaseManager()` and `openCaseBrowser()` open the GM and player entry points, respectively. `openCaseBoard(caseId)` opens a case by ID. Use the case browser for player-facing shortcuts.",
+        "`getCases()` reads case data. Use it from GM tooling. `exportCase(caseId)` and `importCase(caseData)` are the transfer entry points."
+      ],
+      "examples": [
+        {
+          "title": "Open the player case browser",
+          "note": "Use this as a player shortcut after the GM shares at least one case.",
+          "code": "const api = game.modules.get(\"csi-toolkit\")?.api;\napi?.openCaseBrowser();"
+        }
+      ]
+    }
+  },
+  "galaxy-map": {
+    "capabilities": [
+      [
+        "Map a galaxy down to individual locations",
+        "Build systems with planets, moons, stations, and routes. Add orbiting markers, optional 3D views, and links to Foundry content.",
+        "systems-and-orbits"
+      ],
+      [
+        "Run travel on the map",
+        "Reveal destinations and routes, set the party location, and choose GM approval, majority vote, or unanimous agreement for player requests.",
+        "travel-approval"
+      ],
+      [
+        "Track factions and bring your maps with you",
+        "Draw territories, record influence and reputation, and use Map Manager to move maps between worlds.",
+        "factions-and-transfer"
+      ]
+    ],
+    "developer": {
+      "version": "2.3.1",
+      "calls": [
+        "`openMapManager()` opens the GM entry point. `openMap(mapId)` opens a saved map while applying the current user's view permissions.",
+        "`focusSystem(mapId, systemId)` and `focusLocation(mapId, location)` navigate within a map. `getMaps()` and `exportMap(mapId)` are useful in GM tooling."
+      ],
+      "examples": [
+        {
+          "title": "Open a route map by ID",
+          "note": "As GM, look up the map ID with getMaps(). Replace REPLACE_WITH_MAP_ID with that ID. A player's map visibility rules still apply.",
+          "code": "const api = game.modules.get(\"galaxy-map\")?.api;\napi?.openMap(\"REPLACE_WITH_MAP_ID\");"
+        }
+      ]
+    }
+  },
+  "bounty-board": {
+    "capabilities": [
+      [
+        "Run a job board for any kind of contract",
+        "Write bounties, deliveries, or exploration jobs with portraits, locations, tags, and rewards. Keep unfinished contracts and GM notes private.",
+        "publish-contracts"
+      ],
+      [
+        "Share a dossier as a handout",
+        "Read the contract at the table, or share a published handout with everyone. Players can search the board and request jobs.",
+        "contract-handouts"
+      ],
+      [
+        "Track the job from request to resolution",
+        "Assign a requested contract, then mark it complete or failed. Pick compact or large cards and configure reward colors in Module Settings.",
+        "publish-contracts"
+      ]
+    ],
+    "developer": {
+      "version": "2.0.0",
+      "calls": [
+        "`open()` opens the board. `openHandout(id)` opens the local dossier if the current user can view it.",
+        "`showHandout(id)` uses the GM presentation flow for a published contract. It requires a GM."
+      ],
+      "examples": [
+        {
+          "title": "Open a published contract as a handout",
+          "note": "As GM, use getAllBounties() to look up the saved record ID. Replace REPLACE_WITH_CONTRACT_ID with that ID.",
+          "code": "const api = game.modules.get(\"bounty-board\")?.api;\napi?.openHandout(\"REPLACE_WITH_CONTRACT_ID\");"
+        }
+      ]
+    }
+  },
+  "holosuite-critical-cutin": {
+    "capabilities": [
+      [
+        "Show a character reaction when a roll qualifies",
+        "Set the die, roll direction, success and failure thresholds, and per-character art and sound. Try a non-damage roll with the chosen die.",
+        "quick-start"
+      ],
+      [
+        "Put a key roll in front of the whole table",
+        "Set up a Glory Roll, select a player, and put the stakes or target in the arena. Dice So Nice can display its dice during the roll.",
+        "glory-roll"
+      ],
+      [
+        "Let viewers choose how effects play",
+        "Players can reduce motion, flashes, shake, detail, and volume, or hide cut-ins on their own client.",
+        "player-effects"
+      ]
+    ],
+    "developer": {
+      "version": "2.0.0",
+      "calls": [
+        "`openConfig()` opens the player cut-in configuration. `openGloryRoll()` opens the GM arena setup.",
+        "`playCutinForActor(actorId, options)` builds a manual cut-in for an actor. A GM broadcasts it. On a player client the call plays locally."
+      ],
+      "examples": [
+        {
+          "title": "Open the Glory Roll setup",
+          "note": "Run as the active GM. This opens setup so you can choose the player, formula, and stakes.",
+          "code": "const api = game.modules.get(\"holosuite-critical-cutin\")?.api;\nif (game.user.isGM) api?.openGloryRoll();"
+        }
+      ]
+    }
+  },
+  "holosuite-hacking": {
+    "capabilities": [
+      [
+        "Run four different tabletop minigames",
+        "Choose a timed network navigation puzzle, signal tuning, packet routing, or an optical ring lock.",
+        "minigames"
+      ],
+      [
+        "Choose how the character roll matters",
+        "Use a native skill check on supported systems, the result of a sheet roll, or custom dice. With Quick Hack, the GM selects the starting difficulty directly.",
+        "roll-sources"
+      ],
+      [
+        "Send a challenge and watch it play out",
+        "A player accepts and solves the puzzle. The GM chooses who can spectate, and the result is reported separately from the character’s roll.",
+        "quick-start"
+      ]
+    ],
+    "developer": {
+      "version": "1.2.1",
+      "calls": [
+        "`openLauncher()` opens the GM setup. `sendHackToPlayer(options)` sends a Foundry minigame prompt to a player.",
+        "`quickOutcome` supplies the difficulty and skips the skill roll. The player still completes the puzzle. `liveAudience` accepts `gm`, `everyone`, or `none`."
+      ],
+      "examples": [
+        {
+          "title": "Send a Quick Hack to a selected player",
+          "note": "Replace REPLACE_WITH_USER_ID with the Foundry ID of a connected player who has an assigned character. Run as the GM.",
+          "code": "const api = game.modules.get(\"holosuite-hacking\")?.api;\nconst player = game.users.get(\"REPLACE_WITH_USER_ID\");\nif (game.user.isGM && player?.active && !player.isGM && player.character) {\n  api?.sendHackToPlayer({\n    userId: player.id, actorId: player.character.id,\n    minigameType: \"signal-alignment\", quickOutcome: \"success\",\n    liveAudience: \"gm\"\n  });\n}"
+        }
+      ]
+    }
+  },
+  "holodock": {
+    "capabilities": [
+      [
+        "Build several ships with their own stats",
+        "Use regular Foundry Items for equipment. Add custom stats, a ship image, categorized equipment slots, and optional pins pointing to the part of the ship they represent.",
+        "quick-start"
+      ],
+      [
+        "Allocate power and manage damage",
+        "Set a ship power budget, change allocation per system, track durability, and activate equipment. Review power, damage, systems, and other statistics on the dashboard.",
+        "ship-power"
+      ],
+      [
+        "Decide how players use a ship",
+        "Set visibility, installation permissions, and system activation in Player Rights. Players can request a GM-approved install through chat.",
+        "ship-permissions"
+      ]
+    ],
+    "developer": {
+      "version": "1.0.1",
+      "calls": [
+        "`open()` opens HoloDock. `getProfile(profileId)` returns a saved ship profile. `getShipPowerBudget(profile)` calculates power from a full profile object.",
+        "`getShipEquipmentData(item)` reads the equipment configuration on a Foundry Item."
+      ],
+      "examples": [
+        {
+          "title": "Inspect a ship's power budget",
+          "note": "As GM, use getProfiles() to look up a saved ship profile ID. Replace REPLACE_WITH_PROFILE_ID with that ID.",
+          "code": "const api = game.modules.get(\"holodock\")?.api;\nconst profile = api?.getProfile(\"REPLACE_WITH_PROFILE_ID\");\nif (profile) console.log(api.getShipPowerBudget(profile));"
+        }
+      ]
+    }
+  },
+  "holosuite-vending-machines": {
+    "capabilities": [
+      [
+        "Stock an in-world shop",
+        "Drop Items into product slots, set prices and quantities, and choose one of four machine presentations. Link the shop to Scene Regions or configure player launcher access.",
+        "quick-start"
+      ],
+      [
+        "Run a checkout and dispense the order",
+        "Players build a basket, confirm payment, and collect their items from the tray. A connected GM checks stock, currency, and access for the purchase.",
+        "orders-and-restock"
+      ],
+      [
+        "Restrict checkout and manage inventory",
+        "Add a keycard gate, restock products, take the machine offline, or duplicate the setup. Use imports, exports, and the ledger to maintain shops between sessions.",
+        "keycard-checkout"
+      ]
+    ],
+    "developer": {
+      "version": "1.7.0",
+      "calls": [
+        "`openMachine(machineId, actor, context)` opens a saved machine while applying the configured access rules. Use the configured Region context for purchases that require presence.",
+        "`getMachines()` reads saved machines. `restockMachine(machineId)` restocks one machine and requires a GM. `getLedger()` and `exportMachines()` are useful for GM tooling."
+      ],
+      "examples": [
+        {
+          "title": "Find the saved machine IDs",
+          "note": "Run as a GM before writing a shortcut for a specific machine.",
+          "code": "const api = game.modules.get(\"holosuite-vending-machines\")?.api;\nif (game.user.isGM) console.log(api?.getMachines());"
+        }
+      ]
+    }
+  },
+  "holosuite-blueprint": {
+    "capabilities": [
+      [
+        "Build a floor plan from a Scene or an image",
+        "Generate walls and rooms from Foundry geometry or add a custom plan. Connect floors and use labels, markers, and a pencil to show the route.",
+        "source-and-floors"
+      ],
+      [
+        "Show a plan in play with live contacts",
+        "Present a filtered view to selected players. Choose scene-wide tracking or camera coverage, and review which contacts your audience should see.",
+        "live-tracking"
+      ],
+      [
+        "Leave your players a plan to consult later",
+        "Share a PNG for a static handout, or publish a saved plan to make it available in Terminal. Set player drawing permissions when you want the group to annotate a plan.",
+        "source-and-floors"
+      ]
+    ],
+    "developer": {
+      "version": "1.1.0",
+      "calls": [
+        "`openBlueprint(sceneId)` opens the editable blueprint for a Scene as GM. Omit the ID to use the current Scene.",
+        "`listPublishedBlueprints()` returns published IDs and summaries. `openPublishedBlueprint(blueprintId)` opens a published player view. `publishBlueprint(blueprintId)` requires a GM."
+      ],
+      "examples": [
+        {
+          "title": "Open a published layout",
+          "note": "Replace REPLACE_WITH_BLUEPRINT_ID with an ID from listPublishedBlueprints(). Use the blueprint ID to keep the link stable if the blueprint’s Scene changes.",
+          "code": "const api = game.modules.get(\"holosuite-blueprint\")?.api;\napi?.openPublishedBlueprint(\"REPLACE_WITH_BLUEPRINT_ID\");"
+        }
+      ]
+    }
+  },
+  "holosuite-terminal": {
+    "capabilities": [
+      [
+        "Make terminals for different places and audiences",
+        "Use a preset or template, mix frame and screen styles, assign Regions, and choose who can log in. Duplicate or export profiles for reuse.",
+        "profiles-and-templates"
+      ],
+      [
+        "Give players information to find",
+        "Set up mail and files, link Journal pages with audience controls, and add downloads. Publish a copy of a Journal page when you want Terminal users to read it without granting access to the source Journal.",
+        "custom-tabs"
+      ],
+      [
+        "Turn terminals into controls for the Scene",
+        "Use utility buttons for doors, lighting, GM notifications, or world macros. Optional apps can show cameras and published facility layouts.",
+        "custom-utility-actions"
+      ],
+      [
+        "Plan locks and share a live demonstration",
+        "Configure login and content access with passwords or optional module checks. Share a read-only view with the table when you want everyone following the same screen.",
+        "sharing-a-terminal"
+      ]
+    ],
+    "developer": {
+      "version": "1.6.0",
+      "calls": [
+        "`openTerminal(terminalId)` opens a saved profile and goes through its access rules. Calling it without an ID uses the default terminal selection flow.",
+        "`getTerminalProfiles()` and `getTerminalProfileById(id)` read profile data. `debugRegionLinks()` reports placement and Region behaviors on the current Scene. Inspect profile and placement data from GM tooling."
+      ],
+      "examples": [
+        {
+          "title": "Open a terminal from a macro",
+          "note": "As GM, use getTerminalProfiles() to look up a profile ID. Replace REPLACE_WITH_TERMINAL_ID with that ID. Players still go through the terminal's login and access rules.",
+          "code": "const api = game.modules.get(\"holosuite-terminal\")?.api;\nawait api?.openTerminal(\"REPLACE_WITH_TERMINAL_ID\");"
+        },
+        {
+          "title": "Inspect placement on the current Scene",
+          "note": "Open the Scene as GM and inspect the console output. This call leaves Region behaviors as they are.",
+          "code": "const api = game.modules.get(\"holosuite-terminal\")?.api;\nif (game.user.isGM) console.log(api?.debugRegionLinks());"
+        }
+      ]
+    }
+  },
+  "holosuite-galactic-records": {
+    "capabilities": [
+      [
+        "Build person, ship, and organization records",
+        "Start from Actors, Tokens, folders, or world Journals. Link associates, assets, and Scenes, and track information such as wanted levels for quick reference.",
+        "quick-start"
+      ],
+      [
+        "Run separate databases in the same world",
+        "Keep different registries for different parts of a campaign, or share one record so edits appear in every database.",
+        "databases"
+      ],
+      [
+        "Decide what players can see and search",
+        "Grant database access and set record visibility. Journal-backed files also depend on access to the underlying Foundry document.",
+        "journal-records"
+      ]
+    ],
+    "developer": {
+      "version": "1.1.0",
+      "calls": [
+        "`openDatabase()` opens Records for the current user when they have access. `openRecord(actorId)` opens a specific registration subject to its visibility.",
+        "`searchRecords(query)` returns visible results in the current user's database context. Use the default viewer in macros run by players."
+      ],
+      "examples": [
+        {
+          "title": "Search the active database",
+          "note": "Change the example search term to one used in your world. Results follow the macro runner’s permissions.",
+          "code": "const api = game.modules.get(\"holosuite-galactic-records\")?.api;\nconsole.log(api?.searchRecords({ search: \"Vesper\" }) ?? []);"
+        }
+      ]
+    }
+  },
+  "pulse-scanner": {
+    "capabilities": [
+      [
+        "Hide signals across several areas",
+        "Attach targets to Regions, choose matching signals, and control appearance and visibility. One target can cover several parts of a Region.",
+        "multi-area-regions"
+      ],
+      [
+        "Give characters the scanner they need",
+        "Create scanners with a range, charges, and effects. Token scanners can look for tokens tied to specific Actors. Configure floor and through-wall behavior for each scenario.",
+        "token-detection"
+      ],
+      [
+        "Scan from a wheel or a hotbar shortcut",
+        "Players open the wheel for their token, pick a scanner, and recharge when available. GMs can preview detections without spending a player’s charges.",
+        "shortcuts-and-macros"
+      ],
+      [
+        "Keep detections available to the GM",
+        "A connected GM can receive a chat report for successful player detections. Scanner-use chat cards have a separate setting.",
+        "gm-detection-reports"
+      ]
+    ],
+    "developer": {
+      "version": "2.2.0",
+      "calls": [
+        "`openScanner()` opens the manager for GMs and the scanner wheel for eligible players. Opening it spends no charges.",
+        "`pulse-scanner.scanComplete` is a local Foundry hook. Its payload contains `sceneId`, `userId`, and detected Region points. Keep coordinates local unless you intend to reveal them."
+      ],
+      "examples": [
+        {
+          "title": "Open the scanner wheel",
+          "note": "Use this as a player with a Scene open and a token that has scanner access.",
+          "code": "const api = game.modules.get(\"pulse-scanner\")?.api;\napi?.openScanner();"
+        },
+        {
+          "title": "React to detections in another module",
+          "note": "Register this hook once in your add-on initialization. It observes scans on the local client.",
+          "code": "Hooks.on(\"pulse-scanner.scanComplete\", ({ sceneId, points }) => {\n  console.debug(`Scan on ${sceneId}: ${points.length} detection points`);\n});"
+        }
+      ]
+    }
+  }
+}
