@@ -1,2 +1,9 @@
 exclude:
   - assets/videos
+  - assets/featured-modules/README.md
+  - site-data.json
+  - docs/docs-data.json
+  - docs/tutorials-data.json
+  - docs/docs-index.js
+  - docs/module-page.js
+  - featured-modules.js

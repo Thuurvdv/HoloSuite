@@ -123,7 +123,7 @@
 }
 
 .featured-card__heading > div { flex: 1; min-width: 0; }
-.featured-card__icon { flex: 0 0 30px; width: 30px; height: 30px; object-fit: contain; filter: invert(1); }
+.featured-card__heading .module-icon { flex-shrink: 0; }
 
 .featured-card h3 {
   margin: 0;
