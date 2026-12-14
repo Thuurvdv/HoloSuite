@@ -1,0 +1,44 @@
+[
+  {
+    "module": "holosuite-core",
+    "version": "1.4.1",
+    "date": "2026-12-08",
+    "summary": "Keycards appears under What’s New. Shared app colors now use Default Cyan.",
+    "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/holosuite-core-v1.4.1"
+  },
+  {
+    "module": "holosuite-vending-machines",
+    "version": "1.7.0",
+    "date": "2026-12-08",
+    "summary": "Machines can require a keycard at checkout. Cancelling the card prompt keeps the cart.",
+    "url": "https://github.com/Thuurvdv/holosuite-vending-machines/releases/tag/v1.7.0"
+  },
+  {
+    "module": "holosuite-keycards",
+    "version": "1.1.0",
+    "date": "2026-12-05",
+    "summary": "Design and assign keycards and use them with HoloLock door readers.",
+    "url": "https://github.com/Thuurvdv/HoloSuite-Keycards/releases/tag/v1.1.0"
+  },
+  {
+    "module": "holosuite-critical-cutin",
+    "version": "2.0.0",
+    "date": "2026-11-28",
+    "summary": "Run a Glory Roll in a shared arena and adjust cut-in effects per client.",
+    "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/holosuite-critical-cutin-v2.0.0"
+  },
+  {
+    "module": "holosuite-loot",
+    "version": "1.4.1",
+    "date": "2026-11-22",
+    "summary": "Hides Loot storage journals from the Foundry Journal sidebar while preserving saved inventories and claims.",
+    "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/holosuite-loot-v1.4.1"
+  },
+  {
+    "module": "galaxy-map",
+    "version": "2.3.1",
+    "date": "2026-11-22",
+    "summary": "Faction territory outlines follow locations attached to animated orbits.",
+    "url": "https://github.com/Thuurvdv/HoloSuite/releases/tag/galaxy-map-v2.3.1"
+  }
+]
