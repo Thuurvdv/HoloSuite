@@ -13,6 +13,7 @@ const modules = [
   "holosuite-critical-cutin",
   "holosuite-hacking",
   "holosuite-loot",
+  "holosuite-presence",
   "security-cameras"
 ];
 

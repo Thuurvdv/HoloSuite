@@ -20,7 +20,7 @@
           "title": "HoloSuite Core overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-core"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-core"
     },
     {
       "id": "holosuite-keycards",
@@ -80,7 +80,7 @@
       "category": "Comms",
       "compatibility": "Foundry v12-v14",
       "image": "assets/CyberCall_web.webp",
-      "summary": "Make calls or send messages to players & npc's",
+      "summary": "Make calls and send messages to players and NPC contacts.",
       "installation": [
         "In Foundry's Setup screen, open Add-on Modules > Install Module, search for CyberCall, and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and CyberCall, and save.",
@@ -94,7 +94,7 @@
           "title": "CyberCall overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/cybercall"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/cybercall"
     },
     {
       "id": "security-cameras",
@@ -117,7 +117,7 @@
           "title": "Security Cameras overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/security-cameras"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/security-cameras"
     },
     {
       "id": "csi-toolkit",
@@ -140,7 +140,7 @@
           "title": "CSI Toolkit overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/csi-toolkit"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/csi-toolkit"
     },
     {
       "id": "galaxy-map",
@@ -163,7 +163,7 @@
           "title": "Galaxy Map overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/galaxy-map"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/galaxy-map"
     },
     {
       "id": "bounty-board",
@@ -186,7 +186,7 @@
           "title": "Bounty Board overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/bounty-board"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/bounty-board"
     },
     {
       "id": "holosuite-critical-cutin",
@@ -209,7 +209,7 @@
           "title": "Critical Cut-In overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-critical-cutin"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-critical-cutin"
     },
     {
       "id": "holosuite-hacking",
@@ -232,7 +232,7 @@
           "title": "HoloSuite Hacking overview"
         }
       ],
-      "moduleUrl": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/holosuite-hacking"
+      "moduleUrl": "https://github.com/Thuurvdv/HoloSuite/tree/main/holosuite-hacking"
     },
     {
       "id": "holodock",

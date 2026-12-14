@@ -10,6 +10,7 @@ scripts/*
 !scripts/
 !scripts/audit-workspace.mjs
 !scripts/sync-shared-styles.mjs
+!scripts/website/
 docs/assets/featured-modules/README.md
 galaxy-map/assets/celestial-icons/README.md
 galaxy-map/ROADMAP.md

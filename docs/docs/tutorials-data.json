@@ -5,13 +5,13 @@
         "steps": [
           "Follow the Installation steps above to install Core and enable it with your other HoloSuite modules.",
           "Reload the world after changing modules so every app can register with Core.",
-          "Open HoloSuite from its scene-control button, the configured keybinding, the module settings menu, or a macro that calls game.holosuite.openLauncher().",
+          "Open HoloSuite from its Scene control, configured keybinding or module settings menu. A macro can also call `game.holosuite.openLauncher()`.",
           "Choose Apps and select a tile. GMs see every registered app; players see only apps that explicitly allow player access.",
           "Open Settings inside the launcher to pick the device style. Use Foundry Module Settings for world-wide theme, player-access, and debugging options."
         ],
         "callouts": [
           {
-            "title": "Core is a launcher, not a data store",
+            "title": "Where module data lives",
             "text": "Contacts, cases, maps, terminals, and other feature data remain owned by their respective modules. Disabling Core removes the common launcher but does not erase that module data.",
             "tone": "tip"
           }
@@ -49,7 +49,7 @@
     "holosuite-loot": {
       "quickStart": {
         "steps": [
-          "In D&D5e and Starfinder Second Edition, defeated NPCs become lootable automatically by default. The GM can open Loot from an NPC's token HUD to adjust what drops.",
+          "In systems with a Loot adapter, defeated NPCs can become lootable automatically. Check the compatibility page for your system and any version limits. The GM can open Loot from an NPC's token HUD to adjust what drops.",
           "In other systems, open Loot from the token HUD, choose Always lootable, check the items players can take, and save. Selected items transfer whole with their system data intact.",
           "With a GM connected, right-click a lootable token to inspect its items. Use Loot on an item or Loot All to collect everything."
         ]
@@ -111,7 +111,7 @@
         "steps": [
           "Draw a Region on the source Scene if you want a cropped live feed. Static-image cameras do not need a Region.",
           "Open Security Cameras from HoloSuite and select New.",
-          "Enter a name and location, choose Live Scene or Static Image, select the Scene/Region or image, then choose a status and display mode.",
+          "Enter a name and location, choose Live Canvas or Static Image, select the Scene/Region or image, then choose a status and display mode.",
           "Save the camera and use Preview to check it on the GM client.",
           "Choose Show to Players to broadcast it. Use Close Feeds when the scene should end."
         ]
@@ -136,7 +136,7 @@
           "Create at least two systems, position them on the map, and mark them player-visible.",
           "Create a route between the systems and mark the route player-visible.",
           "Set the party’s current system, then choose Show to broadcast the map to players.",
-          "Have a player select the connected destination and Request Travel; all active voters must accept before the current system moves."
+          "Have a player select the connected destination and choose Request Travel. The map uses its configured travel approval rule."
         ]
       }
     },
@@ -168,14 +168,14 @@
         "steps": [
           "Open HoloSuite Hacking as GM and choose a minigame, player, and owned hacker Actor.",
           "For Full Setup, choose a detected skill, roll source, roll rules, DC, and live audience. For Quick Hack, choose a fixed outcome instead.",
-          "Use Test Yourself to preview locally, or Send to Player for a live challenge.",
+          "Use Test Yourself to preview locally, or Send Challenge for a live challenge.",
           "The player accepts. Native modes open the system roll, Sheet mode waits for a new chat roll, and Custom mode rolls the configured dice.",
           "The resulting profile generates the puzzle. Spectators can watch but cannot interact.",
           "The puzzle’s actual completion is reported to the GM and any registered integration callback."
         ],
         "callouts": [
           {
-            "title": "Roll outcome is difficulty, not final success",
+            "title": "Rolls set the difficulty",
             "text": "Even Critical Failure launches a playable puzzle, and even Critical Success still requires the player to solve it.",
             "tone": "warning"
           }
@@ -257,8 +257,8 @@
       "quickStart": {
         "steps": [
           "Enable HoloSuite Core and Terminal. Enable HoloSuite Hacking and Security Cameras too if this terminal needs those integrations.",
-          "Open Terminal Manager from HoloSuite or Module Settings and create a Terminal Profile.",
-          "Set its name, theme, desktop style, enabled apps, and current-scene Regions.",
+          "Open Terminal from HoloSuite or Module Settings and choose New Terminal.",
+          "Use the wizard to set its name, appearance, apps, security rules, and current-scene Regions.",
           "Create or attach a mail account and file folder, then add at least one message and one file.",
           "Set player access levels/overrides and optional password or hacking authentication.",
           "Save, enter a linked Region with a player-owned token, and verify boot, login, apps, and content from a player client."
@@ -266,7 +266,7 @@
         "callouts": [
           {
             "title": "Integrations are optional",
-            "text": "Enable HoloSuite Hacking for minigames, Security Cameras for live feeds, and HoloSuite Keycards for card scans. Terminal keeps your saved configuration when an integration is disabled.",
+            "text": "Enable HoloSuite Hacking for minigames, Security Cameras for live feeds, and HoloSuite Keycards for card scans. Check each optional app or lock from a player client before the session.",
             "tone": "info"
           }
         ]
@@ -276,7 +276,7 @@
           "id": "custom-tabs",
           "title": "Custom Tabs",
           "paragraphs": [
-            "As GM, click + in the toolbar to add a tab. Use Configure to choose a Journal text page, name, icon, and visibility. Use Configure → Tabs to reorder, hide, duplicate, or delete tabs. Deleting a tab keeps the source Journal.",
+            "As GM, click + in the toolbar to add a tab. Choose a Journal text page, name, icon, and visibility. Use Applications in Terminal Settings to change the tab order or visibility. Deleting a tab keeps the source Journal.",
             "Players need Observer access to the linked Journal and page. To show a copy without changing those permissions, click Publish to Terminal. Secret blocks are left out. Publish again after editing the source, or choose Unpublish copy to return to the live Journal link.",
             "GM-only tabs stay private when sharing a terminal."
           ]
@@ -336,18 +336,6 @@
             "Players need permission to run the selected macro. Automatically grant macro access lets a connected GM grant Observer access on the first click. This access is permanent and allows using the macro outside Terminal too. Foundry's Use Script Macros permission still applies.",
             "Macros run locally. Other player utility actions need a connected GM. Use separate buttons for Activate and Deactivate; utility buttons do not track toggle states.",
             "Script macros receive scope.terminalId, scope.terminalName, scope.utilityButtonId, scope.utilityLabel, scope.requestedById, and scope.requestedByName. The player's assigned character is passed as the actor when available."
-          ]
-        },
-        {
-          "id": "public-api",
-          "title": "Public API",
-          "paragraphs": [
-            "Use game.holosuiteTerminal or game.modules.get(\"holosuite-terminal\").api:"
-          ],
-          "bullets": [
-            "openTerminal(terminalId, options)",
-            "getTerminalProfiles()",
-            "getTerminalProfileById(id)"
           ]
         },
         {

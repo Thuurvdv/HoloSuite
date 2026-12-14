@@ -1,0 +1,359 @@
+{
+  "systems": {
+    "dnd5e": "D&D5e",
+    "pf2e": "Pathfinder Second Edition",
+    "sf2e": "Starfinder Second Edition",
+    "cpr": "Cyberpunk RED",
+    "star-wars-ffg": "Star Wars FFG",
+    "coc7": "Call of Cthulhu 7e",
+    "swade": "Savage Worlds Adventure Edition",
+    "dragonbane": "Dragonbane",
+    "wfrp4e": "Warhammer Fantasy Roleplay 4e",
+    "mosh": "Mothership",
+    "pf1": "Pathfinder First Edition",
+    "lancer": "Lancer",
+    "cp2020": "Cyberpunk 2020",
+    "other": "Other systems",
+    "worldbuilding": "Simple Worldbuilding"
+  },
+  "modules": {
+    "holosuite-core": {
+      "version": "1.4.1",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ]
+    },
+    "holosuite-keycards": {
+      "version": "1.1.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ],
+      "repo": "HoloSuite-Keycards"
+    },
+    "holosuite-loot": {
+      "version": "1.4.1",
+      "system": "manual",
+      "genres": [
+        "sci-fi",
+        "fantasy",
+        "neutral"
+      ],
+      "native": [
+        "dnd5e",
+        "pf2e",
+        "sf2e",
+        "star-wars-ffg",
+        "coc7",
+        "swade",
+        "dragonbane",
+        "wfrp4e"
+      ],
+      "partial": {
+        "mosh": "MoSh 0.6.1 on Foundry v13–v14. Handles gear, the final wound and numeric credit balances on NPCs using the character sheet.",
+        "pf1": "Foundry v13. Handles physical gear and carried coins and checks the lethal HP threshold."
+      },
+      "nativeNote": "The Loot adapter can detect defeated NPCs automatically. Inventory, stack and currency behavior depends on the system.",
+      "fallback": "Use Always lootable in the token HUD and select whole items to transfer.",
+      "themes": [
+        [
+          "Loot.webp",
+          "HoloSuite Loot item and currency lists in blue and brown themes",
+          "Holo and Fantasy loot panel examples",
+          1212,
+          833
+        ]
+      ],
+      "publicManifest": "https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/holosuite-loot/module.json",
+      "systemNotes": {
+        "dnd5e": "Automatic defeat detection and loot rules for item stacks and currency.",
+        "sf2e": "Automatic defeat detection and loot rules for item stacks and currency."
+      }
+    },
+    "holosuite-buddy": {
+      "version": "1.1.0",
+      "system": "manual",
+      "genres": [
+        "sci-fi",
+        "fantasy",
+        "neutral"
+      ],
+      "native": [
+        "dnd5e",
+        "pf1",
+        "pf2e",
+        "sf2e",
+        "swade",
+        "wfrp4e",
+        "star-wars-ffg",
+        "lancer",
+        "cpr",
+        "cp2020",
+        "mosh",
+        "worldbuilding"
+      ],
+      "nativeNote": "Available triggers vary. The Buddy guide gives examples of system-specific reactions.",
+      "fallback": "Set up timed random speech for a companion without relying on system-specific roll triggers.",
+      "systemNotes": {
+        "dnd5e": "Reactions include attack outcomes, damage, zero HP, rests, and item use.",
+        "pf1": "Reactions include critical threats, natural 1, check and save results, damage, rests, and item equip.",
+        "pf2e": "Reactions include resolved attack and check results, damage, and zero HP.",
+        "sf2e": "Reactions include resolved attacks and checks, damage, zero HP, Rest for the Night, and item equip.",
+        "swade": "Reactions include trait and power rolls, wounds, incapacitation, and supported gear use.",
+        "wfrp4e": "Reactions include attack and other test outcomes, wounds lost, zero wounds, and item equip.",
+        "star-wars-ffg": "Reactions include narrative attack and check outcomes, wounds, and item equip.",
+        "mosh": "Reactions include combat, checks and saves, health lost, and health exhausted.",
+        "lancer": "Reactions include resolved hits, critical hits, and Structure loss.",
+        "cpr": "Reactions include HP loss and a drop to zero HP.",
+        "cp2020": "Reactions include accumulated Damage increases and item equip.",
+        "worldbuilding": "Reactions include damage across configurable health ranges, including zero HP."
+      }
+    },
+    "cybercall": {
+      "version": "2.0.2",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ]
+    },
+    "security-cameras": {
+      "version": "2.0.2",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ],
+      "gallery": [
+        [
+          "CameraFeed.jpg",
+          "Security camera monitor showing its feed controls",
+          "Camera monitor",
+          720,
+          560
+        ]
+      ]
+    },
+    "csi-toolkit": {
+      "version": "1.0.6",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ]
+    },
+    "galaxy-map": {
+      "version": "2.3.1",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi"
+      ],
+      "gallery": [
+        [
+          "Galaxy Map Manager.png",
+          "Galaxy Map Manager with saved maps",
+          "Map Manager",
+          1147,
+          851
+        ]
+      ],
+      "inlineFigures": [
+        [
+          "systems-and-orbits",
+          null,
+          "Galaxy Map Manager.png",
+          "Galaxy Map Manager showing saved maps",
+          "Open an existing map from Map Manager to edit its systems.",
+          1147,
+          851
+        ]
+      ]
+    },
+    "bounty-board": {
+      "version": "2.0.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi"
+      ],
+      "gallery": [
+        [
+          "BountyBoard.jpg",
+          "Bounty Board interface with contract cards",
+          "Contract board",
+          975,
+          716
+        ]
+      ]
+    },
+    "holosuite-critical-cutin": {
+      "version": "2.0.0",
+      "system": "partial",
+      "genres": [
+        "sci-fi",
+        "fantasy",
+        "neutral"
+      ],
+      "fallback": "Test your system's attack or check rolls. Cut-ins depend on reading the selected natural die result from the roll."
+    },
+    "holosuite-hacking": {
+      "version": "1.2.1",
+      "system": "manual",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ],
+      "native": [
+        "dnd5e",
+        "pf2e",
+        "sf2e",
+        "coc7",
+        "cpr"
+      ],
+      "nativeNote": "System skill roll opens the game's own check. The result sets puzzle difficulty.",
+      "fallback": "Use Roll from character sheet, Custom dice roll, or Quick Hack.",
+      "systemNotes": {
+        "dnd5e": "Opens the D&D5e skill check. The total and kept natural die set difficulty against the hacking DC.",
+        "pf2e": "Opens the system statistic roll. The total and kept natural die set difficulty against the hacking DC.",
+        "sf2e": "Opens the system statistic roll. The total and kept natural die set difficulty against the hacking DC.",
+        "coc7": "Uses the system's native degrees of success. Choose the difficulty in the Call of Cthulhu roll dialog.",
+        "cpr": "Uses the final adjusted result, including critical dice and Luck. The result must beat the DV."
+      }
+    },
+    "holodock": {
+      "version": "1.0.1",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi"
+      ],
+      "repo": "holodock"
+    },
+    "holosuite-vending-machines": {
+      "version": "1.7.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi"
+      ],
+      "repo": "holosuite-vending-machines",
+      "fallback": "Use an inventory currency item if the default currency setup does not suit your system.",
+      "native": [
+        "sf2e"
+      ],
+      "nativeNote": "Native Starfinder Second Edition inventory currency for purchases and rollback."
+    },
+    "holosuite-blueprint": {
+      "version": "1.1.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ],
+      "videos": [
+        {
+          "src": "https://www.youtube.com/watch?v=sbGzHVeTouc",
+          "title": "Watch the Blueprint walkthrough on YouTube"
+        }
+      ]
+    },
+    "holosuite-terminal": {
+      "version": "1.6.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ],
+      "gallery": [
+        [
+          "TerminalPreview.webp",
+          "HoloSuite Terminal interface showing the terminal display",
+          "Terminal interface preview",
+          1600,
+          1000
+        ]
+      ]
+    },
+    "holosuite-galactic-records": {
+      "version": "1.1.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi",
+        "neutral"
+      ]
+    },
+    "pulse-scanner": {
+      "version": "2.2.0",
+      "system": "agnostic",
+      "genres": [
+        "sci-fi"
+      ],
+      "gallery": [
+        [
+          "PulseScanner-preview.png",
+          "Pulse Scanner interface and detected targets",
+          "Scanner preview",
+          1656,
+          708
+        ]
+      ]
+    }
+  },
+  "integrations": [
+    [
+      "holosuite-terminal",
+      "holosuite-hacking",
+      "Attach playable hacking challenges to Terminal login and supported content locks."
+    ],
+    [
+      "holosuite-terminal",
+      "security-cameras",
+      "Open linked live camera feeds from the Cameras app."
+    ],
+    [
+      "holosuite-terminal",
+      "holosuite-blueprint",
+      "Link a published facility layout to the Terminal Layout app."
+    ],
+    [
+      "holosuite-terminal",
+      "holosuite-keycards",
+      "Require a matching card for login, a camera feed, or a utility button. Requires Terminal 1.5.0 or later."
+    ],
+    [
+      "holosuite-vending-machines",
+      "holosuite-keycards",
+      "Require a matching card at checkout. Requires Vending Machines 1.7.0 and Keycards 1.1.0 or later."
+    ],
+    [
+      "holosuite-blueprint",
+      "security-cameras",
+      "Use security camera coverage when showing live blueprint positions."
+    ],
+    [
+      "holosuite-buddy",
+      "galaxy-map",
+      "A companion can react when its player opens a map."
+    ],
+    [
+      "holosuite-buddy",
+      "pulse-scanner",
+      "A companion can react after a player scan with or without detections."
+    ],
+    [
+      "holosuite-buddy",
+      "holosuite-vending-machines",
+      "A companion can react when the player collects items from the tray."
+    ],
+    [
+      "holosuite-buddy",
+      "holosuite-hacking",
+      "A companion can react to its player's completed puzzle result."
+    ],
+    [
+      "holosuite-buddy",
+      "cybercall",
+      "A companion can react when the player receives a message."
+    ]
+  ]
+}

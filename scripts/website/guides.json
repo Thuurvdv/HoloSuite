@@ -1,0 +1,124 @@
+[
+  {
+    "id": "corporate-heist",
+    "title": "The Corporate Heist",
+    "scenario": "The crew has to open a service door, find a research file, and pick a way out of a corporate lab.",
+    "modules": [
+      [
+        "holosuite-keycards",
+        "quick-start"
+      ],
+      [
+        "holosuite-terminal",
+        "profiles-and-templates"
+      ],
+      [
+        "holosuite-hacking",
+        "minigames"
+      ],
+      [
+        "security-cameras",
+        "source-and-floor"
+      ],
+      [
+        "holosuite-blueprint",
+        "source-and-floors"
+      ]
+    ],
+    "optionalAfter": 2,
+    "steps": [
+      "Create a visitor card and a higher-clearance lab card. Link the lab card to an inventory item and set the service door to accept that clearance.",
+      "Place a Terminal Region inside the lab. Add a mail message with a clue and a research file. Use a password, or attach a HoloSuite Hacking puzzle if you want an interactive lock.",
+      "Add a live camera if the crew should see the exit corridor. Publish a Blueprint layout and link it in Terminal if you want them to refer to the facility map in play.",
+      "Test the card and the linked Region with a player-owned token while connected as GM."
+    ],
+    "players": "Players scan a card at the door, enter the Region, then use the Terminal to open the file. The mail clue, surveillance feed, and any published plan give them ways to choose their exit."
+  },
+  {
+    "id": "murder-mystery",
+    "title": "A Murder Mystery",
+    "scenario": "A station technician is missing. Witness messages and a maintenance log give the group a few leads to compare.",
+    "modules": [
+      [
+        "csi-toolkit",
+        "quick-start"
+      ],
+      [
+        "cybercall",
+        "contacts-and-messages"
+      ],
+      [
+        "holosuite-galactic-records",
+        "journal-records"
+      ],
+      [
+        "pulse-scanner",
+        "target-manager"
+      ]
+    ],
+    "optionalAfter": 2,
+    "steps": [
+      "Create a CSI case and add a suspect card and two evidence cards. Leave the first connection for the players to discuss.",
+      "Use CyberCall to send a witness message as an NPC. Add a Journal-backed Records entry if you want a lookup in a separate database. Check both Journal and record visibility.",
+      "For a clue on the map, set a Pulse Scanner target on a small maintenance Region and give the investigator a scanner with the matching signal.",
+      "Reveal each clue when it is found and publish the board layout after the group's changes. Move the clues between apps yourself as the story progresses."
+    ],
+    "players": "The group follows the witness lead, compares evidence on the case board, and decides which link to investigate next."
+  },
+  {
+    "id": "space-bounty-hunters",
+    "title": "Space Bounty Hunters",
+    "scenario": "Give the crew a job on a nearby station and one chance to stock the ship before departure.",
+    "modules": [
+      [
+        "bounty-board",
+        "publish-contracts"
+      ],
+      [
+        "galaxy-map",
+        "travel-approval"
+      ],
+      [
+        "holodock",
+        "ship-power"
+      ],
+      [
+        "holosuite-vending-machines",
+        "orders-and-restock"
+      ]
+    ],
+    "optionalAfter": 2,
+    "steps": [
+      "Publish a contract with a reward, a target and a destination. Reveal that destination and its route on Galaxy Map, then choose the travel approval rule for the table.",
+      "If you use HoloDock, prepare one ship with a powered system and review Player Rights. If you use Vending Machines, stock one supply item, link the shop Region, and run a test purchase.",
+      "Assign the contract after a player requests it. Resolve the travel request in Galaxy Map. Update the contract and any ship damage manually when events call for it."
+    ],
+    "players": "Players request the contract, prepare their supplies, and select the revealed destination on the map."
+  },
+  {
+    "id": "fantasy-adventuring-guild",
+    "title": "Fantasy Adventuring Guild",
+    "scenario": "Run an evening guild job with a prepared reward and a critical roll that the whole table can watch.",
+    "modules": [
+      [
+        "holosuite-loot",
+        "loot-rules"
+      ],
+      [
+        "holosuite-critical-cutin",
+        "glory-roll"
+      ],
+      [
+        "holosuite-buddy",
+        "random-speech"
+      ]
+    ],
+    "optionalAfter": 2,
+    "steps": [
+      "Give the guild's job in a Foundry Journal. Prepare a loot token with the reward as Foundry Items and choose Loot's Fantasy theme. Check your system's quantity rules first.",
+      "Use Critical Cut-In to prepare a character's critical success. Try a Glory Roll with a player and confirm that the roll direction and target suit the game.",
+      "If you use Buddy, assign a companion to a treasured item and add a line in Random for a recurring quirk."
+    ],
+    "players": "Players collect the prepared reward from a token and see the selected roller reveal the result in the arena."
+  }
+]
