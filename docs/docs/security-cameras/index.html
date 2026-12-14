@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Security Cameras documentation | Mage Tower Studios</title>
-  <meta name="description" content="Install and use Security Cameras in Foundry VTT. Show players camera feeds taken from live Scene regions or static images.">
+  <meta name="description" content="Install and use Security Cameras in Foundry VTT. Show players a live Scene or a static image. On Foundry v13 or later, crop a live feed to a Scene Region.">
   <link rel="canonical" href="https://www.magetowerstudios.com/docs/security-cameras/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mage Tower Studios">
   <meta property="og:title" content="Security Cameras documentation | Mage Tower Studios">
-  <meta property="og:description" content="Install and use Security Cameras in Foundry VTT. Show players camera feeds taken from live Scene regions or static images.">
+  <meta property="og:description" content="Install and use Security Cameras in Foundry VTT. Show players a live Scene or a static image. On Foundry v13 or later, crop a live feed to a Scene Region.">
   <meta property="og:url" content="https://www.magetowerstudios.com/docs/security-cameras/">
 
   <link rel="icon" href="/assets/MTS_Logo_nobg.png">
@@ -36,12 +36,12 @@
   </ol></nav><header class="doc-module-hero v2-hero">
     <div>
       <h1><span class="module-icon" aria-hidden="true" style="--module-icon: url('/assets/featured-modules/security-cameras.svg')"></span>Security Cameras documentation</h1>
-      <p>Show players camera feeds taken from live Scene regions or static images.</p>
+      <p>Show players a live Scene or a static image. On Foundry v13 or later, crop a live feed to a Scene Region.</p>
       <div class="doc-actions"><a href="/modules/security-cameras/" class="button primary">Module overview</a><a href="#public-api" class="button secondary">Macros and API</a></div>
     </div>
 
   </header><div class="v2-stack v2-doc-layout"><nav class="doc-toc v2-toc" aria-label="On this page"><h2>On this page</h2><a href="#installation">Installation</a><a href="#quick-start">Quick start</a><a href="#source-and-floor">Choose the source and floor</a><a href="#feed-states">Change feed states and performance</a><a href="#public-api">Macros and API</a><a href="#videos">Video</a></nav><div><section class="doc-section" id="installation"><h2>Installation</h2><a href="/docs/getting-started/#install" class="button secondary">Install a free module</a><p>Foundry v12-v14. Requires <a href="/docs/holosuite-core/">HoloSuite Core</a>. Enable both modules in your world.</p></section>
-<section class="doc-section" id="quick-start"><h2>Quick start</h2><ol><li>Draw a Region on the source Scene if you want a cropped live feed. Static-image cameras do not need a Region.</li><li>Open Security Cameras from HoloSuite and select New.</li><li>Enter a name and location, choose Live Canvas or Static Image, select the Scene/Region or image, then choose a status and display mode.</li><li>Save the camera and use Preview to check it on the GM client.</li><li>Choose Show to Players to broadcast it. Use Close Feeds when the scene should end.</li></ol></section>
+<section class="doc-section" id="quick-start"><h2>Quick start</h2><ol><li>On Foundry v12, use a full-scene live feed or a static image. On v13 or later, draw a Scene Region if you want to crop a live feed.</li><li>Open Security Cameras from HoloSuite and select New.</li><li>Enter a name and location, choose Live Canvas or Static Image, select the Scene/Region or image, then choose a status and display mode.</li><li>Select Save Camera. The manager previews the saved feed automatically.</li><li>Choose Show Saved Feed to broadcast it, or Save &amp; Show to save changes and broadcast together. Use Close Feeds when the scene should end.</li></ol></section>
 <section class="doc-section" id="source-and-floor"><h2>Choose the source and floor</h2><p>Choose Live Canvas and select a Scene to show the tabletop, or use a static image. Live cameras can point to another Scene. Scene Region cropping requires Foundry v13 or later. Foundry v14 adds Level selection for specific floors.</p>
 <p>Use Clean for a clear feed. For other styles, adjust Video Effect Intensity under Configure Settings → Security Cameras. Check Window and Picture-in-Picture with the intended player&#39;s access before play.</p></section>
 <section class="doc-section" id="feed-states"><h2>Change feed states and performance</h2><p>Set a camera to Online for the normal view with effects or Clean for a clear picture. Offline shows a no-signal screen, Corrupted adds interference, and Restricted displays an access-denied screen. Save a status change to update already open feeds.</p>
