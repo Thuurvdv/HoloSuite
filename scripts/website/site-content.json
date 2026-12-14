@@ -122,6 +122,7 @@
     },
     "security-cameras": {
       "version": "2.0.2",
+      "fallback": "On Foundry v12, use a full-scene live feed or a static image. Scene Region cropping requires v13 or later.",
       "system": "agnostic",
       "genres": [
         "sci-fi",

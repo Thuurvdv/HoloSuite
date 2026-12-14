@@ -103,13 +103,13 @@
       "category": "Surveillance",
       "compatibility": "Foundry v12-v14",
       "image": "assets/SecurityCameras_web.webp",
-      "summary": "Show players camera feeds taken from live Scene regions or static images.",
+      "summary": "Show players a live Scene or a static image. On Foundry v13 or later, crop a live feed to a Scene Region.",
       "installation": [
         "In Foundry's Setup screen, open Add-on Modules > Install Module, search for Security Cameras, and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and Security Cameras, and save.",
         "Open the Camera Manager from the HoloSuite launcher.",
         "Create a camera and choose the current scene or a static image source.",
-        "Save the camera, then use Show to Players during a session."
+        "Select Save Camera to preview automatically. Use Show Saved Feed to broadcast, or Save & Show to save and broadcast together."
       ],
       "videos": [
         {
@@ -172,7 +172,7 @@
       "category": "Contracts",
       "compatibility": "Foundry v12-v14",
       "image": "assets/BountyBoard_web.webp",
-      "summary": "Post contracts for players to browse, claim, and complete from a sci-fi job board.",
+      "summary": "Publish contracts for players to browse and open as handouts. The GM tracks each contract’s status.",
       "installation": [
         "In Foundry's Setup screen, open Add-on Modules > Install Module, search for Bounty Board, and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and Bounty Board, and save.",
@@ -288,7 +288,7 @@
         "In Foundry's Setup screen, open Add-on Modules > Install Module. Find HoloSuite Blueprint under Premium Content and click Install. Install HoloSuite Core here too if you do not have it.",
         "Launch your world as a GM. Open Game Settings > Manage Modules, enable HoloSuite Core and HoloSuite Blueprint, and save.",
         "Activate the Scene that will anchor the facility.",
-        "Open Blueprint from HoloSuite Core or the Scene Controls button."
+        "Open the HoloSuite launcher and select Blueprint."
       ],
       "moduleUrl": "https://patreon.com/MageTowerStudios?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink",
       "moduleActionLabel": "Get Premium Access",

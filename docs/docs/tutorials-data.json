@@ -109,11 +109,11 @@
     "security-cameras": {
       "quickStart": {
         "steps": [
-          "Draw a Region on the source Scene if you want a cropped live feed. Static-image cameras do not need a Region.",
+          "On Foundry v12, use a full-scene live feed or a static image. On v13 or later, draw a Scene Region if you want to crop a live feed.",
           "Open Security Cameras from HoloSuite and select New.",
           "Enter a name and location, choose Live Canvas or Static Image, select the Scene/Region or image, then choose a status and display mode.",
-          "Save the camera and use Preview to check it on the GM client.",
-          "Choose Show to Players to broadcast it. Use Close Feeds when the scene should end."
+          "Select Save Camera. The manager previews the saved feed automatically.",
+          "Choose Show Saved Feed to broadcast it, or Save & Show to save changes and broadcast together. Use Close Feeds when the scene should end."
         ]
       }
     },
@@ -121,7 +121,7 @@
       "quickStart": {
         "steps": [
           "Open CSI Toolkit as GM and choose New Case.",
-          "Set the title, subtitle, status, board theme, image, and description, then save.",
+          "Enter the case details. Set visibility to Players so they can open the case, then save.",
           "Open Board and right-click empty space to add Evidence, Suspect, Location, or Timeline cards.",
           "Right-click or use the connection action to connect two cards, then choose a label, relationship type, line style, and color.",
           "Drag cards into position and select Publish Layout so collaborators receive the saved arrangement."
@@ -147,8 +147,8 @@
           "Enter a contract ID, title, target, reward, currency, threat, and the public description.",
           "Optionally add faction, location, comma-separated tags, image, long dossier text, linked Journal, and claimed-by text.",
           "Enable Published to Players and save, or save privately and use Publish from the card.",
-          "Ask a player to open the board, filter or search, expand the card, and choose Request Contract.",
-          "Use Assign to mark it Claimed, then Complete or Mark Failed when the job resolves."
+          "Players can search or filter published contracts, expand a card, and open its handout.",
+          "As GM, use the card’s status selector to set it to Claimed. When the job ends, select Completed or Failed."
         ]
       }
     },
@@ -167,10 +167,10 @@
       "quickStart": {
         "steps": [
           "Open HoloSuite Hacking as GM and choose a minigame, player, and owned hacker Actor.",
-          "For Full Setup, choose a detected skill, roll source, roll rules, DC, and live audience. For Quick Hack, choose a fixed outcome instead.",
+          "For Full Setup, choose a detected skill, roll source, roll rules, DC, and live audience. For Quick Hack, choose the puzzle difficulty. Quick Hack skips the skill roll.",
           "Use Test Yourself to preview locally, or Send Challenge for a live challenge.",
-          "The player accepts. Native modes open the system roll, Sheet mode waits for a new chat roll, and Custom mode rolls the configured dice.",
-          "The resulting profile generates the puzzle. Spectators can watch but cannot interact.",
+          "The player accepts. In Full Setup, native modes open the system roll, Sheet mode waits for a new chat roll, and Custom mode rolls the configured dice.",
+          "In either mode, the player solves the puzzle. Spectators can watch but cannot interact.",
           "The puzzle’s actual completion is reported to the GM and any registered integration callback."
         ],
         "callouts": [
@@ -236,7 +236,7 @@
         ],
         "steps": [
           "Follow the Installation steps above, then activate a Scene that contains Foundry walls.",
-          "Open the HoloSuite launcher and select Blueprint, or use Open Blueprint in Scene Controls.",
+          "Open the HoloSuite launcher and select Blueprint.",
           "Open Settings. Enter a Location name and optional Facility designation, keep Generated from Scene selected, choose a theme, and save.",
           "Open Rooms and select Auto-detect Rooms. Review the number of closed spaces found, accept them, then edit the generated room names and optional details.",
           "Use Marker to place an entrance, objective, hazard, terminal, or another icon. Use Text for a plain label and Pencil for a temporary route or note.",
@@ -257,11 +257,10 @@
       "quickStart": {
         "steps": [
           "Enable HoloSuite Core and Terminal. Enable HoloSuite Hacking and Security Cameras too if this terminal needs those integrations.",
-          "Open Terminal from HoloSuite or Module Settings and choose New Terminal.",
-          "Use the wizard to set its name, appearance, apps, security rules, and current-scene Regions.",
-          "Create or attach a mail account and file folder, then add at least one message and one file.",
-          "Set player access levels/overrides and optional password or hacking authentication.",
-          "Save, enter a linked Region with a player-owned token, and verify boot, login, apps, and content from a player client."
+          "Open Terminal from the HoloSuite launcher. Choose New Terminal, select the Personal computer preset, and choose Create Terminal.",
+          "Add one email to the terminal’s mail account.",
+          "Open Security and use the terminal’s permission overrides to allow the intended player, then save.",
+          "On General, select Open Terminal to All Players. Each player still needs access and must meet the terminal’s login requirements."
         ],
         "callouts": [
           {
@@ -294,7 +293,7 @@
           "id": "player-workflow",
           "title": "Player Workflow",
           "paragraphs": [
-            "Enter a linked Region and accept the prompt to open the terminal, or have the GM open it for you. Follow the terminal's configured access and login rules."
+            "For optional map access, have the GM open Placement and link a Region on the current Scene and save the terminal. Enter that Region with a player-owned token and accept the prompt. The same player access and login rules apply."
           ]
         },
         {
@@ -302,7 +301,7 @@
           "title": "Require a keycard",
           "steps": [
             "Keycard access starts with Terminal 1.5.0 and requires HoloSuite Keycards 1.1.0 or later. Enable Keycards, create a card, and give a player character access to it.",
-            "For login, open Configure > Authentication. Choose a Required HoloAccess keycard type and set the minimum clearance.",
+            "For login, open Security and enable Require a HoloAccess keycard. Choose the card type and set the minimum clearance.",
             "For an individual camera feed or utility button, set its card rule under Cameras > Link Cameras or Utilities > Edit Button."
           ],
           "paragraphs": [

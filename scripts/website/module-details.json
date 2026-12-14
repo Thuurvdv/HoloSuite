@@ -287,12 +287,12 @@
       ],
       [
         "Share a dossier as a handout",
-        "Read the contract at the table, or share a published handout with everyone. Players can search the board and request jobs.",
+        "Read the contract at the table, or share a published handout with everyone. Players can search the board and open published handouts.",
         "contract-handouts"
       ],
       [
-        "Track the job from request to resolution",
-        "Assign a requested contract, then mark it complete or failed. Pick compact or large cards and configure reward colors in Module Settings.",
+        "Track the job from publication to resolution",
+        "As GM, select Claimed on the card, then set the status to Completed or Failed when the job ends. Pick compact or large cards and configure reward colors in Module Settings.",
         "publish-contracts"
       ]
     ],
