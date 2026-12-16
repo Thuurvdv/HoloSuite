@@ -139,7 +139,7 @@
       "title": "Publish and resolve a contract",
       "paragraphs": [
         "Keep the contract unpublished while you write the dossier and check any linked Journal. Publish it when players should see it in the board's search.",
-        "Use Assign after a player sends a request. When you resolve the job, use Complete or Mark Failed so its board status matches what happened at the table."
+        "As GM, select Claimed in the card’s status selector when the party takes the job. Select Completed or Failed when it ends."
       ]
     },
     {

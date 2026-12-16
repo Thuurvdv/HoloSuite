@@ -91,9 +91,9 @@
     "steps": [
       "Publish a contract with a reward, a target and a destination. Reveal that destination and its route on Galaxy Map, then choose the travel approval rule for the table.",
       "If you use HoloDock, prepare one ship with a powered system and review Player Rights. If you use Vending Machines, stock one supply item, link the shop Region, and run a test purchase.",
-      "Assign the contract after a player requests it. Resolve the travel request in Galaxy Map. Update the contract and any ship damage manually when events call for it."
+      "When the party takes the job, use the contract card’s status selector to set it to Claimed. Resolve the travel request in Galaxy Map. Update the contract and any ship damage manually when events call for it."
     ],
-    "players": "Players request the contract, prepare their supplies, and select the revealed destination on the map."
+    "players": "Players browse the board, open the contract handout, prepare their supplies, and select the revealed destination on the map."
   },
   {
     "id": "fantasy-adventuring-guild",

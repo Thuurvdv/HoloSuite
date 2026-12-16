@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bounty Board documentation | Mage Tower Studios</title>
-  <meta name="description" content="Install and use Bounty Board in Foundry VTT. Post contracts for players to browse, claim, and complete from a sci-fi job board.">
+  <meta name="description" content="Install and use Bounty Board in Foundry VTT. Publish contracts for players to browse and open as handouts. The GM tracks each contract’s status.">
   <link rel="canonical" href="https://www.magetowerstudios.com/docs/bounty-board/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mage Tower Studios">
   <meta property="og:title" content="Bounty Board documentation | Mage Tower Studios">
-  <meta property="og:description" content="Install and use Bounty Board in Foundry VTT. Post contracts for players to browse, claim, and complete from a sci-fi job board.">
+  <meta property="og:description" content="Install and use Bounty Board in Foundry VTT. Publish contracts for players to browse and open as handouts. The GM tracks each contract’s status.">
   <meta property="og:url" content="https://www.magetowerstudios.com/docs/bounty-board/">
 
   <link rel="icon" href="/assets/MTS_Logo_nobg.png">
@@ -36,14 +36,14 @@
   </ol></nav><header class="doc-module-hero v2-hero">
     <div>
       <h1><span class="module-icon" aria-hidden="true" style="--module-icon: url('/assets/featured-modules/BountyBoardIcon.svg')"></span>Bounty Board documentation</h1>
-      <p>Post contracts for players to browse, claim, and complete from a sci-fi job board.</p>
+      <p>Publish contracts for players to browse and open as handouts. The GM tracks each contract’s status.</p>
       <div class="doc-actions"><a href="/modules/bounty-board/" class="button primary">Module overview</a><a href="#public-api" class="button secondary">Macros and API</a></div>
     </div>
 
   </header><div class="v2-stack v2-doc-layout"><nav class="doc-toc v2-toc" aria-label="On this page"><h2>On this page</h2><a href="#installation">Installation</a><a href="#quick-start">Quick start</a><a href="#publish-contracts">Publish and resolve a contract</a><a href="#contract-handouts">Show a contract as a handout</a><a href="#public-api">Macros and API</a><a href="#videos">Video</a></nav><div><section class="doc-section" id="installation"><h2>Installation</h2><a href="/docs/getting-started/#install" class="button secondary">Install a free module</a><p>Foundry v12-v14. Requires <a href="/docs/holosuite-core/">HoloSuite Core</a>. Enable both modules in your world.</p></section>
-<section class="doc-section" id="quick-start"><h2>Quick start</h2><ol><li>Open Bounty Board from HoloSuite as GM and choose New Contract.</li><li>Enter a contract ID, title, target, reward, currency, threat, and the public description.</li><li>Optionally add faction, location, comma-separated tags, image, long dossier text, linked Journal, and claimed-by text.</li><li>Enable Published to Players and save, or save privately and use Publish from the card.</li><li>Ask a player to open the board, filter or search, expand the card, and choose Request Contract.</li><li>Use Assign to mark it Claimed, then Complete or Mark Failed when the job resolves.</li></ol></section>
+<section class="doc-section" id="quick-start"><h2>Quick start</h2><ol><li>Open Bounty Board from HoloSuite as GM and choose New Contract.</li><li>Enter a contract ID, title, target, reward, currency, threat, and the public description.</li><li>Optionally add faction, location, comma-separated tags, image, long dossier text, linked Journal, and claimed-by text.</li><li>Enable Published to Players and save, or save privately and use Publish from the card.</li><li>Players can search or filter published contracts, expand a card, and open its handout.</li><li>As GM, use the card’s status selector to set it to Claimed. When the job ends, select Completed or Failed.</li></ol></section>
 <section class="doc-section" id="publish-contracts"><h2>Publish and resolve a contract</h2><p>Keep the contract unpublished while you write the dossier and check any linked Journal. Publish it when players should see it in the board&#39;s search.</p>
-<p>Use Assign after a player sends a request. When you resolve the job, use Complete or Mark Failed so its board status matches what happened at the table.</p></section>
+<p>As GM, select Claimed in the card’s status selector when the party takes the job. Select Completed or Failed when it ends.</p></section>
 <section class="doc-section" id="contract-handouts"><h2>Show a contract as a handout</h2><p>Publish the contract when the party should see it. Open its handout to check the public description before you present it. As GM, use the handout presentation action for the published contract to show it to connected players.</p>
 <p>Use a public description for the briefing and keep behind-the-scenes details in GM notes. Players can browse by contract status once jobs are published.</p></section>
 <section class="doc-section" id="public-api"><h2>Macros and API</h2><p>Examples checked against the source for release 2.0.0. Run Script macros after the Foundry world is ready. Keep examples marked for GM tooling on the GM client.</p><ul><li><code>open()</code> opens the board. <code>openHandout(id)</code> opens the local dossier if the current user can view it.</li><li><code>showHandout(id)</code> uses the GM presentation flow for a published contract. It requires a GM.</li></ul><h3>Open a published contract as a handout</h3><p>As GM, use getAllBounties() to look up the saved record ID. Replace REPLACE_WITH_CONTRACT_ID with that ID.</p>
