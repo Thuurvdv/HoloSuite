@@ -1,4 +1,12 @@
 import type { GalaxyFaction } from "./galaxy-types";
+import type { Navigation } from "./navigation-model";
+
+/** Resolve the overlay against the factions and sectors the viewer can see. */
+export function usesPaintedTerritories(navigation: Navigation | undefined, factions: Pick<GalaxyFaction, "id">[]) {
+  if (!navigation?.grid.enabled || navigation.territory !== "hex") return false;
+  const ids = new Set(factions.map(faction => faction.id));
+  return Object.values(navigation.sectors).some(sector => ids.has(sector.factionId));
+}
 
 interface TerritoryMember {
   factionId: string;
@@ -74,7 +82,7 @@ export function buildTerritories(
         left: Math.min(left, x), right: Math.max(right, x), top: Math.min(top, y)
       }), { left: 100, right: 0, top: 100 });
       return {
-        id, name, color,
+        id, name, color, hull, members: region,
         points: hull.map(point => point.join(",")).join(" "),
         labelX: Math.max(12, Math.min(88, (bounds.left + bounds.right) / 2)),
         labelY: Math.max(3, bounds.top + 1)

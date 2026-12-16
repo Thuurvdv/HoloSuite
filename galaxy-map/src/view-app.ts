@@ -1,3 +1,4 @@
+import { environmentSettings, locationSettings } from "./spatial-settings";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -8,7 +9,7 @@ import {
   isFactionPercent,
   normalizeMap
 } from "./galaxy-model";
-import { buildTerritories } from "./territories";
+import { buildTerritories, usesPaintedTerritories } from "./territories";
 import { areFactionsEnabled, FACTION_RATING_SCALES, getFactionRatingDisplay, getFactionRatings } from "./faction-ratings";
 import { getPlanetAppearance, isDefaultStaticPlanetAppearance } from "./planet-presets";
 import { getBountyIntelForSystem, openBountyIntel } from "./bounty-integration";
@@ -21,6 +22,11 @@ import { animateShipTravel } from "./travel-animation";
 import { canAttachToOrbit, createOrbitLayout, orbitTime } from "./orbits";
 import { mountOrbitLayer } from "./orbit-layer";
 import { bindOrbitEditor } from "./orbit-editor";
+import { gridGeometry, type Point } from "./hex-grid";
+import { mountHexLayer, sizeGridOverlay, type HexTool } from "./hex-layer";
+import { bindNavigationSettings, bindRouteNavigation, readWaypoints } from "./navigation-editor";
+import type { Course } from "./travel-calculator";
+import { prepareNavigationRoutes, presentObjects, presentRoutes } from "./map-presenters";
 
 declare const foundry: any;
 declare const Dialog: any;
@@ -57,6 +63,7 @@ export function createGalaxyMapViewClass(deps: any) {
     upsertSystem,
     upsertObject,
     upsertRoute,
+    editSectors,
     upsertFaction,
     updateMapMetadata,
     deleteFaction,
@@ -75,9 +82,7 @@ export function createGalaxyMapViewClass(deps: any) {
     requestTravelToSystem,
     requestTravelToObject,
     exportMap,
-    getTravelRoute,
-    broadcastTravelAnimation,
-    broadcastObjectTravelAnimation,
+    initiateGMTravel,
     notifyInfo,
     notifyError,
     saveSystemPosition,
@@ -96,6 +101,8 @@ export function createGalaxyMapViewClass(deps: any) {
     activeSystemId: string | null;
     selectedObjectId: string | null;
     zoom: number;
+    _panInsetX = 0;
+    _panInsetY = 0;
     panX: number;
     panY: number;
     _drag: any;
@@ -108,6 +115,9 @@ export function createGalaxyMapViewClass(deps: any) {
     showGalaxyTerritories = false;
     selectedFactionId = "";
     showRoutes = true;
+    hexTool: HexTool = "";
+    hexScope: string | null = null;
+    gridVisibility = new Map<string, boolean>();
     hardContrast = false;
     planetSystemId: string | null = null;
     planetStatic = false;
@@ -129,6 +139,7 @@ export function createGalaxyMapViewClass(deps: any) {
     _viewportResizeObserver: ResizeObserver | null = null;
     _viewportStage: HTMLElement | null = null;
     _baseWindowHeight: number | null = null;
+    _inspectorResize?: AbortController;
 
     static DEFAULT_OPTIONS = {
       id: "galaxy-map-view",
@@ -154,8 +165,12 @@ export function createGalaxyMapViewClass(deps: any) {
     constructor(options: any = {}) {
       const mapId = options.mapId;
       const playerMode = !game.user?.isGM || options.playerMode === true;
+      // Leave space for the attached inspector on laptops without changing the map's proportions.
+      const screenWidth = globalThis.window?.innerWidth;
+      const defaultWidth = screenWidth >= 1000 ? Math.min(1120, screenWidth - 340) : 1120;
       super({
         ...options,
+        position: { width: defaultWidth, height: Math.round(defaultWidth * 760 / 1120), ...options.position },
         id: `galaxy-map-view-${playerMode ? "player" : "gm"}-${mapId}`
       });
       this.mapId = mapId;
@@ -226,48 +241,10 @@ export function createGalaxyMapViewClass(deps: any) {
       const galaxySystems = displayMap?.systems ?? [];
       const activeSystem = galaxySystems.find((system: any) => system.id === this.activeSystemId) ?? null;
       if (activeSystem) displayMap.backgroundImage = activeSystem.obscured ? "" : activeSystem.backgroundImage || "";
-      const systemObjects = activeSystem ? activeSystem.objects
-        .map((object: any) => {
-          const obscured = this.playerMode && (activeSystem.obscured || object.status === "undiscovered");
-          const displayMarkerImage = obscured ? "" : object.markerImage;
-          return {
-            ...object,
-            systemId: activeSystem.id,
-            displayName: obscured ? "???" : object.name,
-            displayDescription: obscured ? "Unresolved sensor contact. Details are not available." : object.description,
-            displayType: obscured ? "unknown" : object.kind,
-            displayStatus: obscured ? "undiscovered" : object.status,
-            displayMarkerImage,
-            hasCustomMarker: Boolean(displayMarkerImage),
-            obscured,
-            gmOnly: getEffectiveObjectVisibility(activeSystem, object) === "gm",
-            isSelected: object.id === this.selectedObjectId,
-            isCurrent: displayMap?.currentLocation?.objectId === object.id,
-            animatedCelestial: !displayMarkerImage && ANIMATED_CELESTIAL_STYLES.includes(object.iconStyle),
-            hasJournal: Boolean(!obscured && object.journalId),
-            hasScenes: Boolean(!obscured && object.sceneIds.length),
-            showImage: Boolean(!obscured && object.image),
-            canInspectSystem: Boolean(getPlanetAppearance({ ...object, obscured }))
-          };
-        }) : [];
+      const systemObjects = presentObjects(activeSystem, displayMap, this.playerMode, this.selectedObjectId);
       if (activeSystem && this.selectedObjectId && !systemObjects.some((object: any) => object.id === this.selectedObjectId)) this.selectedObjectId = null;
       const selectedObject = systemObjects.find((object: any) => object.id === this.selectedObjectId) ?? null;
-      const visibleObjectIds = new Set(systemObjects.map((object: any) => object.id));
-      const systemRoutes = activeSystem ? (activeSystem.routes ?? [])
-        .filter((route: any) => (!this.playerMode || route.visibility === "players")
-          && visibleObjectIds.has(route.fromSystemId) && visibleObjectIds.has(route.toSystemId))
-        .map((route: any) => {
-          const from = systemObjects.find((object: any) => object.id === route.fromSystemId);
-          const to = systemObjects.find((object: any) => object.id === route.toSystemId);
-          return {
-            ...route, from, to,
-            fromName: from?.displayName ?? route.fromSystemId,
-            toName: to?.displayName ?? route.toSystemId,
-            isSelected: route.id === this.selectedRouteId,
-            isActive: route.id === this.selectedRouteId,
-            gmOnly: route.visibility === "gm"
-          };
-        }) : [];
+      const systemRoutes = presentRoutes(activeSystem, systemObjects, this.playerMode, this.selectedRouteId);
       const selectedSystemRoute = systemRoutes.find((route: any) => route.id === this.selectedRouteId) ?? null;
       const currentObject = systemObjects.find((object: any) => object.isCurrent) ?? null;
       const selectedObjectTravelRoute = selectedObject && currentObject && selectedObject.id !== currentObject.id
@@ -290,6 +267,12 @@ export function createGalaxyMapViewClass(deps: any) {
         displayMap.selectedSystem = selectedSystemRoute ? null : selectedObject;
         displayMap.selectedRoute = selectedSystemRoute;
         displayMap.currentSystem = currentObject;
+      }
+      const navigation = (activeSystem ?? displayMap)?.navigation;
+      const scopeId = activeSystem?.id ?? "";
+      if (this.hexScope !== scopeId) {
+        this.hexScope = scopeId;
+        this.hexTool = "";
       }
       const planetSystem = systemObjects.find((object: any) => object.id === this.planetSystemId)
         ?? (!activeSystem ? displayMap?.systems.find((system: any) => system.id === this.planetSystemId) : null);
@@ -324,6 +307,7 @@ export function createGalaxyMapViewClass(deps: any) {
         isRoute: this.creationPanel.kind === "route",
         isFaction: this.creationPanel.kind === "faction",
         isMap: this.creationPanel.kind === "map",
+        hasSpatialSettings: ["map", "system", "entity"].includes(this.creationPanel.kind),
         mapTitle: this.creationPanel.data?.title,
         title: this.creationPanel.kind === "map" ? "Edit Galaxy" : `${this.creationPanel.editId ? "Edit" : "Create"} ${({ system: "System", entity: "Location", route: "Route", faction: "Faction" } as any)[this.creationPanel.kind]}`,
         submitLabel: this.creationPanel.editId ? "Save changes" : "Create",
@@ -349,8 +333,16 @@ export function createGalaxyMapViewClass(deps: any) {
         factionOptions: (displayMap?.factions ?? []).filter(faction => faction.kind === "major").map(faction => ({ id: faction.id, name: faction.name })),
         parentFactionOptions: (displayMap?.factions ?? []).filter(faction => faction.kind === "major" && faction.id !== this.creationPanel.editId)
       } : null;
+      const hexEnabled = Boolean(navigation?.grid.enabled && !planetAppearance && (!this.playerMode || !activeSystem?.obscured));
+      if (!hexEnabled) this.hexTool = "";
+      const canShowGrid = hexEnabled && (!this.playerMode || navigation.grid.playersShow);
+      const showGrid = canShowGrid && (this.gridVisibility.get(scopeId) ?? true);
+      const hexTool = creationPanel || this.factionPanelOpen || this.factionRegistry ? "" : this.hexTool;
+      if (displayMap) prepareNavigationRoutes(displayMap.routes, activeSystem ?? displayMap,
+        activeSystem ? systemObjects : undefined, this.playerMode, displayMap.selectedRoute?.id);
       const showFactionPanel = this.factionPanelOpen && !planetAppearance && !creationPanel && !this.factionRegistry;
-      const showTerritories = !factionsDisabled && (showFactionPanel || (activeSystem ? this.showTerritories : this.showGalaxyTerritories));
+      const showTerritories = !factionsDisabled && (activeSystem ? this.showTerritories : this.showGalaxyTerritories);
+      const paintedTerritories = usesPaintedTerritories(navigation, displayMap?.factions ?? []);
       const highlightedFactionId = !planetAppearance && !creationPanel && !this.factionRegistry && factionDossier?.kind === "major"
         ? factionDossier.id : undefined;
       const factionPanel = showFactionPanel && !factionDossier && displayMap
@@ -358,6 +350,7 @@ export function createGalaxyMapViewClass(deps: any) {
         : null;
       return {
         ...context,
+        immersiveLabel: displayMap?.canEdit && deps.immersive?.find(this.mapId, activeSystem?.id) ? "Open Immersive Scene" : "Create Immersive Scene",
         map: displayMap,
         factionsDisabled,
         factionDossier,
@@ -378,8 +371,15 @@ export function createGalaxyMapViewClass(deps: any) {
         creationPanel,
         factionRegistry: this.factionRegistry,
         appearanceGuideMarkup: creationPanel?.isEntity ? getTextureGuideMarkup(creationPanel.planetShape || "sphere") : "",
-        showInspector: Boolean(factionPanel || creationPanel || this.factionRegistry || factionDossier || planetAppearance || displayMap?.selectedSystem || displayMap?.selectedRoute),
-        territories: showTerritories && displayMap && !planetAppearance
+        encounter: displayMap?.currentLocation?.systemId === scopeId ? displayMap.currentLocation.encounter : null,
+        hexEnabled, hexTool, canShowGrid, showGrid,
+        hexAspect: hexEnabled ? navigation.grid.aspect : null,
+        hexLayerSettings: hexEnabled ? {
+          navigation, systemId: scopeId, player: this.playerMode, tool: hexTool, showGrid, showTerritories: showTerritories && paintedTerritories,
+          highlightedFactionId, factions: displayMap.factions
+        } : null,
+        showInspector: Boolean(hexTool || factionPanel || creationPanel || this.factionRegistry || factionDossier || planetAppearance || displayMap?.selectedSystem || displayMap?.selectedRoute),
+        territories: showTerritories && displayMap && !planetAppearance && !paintedTerritories
           ? buildTerritories(displayMap.systems, displayMap.factions, { cluster: !activeSystem }) : [],
         showTerritories,
         showRoutes: this.showRoutes,
@@ -489,6 +489,12 @@ export function createGalaxyMapViewClass(deps: any) {
       const html = this.element;
       if (html) {
         this._attachPartListeners("main", html, options);
+        html.querySelector("[data-action=immersive]")?.addEventListener("click", () =>
+          deps.immersive.open(this.mapId, this.activeSystemId || "", this));
+        this._inspectorResize?.abort();
+        this._inspectorResize = new AbortController();
+        window.addEventListener?.("resize", () => this._positionInspector(), { signal: this._inspectorResize.signal });
+        this._positionInspector(true);
         this._observeViewport(html);
         const viewport = html.querySelector(".gmf-map-viewport");
         if (viewport && context.hasOrbits) this._orbitLayer = mountOrbitLayer(viewport, context.orbitLayout, {
@@ -496,6 +502,13 @@ export function createGalaxyMapViewClass(deps: any) {
         });
         // Part listeners run before Foundry has mounted the application window.
         // A cached background can already have dimensions, so size it only here.
+        if (context.hexLayerSettings) {
+          const settings = context.hexLayerSettings;
+          mountHexLayer(html, {
+            ...settings,
+            edit: (keys, patch) => editSectors(this.mapId, settings.systemId, gridGeometry(settings.navigation.grid), keys, patch)
+          });
+        }
         this._applyViewportTransform(html);
         this._mountBountyIntelCallout(html);
         if (this.externalFocus && this._pendingFocusZoom !== null) {
@@ -503,6 +516,7 @@ export function createGalaxyMapViewClass(deps: any) {
           if (system) this._centerOnSystem(system, html, this._pendingFocusZoom);
           this._pendingFocusZoom = null;
         }
+        deps.immersive?.setPlanetView(this, Boolean(context.planetView));
         if (context.planetView) void this._mountPlanetRenderer(html, context.planetAppearance);
         else if (this._planetReturnFocus) {
           html.querySelector("[data-action='inspect-system']")?.focus();
@@ -526,11 +540,14 @@ export function createGalaxyMapViewClass(deps: any) {
         this._attachAppearancePreview(html);
       }
       html.querySelector("[data-action='toggle-territories']")?.addEventListener("click", () => {
+        if (this.activeSystemId) this.showTerritories = !this.showTerritories;
+        else this.showGalaxyTerritories = !this.showGalaxyTerritories;
+        this.render({ force: true });
+      });
+      html.querySelector("[data-action='toggle-faction-panel']")?.addEventListener("click", () => {
         this.factionPanelOpen = !this.factionPanelOpen;
         this.factionRegistry = false;
         this.selectedFactionId = "";
-        if (this.activeSystemId) this.showTerritories = this.factionPanelOpen;
-        else this.showGalaxyTerritories = this.factionPanelOpen;
         this.render({ force: true });
       });
       (html as ParentNode).querySelectorAll<HTMLButtonElement>("[data-faction-panel-tab]").forEach(button => {
@@ -595,8 +612,29 @@ export function createGalaxyMapViewClass(deps: any) {
         this.showOrbits = !this.showOrbits;
         this.render({ force: true });
       });
+      html.querySelector("[data-action='add-route']")?.addEventListener("click", () => {
+        const fromSystemId = this.activeSystemId ? this.selectedObjectId : this.selectedSystemId;
+        if (fromSystemId) this._openCreationPanel("route", { fromSystemId });
+      });
       html.querySelector("[data-action='edit-orbits']")?.addEventListener("click", () => {
         if (!this.playerMode && game.user?.isGM && this.selectedObjectId) this._openEditPanel("entity", this.selectedObjectId, true);
+      });
+      html.querySelector("[data-action='continue-travel']")?.addEventListener("click", () => deps.continueTravel(this.mapId));
+      html.querySelector("[data-action='toggle-hex-grid']")?.addEventListener("click", (event: Event) => {
+        const button = event.currentTarget as HTMLButtonElement;
+        this.gridVisibility.set(this.activeSystemId ?? "", button.getAttribute("aria-pressed") !== "true");
+        this.render({ force: true });
+      });
+      html.querySelectorAll("[data-hex-tool]").forEach((button: HTMLButtonElement) => {
+        button.addEventListener("click", () => {
+          const tool = button.dataset.hexTool as HexTool;
+          if (tool === "sector" && (this.playerMode || !game.user?.isGM)) return;
+          this.hexTool = this.hexTool === tool ? "" : tool;
+          this.creationPanel = null;
+          this.factionPanelOpen = false;
+          this.factionRegistry = false;
+          this.render({ force: true });
+        });
       });
       html.querySelector("[data-action='edit-current-layer']")?.addEventListener("click", () => {
         if (!game.user?.isGM || this.playerMode) return;
@@ -737,27 +775,28 @@ export function createGalaxyMapViewClass(deps: any) {
       });
     }
 
-    _applyViewportTransform(html: any) {
+    _applyViewportTransform(html: any, recenter = true, interactionBounds?: DOMRect) {
       const stage = html.querySelector(".gmf-map-stage");
       // Ignore image-load and resize callbacks from a closed or replaced view.
       if (!stage || stage !== this._viewportStage || !stage.isConnected || !this.element?.contains(stage)) return;
       const viewport = html.querySelector(".gmf-map-viewport");
       if (!viewport) return;
-      if (stage) {
-        const rect = stage.getBoundingClientRect();
+      const rect = interactionBounds ?? stage.getBoundingClientRect();
+      if (!interactionBounds || !this._worldWidth || !this._worldHeight) {
         const background = viewport.querySelector(".gmf-map-background");
         if (background) this.zoom = Math.max(1, this.zoom);
         const imageAspect = background?.naturalWidth && background?.naturalHeight
           ? background.naturalWidth / background.naturalHeight : null;
         if (imageAspect) this._adjustWindowToBackground(stage, imageAspect);
         else if (!background) this._adjustWindowToBackground(stage, null);
+        const worldAspect = Number(viewport.dataset?.hexAspect) || imageAspect;
         const stageAspect = rect.width / Math.max(1, rect.height);
-        if (imageAspect && imageAspect > stageAspect) {
+        if (worldAspect && worldAspect > stageAspect) {
           this._worldWidth = rect.width;
-          this._worldHeight = rect.width / imageAspect;
-        } else if (imageAspect) {
+          this._worldHeight = rect.width / worldAspect;
+        } else if (worldAspect) {
           this._worldHeight = rect.height;
-          this._worldWidth = rect.height * imageAspect;
+          this._worldWidth = rect.height * worldAspect;
         } else {
           this._worldWidth = rect.width;
           this._worldHeight = rect.height;
@@ -765,25 +804,58 @@ export function createGalaxyMapViewClass(deps: any) {
         viewport.style.width = `${this._worldWidth}px`;
         viewport.style.height = `${this._worldHeight}px`;
         this._orbitLayer?.setAspect(this._worldWidth / this._worldHeight);
-
-        const scaledWidth = this._worldWidth * this.zoom;
-        const scaledHeight = this._worldHeight * this.zoom;
-        this.panX = scaledWidth <= rect.width
-          ? (rect.width - scaledWidth) / 2
-          : clamp(this.panX, rect.width - scaledWidth, 0);
-        this.panY = scaledHeight <= rect.height
-          ? (rect.height - scaledHeight) / 2
-          : clamp(this.panY, rect.height - scaledHeight, 0);
-
         if (background && background.dataset.gmfWorldImageBound !== "true") {
           background.dataset.gmfWorldImageBound = "true";
           background.addEventListener("load", () => this._applyViewportTransform(html), { once: true });
         }
       }
-      viewport.style.setProperty("--gmf-pan-x", `${this.panX}px`);
-      viewport.style.setProperty("--gmf-pan-y", `${this.panY}px`);
-      viewport.style.setProperty("--gmf-zoom", String(this.zoom));
+
+      const scaledWidth = this._worldWidth * this.zoom;
+      const scaledHeight = this._worldHeight * this.zoom;
+      // Keep a small draggable gutter in screen pixels, even at fit zoom.
+      // Track the letterbox separately so a late image load still centers it.
+      const insetX = Math.max(0,(rect.width-scaledWidth)/2);
+      const insetY = Math.max(0,(rect.height-scaledHeight)/2);
+      const gutter = Math.min(96,rect.width*.22,rect.height*.22);
+      const constrain = (pan: number, spare: number, inset: number, previous = 0) => {
+        const offset = recenter ? inset - previous : 0;
+        return clamp(pan + offset, Math.min(spare, 0) + inset - gutter, inset + gutter);
+      };
+      this.panX = constrain(this.panX,rect.width-scaledWidth,insetX,this._panInsetX);
+      this.panY = constrain(this.panY,rect.height-scaledHeight,insetY,this._panInsetY);
+      this._panInsetX=insetX;
+      this._panInsetY=insetY;
+      sizeGridOverlay(viewport, rect.width, rect.height, scaledWidth, scaledHeight, this.panX, this.panY);
+      viewport.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
+      if (viewport.dataset && viewport.dataset.gmfZoom !== String(this.zoom)) {
+        viewport.dataset.gmfZoom = String(this.zoom);
+        const inverseZoom = String(1 / this.zoom);
+        viewport.querySelectorAll(".gmf-waypoint, .gmf-encounter").forEach((marker: HTMLElement) => {
+          marker.style.setProperty("--gmf-inverse-zoom", inverseZoom);
+        });
+      }
       html.querySelector("[data-zoom-label]")?.replaceChildren(`${Math.round(this.zoom * 100)}%`);
+    }
+
+    setPosition(position: any = {}) {
+      const result = super.setPosition?.(position);
+      this._positionInspector();
+      return result;
+    }
+
+    _positionInspector(allowShift = false) {
+      const frame = this.element as HTMLElement | null;
+      const shell = frame?.querySelector<HTMLElement>(".gmf-galaxy");
+      if (!frame || !shell?.querySelector(".gmf-galaxy__content--inspector > .gmf-system-panel")) return;
+      const { left, right, width } = frame.getBoundingClientRect();
+      const panelWidth = parseFloat(getComputedStyle(shell).getPropertyValue("--gmf-inspector-width")) || 300;
+      const reach = panelWidth + 18;
+      const screenWidth = document.documentElement.clientWidth;
+      if (right + reach <= screenWidth) shell.dataset.inspectorSide = "right";
+      else if (left >= reach) shell.dataset.inspectorSide = "left";
+      else if (allowShift && width + reach + 6 <= screenWidth) {
+        this.setPosition({ left: Math.max(6, screenWidth - width - reach) });
+      } else shell.dataset.inspectorSide = "below";
     }
 
     _adjustWindowToBackground(stage: HTMLElement, imageAspect: number | null) {
@@ -1128,7 +1200,7 @@ export function createGalaxyMapViewClass(deps: any) {
       this.zoom = zoom;
       this.panX = rect.width / 2 - (Number(system.x) / 100) * this._worldWidth * zoom;
       this.panY = rect.height / 2 - (Number(system.y) / 100) * this._worldHeight * zoom;
-      this._applyViewportTransform(html);
+      this._applyViewportTransform(html, false);
     }
 
     _onWheelZoom(event: any, html: any) {
@@ -1148,28 +1220,33 @@ export function createGalaxyMapViewClass(deps: any) {
       this.zoom = nextZoom;
       this.panX = pointerX - worldX * nextZoom;
       this.panY = pointerY - worldY * nextZoom;
-      this._applyViewportTransform(html);
+      this._applyViewportTransform(html, false, rect);
     }
 
     _startPan(event: any, html: any) {
-      if (event.button !== 0) return;
-      if (event.target.closest("[data-system-id], [data-route-id], button, input")) return;
+      const routeEditing = this.creationPanel?.kind === "route";
+      const auxiliaryPan = (this.hexTool || routeEditing) && event.button === 1;
+      if (event.button !== 0 && !auxiliaryPan) return;
+      if (!auxiliaryPan && event.target.closest("[data-system-id], [data-route-id], button, input")) return;
       event.preventDefault();
       const startX = event.clientX;
       const startY = event.clientY;
       const originX = this.panX;
       const originY = this.panY;
+      const rect = html.querySelector(".gmf-map-stage").getBoundingClientRect();
       let moved = false;
 
       const onMove = (moveEvent: any) => {
         moved = moved || Math.abs(moveEvent.clientX - startX) > 3 || Math.abs(moveEvent.clientY - startY) > 3;
         this.panX = originX + moveEvent.clientX - startX;
         this.panY = originY + moveEvent.clientY - startY;
-        this._applyViewportTransform(html);
+        this._applyViewportTransform(html, true, rect);
       };
       const onUp = () => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (this.hexTool || routeEditing) return;
         if (!moved) {
           this.selectedFactionId = "";
           this.selectedRouteId = null;
@@ -1180,6 +1257,7 @@ export function createGalaxyMapViewClass(deps: any) {
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp, { once: true });
+      window.addEventListener("pointercancel", onUp, { once: true });
     }
 
     _startSystemDrag(event: any, html: any, node: any) {
@@ -1311,19 +1389,24 @@ export function createGalaxyMapViewClass(deps: any) {
     }
 
     _updateConnectedRoutes(connectedFrom: any[], connectedTo: any[], x: number, y: number) {
-      connectedFrom.forEach((line: any) => {
-        line.setAttribute("x1", x);
-        line.setAttribute("y1", y);
-      });
-      connectedTo.forEach((line: any) => {
-        line.setAttribute("x2", x);
-        line.setAttribute("y2", y);
-      });
+      const move = (line: SVGElement, end: 1 | 2) => {
+        const points = line.getAttribute("points");
+        if (points) {
+          const vertices = points.trim().split(/\s+/);
+          vertices[end === 1 ? 0 : vertices.length - 1] = `${x},${y}`;
+          line.setAttribute("points", vertices.join(" "));
+        } else {
+          line.setAttribute("x" + end, String(x));
+          line.setAttribute("y" + end, String(y));
+        }
+      };
+      connectedFrom.forEach(line => move(line, 1));
+      connectedTo.forEach(line => move(line, 2));
     }
 
     _openContextMenu(event: any, html: any) {
       if (!game.user?.isGM || this.playerMode) return;
-      if (event.target.closest(".gmf-context-menu")) return;
+      if (event.target.closest(".gmf-context-menu, .gmf-waypoint")) return;
       event.preventDefault();
       event.stopPropagation();
 
@@ -1453,11 +1536,13 @@ export function createGalaxyMapViewClass(deps: any) {
         }
         : kind === "route" ? { type: "safe", visibility: "gm", travelTime: "", fuelCost: 0, notes: "" }
         : { name: "New Faction", color: "#58d8ff", visibility: "gm", description: "" };
+      this.hexTool = "";
       this.creationPanel = {
         kind,
         editId,
         data: {
           ...base,
+          ...locationSettings(), ...environmentSettings({}, kind === "system"),
           ...defaults,
           x: Number.isFinite(Number(defaults.x)) ? Number(defaults.x) : 50,
           y: Number.isFinite(Number(defaults.y)) ? Number(defaults.y) : 50,
@@ -1508,6 +1593,12 @@ export function createGalaxyMapViewClass(deps: any) {
     }
 
     _attachCreationPanel(html: HTMLElement) {
+      html.querySelector("[data-action='delete-edited-route']")?.addEventListener("click", () => {
+        const panel = this.creationPanel;
+        if (game.user?.isGM && !this.playerMode && panel?.kind === "route" && panel.editId) {
+          void this._confirmDeleteRoute(panel.editId, panel);
+        }
+      });
       html.querySelector("[data-action='cancel-panel-create']")?.addEventListener("click", () => {
         this.creationPanel = null;
         this.render({ force: true });
@@ -1540,6 +1631,13 @@ export function createGalaxyMapViewClass(deps: any) {
       }
       bindFilePickerFields(form);
       const readOrbits = bindOrbitEditor(form, this.creationPanel?.data ?? {});
+      const readNavigation = bindNavigationSettings(form, this.creationPanel?.data ?? {},
+        form.dataset.createKind === "system" && !this.creationPanel?.editId);
+      if (form.dataset.createKind === "route") {
+        const map = normalizeMap(getRawMap(this.mapId));
+        const owner = this.activeSystemId ? map.systems.find(system => system.id === this.activeSystemId) : map;
+        bindRouteNavigation(form, this.creationPanel?.data ?? {}, owner, owner?.objects ?? map.systems, Boolean(this.activeSystemId), html);
+      }
       form.addEventListener("submit", async event => {
         event.preventDefault();
         const kind = form.dataset.createKind || "";
@@ -1557,6 +1655,14 @@ export function createGalaxyMapViewClass(deps: any) {
         const panel = this.creationPanel;
         const existing = panel?.data ?? {};
         if (panel?.editId) values.id = panel.editId;
+        if (readNavigation && !await readNavigation(values)) return;
+        if (!form.isConnected) return;
+        if (kind === "route") {
+          const waypoints = readWaypoints(values.routeWaypoints ?? "");
+          if (!waypoints) { notifyError("Enter up to 32 waypoint pairs between 0 and 100."); return; }
+          values.waypoints = waypoints;
+          delete values.routeWaypoints;
+        }
         this.creationPanel = null;
         let saved: any = null;
         if (kind === "map") saved = await updateMapMetadata(this.mapId, { ...existing, ...values });
@@ -1586,13 +1692,13 @@ export function createGalaxyMapViewClass(deps: any) {
           saved = await upsertFaction(this.mapId, values);
           this.factionRegistry = Boolean(saved && !this.selectedFactionId && !this.factionPanelOpen);
         }
-        if (!saved && (kind === "system" || kind === "faction")) {
+        if (!saved && ["map", "system", "faction", "route"].includes(kind)) {
           this.creationPanel = { ...panel, data: { ...existing, ...values } };
         }
         if (saved?.id) {
           if (kind === "system") this.selectedSystemId = saved.id;
           if (kind === "entity") this.selectedObjectId = saved.id;
-          if (kind === "route") this.selectedRouteId = saved.id;
+          if (kind === "route") { this.selectedRouteId = saved.id; this.showRoutes = true; }
         }
         this.render({ force: true });
       });
@@ -1639,72 +1745,39 @@ export function createGalaxyMapViewClass(deps: any) {
       update();
     }
 
-    async _confirmDeleteRoute(routeId: string) {
+    async _confirmDeleteRoute(routeId: string, editor?: typeof this.creationPanel) {
+      const systemId = this.activeSystemId ?? "";
       const confirmed = await Dialog.confirm({
         title: "Delete Route",
         content: "<p>Delete this route?</p>"
       }, GALAXY_DIALOG_OPTIONS);
-      if (confirmed) await deleteRoute(this.mapId, routeId, this.activeSystemId ?? "");
+      if (!confirmed) return;
+      const deleted = await deleteRoute(this.mapId, routeId, systemId);
+      if (deleted && editor && this.creationPanel === editor) {
+        this.creationPanel = null;
+        this.render({ force: true });
+      }
     }
 
-    async _travelToSystem(destinationSystemId: string, html: any) {
-      const map = normalizeMap(getRawMap(this.mapId));
-      const from = map.systems.find((system: any) => system.id === map.currentSystemId);
-      const to = map.systems.find((system: any) => system.id === destinationSystemId);
-      if (!to) return;
-      if (!from) {
-        await setCurrentSystem(this.mapId, to.id);
-        notifyInfo(`Current location set to ${to.name}.`);
-        return;
-      }
-      if (from.id === to.id) {
-        notifyInfo(`${to.name} is already the current location.`);
-        return;
-      }
-
-      const route = getTravelRoute(map, from.id, to.id);
-      if (!route) {
-        notifyError(`No direct route from ${from.name} to ${to.name}.`);
-        return;
-      }
-
-      broadcastTravelAnimation(this.mapId, from.id, to.id);
-      await this._animateShipTravel(from, to, html);
-      await setCurrentSystem(this.mapId, to.id);
-      notifyInfo(`Arrived at ${to.name}.`);
+    _submitHexTravel(systemId: string, destination: string, course?: Course) {
+      if (!this.playerMode) return initiateGMTravel(this.mapId, systemId, destination, course);
+      if (systemId) return requestTravelToObject(this.mapId, systemId, destination, course);
+      return requestTravelToSystem(this.mapId, destination, course);
     }
 
-    async _travelToObject(systemId: string, destinationObjectId: string, html: any) {
-      const map = normalizeMap(getRawMap(this.mapId));
-      const system = map.systems.find((candidate: any) => candidate.id === systemId);
-      const from = system?.objects.find((object: any) => object.id === map.currentLocation.objectId);
-      const to = system?.objects.find((object: any) => object.id === destinationObjectId);
-      if (!system || !to) return;
-      if (!from || map.currentLocation.systemId !== system.id) {
-        await setCurrentObject(this.mapId, system.id, to.id);
-        notifyInfo(`Current location set to ${to.name}.`);
-        return;
-      }
-      if (from.id === to.id) {
-        notifyInfo(`${to.name} is already the current location.`);
-        return;
-      }
-      const route = getTravelRoute({ routes: system.routes }, from.id, to.id);
-      if (!route) {
-        notifyError(`No direct route from ${from.name} to ${to.name}.`);
-        return;
-      }
-      broadcastObjectTravelAnimation(this.mapId, system.id, from.id, to.id);
-      await this._animateShipTravel(from, to, html);
-      await setCurrentObject(this.mapId, system.id, to.id);
-      notifyInfo(`Arrived at ${to.name}.`);
+    async _travelToSystem(destinationSystemId: string, _html: any) {
+      return this._submitHexTravel("", destinationSystemId);
     }
 
-    _animateShipTravel(from: any, to: any, html: any) {
+    async _travelToObject(systemId: string, destinationObjectId: string, _html: any) {
+      return this._submitHexTravel(systemId, destinationObjectId);
+    }
+
+    _animateShipTravel(from: any, to: any, html: any, points?: Point[]) {
       const now = orbitTime();
       const start = this._orbitLayer?.position(from.id, now) ?? from;
       const end = this._orbitLayer?.position(to.id, now + TRAVEL_ANIMATION_MS) ?? to;
-      return animateShipTravel(start, end, html);
+      return animateShipTravel(start, end, html, points);
     }
 
     getOrbitGeometry(systemId: string) {
@@ -1730,6 +1803,7 @@ export function createGalaxyMapViewClass(deps: any) {
     }
 
     async close(options: any = {}) {
+      this._inspectorResize?.abort();
       this._orbitLayer?.dispose();
       this._orbitLayer = null;
       this._viewportStage = null;
@@ -1741,6 +1815,7 @@ export function createGalaxyMapViewClass(deps: any) {
       this._externalFocusTimeout = null;
       this._viewportResizeObserver?.disconnect();
       this._viewportResizeObserver = null;
+      deps.immersive?.setPlanetView(this, false);
       clearMapView(this);
       return super.close(options);
     }

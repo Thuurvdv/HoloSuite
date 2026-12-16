@@ -115,7 +115,7 @@ function remapCrystalUvs(geometry: any) {
   return geometry;
 }
 
-function createAppearanceGlow(preset: unknown) {
+export function createAppearanceGlow(preset: unknown) {
   if (preset !== "sun" && preset !== "black-hole") return null;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
@@ -142,6 +142,39 @@ function createAppearanceGlow(preset: unknown) {
   sprite.position.z = -0.2;
   sprite.scale.setScalar(preset === "sun" ? 3.2 : 2.75);
   return { sprite, material, texture };
+}
+
+export function bodyGeometry(shape: string, compact = false) {
+  if (shape === "cube") return remapCubeUvs(new BoxGeometry(1.65, 1.65, 1.65, 4, 4, 4));
+  if (shape === "donut") return new TorusGeometry(0.76, 0.34, 32, 80);
+  if (shape === "crystal") {
+    const crystal = new OctahedronGeometry(1, 0);
+    crystal.scale(0.82, 1.2, 0.82);
+    return remapCrystalUvs(crystal);
+  }
+  if (shape === "cylinder") return remapCylinderUvs(new CylinderGeometry(0.72, 0.72, 1.85, 48, 3));
+  if (shape === "asteroid") {
+    const asteroid = new IcosahedronGeometry(1, 2);
+    const positions = asteroid.getAttribute("position");
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      const variation = 1 + 0.1 * Math.sin(x * 11 + y * 7 + z * 13)
+        + 0.055 * Math.sin(x * 23 - y * 17 + z * 5);
+      positions.setXYZ(i, x * variation, y * variation * 0.9, z * variation * 1.08);
+    }
+    positions.needsUpdate = true;
+    asteroid.computeVertexNormals();
+    return asteroid;
+  }
+  return new SphereGeometry(1, compact ? 28 : 64, compact ? 18 : 40);
+}
+
+export function bodyMaterial(shape: string, finish: string) {
+  const material = finish === "holographic"
+    ? new MeshBasicMaterial({ color: 0xffffff })
+    : new MeshStandardMaterial({ color: 0xffffff, flatShading: shape === "asteroid" || shape === "crystal" });
+  configureSurfaceFinish(material, finish);
+  return material;
 }
 
 /** One local WebGL viewer, with bounded resolution and no post-processing. */
@@ -173,34 +206,8 @@ export function createPlanetRenderer(host: HTMLElement, options: any) {
   const shapes = ["cube", "donut", "asteroid", "crystal", "cylinder"];
   const shape = shapes.includes(options.shape) ? options.shape : "sphere";
   const finish = SURFACE_FINISHES[options.finish] ? String(options.finish) : "smooth";
-  const geometry = (() => {
-    if (shape === "cube") return remapCubeUvs(new BoxGeometry(1.65, 1.65, 1.65, 4, 4, 4));
-    if (shape === "donut") return new TorusGeometry(0.76, 0.34, 32, 80);
-    if (shape === "crystal") {
-      const crystal = new OctahedronGeometry(1, 0);
-      crystal.scale(0.82, 1.2, 0.82);
-      return remapCrystalUvs(crystal);
-    }
-    if (shape === "cylinder") return remapCylinderUvs(new CylinderGeometry(0.72, 0.72, 1.85, 48, 3));
-    if (shape === "asteroid") {
-      const asteroid = new IcosahedronGeometry(1, 2);
-      const positions = asteroid.getAttribute("position");
-      for (let i = 0; i < positions.count; i++) {
-        const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
-        const variation = 1 + 0.1 * Math.sin(x * 11 + y * 7 + z * 13)
-          + 0.055 * Math.sin(x * 23 - y * 17 + z * 5);
-        positions.setXYZ(i, x * variation, y * variation * 0.9, z * variation * 1.08);
-      }
-      positions.needsUpdate = true;
-      asteroid.computeVertexNormals();
-      return asteroid;
-    }
-    return new SphereGeometry(1, 64, 40);
-  })();
-  const material = finish === "holographic"
-    ? new MeshBasicMaterial({ color: 0xffffff })
-    : new MeshStandardMaterial({ color: 0xffffff, flatShading: shape === "asteroid" || shape === "crystal" });
-  configureSurfaceFinish(material, finish);
+  const geometry = bodyGeometry(shape);
+  const material = bodyMaterial(shape, finish);
   const planet = new Mesh(geometry, material);
   planet.rotation.set(0.12, 0.5, -0.12);
   const appearanceGlow = createAppearanceGlow(options.appearancePreset);

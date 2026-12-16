@@ -1,7 +1,7 @@
 {{#if missingMap}}
   <section class="gmf-missing">
     <header class="gmf-galaxy__header" data-gmf-window-drag>
-      <div><p class="gmf-kicker">Navigation fault</p><h2>Galaxy Map Not Found</h2></div>
+      <div><h2>Galaxy Map Not Found</h2></div>
       <button type="button" class="gmf-window-close" data-action="close-window" title="Close" aria-label="Close Galaxy Map"><i class="fa-solid fa-xmark"></i></button>
     </header>
     <p>The requested map no longer exists in world settings.</p>
@@ -18,18 +18,30 @@
         </div>
       </div>
       <div class="gmf-actions">
+        {{#if encounter}}
+          {{#if map.canEdit}}<button type="button" data-action="continue-travel"><i class="fa-solid fa-play"></i> Continue travel</button>
+          {{else}}<span>Travel paused</span>{{/if}}
+        {{/if}}
+        {{#if map.canEdit}}{{#unless planetView}}<button type="button" class="gmf-icon-button" data-action="immersive" title="{{immersiveLabel}}" aria-label="{{immersiveLabel}}"><i class="fa-solid fa-cube"></i></button>{{/unless}}{{/if}}
         <button type="button" class="gmf-icon-button gmf-contrast-toggle" data-action="toggle-hard-contrast" title="Hard contrast" aria-label="Hard contrast" aria-pressed="{{#if hardContrast}}true{{else}}false{{/if}}"><i class="fa-solid fa-circle-half-stroke"></i></button>
         {{#unless planetView}}<button type="button" class="gmf-icon-button gmf-route-toggle" data-action="toggle-routes" title="Routes" aria-label="Routes" aria-pressed="{{#if showRoutes}}true{{else}}false{{/if}}"><i class="fa-solid fa-route"></i></button>{{/unless}}
+        {{#if canShowGrid}}<button type="button" class="gmf-icon-button" data-action="toggle-hex-grid" title="Hex grid" aria-label="Hex grid" aria-pressed="{{#if showGrid}}true{{else}}false{{/if}}"><i class="fa-solid fa-border-all"></i></button>{{/if}}
+        {{#if hexEnabled}}
+          {{#if map.canEdit}}<button type="button" class="gmf-icon-button" data-hex-tool="sector" title="Edit sectors" aria-label="Edit sectors" aria-pressed="{{#if (gmfEq hexTool "sector")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush"></i></button>{{/if}}
+        {{/if}}
         {{#if hasOrbits}}<button type="button" class="gmf-icon-button" data-action="toggle-orbits" title="Orbit Lines" aria-label="Orbit Lines" aria-pressed="{{#if showOrbits}}true{{else}}false{{/if}}"><i class="fa-regular fa-circle"></i></button>{{/if}}
         {{#unless planetView}}
-          {{#unless factionsDisabled}}<button type="button" class="gmf-icon-button gmf-faction-toggle" data-action="toggle-territories" title="Factions" aria-label="Factions" aria-pressed="{{#if showTerritories}}true{{else}}false{{/if}}" aria-expanded="{{#if showFactionPanel}}true{{else}}false{{/if}}" {{#if creationPanel}}disabled{{/if}}><i class="fa-solid fa-layer-group"></i></button>{{/unless}}
+          {{#unless factionsDisabled}}
+            <button type="button" class="gmf-icon-button gmf-faction-toggle" data-action="toggle-territories" title="Faction territories" aria-label="Faction territories" aria-pressed="{{#if showTerritories}}true{{else}}false{{/if}}"><i class="fa-solid fa-layer-group"></i></button>
+            <button type="button" class="gmf-icon-button" data-action="toggle-faction-panel" title="Faction prominence and reputation" aria-label="Faction prominence and reputation" aria-expanded="{{#if showFactionPanel}}true{{else}}false{{/if}}" {{#if creationPanel}}disabled{{/if}}><i class="fa-solid fa-chart-simple"></i></button>
+          {{/unless}}
         {{/unless}}
         {{#if map.canEdit}}{{#unless planetView}}<button type="button" class="gmf-icon-button gmf-layer-edit" data-action="edit-current-layer" title="{{#if systemView}}Edit System{{else}}Edit Galaxy{{/if}}" aria-label="{{#if systemView}}Edit System{{else}}Edit Galaxy{{/if}}"><i class="fa-solid fa-pen"></i></button>{{/unless}}{{/if}}
         <button type="button" class="gmf-window-close" data-action="close-window" title="Close" aria-label="Close Galaxy Map"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </header>
 
-    <div class="gmf-galaxy__content {{#unless showInspector}}gmf-galaxy__content--map-only{{/unless}}">
+    <div class="gmf-galaxy__content {{#unless planetView}}{{#if showInspector}}gmf-galaxy__content--inspector{{/if}}{{/unless}} {{#unless showInspector}}gmf-galaxy__content--map-only{{/unless}}">
       {{#if planetView}}
         <main class="gmf-planet-stage" aria-label="System detail view">
           <div class="gmf-planet-canvas" data-planet-canvas>
@@ -50,7 +62,7 @@
         {{> "modules/galaxy-map/templates/system-details.hbs" creation=creationPanel factionRegistry=factionRegistry system=planetSystem map=map playerMode=playerMode planetView=true objectView=true linkedScenes=linkedPlanetScenes linkedJournal=linkedPlanetJournal canEditLinks=canPlacePlanetLocations}}
       {{else}}
       <main class="gmf-map-stage {{#if map.backgroundImage}}gmf-map-stage--custom-background{{/if}}" aria-label="{{#if systemView}}Interactive system chart{{else}}Interactive galaxy map{{/if}}">
-        <div class="gmf-map-viewport" style="--gmf-pan-x: {{panX}}px; --gmf-pan-y: {{panY}}px; --gmf-zoom: {{zoom}};">
+        <div class="gmf-map-viewport" {{#if hexAspect}}data-hex-aspect="{{hexAspect}}"{{/if}} style="transform: translate({{panX}}px, {{panY}}px) scale({{zoom}});">
           {{#if map.backgroundImage}}<img class="gmf-map-background" src="{{map.backgroundImage}}" alt="" aria-hidden="true" />{{/if}}
           {{#if showTerritories}}{{#if territories.length}}
             <div class="gmf-territories" aria-hidden="true">
@@ -64,9 +76,15 @@
               {{/each}}
             </div>
           {{/if}}{{/if}}
+          {{#if hexEnabled}}<svg class="gmf-hex-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>{{/if}}
           {{#if hasOrbits}}{{#if showOrbits}}<svg class="gmf-orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>{{/if}}{{/if}}
           {{#if showRoutes}}<svg class="gmf-routes" viewBox="0 0 100 100" preserveAspectRatio="none">
             {{#each map.routes as |route|}}
+              {{#if route.navigationPoints}}
+                <polyline class="gmf-route-hit" points="{{route.navigationPoints}}" data-route-id="{{route.id}}" data-route-from="{{route.fromSystemId}}" data-route-to="{{route.toSystemId}}" />
+                <polyline class="gmf-route gmf-route--{{route.type}} {{#if route.isSelected}}is-selected{{/if}} {{#if route.isActive}}is-active{{/if}} {{#if route.gmOnly}}gmf-gm-only{{/if}}"
+                  points="{{route.navigationPoints}}" data-current-route="{{#if route.connectsCurrent}}true{{else}}false{{/if}}" data-route-id="{{route.id}}" data-route-from="{{route.fromSystemId}}" data-route-to="{{route.toSystemId}}" />
+              {{else}}
               <line class="gmf-route-hit"
                 x1="{{route.from.x}}" y1="{{route.from.y}}"
                 x2="{{route.to.x}}" y2="{{route.to.y}}"
@@ -80,9 +98,16 @@
                 data-route-id="{{route.id}}"
                 data-route-from="{{route.fromSystemId}}"
                 data-route-to="{{route.toSystemId}}" />
+              {{/if}}
             {{/each}}
           </svg>{{/if}}
 
+          {{#if creationPanel.isRoute}}
+            <svg class="gmf-routes gmf-route-preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline data-route-preview />
+            </svg>
+          {{/if}}
+          {{#if encounter}}<span class="gmf-encounter" style="left: {{gmfPercent encounter.x}}; top: {{gmfPercent encounter.y}}" title="Party location · Travel paused"><i class="fa-solid fa-rocket"></i></span>{{/if}}
           <div class="gmf-system-layer">
             {{#each map.systems as |system|}}
               <button type="button"
@@ -125,6 +150,7 @@
           <div class="gmf-ship-layer" data-ship-layer></div>
         </div>
 
+        {{#if hexEnabled}}<span class="gmf-hex-hover" data-hex-hover></span>{{/if}}
         <div class="gmf-intel-layer" data-intel-layer aria-live="polite"></div>
 
         {{#if map.canEdit}}{{> "modules/galaxy-map/templates/map-context-menu.hbs" systemView=systemView}}{{/if}}
@@ -132,7 +158,9 @@
 
       {{#if creationPanel.isEntity}}{{> "modules/galaxy-map/templates/object-appearance-panel.hbs" creation=creationPanel appearanceGuideMarkup=appearanceGuideMarkup}}{{/if}}
       {{#if showInspector}}
-        {{#if factionPanel}}
+        {{#if hexTool}}
+          <aside class="gmf-system-panel gmf-navigation-panel"><div class="gmf-system-panel__scroll" data-hex-panel></div></aside>
+        {{else if factionPanel}}
           {{> "modules/galaxy-map/templates/faction-panel.hbs" panel=factionPanel}}
         {{else}}
           {{> "modules/galaxy-map/templates/system-details.hbs" creation=creationPanel factionRegistry=factionRegistry factionDossier=factionDossier system=map.selectedSystem route=map.selectedRoute map=map playerMode=playerMode objectView=systemView linkedScenes=linkedPlanetScenes linkedJournal=linkedPlanetJournal canEditLinks=canPlacePlanetLocations}}

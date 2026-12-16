@@ -35,7 +35,7 @@
         <label>Description<textarea name="description" rows="4">{{creation.description}}</textarea></label>
         <label class="gmf-help-label" data-help="Recommended: 4096×2304 WebP (16:9), or at least 3840 px wide.">Background Image
           <span class="gmf-path-field">
-            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Generated starfield" />
+            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Default starfield" />
             <button type="button" class="gmf-icon-button" data-browse-target="backgroundImage" title="Browse images" aria-label="Browse galaxy background"><i class="fa-solid fa-folder-open"></i></button>
             <button type="button" class="gmf-icon-button" data-clear-target="backgroundImage" title="Clear galaxy background" aria-label="Clear galaxy background"><i class="fa-solid fa-xmark"></i></button>
           </span>
@@ -62,7 +62,7 @@
         </label>
         <label class="gmf-help-label" data-help="Recommended: 4096×2304 WebP (16:9), or at least 3840 px wide.">System Background
           <span class="gmf-path-field">
-            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Generated starfield" />
+            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Default starfield" />
             <button type="button" class="gmf-icon-button" data-browse-target="backgroundImage" title="Browse images" aria-label="Browse system background"><i class="fa-solid fa-folder-open"></i></button>
             <button type="button" class="gmf-icon-button" data-clear-target="backgroundImage" title="Clear system background" aria-label="Clear system background"><i class="fa-solid fa-xmark"></i></button>
           </span>
@@ -102,6 +102,39 @@
           </div>
         </details>
       {{/if}}
+      {{#if creation.hasSpatialSettings}}
+        <details class="gmf-orbit-editor gmf-spatial-settings">
+          <summary>3D Appearance &amp; Positioning</summary>
+          {{#unless creation.isMap}}
+            <div class="gmf-panel-create__grid">
+              <label>Elevation<input name="elevation" type="number" step="any" min="-200" max="200" value="{{creation.elevation}}" /></label>
+              <label>3D scale (×)<input name="scale3d" type="number" step="any" min="0.1" max="12" value="{{creation.scale3d}}" /></label>
+            </div>
+            <p class="gmf-empty-copy">Elevation uses percent of chart height. Attached locations use the parent’s height and orbital inclination. Travel costs stay unchanged.</p>
+          {{/unless}}
+          {{#if creation.isEntity}}
+            <div class="gmf-panel-create__grid">
+              <label>Inclination (°)<input name="inclination" type="number" step="any" min="-90" max="90" value="{{creation.inclination}}" /></label>
+              <label>Axial tilt (°)<input name="axialTilt" type="number" step="any" min="-180" max="180" value="{{creation.axialTilt}}" /></label>
+            </div>
+            <label>Rotation speed (°/s)<input name="rotationSpeed" type="number" step="any" min="-90" max="90" value="{{creation.rotationSpeed}}" /></label>
+            <p class="gmf-empty-copy">Use zero for a static surface or a negative speed to reverse spin. Inclination tilts the orbit around its center without changing the radius.</p>
+          {{else}}
+            <label>Space panorama (2:1)
+              <span class="gmf-path-field">
+                <input type="text" name="skyImage" value="{{creation.skyImage}}" placeholder="{{#if creation.isSystem}}Inherit galaxy{{else}}Bundled starfield{{/if}}" />
+                <button type="button" class="gmf-icon-button" data-browse-target="skyImage" aria-label="Browse panoramas"><i class="fa-solid fa-folder-open"></i></button>
+                <button type="button" class="gmf-icon-button" data-clear-target="skyImage" aria-label="Clear panorama"><i class="fa-solid fa-xmark"></i></button>
+              </span>
+            </label>
+            <div class="gmf-panel-create__grid">
+              <label>Brightness (%)<input type="number" min="0" max="200" step="any" name="skyBrightness" value="{{creation.skyBrightness}}" placeholder="{{#if creation.isSystem}}Inherit{{else}}70{{/if}}" /></label>
+              <label>Territory thickness<input type="number" min="1" max="100" step="any" name="territoryThickness" value="{{creation.territoryThickness}}" placeholder="{{#if creation.isSystem}}Inherit{{else}}9{{/if}}" /></label>
+            </div>
+            {{#if creation.isSystem}}<p class="gmf-empty-copy">Blank environment fields follow the galaxy. Elevation and scale affect the system marker in the galaxy.</p>{{/if}}
+          {{/if}}
+        </details>
+      {{/if}}
       {{#if creation.isRoute}}
         <div class="gmf-panel-create__grid">
           <label>From<select name="fromSystemId">{{#each creation.systemOptions}}<option value="{{id}}" {{#if (gmfEq id ../creation.fromSystemId)}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
@@ -113,7 +146,7 @@
         </div>
         <div class="gmf-panel-create__grid">
           <label>Travel Time<input type="text" name="travelTime" value="{{creation.travelTime}}" /></label>
-          <label>Fuel Cost<input type="number" name="fuelCost" min="0" step="1" value="{{creation.fuelCost}}" /></label>
+          <label>Fuel Cost<input type="number" name="fuelCost" min="0" step="any" value="{{creation.fuelCost}}" /></label>
         </div>
         <label>Notes<textarea name="notes" rows="4">{{creation.notes}}</textarea></label>
       {{/if}}
@@ -149,7 +182,13 @@
         <label>Description<textarea name="description" rows="4">{{creation.description}}</textarea></label>
         <label>GM Notes<textarea name="gmNotes" rows="3">{{creation.gmNotes}}</textarea></label>
       {{/if}}
+      {{#if creation.isMap}}<div data-navigation-settings></div>{{/if}}
+      {{#if creation.isSystem}}<div data-navigation-settings></div>{{/if}}
+      {{#if creation.isRoute}}<div data-route-navigation></div>{{/if}}
       <div class="gmf-panel-create__actions">
+        {{#if creation.isRoute}}{{#if creation.editId}}
+          <button type="button" class="gmf-icon-button" data-action="delete-edited-route" title="Delete Route" aria-label="Delete Route"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}{{/if}}
         <button type="button" class="gmf-icon-button" data-action="cancel-panel-create" title="Cancel" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
         <button type="submit" class="gmf-icon-button" title="{{creation.submitLabel}}" aria-label="{{creation.submitLabel}}"><i class="fa-solid fa-check"></i></button>
       </div>
@@ -197,8 +236,10 @@
       <h3>{{route.fromName}} <i class="fa-solid fa-arrow-right-long"></i> {{route.toName}}</h3>
       {{#if objectView}}<div class="gmf-status-icons" aria-label="Route information">
         <span title="Route type: {{route.type}}" aria-label="Route type: {{route.type}}"><i class="fa-solid fa-route"></i></span>
+        {{#unless route.navigationEstimate}}
         <span title="{{gmfFallback route.travelTime "Transit time unknown"}}" aria-label="{{gmfFallback route.travelTime "Transit time unknown"}}"><i class="fa-solid fa-clock"></i></span>
         <span title="Fuel {{route.fuelCost}}" aria-label="Fuel {{route.fuelCost}}"><i class="fa-solid fa-gas-pump"></i></span>
+        {{/unless}}
         {{#if route.gmOnly}}<span title="GM Only" aria-label="GM Only"><i class="fa-solid fa-eye-slash"></i></span>{{/if}}
       </div>{{/if}}
     </header>
@@ -209,7 +250,8 @@
 
     <section class="gmf-system-panel__section">
       <h4>Transit Data</h4>
-      <p>{{gmfFallback route.notes "No route intelligence has been recorded."}}</p>
+      {{#if route.navigationEstimate}}<p>{{route.navigationEstimate}}</p>{{/if}}
+      <p>{{gmfFallback route.notes "No route notes."}}</p>
     </section>
 
     {{#if map.canEdit}}{{#unless objectView}}
@@ -264,6 +306,9 @@
         {{/unless}}
       </div>
 
+      {{#if map.canEdit}}
+        <button type="button" class="gmf-add-route" data-action="add-route" title="Start a route from {{system.displayName}}"><i class="fa-solid fa-route"></i> Add Route</button>
+      {{/if}}
       {{#if objectView}}
         <div class="gmf-inspector-navigation-actions">
           {{#if system.canInspectSystem}}<button type="button" class="gmf-icon-button gmf-inspect-system" data-action="inspect-system" title="Inspect {{system.displayType}}" aria-label="Inspect {{system.displayType}}"><span class="gmf-navigation-icon gmf-navigation-icon--planet" aria-hidden="true"></span></button>{{/if}}

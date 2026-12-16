@@ -17,7 +17,10 @@ export function mountOrbitLayer(viewport: HTMLElement, layout: OrbitLayout, terr
     return { ...ring, ellipse };
   }) : [];
   const markers = Array.from(viewport.querySelectorAll<HTMLElement>(".gmf-system[data-system-id]"));
-  const routes = Array.from(viewport.querySelectorAll<SVGLineElement>("[data-route-from][data-route-to]"));
+  const routes = Array.from(viewport.querySelectorAll<SVGLineElement | SVGPolylineElement>("[data-route-from][data-route-to]"));
+  const routeBends = new Map(routes.filter(line => line.tagName.toLowerCase() === "polyline")
+    .map(line => [line, (line.getAttribute("points") ?? "").trim().split(/\s+/).slice(1, -1).join(" ")]));
+  const preview = viewport.querySelector<SVGPolylineElement>("[data-route-preview]");
   const outlines = Array.from(viewport.querySelectorAll<SVGPolygonElement>("[data-territory-faction]"));
   const labels = Array.from(viewport.querySelectorAll<HTMLElement>("[data-territory-label]"));
   const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,10 +39,20 @@ export function mountOrbitLayer(viewport: HTMLElement, layout: OrbitLayout, terr
       if (marker.style.left !== left) marker.style.left = left;
       if (marker.style.top !== top) marker.style.top = top;
     }
+    if (preview && preview.dataset.start && preview.dataset.end) {
+      const start = positions.get(preview.dataset.start), end = positions.get(preview.dataset.end);
+      if (start && end) {
+        const points = `${start.x},${start.y} ${preview.dataset.bends} ${end.x},${end.y}`;
+        if (preview.getAttribute("points") !== points) preview.setAttribute("points", points);
+      }
+    }
     for (const line of routes) {
       const from = positions.get(line.dataset.routeFrom!);
       const to = positions.get(line.dataset.routeTo!);
-      if (from && to) {
+      if (from && to && routeBends.has(line)) {
+        const points = `${from.x},${from.y} ${routeBends.get(line)} ${to.x},${to.y}`;
+        if (line.getAttribute("points") !== points) line.setAttribute("points", points);
+      } else if (from && to) {
         setNumber(line, "x1", from.x);
         setNumber(line, "y1", from.y);
         setNumber(line, "x2", to.x);
