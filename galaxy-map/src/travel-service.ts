@@ -7,6 +7,9 @@ import {
 } from "./galaxy-model";
 import { SOCKET_NAME } from "./constants";
 import { escapeHtml, getHtmlElement } from "./dom-utils";
+import { formatEstimate, quoteSignature, quoteTravel, routeConnects, travelScope, type Course } from "./travel-calculator";
+import { journeyEffects, nextEncounter, runJourneyEffects, travelLeg } from "./travel-effects";
+import { gridGeometry, hexCenter, hexKey } from "./hex-grid";
 import { evaluateTravelApproval, getTravelElectorate, TRAVEL_APPROVAL_OPTIONS } from "./travel-approval";
 
 declare const Dialog: any;
@@ -14,7 +17,9 @@ declare const game: any;
 declare const ui: any;
 
 interface TravelDependencies {
+  onAnimation?: (payload: any) => void;
   getRawMap: (mapId: string) => any;
+  setEncounter: (mapId: string, systemId: string, encounter: any) => Promise<any>;
   setCurrentSystem: (mapId: string, systemId: string) => Promise<any>;
   setCurrentObject: (mapId: string, systemId: string, objectId: string) => Promise<any>;
   getOpenMapViews: (mapId: string) => any[];
@@ -36,80 +41,63 @@ export function createTravelService(deps: TravelDependencies) {
   const travelRequestPrompts = new Map<string, any>();
   const latestTravelProgress = new Map<string, any>();
 
-  function getTravelRoute(map: any, fromSystemId: string, toSystemId: string) {
-    return map.routes.find((route: any) => (
-      (route.fromSystemId === fromSystemId && route.toSystemId === toSystemId)
-      || (route.toSystemId === fromSystemId && route.fromSystemId === toSystemId)
-    )) ?? null;
+  const completedRequests = new Set<string>();
+  const activeJourneys = new Set<string>();
+
+  function getScope(mapId: string, systemId: string, destination: string, player: boolean, resume?: any) {
+    const raw = getRawMap(mapId);
+    if (!raw) return null;
+    const map = normalizeMap(raw);
+    if (resume) {
+      const current = map.currentLocation.encounter;
+      if (current?.requestId !== resume.requestId || current.step !== resume.step || map.currentLocation.systemId !== systemId) return null;
+      // Reconstruct the approved trip without moving the saved party marker.
+      map.currentSystemId = systemId || current.origin;
+      map.currentLocation = {systemId: map.currentSystemId, objectId: systemId ? current.origin : ""};
+    }
+    const scope = travelScope(map, systemId, destination, player);
+    return scope ? { ...scope, map } : null;
   }
 
-  function buildTravelRequest(mapId: string, destinationSystemId: string) {
-    const rawMap = getRawMap(mapId);
-    if (!rawMap) { notifyError(`Map "${mapId}" was not found.`); return null; }
-    const map = normalizeMap(rawMap);
-    const from = map.systems.find((system: any) => system.id === map.currentSystemId);
-    const to = map.systems.find((system: any) => system.id === destinationSystemId);
-    if (!to) { notifyError(`System "${destinationSystemId}" was not found.`); return null; }
-    if (!from) { notifyError("This map does not have a current location yet. Ask the GM to set one first."); return null; }
-    if (from.id === to.id) { notifyInfo(`${to.name} is already the current location.`); return null; }
-    if (map.visibility !== "players" || from.visibility !== "players" || to.visibility !== "players") {
-      notifyError("That travel destination is not visible to players."); return null;
-    }
-    const route = getTravelRoute(map, from.id, to.id);
-    if (!route || route.visibility !== "players") { notifyError(`No player-visible direct route from ${from.name} to ${to.name}.`); return null; }
-    const primaryGM = getPrimaryGM();
-    if (!primaryGM) { notifyError("A GM must be online to approve player travel."); return null; }
-    const electorate = getTravelElectorate(getActiveUsers(), game.user.id, primaryGM, map.travelApprovalMode);
+  function locationPayload(scope: any, systemId: string, player: boolean) {
+    const name = (marker: any) => player && marker.status === "undiscovered" ? "???" : marker.name;
     return {
-      action: "travel-request", requestId: randomId("travel"), mapId, mapTitle: map.title,
-      fromSystemId: from.id, fromName: from.name, toSystemId: to.id, toName: to.name,
-      routeId: route.id, routeType: route.type, travelTime: route.travelTime, fuelCost: route.fuelCost,
-      requesterId: game.user.id, requesterName: game.user.name, ...electorate
+      travelScope: systemId ? "object" : "system", systemId,
+      fromSystemId: systemId || scope.from.id, toSystemId: systemId || scope.to.id,
+      fromObjectId: systemId ? scope.from.id : "", toObjectId: systemId ? scope.to.id : "",
+      fromName: name(scope.from), toName: name(scope.to)
     };
   }
 
-  function requestTravelToSystem(mapId: string, destinationSystemId: string) {
-    const request = buildTravelRequest(mapId, destinationSystemId);
-    if (!request) return null;
+  function defaultCourse(scope: NonNullable<ReturnType<typeof getScope>>, player: boolean): Course {
+    const route = scope.owner.routes.find((candidate: any) => routeConnects(candidate, scope.from.id, scope.to.id)
+      && (!player || candidate.visibility === "players"));
+    if (route) return { routeId: route.id };
+    return { strategy: "direct", profileId: "default" };
+  }
+
+  function requestJourney(mapId: string, systemId: string, destination: string, course?: Course) {
+    const scope = getScope(mapId, systemId, destination, true);
+    if (!scope) { notifyError("The origin or travel destination is unavailable."); return null; }
+    if (!getPrimaryGM()) { notifyError("A GM must be online to approve player travel."); return null; }
+    const selected = course ?? defaultCourse(scope, true);
+    const quote = quoteTravel(scope.owner, scope.from, scope.to, selected, scope);
+    if (!quote) { notifyError("No available course to that destination."); return null; }
+    const request = {
+      action: "travel-request", requestId: randomId("travel"), mapId, ...locationPayload(scope, systemId, true),
+      requesterId: game.user.id, course: selected, quote: quoteSignature(quote)
+    };
     game.socket.emit(SOCKET_NAME, request);
     notifyInfo(`Travel request sent: ${request.fromName} to ${request.toName}.`);
     return request;
   }
 
-  function buildObjectTravelRequest(mapId: string, systemId: string, destinationObjectId: string) {
-    const rawMap = getRawMap(mapId);
-    if (!rawMap) { notifyError(`Map "${mapId}" was not found.`); return null; }
-    const map = normalizeMap(rawMap);
-    const system = map.systems.find((candidate: any) => candidate.id === systemId);
-    const from = system?.objects.find((object: any) => object.id === map.currentLocation.objectId);
-    const to = system?.objects.find((object: any) => object.id === destinationObjectId);
-    if (!system || map.currentLocation.systemId !== system.id || !from) { notifyError("The current location is not inside this system."); return null; }
-    if (!to) { notifyError(`Destination "${destinationObjectId}" was not found.`); return null; }
-    if (from.id === to.id) { notifyInfo(`${to.name} is already the current location.`); return null; }
-    if (map.visibility !== "players" || system.visibility !== "players"
-      || getEffectiveObjectVisibility(system, from) !== "players"
-      || getEffectiveObjectVisibility(system, to) !== "players") {
-      notifyError("That travel destination is not visible to players."); return null;
-    }
-    const route = getTravelRoute({ routes: system.routes }, from.id, to.id);
-    if (!route || route.visibility !== "players") { notifyError(`No player-visible direct route from ${from.name} to ${to.name}.`); return null; }
-    const primaryGM = getPrimaryGM();
-    if (!primaryGM) { notifyError("A GM must be online to approve player travel."); return null; }
-    const electorate = getTravelElectorate(getActiveUsers(), game.user.id, primaryGM, map.travelApprovalMode);
-    return {
-      action: "travel-request", travelScope: "object", requestId: randomId("travel"), mapId, mapTitle: map.title,
-      systemId: system.id, fromObjectId: from.id, fromName: from.name, toObjectId: to.id, toName: to.name,
-      routeId: route.id, routeType: route.type, travelTime: route.travelTime, fuelCost: route.fuelCost,
-      requesterId: game.user.id, requesterName: game.user.name, ...electorate
-    };
+  function requestTravelToSystem(mapId: string, destinationSystemId: string, course?: Course) {
+    return requestJourney(mapId, "", destinationSystemId, course);
   }
 
-  function requestTravelToObject(mapId: string, systemId: string, destinationObjectId: string) {
-    const request = buildObjectTravelRequest(mapId, systemId, destinationObjectId);
-    if (!request) return null;
-    game.socket.emit(SOCKET_NAME, request);
-    notifyInfo(`Travel request sent: ${request.fromName} to ${request.toName}.`);
-    return request;
+  function requestTravelToObject(mapId: string, systemId: string, destinationObjectId: string, course?: Course) {
+    return requestJourney(mapId, systemId, destinationObjectId, course);
   }
 
   function updateTravelPrompt(requestId: string, progress: any) {
@@ -146,7 +134,9 @@ export function createTravelService(deps: TravelDependencies) {
       content: `<section class="gmf-travel-request">
         <p><strong>${escapeHtml(payload.requesterName)}</strong> wants to travel on <strong>${escapeHtml(payload.mapTitle)}</strong>.</p>
         <p>${escapeHtml(payload.fromName)} &rarr; ${escapeHtml(payload.toName)}</p>
-        <p class="gmf-travel-request__meta">${escapeHtml(payload.routeType)} route / ${escapeHtml(payload.travelTime || "Unknown time")} / Fuel ${escapeHtml(payload.fuelCost ?? 0)}</p>
+        <p class="gmf-travel-request__meta">${escapeHtml((isPrimaryGM() ? pendingTravelRequests.get(payload.requestId)?.fullEstimate : null) ?? payload.estimate)}
+          ${payload.systemId && payload.hex ? " · Orbit reference positions" : ""}
+          ${payload.hex ? (isPrimaryGM() ? " · GM calculation" : " · Known sectors") : ""}</p>
         <p class="gmf-travel-request__mode"><i class="fa-solid fa-users"></i> ${escapeHtml(modeLabel)}</p>
         <div class="gmf-travel-progress" data-travel-progress aria-live="polite">
           <div class="gmf-travel-progress__bar"><span data-travel-progress-bar></span></div>
@@ -198,44 +188,69 @@ export function createTravelService(deps: TravelDependencies) {
     }
   }
 
+  function courseFrom(value: any): Course | null {
+    if (!value || typeof value !== "object"
+      || (value.routeId !== undefined && (typeof value.routeId !== "string" || value.routeId.length > 200))
+      || (value.profileId !== undefined && (typeof value.profileId !== "string" || value.profileId.length > 80))
+      || (value.strategy !== undefined && !["direct", "shortest", "fuel", "fastest"].includes(value.strategy))) return null;
+    return { routeId: value.routeId, profileId: value.profileId, strategy: value.strategy, waypoints: value.waypoints };
+  }
+
+  function validateJourney(mapId: string, systemId: string, destination: string, course: Course, player: boolean, resume?: any) {
+    const scope = getScope(mapId, systemId, destination, player, resume);
+    if (!scope || (!course.routeId && !scope.owner.navigation.grid.enabled)) return null;
+    const publicQuote = quoteTravel(scope.owner, scope.from, scope.to, course, scope);
+    if (!publicQuote) return null;
+    const actualObjects = systemId ? scope.owner.objects : undefined;
+    const actual = player && publicQuote.hex
+      ? quoteTravel(scope.owner, scope.from, scope.to, course, {
+        objects: actualObjects, approvedPath: course.routeId ? undefined : publicQuote.path
+      })
+      : publicQuote;
+    if (!actual || actual.path.length !== publicQuote.path.length
+      || actual.path.some((hex, index) => hex.q !== publicQuote.path[index].q || hex.r !== publicQuote.path[index].r)) return null;
+    const navigation = scope.owner.navigation;
+    const snapshot = JSON.stringify([scope.from.id, scope.from.visibility, scope.to.visibility, scope.to.primaryObjectId,
+      scope.map.travelApprovalMode, quoteSignature(publicQuote), quoteSignature(actual),
+      actual.hex ? gridGeometry(navigation.grid) : "", actual.points, journeyEffects(navigation, actual)]);
+    const itinerary = JSON.stringify([gridGeometry(navigation.grid), actual.path.map(hexKey), actual.points]);
+    if (resume && (resume.itinerary !== itinerary || !actual.path[resume.step])) return null;
+    return { scope, publicQuote, actual, navigation, snapshot, itinerary };
+  }
+
   function trackTravelRequest(payload: any) {
-    if (!isPrimaryGM() || !payload?.requestId || pendingTravelRequests.has(payload.requestId)) return null;
-    const rawMap = getRawMap(payload.mapId);
-    if (!rawMap) return null;
-    const currentMap = normalizeMap(rawMap);
+    if (!isPrimaryGM() || typeof payload?.requestId !== "string" || !payload.requestId || payload.requestId.length > 80
+      || pendingTravelRequests.has(payload.requestId) || completedRequests.has(payload.requestId)) return null;
     const requester = getActiveUsers().find(user => user.id === payload.requesterId && !user.isGM);
-    const objectTravel = payload.travelScope === "object";
-    const travelSystem = objectTravel ? currentMap.systems.find((system: any) => system.id === payload.systemId) : null;
-    const from = objectTravel ? travelSystem?.objects.find((object: any) => object.id === currentMap.currentLocation.objectId)
-      : currentMap.systems.find((system: any) => system.id === currentMap.currentSystemId);
-    const to = objectTravel ? travelSystem?.objects.find((object: any) => object.id === payload.toObjectId)
-      : currentMap.systems.find((system: any) => system.id === payload.toSystemId);
-    const route = from && to ? getTravelRoute(objectTravel ? { routes: travelSystem?.routes ?? [] } : currentMap, from.id, to.id) : null;
-    const invalidObjectTravel = objectTravel && (!travelSystem || currentMap.currentLocation.systemId !== travelSystem.id
-      || travelSystem.visibility !== "players" || getEffectiveObjectVisibility(travelSystem, from) !== "players"
-      || getEffectiveObjectVisibility(travelSystem, to) !== "players");
-    const invalidSystemTravel = !objectTravel && (from?.visibility !== "players" || to?.visibility !== "players");
-    if (!requester || currentMap.visibility !== "players" || !from || !to || from.id === to.id
-      || invalidObjectTravel || invalidSystemTravel || !route || route.visibility !== "players") return null;
-    const primaryGM = getPrimaryGM();
-    const electorate = getTravelElectorate(getActiveUsers(), payload.requesterId, primaryGM, currentMap.travelApprovalMode);
-    const timeoutId = globalThis.setTimeout(() => {
-      const pending = pendingTravelRequests.get(payload.requestId);
-      if (pending) rejectTravelRequest(pending, { reason: "Travel request timed out." });
-    }, TRAVEL_REQUEST_TIMEOUT_MS);
+    if (!requester || typeof payload.mapId !== "string") return null;
+    const systemId = payload.travelScope === "object" ? payload.systemId : "";
+    if (payload.travelScope === "object" && (typeof systemId !== "string" || !systemId)) return null;
+    const destination = systemId ? payload.toObjectId : payload.toSystemId;
+    const origin = systemId ? payload.fromObjectId : payload.fromSystemId;
+    const course = courseFrom(payload.course);
+    const validation = course && validateJourney(payload.mapId, systemId, destination, course, true);
+    const busy = activeJourneys.has(payload.mapId) || [...pendingTravelRequests.values()].some(pending => pending.mapId === payload.mapId);
+    if (busy || !validation || validation.scope.from.id !== origin || quoteSignature(validation.publicQuote) !== payload.quote) {
+      rejectTravelRequest({ requestId: payload.requestId, mapId: payload.mapId },
+        { reason: busy ? "Another journey is already pending on this map." : "Course unavailable or changed. Plot a new course." });
+      return null;
+    }
+    const { scope, publicQuote, actual, snapshot } = validation;
+    const electorate = getTravelElectorate(getActiveUsers(), requester.id, getPrimaryGM(), scope.map.travelApprovalMode);
     const pending = {
-      action: "travel-ballot", requestId: String(payload.requestId).slice(0, 80), mapId: currentMap.id,
-      mapTitle: currentMap.title, travelScope: objectTravel ? "object" : "system",
-      systemId: objectTravel ? travelSystem.id : "", fromSystemId: objectTravel ? travelSystem.id : from.id,
-      fromObjectId: objectTravel ? from.id : "", fromName: from.name,
-      toSystemId: objectTravel ? travelSystem.id : to.id, toObjectId: objectTravel ? to.id : "", toName: to.name,
-      routeId: route.id, routeType: route.type, travelTime: route.travelTime, fuelCost: route.fuelCost,
-      requesterId: requester.id, requesterName: requester.name, coordinatorId: game.user.id,
-      ...electorate, accepted: new Set(), declined: new Set(), timeoutId
+      action: "travel-ballot", requestId: payload.requestId, mapId: scope.map.id, mapTitle: scope.map.title,
+      ...locationPayload(scope, systemId, true), requesterId: requester.id, requesterName: requester.name, coordinatorId: game.user.id,
+      estimate: formatEstimate(publicQuote), fullEstimate: formatEstimate(actual), hex: actual.hex,
+      ...electorate, accepted: new Set(), declined: new Set(), course, snapshot, player: true,
+      timeoutId: globalThis.setTimeout(() => {
+        const current = pendingTravelRequests.get(payload.requestId);
+        if (current) rejectTravelRequest(current, { reason: "Travel request timed out." });
+      }, TRAVEL_REQUEST_TIMEOUT_MS)
     };
-    pendingTravelRequests.set(payload.requestId, pending);
+    pendingTravelRequests.set(pending.requestId, pending);
     broadcastTravelProgress(pending);
-    return pending;
+    const { fullEstimate, snapshot: privateSnapshot, timeoutId, accepted, declined, course: privateCourse, ...ballot } = pending;
+    return ballot;
   }
 
   function animateTravelOnOpenMaps(payload: any) {
@@ -247,20 +262,27 @@ export function createTravelService(deps: TravelDependencies) {
     const to = objectTravel ? travelSystem?.objects.find((object: any) => object.id === payload.toObjectId)
       : map.systems.find((system: any) => system.id === payload.toSystemId);
     if (!from || !to) return;
+    if ((payload.stopping || payload.resuming) && (!Array.isArray(payload.points) || payload.points.length < 2 ||
+      !payload.points.every((p: any) => Number.isFinite(p?.x) && Number.isFinite(p?.y)))) return;
+    try { deps.onAnimation?.(payload); }
+    catch (error) { console.warn("Galaxy Map | Immersive animation failed", error); }
     getOpenMapViews(payload.mapId).forEach(app => {
       const html = getAppHtml(app);
       if (!html) return;
       if (objectTravel) { if (app.activeSystemId !== travelSystem.id) return; app.selectedObjectId = to.id; }
-      else app.selectedSystemId = to.id;
+      else {
+        if (app.activeSystemId) return;
+        app.selectedSystemId = to.id;
+      }
       app.selectedRouteId = null;
-      app._animateShipTravel?.(from, to, html);
+      // A GM-only course can still play locally on GM views.
+      if (app.playerMode && (map.visibility !== "players" || (objectTravel && travelSystem.visibility !== "players")
+        || (objectTravel ? [from, to].some(marker => getEffectiveObjectVisibility(travelSystem, marker) !== "players")
+          : [from, to].some(marker => marker.visibility !== "players")))) return;
+      app._animateShipTravel?.(payload.resuming ? payload.points[0] : from,
+        payload.stopping ? payload.points.at(-1) : to, html, payload.points);
     });
   }
-
-  const broadcastTravelAnimation = (mapId: string, fromSystemId: string, toSystemId: string) => game.socket.emit(SOCKET_NAME,
-    { action: "travel-animation", mapId, fromSystemId, toSystemId, coordinatorId: game.user?.id });
-  const broadcastObjectTravelAnimation = (mapId: string, systemId: string, fromObjectId: string, toObjectId: string) => game.socket.emit(SOCKET_NAME,
-    { action: "travel-animation", travelScope: "object", mapId, systemId, fromObjectId, toObjectId, coordinatorId: game.user?.id });
 
   function clearRequest(pending: any) {
     pendingTravelRequests.delete(pending.requestId);
@@ -272,18 +294,96 @@ export function createTravelService(deps: TravelDependencies) {
   }
 
   async function approveTravelRequest(pending: any) {
+    const systemId = pending.systemId || "";
+    const destination = systemId ? pending.toObjectId : pending.toSystemId;
+    const read = () => validateJourney(pending.mapId, systemId, destination, pending.course, pending.player, pending.resume);
+    const initial = read();
+    if (activeJourneys.has(pending.mapId) || completedRequests.has(pending.requestId)
+      || !initial || initial.snapshot !== pending.snapshot) {
+      rejectTravelRequest(pending, { reason: "Course unavailable or changed. Plot a new course." });
+      return;
+    }
+    activeJourneys.add(pending.mapId);
+    completedRequests.add(pending.requestId);
     clearRequest(pending);
-    const payload = { action: "travel-approved", requestId: pending.requestId, mapId: pending.mapId,
-      travelScope: pending.travelScope, systemId: pending.systemId, fromSystemId: pending.fromSystemId,
-      toSystemId: pending.toSystemId, fromObjectId: pending.fromObjectId, toObjectId: pending.toObjectId,
-      fromName: pending.fromName, toName: pending.toName, coordinatorId: game.user.id };
-    game.socket.emit(SOCKET_NAME, payload);
-    animateTravelOnOpenMaps(payload);
-    notifyInfo(`Travel approved: ${pending.fromName} to ${pending.toName}.`);
-    globalThis.setTimeout(() => {
-      if (pending.travelScope === "object") setCurrentObject(pending.mapId, pending.systemId, pending.toObjectId);
-      else setCurrentSystem(pending.mapId, pending.toSystemId);
-    }, TRAVEL_ANIMATION_MS);
+    try {
+      const after = pending.resume?.step ?? 0;
+      const stop = nextEncounter(initial.navigation, initial.actual, after);
+      const payload = {
+        resuming: !!after, stopping: !!stop,
+        action: "travel-animation", requestId: pending.requestId, mapId: pending.mapId,
+        ...locationPayload(initial.scope, systemId, pending.player), coordinatorId: game.user.id,
+        points: travelLeg(initial.navigation, initial.actual, after, stop)
+      };
+      // Only a player-visible course is broadcast. Everyone else sees the
+      // resulting shared location through the normal store refresh.
+      const publicCourse = pending.player ? initial.publicQuote : validateJourney(pending.mapId, systemId, destination, pending.course, true, pending.resume)?.publicQuote;
+      if (publicCourse && publicCourse.path.length === initial.actual.path.length &&
+        publicCourse.path.every((cell, i) => hexKey(cell) === hexKey(initial.actual.path[i]))) {
+        game.socket.emit(SOCKET_NAME, { ...payload, ...locationPayload(initial.scope, systemId, true),
+          points: travelLeg(initial.navigation, publicCourse, after, stop) });
+      }
+      animateTravelOnOpenMaps(payload);
+      await new Promise(resolve => globalThis.setTimeout(resolve, TRAVEL_ANIMATION_MS));
+      const current = read();
+      if (!current || current.snapshot !== pending.snapshot || !isPrimaryGM()) {
+        rejectTravelRequest(pending, { reason: "Course unavailable or changed. Plot a new course." });
+        return;
+      }
+      const requestId = pending.resume?.requestId ?? pending.requestId;
+      const origin = current.scope.from.id;
+      const cell = current.actual.path[stop];
+      const saved = stop
+        ? await deps.setEncounter(pending.mapId, systemId, {
+            ...cell, ...hexCenter(cell, current.navigation.grid), origin, destination, step: stop, requestId,
+            course: pending.course, player: pending.player, itinerary: current.itinerary
+          })
+        : pending.travelScope === "object" ? await setCurrentObject(pending.mapId, systemId, destination)
+          : await setCurrentSystem(pending.mapId, destination);
+      if (!saved) throw new Error("Could not save the party location");
+      if (pending.player) game.socket.emit(SOCKET_NAME, { ...payload, points: undefined, action: "travel-approved" });
+      notifyInfo(stop ? "Encounter! Travel paused. Choose Continue travel when ready." : `Arrived at ${pending.toName}.`);
+      await runJourneyEffects(current.navigation, current.actual, {
+        mapId: pending.mapId, systemId, requestId, origin, destination
+      }, notifyInfo, notifyError, after, stop);
+    } catch (error) {
+      console.error("Galaxy Map | Travel failed", error);
+      rejectTravelRequest(pending, { reason: "Travel could not be completed." });
+    } finally {
+      activeJourneys.delete(pending.mapId);
+    }
+  }
+
+  function continueTravel(mapId: string) {
+    if (!isPrimaryGM()) return notifyError("The primary GM can continue travel.");
+    if (activeJourneys.has(mapId)) return notifyError("The current travel step is still running.");
+    const map = normalizeMap(getRawMap(mapId) ?? {});
+    const {systemId, encounter} = map.currentLocation;
+    if (!encounter) return;
+    const course = courseFrom(encounter.course);
+    const validation = course && validateJourney(mapId, systemId, encounter.destination, course, encounter.player, encounter);
+    if (!validation) return notifyError("The course changed or is blocked. Restore it or set a new party location.");
+    return approveTravelRequest({
+      mapId, requestId: randomId("travel"), ...locationPayload(validation.scope, systemId, encounter.player),
+      course, snapshot: validation.snapshot, player: encounter.player, resume: encounter
+    });
+  }
+
+  function initiateGMTravel(mapId: string, systemId: string, destination: string, course?: Course) {
+    if (!isPrimaryGM()) { notifyError("The primary GM coordinates travel on this map."); return; }
+    if (activeJourneys.has(mapId) || [...pendingTravelRequests.values()].some(pending => pending.mapId === mapId)) {
+      notifyError("Another journey is already pending on this map.");
+      return;
+    }
+    const scope = getScope(mapId, systemId, destination, false);
+    if (!scope) { notifyError("The origin or travel destination is unavailable."); return; }
+    const selected = course ?? defaultCourse(scope, false);
+    const validation = validateJourney(mapId, systemId, destination, selected, false);
+    if (!validation) { notifyError("No available course to that destination."); return; }
+    return approveTravelRequest({
+      mapId, requestId: randomId("travel"), ...locationPayload(scope, systemId, false),
+      course: selected, snapshot: validation.snapshot, player: false
+    });
   }
 
   function rejectTravelRequest(pending: any, { voterName = "", reason = "" } = {}) {
@@ -291,7 +391,7 @@ export function createTravelService(deps: TravelDependencies) {
     const message = reason || `${voterName || "A participant"} declined the request.`;
     const payload = { action: "travel-declined", requestId: pending.requestId, mapId: pending.mapId,
       fromName: pending.fromName, toName: pending.toName, voterName, reason: message, coordinatorId: game.user.id };
-    game.socket.emit(SOCKET_NAME, payload);
+    if (pending.player !== false) game.socket.emit(SOCKET_NAME, payload);
     notifyInfo(`Travel cancelled: ${message}`);
   }
 
@@ -321,8 +421,7 @@ export function createTravelService(deps: TravelDependencies) {
   function handleTravelApproved(payload: any) {
     if (!isPrimaryGMMessage(payload) || payload.coordinatorId === game.user?.id) return;
     finishRemoteRequest(payload);
-    animateTravelOnOpenMaps(payload);
-    ui.notifications?.info(`Travel approved: ${payload.fromName} to ${payload.toName}.`);
+    ui.notifications?.info(payload.stopping ? "Encounter! Travel paused." : `Travel approved: ${payload.fromName} to ${payload.toName}.`);
   }
   function handleTravelDeclined(payload: any) {
     if (!isPrimaryGMMessage(payload) || payload.coordinatorId === game.user?.id) return;
@@ -331,8 +430,7 @@ export function createTravelService(deps: TravelDependencies) {
   }
 
   return {
-    getTravelRoute, requestTravelToSystem, requestTravelToObject, promptForTravelRequest, isPrimaryGMMessage,
-    handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, broadcastTravelAnimation,
-    broadcastObjectTravelAnimation, handleTravelVote, handleTravelApproved, handleTravelDeclined
+    requestTravelToSystem, requestTravelToObject, initiateGMTravel, continueTravel, promptForTravelRequest, isPrimaryGMMessage,
+    handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, handleTravelVote, handleTravelApproved, handleTravelDeclined
   };
 }

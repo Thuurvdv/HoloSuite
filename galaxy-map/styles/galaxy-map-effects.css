@@ -45,14 +45,6 @@
   }
 }
 
-@keyframes gmf-route-draw {
-  from {
-    stroke-dashoffset: 160;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 
 @keyframes gmf-alert-ring {
   0%,

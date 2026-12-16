@@ -39,6 +39,10 @@ export function bindOrbitEditor(form: HTMLFormElement, data: { orbits?: GalaxyOr
 
   function updatePlacement() {
     placement.hidden = !attachment.value;
+    const elevation=form.querySelector<HTMLInputElement>('[name="elevation"]');
+    const inclination=form.querySelector<HTMLInputElement>('[name="inclination"]');
+    if (elevation) elevation.disabled = !placement.hidden;
+    if (inclination) inclination.disabled = placement.hidden;
     angle.disabled = placement.hidden;
     speed.hidden = motion.value === "fixed";
     period.disabled = placement.hidden || speed.hidden;

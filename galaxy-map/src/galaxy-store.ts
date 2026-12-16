@@ -1,3 +1,4 @@
+import { environmentSettings } from "./spatial-settings";
 import {
   OBJECT_VISIBILITIES,
   clamp,
@@ -14,6 +15,9 @@ import type { GalaxyFaction } from "./galaxy-types";
 import { MODULE_ID, SETTING_MAPS, SOCKET_NAME } from "./constants";
 import { downloadJson, slugify } from "./dom-utils";
 import { canAttachToOrbit, createOrbitLayout, DEFAULT_ORBIT_ASPECT, detachFromOrbit, orbitAngle, orbitTime } from "./orbits";
+
+import { gridGeometry, hexKey, isMapHex, parseHex, snapPoint } from "./hex-grid";
+import { needsSectorReset, normalizeNavigation, type HexSector, type Navigation } from "./navigation-model";
 
 declare const foundry: any;
 declare const game: any;
@@ -72,11 +76,73 @@ export function createGalaxyStore(deps: StoreDependencies) {
       notifyError(`Map "${mapId}" was not found.`);
       return null;
     }
-    const normalized = normalizeMap({ ...mapData, id: mapId });
+    const previous = normalizeMap(maps[mapId]);
+    const normalized = normalizeMap({ ...mapData, id: mapId, navigation: mapData.navigation ?? previous.navigation });
+    if (needsSectorReset(previous.navigation, normalized.navigation)) {
+      if (mapData.confirmedGridGeometry !== gridGeometry(previous.navigation.grid)) {
+        notifyError("Confirm the geometry change in Edit Galaxy to reset its sectors.");
+        return null;
+      }
+      normalized.navigation.sectors = {};
+    }
+    const previousSystems = new Map(previous.systems.map(system => [system.id, system.navigation]));
+    const editedSystems = new Set((Array.isArray(mapData.systems) ? mapData.systems : [])
+      .filter(system => system?.navigation).map(system => String(system.id)));
+    for (const system of normalized.systems) {
+      const current = previousSystems.get(system.id) as Navigation | undefined;
+      if (!current) continue;
+      if (!editedSystems.has(system.id)) system.navigation = current;
+      if (needsSectorReset(current, system.navigation)) {
+        notifyError("Confirm the geometry change in Edit System to reset its sectors.");
+        return null;
+      }
+    }
     maps[mapId] = normalized;
     await saveMapStore(maps);
     refreshOpenApps(mapId);
     return clone(normalized);
+  }
+
+  function updateNavigation(previous: Navigation, changes: any) {
+    const next = normalizeNavigation({ ...previous, ...changes.navigation,
+      grid: { ...previous.grid, ...changes.navigation?.grid }, sectors: previous.sectors });
+    if (needsSectorReset(previous, next)) {
+      if (changes.confirmedGridGeometry !== gridGeometry(previous.grid)) {
+        notifyError("The grid geometry changed. Reopen the editor before resetting sectors.");
+        return null;
+      }
+      next.sectors = {};
+    }
+    return next;
+  }
+
+  let sectorWrites: Promise<unknown> = Promise.resolve();
+
+  function editSectors(mapId: string, systemId: string, geometry: string, keys: string[], patch: object | null) {
+    const write = sectorWrites.then(() => commitSectors(mapId, systemId, geometry, keys, patch));
+    sectorWrites = write.catch(() => undefined);
+    return write;
+  }
+
+  async function commitSectors(mapId: string, systemId: string, geometry: string, keys: string[], patch: object | null) {
+    if (!requireGM("edit map sectors")) return null;
+    const maps = getMapStore();
+    if (!maps[mapId]) return null;
+    const map = normalizeMap(maps[mapId]);
+    const navigation = (systemId ? map.systems.find(system => system.id === systemId) : map)?.navigation;
+    if (!navigation?.grid.enabled || gridGeometry(navigation.grid) !== geometry) {
+      notifyError("The grid changed. Select the sectors again.");
+      return null;
+    }
+    for (const key of keys) {
+      const hex = parseHex(key);
+      if (!hex || !isMapHex(hex, navigation.grid)) continue;
+      const canonical = hexKey(hex);
+      if (patch) navigation.sectors[canonical] = { ...navigation.sectors[canonical], ...patch };
+      else delete navigation.sectors[canonical];
+    }
+    maps[mapId] = map;
+    return persistMap(maps, mapId);
   }
 
   async function updateMapMetadata(mapId: string, metadata: any = {}) {
@@ -85,7 +151,10 @@ export function createGalaxyStore(deps: StoreDependencies) {
       if (!map) notifyError(`Map "${mapId}" was not found.`);
       return null;
     }
-    return updateMap(mapId, { ...map, title: metadata.title, subtitle: metadata.subtitle, description: metadata.description,
+    const navigation = updateNavigation(normalizeNavigation(map.navigation), metadata);
+    if (!navigation) return null;
+    return updateMap(mapId, { ...map, navigation, confirmedGridGeometry: metadata.confirmedGridGeometry, title: metadata.title, subtitle: metadata.subtitle, description: metadata.description,
+      ...environmentSettings({ ...map, ...metadata }),
       backgroundImage: metadata.backgroundImage, visibility: metadata.visibility, travelApprovalMode: metadata.travelApprovalMode });
   }
 
@@ -129,7 +198,10 @@ export function createGalaxyStore(deps: StoreDependencies) {
     const mergedObjects = objects.map((object: any) => object.id !== primaryId ? object : normalizeSystemObject({
       ...object, ...Object.fromEntries(objectFields.filter(key => systemData[key] !== undefined).map(key => [key, systemData[key]]))
     }));
-    const system = normalizeSystem({ ...existing, ...systemData, objects: mergedObjects });
+    const navigation = updateNavigation(normalizeNavigation(existing?.navigation, true), systemData);
+    if (!navigation) return null;
+    const system = normalizeSystem({ ...existing, ...systemData, navigation, objects: mergedObjects });
+    if (!existing) Object.assign(system, snapPoint(system, map.navigation.grid));
     const index = map.systems.findIndex((candidate: any) => candidate.id === system.id);
     if (index >= 0) map.systems[index] = system;
     else map.systems.push(system);
@@ -166,6 +238,9 @@ export function createGalaxyStore(deps: StoreDependencies) {
           detachFromOrbit(child, positions.get(child.id));
         }
       }
+    }
+    if (!object.orbit && (!existing || existing.x !== object.x || existing.y !== object.y) && !existing?.orbit) {
+      Object.assign(object, snapPoint(object, system.navigation.grid));
     }
     if (index >= 0) system.objects[index] = object;
     else system.objects.push(object);
@@ -290,8 +365,9 @@ export function createGalaxyStore(deps: StoreDependencies) {
     if (!requireGM("place locations")) return null;
     const maps = getMapStore();
     const map = maps[mapId] ? normalizeMap(maps[mapId]) : null;
-    const object = map?.systems.find((system: any) => system.id === systemId)?.objects.find((candidate: any) => candidate.id === objectId);
-    if (!map || !object) return null;
+    const system = map?.systems.find((candidate: any) => candidate.id === systemId);
+    const object = system?.objects.find((candidate: any) => candidate.id === objectId);
+    if (!map || !system || !object) return null;
     if (orbitPlacement) {
       if (object.orbit?.centerId !== orbitPlacement.centerId || object.orbit.orbitId !== orbitPlacement.orbitId) return null;
       object.orbit.angle = orbitPlacement.angle;
@@ -300,6 +376,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
       object.x = clamp(normalizeNumber(x, object.x), 0, 100);
       object.y = clamp(normalizeNumber(y, object.y), 0, 100);
     }
+    if (!object.orbit) Object.assign(object, snapPoint(object, normalizeNavigation(system.navigation, true).grid));
     maps[mapId] = map;
     await persistMap(maps, mapId);
     return clone(object);
@@ -331,13 +408,22 @@ export function createGalaxyStore(deps: StoreDependencies) {
     return true;
   }
 
+  async function setEncounter(mapId: string, systemId: string, encounter: any) {
+    if (!requireGM("pause travel")) return null;
+    const maps = getMapStore();
+    if (!maps[mapId]) return null;
+    maps[mapId].currentLocation = { systemId, objectId: "", encounter };
+    maps[mapId].currentSystemId = systemId;
+    return persistMap(maps, mapId);
+  }
+
   async function setCurrentSystem(mapId: string, systemId: string) {
     if (!requireGM("set current location")) return null;
     const maps = getMapStore();
     const map = maps[mapId] ? normalizeMap(maps[mapId]) : null;
     const system = map?.systems.find((candidate: any) => candidate.id === systemId);
     if (!map || !system) { notifyError(`System "${systemId}" was not found.`); return null; }
-    if (map.currentLocation.systemId !== systemId) {
+    if (map.currentLocation.encounter || map.currentLocation.systemId !== systemId) {
       map.currentLocation = { systemId, objectId: system.primaryObjectId };
     }
     map.currentSystemId = systemId;
@@ -417,6 +503,11 @@ export function createGalaxyStore(deps: StoreDependencies) {
     if (!maps[mapId]) return false;
     const map = normalizeMap(maps[mapId]);
     map.factions = map.factions.filter(faction => faction.id !== factionId);
+    for (const owner of [map, ...map.systems]) {
+      for (const sector of Object.values(owner.navigation.sectors) as HexSector[]) {
+        if (sector.factionId === factionId) sector.factionId = "";
+      }
+    }
     for (const system of map.systems) {
       if (system.factionId === factionId) system.factionId = "";
       for (const object of system.objects ?? []) if (object.factionId === factionId) object.factionId = "";
@@ -478,6 +569,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
     if (!system) { notifyError(`System "${systemId}" was not found.`); return null; }
     system.x = clamp(normalizeNumber(x, system.x), 0, 100);
     system.y = clamp(normalizeNumber(y, system.y), 0, 100);
+    Object.assign(system, snapPoint(system, normalizeNavigation(map.navigation).grid));
     await persistMap(maps, mapId, { refresh: false });
     return clone(system);
   }
@@ -538,8 +630,8 @@ export function createGalaxyStore(deps: StoreDependencies) {
   return {
     getMapStore, saveMapStore, getRawMap, createMap, updateMap, updateMapMetadata, deleteMap, duplicateMap,
     upsertSystem, upsertObject, savePlanetLocation, removePlanetLocation, unlinkPlanetScene, deleteObject, moveObject,
-    setPrimaryObject, saveObjectPosition, setObjectVisibility, deleteSystem, setCurrentSystem, setCurrentObject,
-    upsertRoute, deleteRoute, upsertFaction, deleteFaction, hideFactionFromPlayers, saveSystemPosition,
+    setPrimaryObject, saveObjectPosition, setObjectVisibility, deleteSystem, setCurrentSystem, setCurrentObject, setEncounter,
+    editSectors, upsertRoute, deleteRoute, upsertFaction, deleteFaction, hideFactionFromPlayers, saveSystemPosition,
     revealSystemToPlayers, hideSystemFromPlayers, revealRouteToPlayers, hideRouteFromPlayers, notifySystemDiscovered,
     importMapData, exportMap, getMaps, getSystem, getObject, getSceneIdsForSystem, getSceneIdsForObject,
     getObjectsForScene, getSystemsForScene, updateOpenPlanetLocations

@@ -1,9 +1,12 @@
+import { environmentSettings, locationSettings, markerSettings } from "./spatial-settings";
 import { normalizePlanetFinish, normalizePlanetPreset, normalizePlanetPresetForShape, normalizePlanetShape } from "./planet-presets.ts";
 import { normalizeTravelApprovalMode } from "./travel-approval.ts";
 import type { GalaxyFaction, GalaxyLocation, GalaxyVisibility } from "./galaxy-types";
 import { canAttachToOrbit, normalizeOrbit, normalizeOrbits } from "./orbits";
 
-export const GALAXY_SCHEMA_VERSION = 3;
+import { normalizeNavigation, normalizeRouteNavigation, normalizeWaypoints } from "./navigation-model";
+
+export const GALAXY_SCHEMA_VERSION = 4;
 export const SYSTEM_TYPES = ["core", "colony", "frontier", "ruins", "restricted", "unknown"];
 export const OBJECT_KINDS = ["star", "planet", "moon", "station", "asteroid", "anomaly", "black-hole", "other"];
 export const SYSTEM_STATUSES = ["undiscovered", "known", "visited", "danger", "locked"];
@@ -92,6 +95,7 @@ export function normalizeLocation(object: any = {}): GalaxyLocation {
     description: String(object.description || ""), image: String(object.image || ""), sceneIds,
     planetLocations: normalizePlanetLocations(object.planetLocations).filter(location => sceneIds.includes(location.sceneId)),
     journalId: String(object.journalId || ""), notes: String(object.notes || "").trim(),
+    ...locationSettings(object),
     iconColor: normalizeOptionalColor(object.iconColor), iconSize: clamp(normalizeNumber(object.iconSize, 28), 18, 56),
     markerImage: String(object.markerImage || "").trim(),
     iconStyle: ICON_STYLES.includes(object.iconStyle) ? object.iconStyle : kind === "star" ? "star" : kind === "station" ? "station" : "planet",
@@ -126,11 +130,12 @@ export function normalizeSystem(system: any = {}) {
     type: SYSTEM_TYPES.includes(system.type) ? system.type : "unknown", factionId: String(system.factionId || ""),
     status: SYSTEM_STATUSES.includes(system.status) ? system.status : "known", description: String(system.description || ""),
     visibility: normalizeVisibility(system.visibility, "players"), notes: String(system.notes || "").trim(),
+    ...markerSettings(system), ...environmentSettings(system, true),
     backgroundImage: String(system.backgroundImage || "").trim(),
     iconColor: normalizeOptionalColor(system.iconColor), iconSize: clamp(normalizeNumber(system.iconSize, 30), 18, 56),
     markerImage: String(system.markerImage || "").trim(),
     iconStyle: ICON_STYLES.includes(system.iconStyle) ? system.iconStyle : "star", pulse: system.pulse !== false,
-    primaryObjectId, objects, routes
+    primaryObjectId, objects, routes, navigation: normalizeNavigation(system.navigation, true)
   };
   for (const [key, value] of Object.entries({
     image: primary.image, sceneIds: [...primary.sceneIds], planetLocations: [...primary.planetLocations], journalId: primary.journalId,
@@ -144,7 +149,8 @@ export function normalizeSystem(system: any = {}) {
 export function normalizeRoute(route: any = {}) {
   return { id: String(route.id || randomId("route")), fromSystemId: String(route.fromSystemId || ""), toSystemId: String(route.toSystemId || ""),
     type: ROUTE_TYPES.includes(route.type) ? route.type : "unknown", travelTime: String(route.travelTime || ""),
-    fuelCost: normalizeNumber(route.fuelCost, 0), visibility: normalizeVisibility(route.visibility, "players"), notes: String(route.notes || "") };
+    fuelCost: normalizeNumber(route.fuelCost, 0), visibility: normalizeVisibility(route.visibility, "players"), notes: String(route.notes || ""),
+    ...normalizeRouteNavigation(route) };
 }
 export function isFactionPercent(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100;
@@ -275,7 +281,7 @@ function migrateSchema2Map(map: any) {
 export function migrateMap(map: any = {}) {
   const version = Number(map.schemaVersion) || 1;
   if (version > GALAXY_SCHEMA_VERSION) throw new Error(`Galaxy Map schema ${version} is newer than supported schema ${GALAXY_SCHEMA_VERSION}.`);
-  if (version >= GALAXY_SCHEMA_VERSION) return { ...map, schemaVersion: GALAXY_SCHEMA_VERSION };
+  if (version >= 3) return { ...map, schemaVersion: GALAXY_SCHEMA_VERSION };
   if (version < 2) return migrateSchema1Map(map, version);
   return migrateSchema2Map(map);
 }
@@ -292,16 +298,30 @@ export function normalizeMap(input: any = {}) {
     faction.systemProminence = Object.fromEntries(Object.entries(faction.systemProminence).filter(([id]) => systemIds.has(id)));
     faction.systemProminencePercent = Object.fromEntries(Object.entries(faction.systemProminencePercent).filter(([id]) => systemIds.has(id)));
   }
+  const saved = map.currentLocation?.encounter;
+  const encounter = saved && Number.isInteger(saved.step) && saved.step > 0 && Number.isInteger(saved.q) && Number.isInteger(saved.r)
+    && Number.isFinite(saved.x) && Number.isFinite(saved.y) && saved.origin && saved.destination && saved.requestId
+    && (!map.currentLocation.systemId || systemIds.has(map.currentLocation.systemId))
+    ? { step: saved.step, q: saved.q, r: saved.r, x: saved.x, y: saved.y, player: saved.player === true,
+      origin: String(saved.origin), destination: String(saved.destination), requestId: String(saved.requestId),
+      itinerary: String(saved.itinerary), course: {
+        routeId: String(saved.course?.routeId || ""), profileId: String(saved.course?.profileId || "default"),
+        strategy: saved.course?.strategy || "direct", waypoints: normalizeWaypoints(saved.course?.waypoints)
+      } } : undefined;
   const requestedSystemId = String(map.currentLocation?.systemId || map.currentSystemId || systems[0]?.id || "");
   const currentSystemId = systems.some((system: any) => system.id === requestedSystemId) ? requestedSystemId : systems[0]?.id ?? "";
   const currentSystem = systems.find((system: any) => system.id === currentSystemId);
   const requestedObjectId = String(map.currentLocation?.objectId || "");
   const currentObjectId = currentSystem?.objects.some((object: any) => object.id === requestedObjectId) ? requestedObjectId : currentSystem?.primaryObjectId ?? "";
   return {
+    ...environmentSettings(map),
     schemaVersion: GALAXY_SCHEMA_VERSION, id: String(map.id || randomId("map")), title: String(map.title || "Untitled Galaxy Map"),
     subtitle: String(map.subtitle || ""), description: String(map.description || ""), backgroundImage: String(map.backgroundImage || ""),
     visibility: normalizeVisibility(map.visibility, "players"), travelApprovalMode: normalizeTravelApprovalMode(map.travelApprovalMode),
-    currentLocation: { systemId: currentSystemId, objectId: currentObjectId }, currentSystemId, systems, routes, factions
+    currentLocation: encounter ? { systemId: String(map.currentLocation.systemId || ""), objectId: "", encounter }
+      : { systemId: currentSystemId, objectId: currentObjectId },
+    currentSystemId: encounter ? String(map.currentLocation.systemId || "") : currentSystemId, systems, routes, factions,
+    navigation: normalizeNavigation(map.navigation)
   };
 }
 

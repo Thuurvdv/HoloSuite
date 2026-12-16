@@ -137,6 +137,27 @@ test("player dossiers, ownership and territories use known visible systems", () 
   assert.deepEqual(knownHQ.factions[0].headquarters, { id: "sol", name: "Sol" });
 });
 
+test("the territory overlay is independent of faction prominence and falls back when no painted territory is visible", async () => {
+  setup();
+  const raw = fixture();
+  raw.navigation = { grid: { enabled: true }, territory: "hex",
+    sectors: { "1,0": { factionId: "alliance", visibility: "gm" } } };
+  const View = createGalaxyMapViewClass({ getRawMap: () => raw, prepareMapForDisplay });
+  const app = new View({ mapId: "map", playerMode: true });
+  app.factionPanelOpen = true;
+  let context = await app._prepareContext({});
+  assert.ok(context.factionPanel);
+  assert.equal(context.showTerritories, false);
+  app.showGalaxyTerritories = true;
+  context = await app._prepareContext({});
+  assert.ok(context.territories.some(region => region.id === "alliance"));
+  assert.equal(context.hexLayerSettings.showTerritories, false);
+  raw.navigation.sectors["1,0"].visibility = "players";
+  context = await app._prepareContext({});
+  assert.deepEqual(context.territories, []);
+  assert.equal(context.hexLayerSettings.showTerritories, true);
+});
+
 test("the real viewport uses faction colors, scopes the overlays and preserves the current layer", async () => {
   const { store } = setup();
   const View = createGalaxyMapViewClass({ getRawMap: store.getRawMap, prepareMapForDisplay });
