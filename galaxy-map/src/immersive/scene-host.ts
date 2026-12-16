@@ -24,9 +24,15 @@ export function createHost(deps: any, load = () => import("./renderer")) {
     root = undefined;
     mapId = "";
   }
-  function fallback(id: string) {
+  function fallback(id: string, reason: "startup" | "context" | "render" | "canvas") {
     stop();
-    deps.notifyError("Immersive view unavailable. Enable Foundry canvas and WebGL 2 or use the 2D map.");
+    const messages = {
+      canvas: "Enable Foundry canvas to open the immersive scene.",
+      startup: "The immersive view could not start. Check Foundry canvas and WebGL 2 support.",
+      context: "The immersive view lost its WebGL context. The 2D map is available.",
+      render: "The immersive chart could not be drawn. The 2D map is available."
+    };
+    deps.notifyError(messages[reason]);
     if (id && deps.getRawMap(id)) deps.openMap(id);
   }
   async function start(board: any) {
@@ -37,7 +43,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
     const token = generation;
     mapId = link.mapId;
     const view = board.app?.canvas ?? board.app?.view;
-    if (!view?.parentElement) return fallback(mapId);
+    if (!view?.parentElement) return fallback(mapId,"canvas");
     try {
       const { mount } = await load();
       if (token !== generation || !view.isConnected) return;
@@ -76,7 +82,9 @@ export function createHost(deps: any, load = () => import("./renderer")) {
           view.after(resume);
           root = resume;
         },
-        fail: () => { if (token === generation) fallback(link.mapId); },
+        fail: (reason: "context" | "render" = "render") => {
+          if (token === generation) fallback(link.mapId,reason);
+        },
         repair: async (id: string) => {
           if (!game.user.isGM || !deps.getRawMap(id)) return;
           await scene.setFlag(MODULE_ID, "immersive", { version: 1, mapId: id, scope: "galaxy", systemId: "" });
@@ -85,7 +93,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
     } catch (error) {
       if (token !== generation) return;
       console.error("Galaxy Map | Immersive mount failed", error);
-      fallback(link.mapId);
+      fallback(link.mapId,"startup");
     }
   }
   // Foundry may ignore a second activation while another canvas is loading.
@@ -109,7 +117,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
     });
     Hooks.on("canvasTearDown", stop);
     Hooks.on("updateScene", (scene: any, change: any) => {
-      if (change.active && game.settings.get("core","noCanvas") && linkOf(scene)) return fallback(linkOf(scene)!.mapId);
+      if (change.active && game.settings.get("core","noCanvas") && linkOf(scene)) return fallback(linkOf(scene)!.mapId,"canvas");
       if (change.active) {
         const board = (globalThis as any).canvas;
         interrupted = board?.loading && (linkOf(scene) || linkOf(board.scene))
@@ -120,7 +128,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
     });
     window.addEventListener("pagehide", stop);
     if ((globalThis as any).canvas?.ready) void start(canvas);
-    else if (game.settings.get("core", "noCanvas") && linkOf(game.scenes.active)) fallback(linkOf(game.scenes.active)!.mapId);
+    else if (game.settings.get("core", "noCanvas") && linkOf(game.scenes.active)) fallback(linkOf(game.scenes.active)!.mapId,"canvas");
   }
   async function open(id: string, systemId: string, app: any) {
     if (opening || !game.user.isGM) return;
@@ -150,7 +158,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
       try { active.refresh(); }
       catch (error) {
         console.error("Galaxy Map | Immersive refresh failed", error);
-        fallback(mapId);
+        fallback(mapId,"render");
       }
     },
     travel: (event: any) => { if (event.mapId === mapId) active?.travel(event); }

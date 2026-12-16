@@ -32,9 +32,16 @@ export function line(parent: HTMLElement, text: string, tag = "p") {
 export function select(parent: HTMLElement, label: string, items: string[][], value: string, change: (id: string) => void) {
   const element = document.createElement("select");
   element.ariaLabel = label;
-  for (const [id, name] of items) element.add(new Option(name, id));
-  element.value = value;
+  updateSelect(element, items, value);
   element.onchange = () => change(element.value);
   parent.append(element);
   return element;
+}
+
+export function updateSelect(element: HTMLSelectElement, items: string[][], value: string) {
+  if (items.length !== element.length || items.some(([id, name], i) =>
+    id !== element.options[i].value || name !== element.options[i].text)) {
+    element.replaceChildren(...items.map(([id, name]) => new Option(name, id)));
+  }
+  if (element.value !== value) element.value = value;
 }

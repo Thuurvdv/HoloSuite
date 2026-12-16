@@ -29,6 +29,17 @@ export interface TravelQuote {
 }
 export const HOURS_PER_UNIT = { minutes: 1 / 60, hours: 1, days: 24 };
 
+interface QuoteOptions {
+  objects?: any[];
+  player?: boolean;
+  approvedPath?: Hex[];
+  onUnavailable?: (message: string) => void;
+}
+
+function visibleSector(sector: HexSector | undefined, player?: boolean) {
+  return player && sector?.visibility !== "players" ? undefined : sector;
+}
+
 export function entryCost(distance: number, profile: TravelProfile, sector?: HexSector) {
   return {
     fuel: distance * profile.fuelRate * (sector?.fuelMultiplier ?? 1) + (sector?.extraFuel ?? 0),
@@ -36,15 +47,19 @@ export function entryCost(distance: number, profile: TravelProfile, sector?: Hex
   };
 }
 
-export function calculatePath(path: Hex[], navigation: Navigation, profile: TravelProfile, route?: GalaxyRoute) {
+export function calculatePath(path: Hex[], navigation: Navigation, profile: TravelProfile, route?: GalaxyRoute,
+  { player, onUnavailable }: QuoteOptions = {}) {
   let fuel = 0, hours = 0;
   if (!path.length || path.length > MAX_TRAVEL_STEPS + 1) return null;
   for (let index = 0; index < path.length; index++) {
     if (!isMapHex(path[index], navigation.grid)) return null;
     if (!index) continue;
     if (hexDistance(path[index - 1], path[index]) !== 1) return null;
-    const sector = navigation.sectors[hexKey(path[index])];
-    if (sector?.blocked) return null;
+    const sector = visibleSector(navigation.sectors[hexKey(path[index])], player);
+    if (sector?.blocked) {
+      onUnavailable?.("This course crosses a blocked sector.");
+      return null;
+    }
     const cost = entryCost(navigation.grid.distance, profile, sector);
     fuel += cost.fuel;
     hours += cost.hours;
@@ -79,22 +94,22 @@ export function routePoints(route: GalaxyRoute, from: Point, to: Point, reverse 
   return [{ x: from.x, y: from.y }, ...(reverse ? [...route.waypoints].reverse() : route.waypoints), { x: to.x, y: to.y }];
 }
 
-export function quoteTravel(owner: any, from: any, to: any, course: Course, options: {
-  objects?: any[];
-  player?: boolean;
-  approvedPath?: Hex[];
-} = {}): TravelQuote | null {
+export function quoteTravel(owner: any, from: any, to: any, course: Course, options: QuoteOptions = {}): TravelQuote | null {
+  function unavailable(message: string) {
+    options.onUnavailable?.(message);
+    return null;
+  }
   if (!from || !to || from.id === to.id) return null;
   const nav: Navigation = owner.navigation;
   const grid = nav.grid;
   const route = course.routeId ? owner.routes.find((candidate: GalaxyRoute) => candidate.id === course.routeId
     && routeConnects(candidate, from.id, to.id) && (!options.player || candidate.visibility === "players")) as GalaxyRoute | undefined : undefined;
-  if (course.routeId && !route) return null;
-  if (!route && (!grid.enabled || nav.mode === "classic")) return null;
+  if ((course.routeId && !route) || (!route && (!grid.enabled || nav.mode === "classic")))
+    return unavailable("No saved route is available for this journey.");
   const manual = route?.calculation === "manual";
-  if (!grid.enabled && !manual) return null;
+  if (!grid.enabled && !manual) return unavailable("Enable grid features to calculate travel costs.");
   const profile = nav.profiles.find(profile => profile.id === (route?.profileId ?? course.profileId ?? "default"));
-  if (!profile && !manual) return null;
+  if (!profile && !manual) return unavailable("The selected ship profile is missing.");
   const activeProfile = profile ?? nav.profiles[0];
   const base = {
     manual, hex: grid.enabled, fuelLabel: manual ? "fuel" : activeProfile.fuelLabel, timeUnit: activeProfile.timeUnit,
@@ -116,9 +131,6 @@ export function quoteTravel(owner: any, from: any, to: any, course: Course, opti
     // An authored orbit can extend beyond the chart. Use the nearest chart edge.
     return toHex({ x: Math.max(0, Math.min(100, point.x)), y: Math.max(0, Math.min(100, point.y)) }, grid);
   });
-  const sectors = options.player
-    ? Object.fromEntries(Object.entries(nav.sectors).filter(([, sector]) => sector.visibility === "players"))
-    : nav.sectors;
   const direct = !!route || !course.strategy || course.strategy === "direct";
   const path = options.approvedPath?.slice() ?? [];
   if (!options.approvedPath) {
@@ -127,8 +139,9 @@ export function quoteTravel(owner: any, from: any, to: any, course: Course, opti
       if (!["shortest", "fuel", "fastest"].includes(course.strategy)) return null;
       path.push(stops[0]);
       const enter = (key: string) => {
-        if (sectors[key]?.blocked) return Infinity;
-        const cost = entryCost(grid.distance, activeProfile, sectors[key]);
+        const sector = visibleSector(nav.sectors[key], options.player);
+        if (sector?.blocked) return Infinity;
+        const cost = entryCost(grid.distance, activeProfile, sector);
         return course.strategy === "fuel" ? cost.fuel : course.strategy === "fastest" ? cost.hours : 1;
       };
       for (let index = 1; index < stops.length; index++) {
@@ -139,7 +152,7 @@ export function quoteTravel(owner: any, from: any, to: any, course: Course, opti
     }
   }
   if (!path.length || hexKey(path[0]) !== hexKey(stops[0]) || hexKey(path.at(-1)!) !== hexKey(stops.at(-1)!)) return null;
-  const costs = calculatePath(path, { ...nav, sectors }, activeProfile, route);
+  const costs = calculatePath(path, nav, activeProfile, route, options);
   if (!costs) return null;
   // Charge for hex crossings separately from the precise line the ship follows.
   const vertices = [source];

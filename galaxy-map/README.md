@@ -1,69 +1,65 @@
 # Galaxy Map
 
-Galaxy Map turns a Foundry world into a navigable star chart. Build a galaxy, open individual systems, place planets and stations, connect destinations with routes, and reveal the map as the campaign grows. GMs work directly in the viewport, while players see only what their crew has discovered.
+Build a star chart for your Foundry VTT campaign. Draw routes between systems, map their planets and stations, and share discoveries with your players. Run travel from the 2D chart or explore the same map in 3D.
 
 ![Galaxy Map Manager](https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/images/Galaxy%20Map%20Manager.png)
 
-## What's New in 2.3.1
+## What's new in 3.0.0
 
-- Fixed faction territory outlines for locations attached to orbits. Outlines now follow their current orbital positions during animation, resizing, and dragging.
+- Explore the galaxy in 3D with inclined orbits, custom skies, and faction territories.
+- Edit waypoints directly on a route line and keep the chart clear with an attached side panel.
+- Use hex sectors to set travel costs, block passage, or pause a trip for an encounter.
+- Zoom more smoothly on large 2D charts.
 
-## What's New in 2.3.0
-
-- GMs can assign 0–100% prominence separately for the galaxy and each system, and set a reputation percentage for each faction's standing toward the party across the map.
-- Under **Configure Settings → Galaxy Map**, choose independently whether to show rating labels and percentage bars on the **Prominence** and **Reputation** tabs. Hiding either display keeps its saved values.
-
-## What's New in 2.2.0
-
-- Open **Factions** in the map toolbar to view territory overlays and see each faction's prominence or standing toward the party. Select a faction's name on either tab to open its dossier.
-- Connect minor factions to major factions in the faction panel. GMs can set prominence for the galaxy and for individual systems and edit how each faction views the party.
-- GMs can customize both rating scales under **Configure Settings → Galaxy Map**. Turn off **Enable Factions** there to hide the faction feature for the world while keeping saved data.
-- Fixed travel and manual location changes so the party's current system stays at the chosen destination.
-
-## What's New in 2.1.0
-
-- Add circular orbit rings to locations on system maps. Attach planets, moons, stations, or other locations to a ring and keep them fixed or animate them at a chosen speed and direction.
-- Drag attached markers along their rings. Routes follow moving locations, and each viewer can toggle orbit lines.
-- GM editing fields and dropdowns use a system font for readability.
-
-## What's New in 2.0.1
-
-Fixed a rendering error that could leave Galaxy Map unresponsive when closing or reopening a map with a custom background image. Custom galaxy and system backgrounds now resize the window after it has mounted, and late image-loading or resize callbacks from closed or replaced views are ignored.
-
-## What's New in 2.0
-
-Galaxy Map 2.0 rebuilds the map around a real galaxy, system, and location hierarchy. Systems now open into their own local maps, where planets, stations, moons, anomalies, and other destinations can have routes, linked Foundry content, custom markers, and optional 3D detail views.
-
-Editing now happens directly in the map viewport, travel can require GM approval, a majority vote, or unanimous agreement, and existing maps are upgraded automatically when the primary GM enters the world. The Map Manager also supports JSON import and export for moving maps between worlds.
+[Full release notes](https://github.com/Thuurvdv/HoloSuite/releases/tag/galaxy-map-v3.0.0)
 
 ## Installation
 
-Galaxy Map requires HoloSuite Core.
+Galaxy Map supports Foundry VTT 12–14 and requires HoloSuite Core. Install and enable both modules, then choose **Galaxy Map** in the HoloSuite launcher.
 
-1. Install **HoloSuite Core** and **Galaxy Map** from Foundry's Add-on Modules screen.
-2. Enable both modules in your world.
-3. Open the HoloSuite launcher from the scene controls and choose **Galaxy Map**.
+For manual installation, paste the [manifest URL](https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/galaxy-map/module.json) into Foundry's Install Module dialog. After updating an existing world, have the primary GM log in first so Galaxy Map can upgrade its saved maps.
 
-For manual installation, use this manifest URL:
+## Build a map
 
-`https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/galaxy-map/module.json`
+1. Create a map in **Map Manager**. Use **Edit Galaxy** to set its name, background, visibility, and travel approval rule.
+2. Right-click the chart to add a system. Drag its marker to position it, or open the system to add planets, moons, stations, and other locations.
+3. Select a location or system and choose **Add Route**. Choose the destination, who can see it, and how much the journey costs.
+4. Set the party's current location and reveal the places and routes players know about. Players can request travel along a visible route. Choose GM approval, majority vote, or unanimous agreement in **Edit Galaxy**.
 
-If you are opening a world made with an older version of Galaxy Map, the primary GM should enter the world first so its saved maps can be upgraded safely.
+Click a saved route on the chart to edit it. Click its gold line to add a waypoint between the neighbouring stops. Drag a numbered waypoint to move it, hover over it to find its coordinates, or right-click it to remove it. Enter coordinates directly if you prefer. For example, `25,40` is 25% from the left and 40% from the top. The return trip visits the stops in reverse order. To delete the route, use the trash button inside its editor.
 
-## Quick Start
+The inspector attaches outside the map when there is room. When neither side fits, it opens below the chart. Drag empty chart space to pan. During route editing, you can also pan with the middle mouse button.
 
-You can build and run the map without leaving the viewport.
+For a custom 2D background, a wide image such as 4096 × 2304 px works well. Markers stay in place on the image as you pan and zoom. You can pan past the image edge to reach a marker near the border.
 
-1. Open **Map Manager**, create a map, and then open it.
-2. Use the edit button in the viewport header to set the galaxy name, background, visibility, and player travel approval rule.
-3. Right-click empty galaxy space to add a system. Select it to edit its details in the side panel, and drag it to place it on the map.
-4. Open the system and right-click empty space to add planets, stars, stations, moons, or other locations. Each location can use a bundled marker or your own image, and its optional detail view can use a preset appearance, a flat colour, or a custom texture.
-5. Right-click a system or location marker and choose **Add Route**. The route editor opens in the side panel, where you can choose its destination, visibility, travel time, fuel cost, and notes.
-6. Set the party's current location and reveal the systems, locations, and routes the players should know about.
-7. Players can select a reachable destination and request travel. Galaxy Map follows the approval rule set for that map: GM approval, majority vote, or unanimous agreement.
+## Explore in 3D
 
-For a custom galaxy or system background, a large 16:9 image works best; **4096 x 2304 px** is the recommended size. Markers stay attached to their positions on the image while the map is panned and zoomed, and the full uploaded image sets the natural zoom-out limit.
+Click the cube in the map header to **Create Immersive Scene**. New scenes go into the light-blue **GalaxyMap** folder. Use the same button to reopen the scene later. You can also create a scene that opens directly into a system. Use Foundry's **Activate** command to bring players into the scene. The map and its contents still follow their visibility settings.
 
-## Video
+- Drag to orbit, right-drag to pan, and scroll or pinch to zoom. Pick a destination on the chart or from the list. Use **Follow** on a moving location to keep it in view. Click **Galaxy** to return to the galaxy camera.
+- Use **Layers** to show labels, routes, orbits, or faction territories. Switch between **Holographic** and **Realistic** to change the look.
+- Open **Surface & landing sites** to inspect a planet and view its linked scenes. Close the planet viewer to resume 3D with your camera, zoom, and selection. Use **Exit 3D** to return to the Foundry scene.
 
-There is no Galaxy Map video yet. A short walkthrough is planned.
+Open **3D Appearance & Positioning** in the 2D editor to change the sky, brightness, and territory thickness. A system can inherit those settings from the galaxy or set its own. Use a 2:1 panorama for a custom sky.
+
+For individual locations, adjust height, size, axial tilt, and rotation speed. An orbiting location uses **Inclination** to tilt its orbit while keeping its radius. Detaching restores the location's saved height.
+
+Immersive scenes need Foundry's canvas and WebGL 2. You can use the 2D editor if 3D is unavailable. Deleting a scene leaves the map in place. If a scene loses its map link, the GM can relink it from the scene.
+
+## Sectors and travel
+
+Use **Edit Galaxy → Navigation** to configure the galaxy grid or **Edit System → Navigation** for a single system. Grid features start enabled for systems without a saved preference. Turning them off hides the tools and saves the sector settings for when you turn the grid back on.
+
+Set **Columns** and **Rows** to define the main grid. Fainter hexes fill the rest of the 2D view. Hexes inside the chart can still be entered. To set the size and position by hand, clear both counts and open **Fine-tune grid placement**.
+
+Use **Edit sectors** to select a hex or drag across several. Hold Shift to add to your selection. On a single hex, saved settings appear checked. Uncheck one and apply to clear it. With several hexes selected, only checked settings are applied. Changing the grid geometry prompts you before clearing sector assignments.
+
+- Saved routes can use GM-set prices or calculate time and fuel from ship rates and the sectors entered. Blocked sectors can stop either kind of route while the grid is enabled.
+- Set an **Encounter chance (%)** and choose **Pause travel on encounter** to stop the party at that hex when the roll succeeds. The party's location is saved. The primary GM can choose **Continue travel** in 2D or 3D. You can also enable a macro that runs when the party enters the hex.
+- Use **Faction territories** to show the overlay. **Faction prominence and reputation** opens the ratings panel. Choose **Painted sectors** under Navigation and assign a controlling faction in the sector editor to draw territory by hex. When a viewer has no visible painted faction sectors, the overlay uses visible faction-owned locations.
+
+Sector macros receive `galaxyNavigation` with the map and system IDs, request ID, hex coordinates, step number, endpoints, and travel totals. Calculated duration is supplied in hours.
+
+## Panorama credit
+
+The bundled `assets/space-panorama.webp` is from [Multi-nebulae Spheremaps](https://www.spacespheremaps.com/multi-nebulae-spheremaps/) by TonyS of Space Spheremaps. It is included in WebP format. The [creator's terms](https://www.spacespheremaps.com/about/) reference [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and exclude AI image training. The panorama follows those terms separately from the module's GPL license.

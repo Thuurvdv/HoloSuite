@@ -1631,7 +1631,8 @@ export function createGalaxyMapViewClass(deps: any) {
       }
       bindFilePickerFields(form);
       const readOrbits = bindOrbitEditor(form, this.creationPanel?.data ?? {});
-      const readNavigation = bindNavigationSettings(form, this.creationPanel?.data ?? {});
+      const readNavigation = bindNavigationSettings(form, this.creationPanel?.data ?? {},
+        form.dataset.createKind === "system" && !this.creationPanel?.editId);
       if (form.dataset.createKind === "route") {
         const map = normalizeMap(getRawMap(this.mapId));
         const owner = this.activeSystemId ? map.systems.find(system => system.id === this.activeSystemId) : map;

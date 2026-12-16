@@ -1,8 +1,8 @@
 {
   "id": "galaxy-map",
   "title": "Galaxy Map",
-  "description": "A system-agnostic cinematic galaxy map framework for Foundry VTT campaigns.",
-  "version": "2.4.0",
+  "description": "Build star charts, explore systems in 3D, and run party travel in Foundry VTT.",
+  "version": "3.0.0",
   "authors": [
     {
       "name": "Mage Tower Studios",
@@ -23,7 +23,7 @@
   ],
   "url": "https://github.com/Thuurvdv/HoloSuite/tree/main/galaxy-map",
   "manifest": "https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/galaxy-map/module.json",
-  "download": "https://github.com/Thuurvdv/HoloSuite/releases/download/galaxy-map-v2.4.0/galaxy-map.zip",
+  "download": "https://github.com/Thuurvdv/HoloSuite/releases/download/galaxy-map-v3.0.0/galaxy-map.zip",
   "license": "GPL-3.0-or-later",
   "readme": "README.md",
   "relationships": {

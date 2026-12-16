@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hexCenter, hexDistance, hexKey, hexLine, hexPath, isMapHex, roundHex, snapPoint, toHex } from "../src/hex-grid.ts";
+import { hexCenter, hexDistance, hexKey, hexLine, hexNeighbours, hexPath, isMapHex, roundHex, snapPoint, toHex } from "../src/hex-grid.ts";
+import { mountHexLayer } from "../src/hex-layer.ts";
 import { GALAXY_SCHEMA_VERSION, normalizeMap } from "../src/galaxy-model.ts";
 import { createGalaxyStore } from "../src/galaxy-store.ts";
 import { needsSectorReset, normalizeNavigation, visibleSectors } from "../src/navigation-model.ts";
@@ -130,12 +131,17 @@ test("an authored route follows ordered waypoints in both directions and keeps m
   route.calculation = "manual";
   assert.equal(quoteTravel(owner, a, b, course).fuel, 17);
   nav.sectors["2,1"].blocked = true;
-  assert.equal(quoteTravel(owner, a, b, course), null);
-  assert.ok(quoteTravel(owner, a, b, course, { player: true }));
+  const unavailable = [];
+  const onUnavailable = message => unavailable.push(message);
+  assert.equal(quoteTravel(owner, a, b, course, { onUnavailable }), null);
+  assert.deepEqual(unavailable.splice(0), ["This course crosses a blocked sector."]);
+  assert.ok(quoteTravel(owner, a, b, course, { player: true, onUnavailable }));
+  assert.deepEqual(unavailable, []);
   nav.grid.enabled = false;
   assert.equal(quoteTravel(owner, a, b, course).travelTime, "two jumps past the beacon");
   route.calculation = "calculated";
-  assert.equal(quoteTravel(owner, a, b, course), null);
+  assert.equal(quoteTravel(owner, a, b, course, { onUnavailable }), null);
+  assert.deepEqual(unavailable, ["Enable grid features to calculate travel costs."]);
 });
 
 test("route insertion finds the displayed segment and snaps the click onto it", () => {
@@ -203,14 +209,19 @@ test("system courses use stored orbit phase with the chart aspect, never the ani
   assert.deepEqual(quote.path[0], toHex({ x: 50, y: 70 }, nav.grid));
 });
 
-test("schema 3 preserves routes, markers and planet links with grid features enabled by default only for systems", () => {
+test("legacy charts keep routes, markers and planet links without implicit grids", () => {
   const map = normalizeMap({ schemaVersion: 3, id: "old", title: "Existing",
     currentLocation: { systemId: "a", objectId: "moon" },
-    systems: [{ id: "a", x: 42, objects: [{ id: "moon", sceneIds: ["scene"] }] }, { id: "b" }],
+    systems: [{ id: "a", x: 42, objects: [{ id: "moon", sceneIds: ["scene"] }] },
+      { id: "b", navigation: { grid: { enabled: true, aspect: 1.25 }, sectors: { "1,0": { name: "Saved" } } } }],
     routes: [{ id: "r", fromSystemId: "a", toSystemId: "b", travelTime: "An afternoon", fuelCost: 2.75 }] });
   assert.equal(map.schemaVersion, GALAXY_SCHEMA_VERSION);
   assert.equal(map.navigation.grid.enabled, false);
-  assert.equal(map.systems[0].navigation.grid.enabled, true);
+  assert.equal(map.systems[0].navigation.grid.enabled, false);
+  assert.equal(map.systems[1].navigation.grid.enabled, true);
+  assert.equal(map.systems[1].navigation.grid.aspect, 1.25);
+  assert.equal(map.systems[1].navigation.sectors["1,0"].name, "Saved");
+  assert.equal(normalizeNavigation(undefined, true).grid.enabled, true);
   assert.equal(normalizeNavigation({ grid: { enabled: false } }, true).grid.enabled, false);
   assert.equal(map.systems[0].x, 42);
   assert.deepEqual(map.systems[0].objects[0].sceneIds, ["scene"]);
@@ -218,6 +229,39 @@ test("schema 3 preserves routes, markers and planet links with grid features ena
   assert.equal(map.routes[0].calculation, "manual");
   assert.equal(map.routes[0].travelTime, "An afternoon");
   assert.equal(map.routes[0].fuelCost, 2.75);
+});
+
+test("fitted grid and painted outlines enclose the same cells, including territory holes", t => {
+  const originalDocument = globalThis.document;
+  t.after(() => { globalThis.document = originalDocument; });
+  globalThis.document = { createElement: () => ({ get innerHTML() { return this.textContent; } }) };
+  const svg = { querySelector() {} };
+  const stage = { addEventListener() {} };
+  const root = { querySelector: selector => ({
+    ".gmf-hex-layer": svg, ".gmf-map-stage": stage, ".gmf-map-viewport": {}
+  })[selector] };
+  const area = vertices => vertices.reduce((sum, [x, y], i) => {
+    const [a, b] = vertices[(i + 1) % vertices.length];
+    return sum + x * b - a * y;
+  }, 0) / 2;
+  const pathArea = path => path.split("Z").filter(Boolean).reduce((sum, loop) =>
+    sum + area(loop.slice(1).split("L").map(vertex => vertex.split(/[ ,]/).map(Number))), 0);
+  for (const orientation of ["flat", "point"]) {
+    for (const [columns, rows] of [[1, 1], [1, 4], [4, 1], [100, 100]]) {
+      const nav = navigation({grid:{orientation, columns, rows}});
+      const hexArea = area(hexCorners({q:0,r:0}, nav.grid).map(({x,y})=>[x,y]));
+      mountHexLayer(root, {navigation:nav,showGrid:true,factions:[]});
+      const footprint = svg.innerHTML.match(/<path d="(M[^"]+Z)"\/>/)[1];
+      assert.ok(Math.abs(pathArea(footprint) - hexArea * columns * rows) < 1e-4);
+    }
+    const sectors = Object.fromEntries(hexNeighbours({q:0,r:0}).map(cell=>[hexKey(cell),{factionId:"a"}]));
+    const nav = navigation({grid:{orientation, originX:50, originY:50},territory:"hex",sectors});
+    const hexArea = area(hexCorners({q:0,r:0}, nav.grid).map(({x,y})=>[x,y]));
+    mountHexLayer(root, {navigation:nav,showTerritories:true,factions:[{id:"a",color:"#58d8ff"}]});
+    const painted = svg.innerHTML.match(/<path d="([^"]+)" fill="#58d8ff"/)[1];
+    assert.equal(painted.split("Z").filter(Boolean).length,2);
+    assert.ok(Math.abs(pathArea(painted) - 6 * hexArea) < 1e-4);
+  }
 });
 
 test("bulk sector edit is one persisted patch and geometry reset requires confirmation", async () => {

@@ -47,8 +47,8 @@ export function createGalaxyStore(deps: StoreDependencies) {
   }
 
   function getRawMap(mapId: string) {
-    const maps = getMapStore();
-    return maps[mapId] ? clone(maps[mapId]) : null;
+    const map = game.settings.get(MODULE_ID, SETTING_MAPS)?.[mapId];
+    return map ? clone(map) : null;
   }
 
   async function persistMap(maps: any, mapId: string, { refresh = true } = {}) {
@@ -198,7 +198,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
     const mergedObjects = objects.map((object: any) => object.id !== primaryId ? object : normalizeSystemObject({
       ...object, ...Object.fromEntries(objectFields.filter(key => systemData[key] !== undefined).map(key => [key, systemData[key]]))
     }));
-    const navigation = updateNavigation(normalizeNavigation(existing?.navigation, true), systemData);
+    const navigation = updateNavigation(normalizeNavigation(existing?.navigation, !existing), systemData);
     if (!navigation) return null;
     const system = normalizeSystem({ ...existing, ...systemData, navigation, objects: mergedObjects });
     if (!existing) Object.assign(system, snapPoint(system, map.navigation.grid));
@@ -376,7 +376,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
       object.x = clamp(normalizeNumber(x, object.x), 0, 100);
       object.y = clamp(normalizeNumber(y, object.y), 0, 100);
     }
-    if (!object.orbit) Object.assign(object, snapPoint(object, normalizeNavigation(system.navigation, true).grid));
+    if (!object.orbit) Object.assign(object, snapPoint(object, normalizeNavigation(system.navigation).grid));
     maps[mapId] = map;
     await persistMap(maps, mapId);
     return clone(object);

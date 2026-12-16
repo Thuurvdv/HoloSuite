@@ -3,17 +3,40 @@ import { hexKey, type Point } from "../hex-grid";
 import { formatEstimate, quoteTravel, routeConnects, travelScope, type Course } from "../travel-calculator";
 import { type Navigation } from "../navigation-model";
 import { TRAVEL_ANIMATION_MS } from "../galaxy-model";
-import { button,line,select } from "./ui";
+import { button,line,select,updateSelect } from "./ui";
 import type { Chart } from "./chart";
 
-export function navigation(deps:any, invalidate:()=>void) {
+export function navigation(deps:any, panel:HTMLElement, invalidate:()=>void) {
+  const section = document.createElement("section");
+  panel.append(section);
   let course: Course = {};
   let preview: Point[] = [];
+  let chart: Chart | null = null, selected = "", report = "";
+  const picker = select(section,"Route",[],"",id=>{
+    course.routeId=id;
+    if (chart) show(chart, selected);
+  });
+  const details = line(section,"","div");
+  const actions = [
+    button(section,"Travel",()=>request()),
+    button(section,"Request travel",()=>request())
+  ];
+  section.hidden = true;
+  function request() {
+    if (!chart || !course.routeId || !preview.length) return;
+    const {map,systemId} = chart;
+    const request = structuredClone(course);
+    if (!map.playerMode) deps.initiateGMTravel(map.id,systemId,selected,request);
+    else if (systemId) deps.requestTravelToObject(map.id,systemId,selected,request);
+    else deps.requestTravelToSystem(map.id,selected,request);
+  }
   function reset() {
     course={};
     preview=[];
+    chart = null;
+    section.hidden = true;
   }
-  function show(panel:HTMLElement,data:Chart,destination:string) {
+  function show(data:Chart, destination:string) {
     preview=[];
     const {map,systemId}=data;
     const scope=travelScope(map,systemId,destination,map.playerMode);
@@ -22,39 +45,42 @@ export function navigation(deps:any, invalidate:()=>void) {
     const nav:Navigation=owner.navigation;
     const choices = data.routes.filter(route => routeConnects(route,from.id,to.id))
       .map(route => [route.id, route.type+" · "+route.fromName+" → "+route.toName]);
-    if (!choices.length) { line(panel,"No saved route."); return reset(); }
-    if (!choices.some(([id])=>id===course.routeId)) course.routeId=choices[0][0];
-    const section=document.createElement("section");
-    panel.append(section);
-    function update() {
-      section.replaceChildren();
-      if (choices.length > 1) select(section,"Route",choices,course.routeId!,id=>{
-        course.routeId=id;
-        update();
-      });
-      const quote=quoteTravel(owner,from,to,course,scope);
-      preview=quote?.points ?? [];
-      invalidate();
-      if (!quote) { line(section,"Check the selected ship and look for blocked sectors."); return; }
-      line(section,formatEstimate(quote));
-      if (systemId && quote.hex) line(section,"Estimates use saved orbit positions.");
-      if (map.playerMode && quote.hex) line(section,"Estimate uses known sectors.");
+    chart = data;
+    selected = destination;
+    if (!choices.some(([id])=>id===course.routeId)) course.routeId=choices[0]?.[0];
+    section.hidden = false;
+    picker.hidden = choices.length <= 1;
+    updateSelect(picker,choices,course.routeId ?? "");
+    let unavailable = "Travel is unavailable for this course.";
+    const quote = course.routeId && quoteTravel(owner,from,to,course,{
+      ...scope, onUnavailable: message => { unavailable = message; }
+    });
+    const messages: string[] = [];
+    if (!choices.length) messages.push("No saved route.");
+    else if (!quote) messages.push(unavailable);
+    else {
+      preview=quote.points;
+      messages.push(formatEstimate(quote));
+      if (systemId && quote.hex) messages.push("Estimates use saved orbit positions.");
+      if (map.playerMode && quote.hex) messages.push("Estimate uses known sectors.");
       for (const key of new Set(quote.path.slice(1).map(hexKey))) {
         const s=nav.sectors[key];
         if (!s) continue;
         const effects=[s.name,s.description,s.fuelMultiplier!==1 && "fuel ×"+s.fuelMultiplier,
           s.timeMultiplier!==1 && "time ×"+s.timeMultiplier,s.extraFuel && "+"+s.extraFuel+" fuel",
           s.extraHours && "+"+s.extraHours+" h",s.encounterChance && s.encounterChance+"% encounter"].filter(Boolean);
-        if (effects.length) line(section,effects.join(" · "));
+        if (effects.length) messages.push(effects.join(" · "));
       }
-      button(section,map.playerMode ? "Request travel" : "Travel",()=>{
-        const request=structuredClone(course);
-        if (!map.playerMode) deps.initiateGMTravel(map.id,systemId,destination,request);
-        else if (systemId) deps.requestTravelToObject(map.id,systemId,destination,request);
-        else deps.requestTravelToSystem(map.id,destination,request);
-      });
     }
-    update();
+    const text = JSON.stringify(messages);
+    if (report !== text) {
+      report = text;
+      details.replaceChildren();
+      for (const message of messages) line(details,message);
+    }
+    actions[0].hidden = !quote || map.playerMode;
+    actions[1].hidden = !quote || !map.playerMode;
+    invalidate();
   }
   return {show,reset,get preview(){return preview;}};
 }

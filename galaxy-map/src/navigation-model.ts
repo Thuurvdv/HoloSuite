@@ -23,7 +23,6 @@ export interface HexSector {
   factionId: string;
   encounterChance: number;
   pauseOnEncounter: boolean;
-  tableUuid: string;
   macroUuid: string;
   macroEnabled: boolean;
 }
@@ -49,9 +48,12 @@ export function normalizeSector(value: any = {}): HexSector {
     blocked: value.blocked === true, visibility: value.visibility === "gm" ? "gm" : "players",
     factionId: text(value.factionId, 120), encounterChance: boundedNumber(value.encounterChance, 0, 0, 100),
     pauseOnEncounter: value.pauseOnEncounter === true,
-    tableUuid: text(value.tableUuid, 512), macroUuid: text(value.macroUuid, 512), macroEnabled: value.macroEnabled === true
+    macroUuid: text(value.macroUuid, 512), macroEnabled: value.macroEnabled === true
   };
 }
+
+const neutralSector = normalizeSector();
+const sectorFields = Object.keys(neutralSector) as (keyof HexSector)[];
 
 export function normalizeProfile(value: any, id: string): TravelProfile {
   return {
@@ -79,13 +81,12 @@ export function normalizeNavigation(value?: any, gridEnabledByDefault = false): 
   if (Number.isInteger(columns) && Number.isInteger(rows) && columns && rows) {
     grid = fitHexGrid(grid, columns, rows);
   }
-  const neutral = JSON.stringify(normalizeSector());
   const sectors: Record<string, HexSector> = {};
   for (const [key, data] of Object.entries(value?.sectors ?? {})) {
     const hex = parseHex(key);
     if (!hex || !data || typeof data !== "object" || !isMapHex(hex, grid)) continue;
     const sector = normalizeSector(data);
-    if (JSON.stringify(sector) !== neutral) sectors[hexKey(hex)] = sector;
+    if (sectorFields.some(field => sector[field] !== neutralSector[field])) sectors[hexKey(hex)] = sector;
   }
   const profiles = new Map<string, TravelProfile>([["default", normalizeProfile(null, "default")]]);
   for (const profile of Array.isArray(value?.profiles) ? value.profiles.slice(0, 64) : []) {
@@ -124,5 +125,5 @@ export function normalizeRouteNavigation(route: any) {
 export function visibleSectors(navigation: Navigation, player: boolean) {
   if (!player) return navigation.sectors;
   return Object.fromEntries(Object.entries(navigation.sectors).filter(([, sector]) => sector.visibility === "players")
-    .map(([key, sector]) => [key, { ...sector, notes: "", macroEnabled: false, macroUuid: "", tableUuid: "", encounterChance: 0, pauseOnEncounter: false }]));
+    .map(([key, sector]) => [key, { ...sector, notes: "", macroEnabled: false, macroUuid: "", encounterChance: 0, pauseOnEncounter: false }]));
 }

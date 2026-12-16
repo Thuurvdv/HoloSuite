@@ -34,26 +34,31 @@ export function paintMarkers(ctx: CanvasRenderingContext2D, data: Chart, positio
   const occupied = new Map<number,{x:number;y:number;half:number}[]>();
   const dense = data.markers.length > 150;
   const {clientWidth:w,clientHeight:h} = ctx.canvas;
+  const visible = data.markers.flatMap(m => {
+    const p = project(positions.get(m.id)!);
+    const radius = Math.max(9, sizes.get(m.id) ?? 16 * (m.obscured ? 1 : m.scale3d));
+    if (p.z < -1 || p.z > 1 || p.x < -radius || p.y < -radius || p.x > w+radius || p.y > h+radius) return [];
+    return [{m, ...p, radius}];
+  }).sort((a,b) => b.z - a.z);
+  // Cut holes in the guide layer before drawing any marker glyphs.
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  for (const {m,x,y,radius} of visible) if (sizes.has(m.id)) {
+    ctx.moveTo(x + radius*.92,y);
+    ctx.arc(x,y,radius*.92,0,Math.PI*2);
+  }
+  ctx.fill();
+  ctx.restore();
   ctx.font = "600 13px Segoe UI, sans-serif";
   ctx.textAlign = "center";
   const names: {priority:number; draw:()=>void}[] = [];
-  for (const m of data.markers) {
-    const {x,y,z,pixels} = project(positions.get(m.id)!);
-    const radius = Math.max(9, sizes.get(m.id) ?? 16 * (m.obscured ? 1 : m.scale3d));
-    if (z < -1 || z > 1 || x < -radius || y < -radius || x > w+radius || y > h+radius) continue;
+  for (const {m,x,y,pixels,radius} of visible) {
     hits.push({x,y,id:m.id,radius:radius+5});
     const current = m.id === data.current, active = selected === m.id;
     const color = hologram ? accent : m.factionColor || accent;
     ctx.save();
     ctx.translate(x,y);
-    if (sizes.has(m.id)) {
-      // Keep projected guide lines behind the body.
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(0,0,radius*.92,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalCompositeOperation = "source-over";
-    }
     ctx.strokeStyle = ctx.fillStyle = color;
     ctx.lineWidth = 1.7;
     ctx.shadowColor = color;
@@ -120,5 +125,5 @@ export function paintMarkers(ctx: CanvasRenderingContext2D, data: Chart, positio
     }});
   }
   names.sort((a,b)=>b.priority-a.priority).forEach(item=>item.draw());
-  return hits;
+  return hits.reverse();
 }

@@ -5,7 +5,7 @@ import { formatEstimate, type TravelQuote } from "./travel-calculator";
 export function journeyEffects(navigation: Navigation, quote: TravelQuote) {
   return quote.path.slice(1).map(cell => {
     const sector = navigation.sectors[hexKey(cell)];
-    return [sector?.encounterChance ?? 0, sector?.pauseOnEncounter ?? false, sector?.tableUuid ?? "", sector?.macroEnabled ?? false, sector?.macroUuid ?? ""];
+    return [sector?.encounterChance ?? 0, sector?.pauseOnEncounter ?? false, sector?.macroEnabled ?? false, sector?.macroUuid ?? ""];
   });
 }
 
@@ -42,18 +42,6 @@ export async function runJourneyEffects(navigation: Navigation, quote: TravelQuo
     const key = hexKey(cell);
     const sector = navigation.sectors[key];
     if (!sector) continue;
-    if (sector.tableUuid && sector.encounterChance > 0 && (sector.pauseOnEncounter ? step === stop : Math.random() * 100 < sector.encounterChance)) {
-      try {
-        const table = await fromUuid?.(sector.tableUuid);
-        if (table?.documentName !== "RollTable") throw new Error("Missing RollTable");
-        const draw = await table.draw({ displayChat: false });
-        const results = draw?.results?.map((result: any) => result.name || result.text || "Unnamed result").join(", ");
-        notifyInfo(`Sector ${key}: ${results || "No encounter result"}`);
-      } catch (error) {
-        console.warn("Galaxy Map | RollTable failed", error);
-        notifyError(`The encounter table for sector ${key} could not be rolled.`);
-      }
-    }
     if (sector.macroEnabled && sector.macroUuid) {
       try {
         const macro = await fromUuid?.(sector.macroUuid);

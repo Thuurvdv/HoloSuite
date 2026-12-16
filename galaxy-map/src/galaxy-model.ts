@@ -135,7 +135,7 @@ export function normalizeSystem(system: any = {}) {
     iconColor: normalizeOptionalColor(system.iconColor), iconSize: clamp(normalizeNumber(system.iconSize, 30), 18, 56),
     markerImage: String(system.markerImage || "").trim(),
     iconStyle: ICON_STYLES.includes(system.iconStyle) ? system.iconStyle : "star", pulse: system.pulse !== false,
-    primaryObjectId, objects, routes, navigation: normalizeNavigation(system.navigation, true)
+    primaryObjectId, objects, routes, navigation: normalizeNavigation(system.navigation)
   };
   for (const [key, value] of Object.entries({
     image: primary.image, sceneIds: [...primary.sceneIds], planetLocations: [...primary.planetLocations], journalId: primary.journalId,

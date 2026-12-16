@@ -38,14 +38,15 @@ function authoredAspect(path: string) {
   });
 }
 
-export function bindNavigationSettings(form: HTMLFormElement, data: any) {
+export function bindNavigationSettings(form: HTMLFormElement, data: any, newSystem: boolean) {
   const mount = form.querySelector("[data-navigation-settings]");
   if (!mount) return;
-  const previous = normalizeNavigation(data.navigation, form.dataset.createKind === "system");
+  const previous = normalizeNavigation(data.navigation);
   const { grid } = previous;
+  const enableGrid = grid.enabled || (newSystem && data.navigation?.grid?.enabled == null);
   mount.innerHTML = `<details class="gmf-navigation-settings">
     <summary>Navigation</summary>
-    ${checkbox("hex-enabled", "Enable grid features", grid.enabled)}
+    ${checkbox("hex-enabled", "Enable grid features", enableGrid)}
     <fieldset class="gmf-grid-options" aria-label="Grid settings" data-grid-options>
     <div class="gmf-panel-create__grid">
       ${field("hex-columns", "Columns", grid.columns ?? "", "number", 'min="1" max="100" step="1" placeholder="Auto"')}
@@ -340,12 +341,13 @@ export function bindRouteNavigation(form: HTMLFormElement, data: any, owner: any
       preview.dataset.bends = waypoints.map(p => p.x + "," + p.y).join(" ");
       preview.setAttribute("points", `${from.x},${from.y} ${preview.dataset.bends} ${to.x},${to.y}`);
     }
-    const quote = quoteTravel({ ...owner, routes: [candidate] }, from, to, { routeId: candidate.id }, { objects: systemView ? markers : undefined });
+    let unavailable = "Travel is unavailable for this course.";
+    const quote = quoteTravel({ ...owner, routes: [candidate] }, from, to, { routeId: candidate.id }, {
+      objects: systemView ? markers : undefined, onUnavailable: message => { unavailable = message; }
+    });
     output.textContent = quote
       ? `${formatEstimate(quote)}${systemView && quote.hex ? " · Estimates use saved orbit positions" : ""}`
-      : from === to ? "Choose two different locations."
-      : !owner.navigation.grid.enabled ? "Enable the hex grid to calculate travel costs."
-      : "Check the selected ship and look for blocked sectors.";
+      : !from || !to || from === to ? "Choose two different locations." : unavailable;
   }
   form.addEventListener("input", update);
   update();

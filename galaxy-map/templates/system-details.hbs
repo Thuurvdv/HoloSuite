@@ -35,7 +35,7 @@
         <label>Description<textarea name="description" rows="4">{{creation.description}}</textarea></label>
         <label class="gmf-help-label" data-help="Recommended: 4096×2304 WebP (16:9), or at least 3840 px wide.">Background Image
           <span class="gmf-path-field">
-            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Generated starfield" />
+            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Default starfield" />
             <button type="button" class="gmf-icon-button" data-browse-target="backgroundImage" title="Browse images" aria-label="Browse galaxy background"><i class="fa-solid fa-folder-open"></i></button>
             <button type="button" class="gmf-icon-button" data-clear-target="backgroundImage" title="Clear galaxy background" aria-label="Clear galaxy background"><i class="fa-solid fa-xmark"></i></button>
           </span>
@@ -62,7 +62,7 @@
         </label>
         <label class="gmf-help-label" data-help="Recommended: 4096×2304 WebP (16:9), or at least 3840 px wide.">System Background
           <span class="gmf-path-field">
-            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Generated starfield" />
+            <input type="text" name="backgroundImage" value="{{creation.backgroundImage}}" placeholder="Default starfield" />
             <button type="button" class="gmf-icon-button" data-browse-target="backgroundImage" title="Browse images" aria-label="Browse system background"><i class="fa-solid fa-folder-open"></i></button>
             <button type="button" class="gmf-icon-button" data-clear-target="backgroundImage" title="Clear system background" aria-label="Clear system background"><i class="fa-solid fa-xmark"></i></button>
           </span>
@@ -251,7 +251,7 @@
     <section class="gmf-system-panel__section">
       <h4>Transit Data</h4>
       {{#if route.navigationEstimate}}<p>{{route.navigationEstimate}}</p>{{/if}}
-      <p>{{gmfFallback route.notes "No route intelligence has been recorded."}}</p>
+      <p>{{gmfFallback route.notes "No route notes."}}</p>
     </section>
 
     {{#if map.canEdit}}{{#unless objectView}}

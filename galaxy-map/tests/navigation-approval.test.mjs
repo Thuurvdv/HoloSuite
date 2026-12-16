@@ -25,12 +25,11 @@ function fixture(t) {
     currentLocation: { systemId: "a" }, systems: [a, b], travelApprovalMode: "gm" };
   globalThis.foundry = { utils: { randomID: () => String(++id) } };
   globalThis.game = { user: player, socket: { emit: (_, message) => messages.push(message) } };
-  globalThis.fromUuid = async uuid => uuid.startsWith("RollTable")
-    ? { documentName: "RollTable", draw: async options => {
-      effects.push(["table", options]);
-      return { results: [{ name: "A private encounter" }] };
-    } }
-    : { documentName: "Macro", execute: async ({ galaxyNavigation }) => { effects.push(["macro", galaxyNavigation]); } };
+  assert.equal(Object.hasOwn(navigation.sectors["1,0"], "tableUuid"), false);
+  globalThis.fromUuid = async uuid => {
+    assert.equal(uuid, "Macro.test");
+    return { documentName: "Macro", execute: async ({ galaxyNavigation }) => { effects.push(["macro", galaxyNavigation]); } };
+  };
   const service = createTravelService({
     onAnimation: event => animations.push(event),
     getRawMap: () => map, getOpenMapViews: () => [], getAppHtml: () => null,
@@ -81,10 +80,11 @@ test("players preview known costs, then the GM validates and runs each effect at
   await f.finishAnimation();
   assert.equal(f.arrivals(), 1);
   assert.equal(f.map.currentLocation.systemId, "b");
-  assert.deepEqual(f.effects[0], ["table", { displayChat: false }]);
-  assert.equal(f.effects[1][1].requestId, request.requestId);
-  assert.equal(f.effects[1][1].stepIndex, 1);
-  assert.equal(f.effects.length, 2);
+  assert.equal(f.effects.length, 1);
+  const [[type, context]] = f.effects;
+  assert.equal(type, "macro");
+  assert.equal(context.requestId, request.requestId);
+  assert.equal(context.stepIndex, 1);
   assert.equal(f.service.trackTravelRequest(request), null);
 });
 
@@ -100,7 +100,7 @@ test("a player journey pauses on successive encounters and runs effects only on 
   assert.equal(f.map.currentSystemId,"");
   assert.equal(f.map.currentLocation.encounter.step,1);
   assert.deepEqual(f.animations[0].points.at(-1),hexCenter({q:1,r:0}, f.map.navigation.grid));
-  assert.deepEqual(f.effects.map(e=>e[0]),["table","macro"]);
+  assert.deepEqual(f.effects.map(e=>e[0]),["macro"]);
   assert.equal(f.createRequest(),null);
   game.user = player;
   f.service.continueTravel("chart");
@@ -117,7 +117,7 @@ test("a player journey pauses on successive encounters and runs effects only on 
   assert.equal(f.arrivals(),1);
   assert.equal(f.map.currentLocation.systemId,"b");
   assert.equal(f.map.currentLocation.encounter,undefined);
-  assert.equal(f.effects.length,2);
+  assert.equal(f.effects.length,1);
   assert.doesNotMatch(JSON.stringify(f.messages), /Macro.test|RollTable.test|itinerary/);
 });
 
@@ -133,7 +133,7 @@ test("a changed course cannot resume from a different hex", async t => {
   await f.finishAnimation();
   assert.equal(f.map.currentLocation.encounter.step,1);
   assert.equal(f.arrivals(),0);
-  assert.equal(f.effects.length,2);
+  assert.equal(f.effects.length,1);
 });
 
 test("hidden blockers and stale calculations reject generically and never trigger effects", async t => {

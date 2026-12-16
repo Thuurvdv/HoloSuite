@@ -81,8 +81,11 @@ export function createTravelService(deps: TravelDependencies) {
     if (!scope) { notifyError("The origin or travel destination is unavailable."); return null; }
     if (!getPrimaryGM()) { notifyError("A GM must be online to approve player travel."); return null; }
     const selected = course ?? defaultCourse(scope, true);
-    const quote = quoteTravel(scope.owner, scope.from, scope.to, selected, scope);
-    if (!quote) { notifyError("No available course to that destination."); return null; }
+    let unavailable = "No route is available to that destination.";
+    const quote = quoteTravel(scope.owner, scope.from, scope.to, selected, {
+      ...scope, onUnavailable: message => { unavailable = message; }
+    });
+    if (!quote) { notifyError(unavailable); return null; }
     const request = {
       action: "travel-request", requestId: randomId("travel"), mapId, ...locationPayload(scope, systemId, true),
       requesterId: game.user.id, course: selected, quote: quoteSignature(quote)
@@ -135,7 +138,7 @@ export function createTravelService(deps: TravelDependencies) {
         <p><strong>${escapeHtml(payload.requesterName)}</strong> wants to travel on <strong>${escapeHtml(payload.mapTitle)}</strong>.</p>
         <p>${escapeHtml(payload.fromName)} &rarr; ${escapeHtml(payload.toName)}</p>
         <p class="gmf-travel-request__meta">${escapeHtml((isPrimaryGM() ? pendingTravelRequests.get(payload.requestId)?.fullEstimate : null) ?? payload.estimate)}
-          ${payload.systemId && payload.hex ? " · Orbit reference positions" : ""}
+          ${payload.systemId && payload.hex ? " · Uses saved orbit positions" : ""}
           ${payload.hex ? (isPrimaryGM() ? " · GM calculation" : " · Known sectors") : ""}</p>
         <p class="gmf-travel-request__mode"><i class="fa-solid fa-users"></i> ${escapeHtml(modeLabel)}</p>
         <div class="gmf-travel-progress" data-travel-progress aria-live="polite">
@@ -230,9 +233,12 @@ export function createTravelService(deps: TravelDependencies) {
     const course = courseFrom(payload.course);
     const validation = course && validateJourney(payload.mapId, systemId, destination, course, true);
     const busy = activeJourneys.has(payload.mapId) || [...pendingTravelRequests.values()].some(pending => pending.mapId === payload.mapId);
-    if (busy || !validation || validation.scope.from.id !== origin || quoteSignature(validation.publicQuote) !== payload.quote) {
+    const staleQuote = validation && validation.scope.from.id === origin && quoteSignature(validation.publicQuote) !== payload.quote;
+    if (busy || !validation || validation.scope.from.id !== origin || staleQuote) {
       rejectTravelRequest({ requestId: payload.requestId, mapId: payload.mapId },
-        { reason: busy ? "Another journey is already pending on this map." : "Course unavailable or changed. Plot a new course." });
+        { reason: busy ? "Another journey is already pending on this map."
+          : staleQuote ? "The travel estimate changed. Review it and try again."
+          : "That route is no longer available. Choose a route and try again." });
       return null;
     }
     const { scope, publicQuote, actual, snapshot } = validation;
@@ -300,7 +306,7 @@ export function createTravelService(deps: TravelDependencies) {
     const initial = read();
     if (activeJourneys.has(pending.mapId) || completedRequests.has(pending.requestId)
       || !initial || initial.snapshot !== pending.snapshot) {
-      rejectTravelRequest(pending, { reason: "Course unavailable or changed. Plot a new course." });
+      rejectTravelRequest(pending, { reason: "That route changed or is no longer available. Choose a route and try again." });
       return;
     }
     activeJourneys.add(pending.mapId);
@@ -313,6 +319,7 @@ export function createTravelService(deps: TravelDependencies) {
         resuming: !!after, stopping: !!stop,
         action: "travel-animation", requestId: pending.requestId, mapId: pending.mapId,
         ...locationPayload(initial.scope, systemId, pending.player), coordinatorId: game.user.id,
+        routeId: pending.course.routeId,
         points: travelLeg(initial.navigation, initial.actual, after, stop)
       };
       // Only a player-visible course is broadcast. Everyone else sees the
@@ -327,7 +334,9 @@ export function createTravelService(deps: TravelDependencies) {
       await new Promise(resolve => globalThis.setTimeout(resolve, TRAVEL_ANIMATION_MS));
       const current = read();
       if (!current || current.snapshot !== pending.snapshot || !isPrimaryGM()) {
-        rejectTravelRequest(pending, { reason: "Course unavailable or changed. Plot a new course." });
+        const staleQuote = current && quoteSignature(initial.publicQuote) !== quoteSignature(current.publicQuote);
+        rejectTravelRequest(pending, { reason: staleQuote ? "The travel estimate changed. Review it and try again."
+          : "That route is no longer available. Choose a route and try again." });
         return;
       }
       const requestId = pending.resume?.requestId ?? pending.requestId;

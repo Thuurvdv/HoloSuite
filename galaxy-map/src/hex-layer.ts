@@ -1,5 +1,5 @@
 import { escapeHtml } from "./dom-utils";
-import { hexCorners, hexKey, hexLine, isMapPoint, offsetHex, parseHex, toHex,
+import { HEX_DIRECTIONS, hexCorners, hexKey, hexLine, isMapPoint, offsetHex, parseHex, toHex,
   type Hex, type HexGrid, type Point } from "./hex-grid";
 import { options } from "./navigation-editor";
 import { normalizeSector, visibleSectors, type HexSector, type Navigation } from "./navigation-model";
@@ -21,16 +21,49 @@ interface HexLayerSettings {
 const points = (list: Point[]) => list.map(({ x, y }) => `${x},${y}`).join(" ");
 let patternSequence = 0;
 
-function gridFootprint(grid: HexGrid) {
-  if (!grid.columns || !grid.rows) return "M0 0H100V100H0Z";
+function boundaryPath(edges: Iterable<[string, string]>) {
+  const next = new Map(edges);
   const paths: string[] = [];
-  for (let column = 0; column < grid.columns; column++) {
-    for (let row = 0; row < grid.rows; row++) {
-      const corners = hexCorners(offsetHex(column, row, grid), grid);
-      paths.push("M" + corners.map(p => p.x.toFixed(5) + " " + p.y.toFixed(5)).join("L") + "Z");
+  for (const start of next.keys()) {
+    const path = [start];
+    let vertex = start;
+    while (next.has(vertex)) {
+      const end = next.get(vertex)!;
+      next.delete(vertex);
+      vertex = end;
+      if (vertex === start) break;
+      path.push(vertex);
     }
+    paths.push("M" + path.join("L") + "Z");
   }
   return paths.join("");
+}
+
+function gridFootprint(grid: HexGrid) {
+  const { columns, rows, orientation } = grid;
+  if (!columns || !rows) return "M0 0H100V100H0Z";
+  const flat = orientation === "flat";
+  const edges: [string, string][] = [];
+  const addOutsideEdges = (column: number, row: number) => {
+    const cell = offsetHex(column, row, grid);
+    const corners = hexCorners(cell, grid).map(({ x, y }) => x.toFixed(7) + " " + y.toFixed(7));
+    for (let i = 0; i < 6; i++) {
+      const direction = HEX_DIRECTIONS[((flat ? 6 : 5) - i) % 6];
+      const q = cell.q + direction.q, r = cell.r + direction.r;
+      const c = flat ? q : q + Math.floor(r / 2);
+      const y = flat ? r + Math.floor(q / 2) : r;
+      if (c < 0 || c >= columns || y < 0 || y >= rows) edges.push([corners[i], corners[(i + 1) % 6]]);
+    }
+  };
+  for (let column = 0; column < columns; column++) {
+    addOutsideEdges(column, 0);
+    if (rows > 1) addOutsideEdges(column, rows - 1);
+  }
+  for (let row = 1; row < rows - 1; row++) {
+    addOutsideEdges(0, row);
+    if (columns > 1) addOutsideEdges(columns - 1, row);
+  }
+  return boundaryPath(edges);
 }
 
 // Extend only the repeating lines into the panning gutter and letterbox.
@@ -69,41 +102,49 @@ function gridPattern(grid: HexGrid) {
   </g>`;
 }
 
-function sectorMarkup(settings: HexLayerSettings) {
+function sectorMarkup(settings: HexLayerSettings, sectors: Navigation["sectors"]) {
   const { grid } = settings.navigation;
-  const sectors = visibleSectors(settings.navigation, settings.player);
   const factions = new Map(settings.factions.map(faction => [faction.id, faction]));
-  const outlines = new Map<string, { faction: any; edges: Map<string, string> }>();
+  const outlines = new Map<string, { faction: any; edges: Map<string, [string, string]> }>();
+  const colors = new Map<string, string[]>();
   const polygons: string[] = [];
   for (const [key, sector] of Object.entries(sectors)) {
-    const cell = parseHex(key)!;
-    const corners = hexCorners(cell, grid);
     const faction = settings.showTerritories && settings.navigation.territory === "hex" ? factions.get(sector.factionId) : null;
+    if (!faction && !sector.color && !sector.blocked && !settings.tool) continue;
+    const corners = hexCorners(parseHex(key)!, grid);
+    const vertices = corners.map(point => Math.round(point.x * 1e7) / 1e7 + "," + Math.round(point.y * 1e7) / 1e7);
     if (faction) {
-      const group = outlines.get(faction.id) ?? { faction, edges: new Map<string, string>() };
-      outlines.set(faction.id, group);
-      const vertices = corners.map(point => `${point.x.toFixed(7)},${point.y.toFixed(7)}`);
+      let group = outlines.get(faction.id);
+      if (!group) outlines.set(faction.id, group = { faction, edges: new Map() });
       for (let index = 0; index < vertices.length; index++) {
         const from = vertices[index], to = vertices[(index + 1) % 6];
-        const edge = [from, to].sort().join("/");
+        const edge = from < to ? from + "/" + to : to + "/" + from;
         if (group.edges.has(edge)) group.edges.delete(edge);
-        else group.edges.set(edge, `M${from} L${to}`);
+        else group.edges.set(edge, [from, to]);
       }
-      const opacity = settings.highlightedFactionId && settings.highlightedFactionId !== faction.id ? 0.06 : 0.24;
-      polygons.push(`<polygon points="${points(corners)}" fill="${escapeHtml(faction.color)}" opacity="${opacity}"/>`);
     }
-    if (sector.color || sector.blocked || settings.tool === "sector") {
-      const stroke = sector.blocked ? "#ff7575" : settings.tool === "sector" ? "#a0c9d6" : "none";
-      polygons.push(`<polygon points="${points(corners)}" fill="${sector.color || "none"}" fill-opacity="0.24"
+    if (sector.color) {
+      let paths = colors.get(sector.color);
+      if (!paths) colors.set(sector.color, paths = []);
+      paths.push("M" + vertices.join("L") + "Z");
+    }
+    if (sector.blocked || settings.tool === "sector") {
+      const stroke = sector.blocked ? "#ff7575" : "#a0c9d6";
+      polygons.push(`<polygon points="${vertices.join(" ")}" fill="none"
         stroke="${stroke}" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
     }
   }
+  const fills: string[] = [];
   for (const { faction, edges } of outlines.values()) {
-    const opacity = settings.highlightedFactionId && settings.highlightedFactionId !== faction.id ? 0.2 : 0.85;
-    polygons.push(`<path d="${[...edges.values()].join(" ")}" fill="none" stroke="${escapeHtml(faction.color)}" opacity="${opacity}"
+    const dim = settings.highlightedFactionId && settings.highlightedFactionId !== faction.id;
+    const color = escapeHtml(faction.color);
+    const path = boundaryPath(edges.values());
+    fills.push(`<path d="${path}" fill="${color}" opacity="${dim ? 0.06 : 0.24}"/>`);
+    polygons.push(`<path d="${path}" fill="none" stroke="${color}" opacity="${dim ? 0.2 : 0.85}"
       stroke-width="1.5" vector-effect="non-scaling-stroke"/>`);
   }
-  return polygons.join("");
+  for (const [color, paths] of colors) fills.push(`<path d="${paths.join("")}" fill="${color}" fill-opacity="0.24"/>`);
+  return fills.join("") + polygons.join("");
 }
 
 const SECTOR_FIELDS: [keyof HexSector, string, string?][] = [
@@ -113,20 +154,18 @@ const SECTOR_FIELDS: [keyof HexSector, string, string?][] = [
   ["extraHours", "Extra hours", "number"], ["blocked", "Travel through sector", "blocked"],
   ["visibility", "Visibility", "visibility"], ["factionId", "Controlling faction", "faction"],
   ["encounterChance", "Encounter chance (%)", "number"], ["pauseOnEncounter", "Pause travel on encounter", "toggle"],
-  ["tableUuid", "Encounter RollTable", "RollTable"],
   ["macroUuid", "Macro", "Macro"], ["macroEnabled", "Run macro on arrival", "macro"]
 ];
 
-function documentPicker(type: "RollTable" | "Macro", key: string, value: string) {
-  const collection = type === "RollTable" ? game.tables : game.macros;
-  const entries: [string, string][] = collection.contents.map((doc: any) =>
+function macroPicker(key: string, value: string) {
+  const entries: [string, string][] = game.macros.contents.map((doc: any) =>
     [doc.uuid, doc.folder ? doc.folder.name + " / " + doc.name : doc.name]);
   entries.sort((a,b) => a[1].localeCompare(b[1]));
   const custom = !!value && !entries.some(([uuid]) => uuid === value);
-  return `<select data-document-picker="${type}" data-sector-value="${key}">
+  return `<select data-document-picker="Macro" data-sector-value="${key}">
     ${options([["", "None"], ...entries, ["custom", "Other document…"]], custom ? "custom" : value)}
-    </select><input data-document-uuid="${key}" aria-label="${type} UUID" type="text"
-      placeholder="Paste or drop a ${type} UUID" value="${custom ? escapeHtml(value) : ""}" ${custom ? "required" : "hidden disabled"}>`;
+    </select><input data-document-uuid="${key}" aria-label="Macro UUID" type="text"
+      placeholder="Paste or drop a Macro UUID" value="${custom ? escapeHtml(value) : ""}" ${custom ? "required" : "hidden disabled"}>`;
 }
 
 function sectorFields(sector: HexSector, factions: any[]) {
@@ -138,7 +177,7 @@ function sectorFields(sector: HexSector, factions: any[]) {
       : type === "faction" ? [["", "None"], ...factions.map(faction => [faction.id, faction.name] as [string, string])]
       : type === "blocked" ? [["false", "Allowed"], ["true", "Blocked"]]
       : type === "macro" || type === "toggle" ? [["false", "Off"], ["true", "Enabled"]] : undefined;
-    const control = type === "RollTable" || type === "Macro" ? documentPicker(type, key, String(value))
+    const control = type === "Macro" ? macroPicker(key, String(value))
       : type === "color" ? `<span class="gmf-sector-colour">
           <input type="color" data-colour-picker value="${value || "#58d8ff"}" aria-label="Pick sector colour">
           <input type="text" ${attr} value="${escapeHtml(value)}" placeholder="None" pattern="#[a-fA-F0-9]{6}" aria-label="Colour hex code">
@@ -160,11 +199,11 @@ export function mountHexLayer(root: HTMLElement, settings: HexLayerSettings) {
   if (!svg || !stage || !viewport) return;
   const { navigation, tool } = settings;
   const { grid } = navigation;
-  svg.innerHTML = `${settings.showGrid ? gridPattern(grid) : ""}${sectorMarkup(settings)}<g data-hex-highlight></g>`;
+  const visible = visibleSectors(navigation, settings.player);
+  svg.innerHTML = `${settings.showGrid ? gridPattern(grid) : ""}${sectorMarkup(settings, visible)}<g data-hex-highlight></g>`;
   const highlight = svg.querySelector("[data-hex-highlight]")!;
   const panel = root.querySelector<HTMLElement>("[data-hex-panel]");
   const hover = root.querySelector<HTMLElement>("[data-hex-hover]");
-  const visible = visibleSectors(navigation, settings.player);
   const selected = new Map<string, Hex>();
   let previousHover = "";
   let pointer: { id: number; before: Map<string, Hex>; last: Hex } | null = null;

@@ -17,11 +17,14 @@ export function prepareNavigationRoutes(routes: any[], owner: any, objects: any[
       route.navigationPoints = authored.map(point => `${point.x},${point.y}`).join(" ");
     }
     if (route.id !== selectedId || (!grid.enabled && route.calculation === "manual")) continue;
-    const quote = quoteTravel(owner, route.from, route.to, { routeId: route.id }, { player, objects });
+    let unavailable = "Travel is unavailable for this course.";
+    const quote = quoteTravel(owner, route.from, route.to, { routeId: route.id }, {
+      player, objects, onUnavailable: message => { unavailable = message; }
+    });
     route.navigationEstimate = quote
       ? [formatEstimate(quote), objects && quote.hex && "Estimates use saved orbit positions"]
         .filter(Boolean).join(" · ")
-      : "Check the ship settings and look for blocked sectors.";
+      : unavailable;
   }
 }
 
