@@ -1,3 +1,6 @@
+import type { Point } from "./hex-grid";
+import type { Navigation } from "./navigation-model";
+
 export type GalaxyVisibility = "gm" | "players";
 export type LocationVisibility = GalaxyVisibility | "inherit";
 
@@ -15,7 +18,21 @@ export interface GalaxyOrbitAttachment {
   epoch: number;
 }
 
-export interface GalaxyLocation {
+interface SpatialMarker {
+  elevation?: number;
+  scale3d?: number;
+}
+
+interface SpaceEnvironment {
+  skyImage?: string;
+  skyBrightness?: number | null;
+  territoryThickness?: number | null;
+}
+
+export interface GalaxyLocation extends SpatialMarker {
+  inclination?: number;
+  axialTilt?: number;
+  rotationSpeed?: number;
   id: string;
   name: string;
   kind: string;
@@ -35,6 +52,11 @@ export interface GalaxyLocation {
 
 export interface GalaxyRoute {
   id: string;
+  calculation: "manual" | "calculated" | "modified";
+  profileId: string;
+  fuelMultiplier: number;
+  timeMultiplier: number;
+  waypoints: Point[];
   fromSystemId: string;
   toSystemId: string;
   type: string;
@@ -65,8 +87,9 @@ export interface GalaxyFaction {
   reputationPercent: number | null;
 }
 
-export interface GalaxySystem {
+export interface GalaxySystem extends SpatialMarker, SpaceEnvironment {
   id: string;
+  navigation: Navigation;
   name: string;
   x: number;
   y: number;
@@ -79,8 +102,9 @@ export interface GalaxySystem {
   [key: string]: any;
 }
 
-export interface GalaxyMap {
+export interface GalaxyMap extends SpaceEnvironment {
   id: string;
+  navigation: Navigation;
   title: string;
   systems: GalaxySystem[];
   routes: GalaxyRoute[];

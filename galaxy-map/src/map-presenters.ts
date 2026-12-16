@@ -2,6 +2,31 @@ import { ANIMATED_CELESTIAL_STYLES, getEffectiveObjectVisibility, normalizeMap }
 import type { GalaxyFaction } from "./galaxy-types";
 import { getPlanetAppearance } from "./planet-presets";
 import { TRAVEL_APPROVAL_OPTIONS } from "./travel-approval";
+import { visibleSectors, type Navigation } from "./navigation-model";
+import { formatEstimate, quoteTravel, routePoints } from "./travel-calculator";
+
+function presentNavigation(navigation: Navigation, player: boolean) {
+  return { ...navigation, sectors: visibleSectors(navigation, player) };
+}
+
+export function prepareNavigationRoutes(routes: any[], owner: any, objects: any[] | undefined, player: boolean, selectedId?: string) {
+  const { grid } = owner.navigation;
+  for (const route of routes) {
+    if (route.waypoints.length) {
+      const authored = routePoints(route, route.from, route.to);
+      route.navigationPoints = authored.map(point => `${point.x},${point.y}`).join(" ");
+    }
+    if (route.id !== selectedId || (!grid.enabled && route.calculation === "manual")) continue;
+    let unavailable = "Travel is unavailable for this course.";
+    const quote = quoteTravel(owner, route.from, route.to, { routeId: route.id }, {
+      player, objects, onUnavailable: message => { unavailable = message; }
+    });
+    route.navigationEstimate = quote
+      ? [formatEstimate(quote), objects && quote.hex && "Estimates use saved orbit positions"]
+        .filter(Boolean).join(" · ")
+      : unavailable;
+  }
+}
 
 declare const game: any;
 
@@ -47,6 +72,7 @@ export function prepareMapForDisplay(map: any, { playerMode = false, selectedSys
     const displayMarkerImage = obscured ? "" : system.markerImage;
     return {
       ...system,
+      navigation: presentNavigation(system.navigation, playerMode),
       image: system.image,
       sceneIds: [...system.sceneIds],
       journalId: system.journalId,
@@ -125,8 +151,8 @@ export function prepareMapForDisplay(map: any, { playerMode = false, selectedSys
   const selectedRoute = routes.find((route: any) => route.id === selectedRouteId) ?? null;
   const selectedSystem = selectedRoute ? null : displaySystems.find((system: any) => system.id === selectedSystemId) ?? null;
   if (selectedSystem) selectedSystem.isSelected = true;
-  const currentSystem = displaySystems.find((system: any) => system.id === normalized.currentSystemId) ?? displaySystems[0] ?? null;
-  const selectedTravelRoute = selectedSystem && currentSystem && selectedSystem.id !== currentSystem.id
+  const currentSystem = displaySystems.find((system: any) => system.id === normalized.currentSystemId) ?? (normalized.currentLocation.encounter ? null : displaySystems[0]) ?? null;
+  const selectedTravelRoute = !normalized.currentLocation.encounter && selectedSystem && currentSystem && selectedSystem.id !== currentSystem.id
     ? routes.find((route: any) => (
       (route.fromSystemId === currentSystem.id && route.toSystemId === selectedSystem.id)
       || (route.toSystemId === currentSystem.id && route.fromSystemId === selectedSystem.id)
@@ -142,6 +168,11 @@ export function prepareMapForDisplay(map: any, { playerMode = false, selectedSys
 
   return {
     ...normalized,
+    currentLocation: playerMode && normalized.currentLocation.encounter
+      ? { systemId: normalized.currentLocation.systemId, objectId: "", encounter: {
+          x: normalized.currentLocation.encounter.x, y: normalized.currentLocation.encounter.y
+        } } : normalized.currentLocation,
+    navigation: presentNavigation(normalized.navigation, playerMode),
     systems: displaySystems,
     routes,
     factions,
@@ -191,4 +222,50 @@ export function prepareMapForManager(map: any) {
       })
     ]
   };
+}
+
+export function presentObjects(activeSystem: any, displayMap: any, playerMode: boolean, selectedObjectId = "") {
+  return activeSystem ? activeSystem.objects
+    .map((object: any) => {
+      const obscured = playerMode && (activeSystem.obscured || object.status === "undiscovered");
+      const displayMarkerImage = obscured ? "" : object.markerImage;
+      return {
+        ...object,
+        systemId: activeSystem.id,
+        displayName: obscured ? "???" : object.name,
+        displayDescription: obscured ? "Unresolved sensor contact. Details are not available." : object.description,
+        displayType: obscured ? "unknown" : object.kind,
+        displayStatus: obscured ? "undiscovered" : object.status,
+        displayMarkerImage,
+        hasCustomMarker: Boolean(displayMarkerImage),
+        obscured,
+        gmOnly: getEffectiveObjectVisibility(activeSystem, object) === "gm",
+        isSelected: object.id === selectedObjectId,
+        isCurrent: displayMap?.currentLocation?.objectId === object.id,
+        animatedCelestial: !displayMarkerImage && ANIMATED_CELESTIAL_STYLES.includes(object.iconStyle),
+        hasJournal: Boolean(!obscured && object.journalId),
+        hasScenes: Boolean(!obscured && object.sceneIds.length),
+        showImage: Boolean(!obscured && object.image),
+        canInspectSystem: Boolean(getPlanetAppearance({ ...object, obscured }))
+      };
+    }) : [];
+}
+
+export function presentRoutes(activeSystem: any, systemObjects: any[], playerMode: boolean, selectedRouteId = "") {
+  const visibleObjectIds = new Set(systemObjects.map((object: any) => object.id));
+  return activeSystem ? (activeSystem.routes ?? [])
+    .filter((route: any) => (!playerMode || route.visibility === "players")
+      && visibleObjectIds.has(route.fromSystemId) && visibleObjectIds.has(route.toSystemId))
+    .map((route: any) => {
+      const from = systemObjects.find((object: any) => object.id === route.fromSystemId);
+      const to = systemObjects.find((object: any) => object.id === route.toSystemId);
+      return {
+        ...route, from, to,
+        fromName: from?.displayName ?? route.fromSystemId,
+        toName: to?.displayName ?? route.toSystemId,
+        isSelected: route.id === selectedRouteId,
+        isActive: route.id === selectedRouteId,
+        gmOnly: route.visibility === "gm"
+      };
+    }) : [];
 }

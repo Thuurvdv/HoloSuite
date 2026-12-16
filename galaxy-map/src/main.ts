@@ -1,3 +1,4 @@
+import { createHost } from "./immersive/scene-host";
 import {
   GALAXY_SCHEMA_VERSION,
   normalizeMap,
@@ -57,8 +58,8 @@ function isPrimaryGM() {
 const {
   getMapStore, saveMapStore, getRawMap, createMap, updateMap, updateMapMetadata, deleteMap, duplicateMap,
   upsertSystem, upsertObject, savePlanetLocation, removePlanetLocation, unlinkPlanetScene, deleteObject, moveObject,
-  setPrimaryObject, saveObjectPosition, setObjectVisibility, deleteSystem, setCurrentSystem, setCurrentObject,
-  upsertRoute, deleteRoute, upsertFaction, deleteFaction, hideFactionFromPlayers, saveSystemPosition,
+  setPrimaryObject, saveObjectPosition, setObjectVisibility, deleteSystem, setCurrentSystem, setCurrentObject, setEncounter,
+  editSectors, upsertRoute, deleteRoute, upsertFaction, deleteFaction, hideFactionFromPlayers, saveSystemPosition,
   revealSystemToPlayers, hideSystemFromPlayers, revealRouteToPlayers, hideRouteFromPlayers,
   importMapData, exportMap, getMaps, getSystem, getObject, getSceneIdsForSystem, getSceneIdsForObject,
   getObjectsForScene, getSystemsForScene, updateOpenPlanetLocations
@@ -87,6 +88,7 @@ function restoreWindowStack(stack) {
 }
 
 async function refreshOpenApps(mapId = null) {
+  immersive.refresh(mapId);
   const mapApps = [...openMaps.entries()]
     .filter(([id, app]) => app?.rendered && (!mapId || id === mapId))
     .map(([, app]) => app);
@@ -116,11 +118,11 @@ function getAppHtml(app) {
 }
 
 const {
-  getTravelRoute, requestTravelToSystem, requestTravelToObject, promptForTravelRequest, isPrimaryGMMessage,
-  handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, broadcastTravelAnimation,
-  broadcastObjectTravelAnimation, handleTravelVote, handleTravelApproved, handleTravelDeclined
+  requestTravelToSystem, requestTravelToObject, initiateGMTravel, continueTravel, promptForTravelRequest, isPrimaryGMMessage,
+  handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, handleTravelVote, handleTravelApproved, handleTravelDeclined
 } = createTravelService({
-  getRawMap, setCurrentSystem, setCurrentObject, getOpenMapViews, getAppHtml,
+  onAnimation: payload => immersive.travel(payload),
+  getRawMap, setCurrentSystem, setCurrentObject, setEncounter, getOpenMapViews, getAppHtml,
   notifyInfo, notifyError, getActiveUsers, getPrimaryGM, isPrimaryGM
 });
 
@@ -265,13 +267,22 @@ const PlayerMapChooser = createPlayerMapChooserClass({
   }
 });
 
+const immersive = createHost({ getRawMap, getMaps, openMap, focusLocation, notifyError,
+  initiateGMTravel, continueTravel, requestTravelToObject, requestTravelToSystem,
+  closeDetails: async mapId => {
+    for (const app of getOpenMapViews(mapId)) if (app.planetSystemId) await app.close();
+  }
+});
+
 const GalaxyMapView = createGalaxyMapViewClass({
+  immersive,
   templateRoot: TEMPLATE_ROOT,
   getRawMap,
   prepareMapForDisplay,
   upsertSystem,
   upsertObject,
   upsertRoute,
+  editSectors,
   upsertFaction,
   updateMapMetadata,
   deleteFaction,
@@ -289,10 +300,8 @@ const GalaxyMapView = createGalaxyMapViewClass({
   setCurrentObject,
   requestTravelToSystem,
   requestTravelToObject,
+  initiateGMTravel, continueTravel,
   exportMap,
-  getTravelRoute,
-  broadcastTravelAnimation,
-  broadcastObjectTravelAnimation,
   notifyInfo,
   notifyError,
   saveSystemPosition,
@@ -369,6 +378,7 @@ Hooks.once("init", async () => {
     });
   }
   game.settings.register(MODULE_ID, SETTING_MAPS, {
+    onChange: () => immersive.refresh(),
     scope: "world",
     config: false,
     type: Object,
@@ -411,6 +421,7 @@ Hooks.once("init", async () => {
 });
 
 Hooks.once("ready", async () => {
+  immersive.install();
   game.galaxyMap = {
     openMap,
     focusSystem,
