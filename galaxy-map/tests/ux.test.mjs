@@ -1,8 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { animateShipTravel } from "../src/travel-animation.ts";
 
 const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("the travel rocket uses each leg's screen-space heading in both directions", async t => {
+  let frames;
+  const ship = {
+    style: { setProperty() {} },
+    animate(keyframes) { frames = keyframes; return { finished: Promise.resolve() }; },
+    remove() {}
+  };
+  const { document, matchMedia } = globalThis;
+  t.after(() => { Object.assign(globalThis, { document, matchMedia }); });
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.document = { createElement: () => ship };
+  const stage = { getBoundingClientRect: () => ({ width: 800, height: 400 }) };
+  const layer = { parentElement: stage, replaceChildren() {} };
+  const html = { querySelector: selector => selector === "[data-ship-layer]" ? layer : stage };
+  const start = { x: 10, y: 10 }, turn = { x: 30, y: 10 }, end = { x: 50, y: 50 };
+  const path = [start, turn, turn, end];
+
+  await animateShipTravel(start, end, html, path);
+  assert.deepEqual(frames.map(frame => frame.transform.split("rotate")[1]), ["(0deg)", "(0deg)", "(45deg)", "(45deg)"]);
+  assert.deepEqual(frames.map(({ left, top }) => [left, top]), [["10%", "10%"], ["30%", "10%"], ["30%", "10%"], ["50%", "50%"]]);
+  assert.equal(frames[1].offset, frames[2].offset);
+  assert.ok(Math.abs(frames[1].offset - 1 / (1 + Math.SQRT2)) < 1e-10);
+
+  await animateShipTravel(end, start, html, [...path].reverse());
+  assert.deepEqual(frames.map(frame => frame.transform.split("rotate")[1]), ["(-135deg)", "(-135deg)", "(180deg)", "(180deg)"]);
+});
 
 test("JSON export uses Foundry's native file saver", () => {
   const domUtils = read("src/dom-utils.ts");

@@ -26,12 +26,12 @@ function Os(e, t, n) {
   }
   function o(m, g = "") {
     if (!e.user.isGM || !(m != null && m.id)) throw Error("A GM and an existing map are required.");
-    const f = m.systems.find((k) => k.id === g);
+    const f = m.systems.find((_) => _.id === g);
     if (g && !f) throw Error("Missing system.");
     const h = JSON.stringify([m.id, g]), y = l(m.id, g);
     if (y) return Promise.resolve(y);
     if (!a.has(h)) {
-      const k = { version: 1, mapId: m.id, scope: f ? "system" : "galaxy", ...f && { systemId: g } };
+      const _ = { version: 1, mapId: m.id, scope: f ? "system" : "galaxy", ...f && { systemId: g } };
       a.set(h, r().then((N) => t({
         folder: N.id,
         name: f ? m.title + " / " + f.name + " · 3D" : m.title + " · 3D",
@@ -41,14 +41,14 @@ function Os(e, t, n) {
         grid: { type: 0 },
         backgroundColor: "#03070b",
         thumb: "icons/svg/compass.svg",
-        flags: { [he]: { immersive: k } }
+        flags: { [he]: { immersive: _ } }
       })).finally(() => a.delete(h)));
     }
     return a.get(h);
   }
   return { find: l, ensure: o };
 }
-function $s(e, t = () => import("./renderer-DGxHGP9H.js")) {
+function $s(e, t = () => import("./renderer-BRZoCwp-.js")) {
   const n = Os({
     get scenes() {
       return game.scenes;
@@ -65,32 +65,32 @@ function $s(e, t = () => import("./renderer-DGxHGP9H.js")) {
   function g() {
     s++, m.clear(), r == null || r.dispose(), r = void 0, a == null || a.remove(), a = void 0, l = "";
   }
-  function f(C, R) {
+  function f(C, $) {
     g();
-    const B = {
+    const z = {
       canvas: "Enable Foundry canvas to open the immersive scene.",
       startup: "The immersive view could not start. Check Foundry canvas and WebGL 2 support.",
       context: "The immersive view lost its WebGL context. The 2D map is available.",
       render: "The immersive chart could not be drawn. The 2D map is available."
     };
-    e.notifyError(B[R]), C && e.getRawMap(C) && e.openMap(C);
+    e.notifyError(z[$]), C && e.getRawMap(C) && e.openMap(C);
   }
   async function h(C) {
-    var v, q, F, w;
+    var b, q, j, w;
     g();
-    const R = C == null ? void 0 : C.scene, B = Qe(R);
-    if (!B) return;
-    const j = s;
-    l = B.mapId;
-    const z = ((v = C.app) == null ? void 0 : v.canvas) ?? ((q = C.app) == null ? void 0 : q.view);
-    if (!(z != null && z.parentElement)) return f(l, "canvas");
+    const $ = C == null ? void 0 : C.scene, z = Qe($);
+    if (!z) return;
+    const F = s;
+    l = z.mapId;
+    const B = ((b = C.app) == null ? void 0 : b.canvas) ?? ((q = C.app) == null ? void 0 : q.view);
+    if (!(B != null && B.parentElement)) return f(l, "canvas");
     try {
       const { mount: E } = await t();
-      if (j !== s || !z.isConnected || (await ((F = e.closeDetails) == null ? void 0 : F.call(e, B.mapId)), j !== s || !z.isConnected)) return;
-      a = document.createElement("section"), a.className = "gmf-immersive", a.dataset.holosuiteBranding = he, a.style.zIndex = getComputedStyle(z).zIndex, z.after(a);
+      if (F !== s || !B.isConnected || (await ((j = e.closeDetails) == null ? void 0 : j.call(e, z.mapId)), F !== s || !B.isConnected)) return;
+      a = document.createElement("section"), a.className = "gmf-immersive", a.dataset.holosuiteBranding = he, a.style.zIndex = getComputedStyle(B).zIndex, B.after(a);
       const U = (w = document.getElementById) == null ? void 0 : w.call(document, "sidebar"), Q = () => {
-        if (j !== s) return;
-        const X = z.getBoundingClientRect(), se = U == null ? void 0 : U.getBoundingClientRect(), de = se && se.width > 180 && se.left > X.left + 320 && se.height > X.height * 0.5 ? Math.min(X.width, se.left - X.left) : X.width;
+        if (F !== s) return;
+        const X = B.getBoundingClientRect(), se = U == null ? void 0 : U.getBoundingClientRect(), de = se && se.width > 180 && se.left > X.left + 320 && se.height > X.height * 0.5 ? Math.min(X.width, se.left - X.left) : X.width;
         Object.assign(a.style, {
           left: X.left + "px",
           top: X.top + "px",
@@ -98,62 +98,62 @@ function $s(e, t = () => import("./renderer-DGxHGP9H.js")) {
           height: X.height + "px"
         });
       };
-      Q(), r = E(a, B, {
+      Q(), r = E(a, z, {
         ...e,
         fit: Q,
-        view: z,
+        view: B,
         sidebar: U,
         exit: () => {
           g();
           const X = document.createElement("button");
-          X.type = "button", X.className = "gmf-resume", X.textContent = "Resume 3D", X.style.zIndex = getComputedStyle(z).zIndex, X.onclick = async () => {
+          X.type = "button", X.className = "gmf-resume", X.textContent = "Resume 3D", X.style.zIndex = getComputedStyle(B).zIndex, X.onclick = async () => {
             var se, de;
-            await ((se = e.closeDetails) == null ? void 0 : se.call(e, B.mapId)), a === X && ((de = C.scene) == null ? void 0 : de.id) === R.id && h(C);
-          }, z.after(X), a = X;
+            await ((se = e.closeDetails) == null ? void 0 : se.call(e, z.mapId)), a === X && ((de = C.scene) == null ? void 0 : de.id) === $.id && h(C);
+          }, B.after(X), a = X;
         },
         fail: (X = "render") => {
-          j === s && f(B.mapId, X);
+          F === s && f(z.mapId, X);
         },
         repair: async (X) => {
-          !game.user.isGM || !e.getRawMap(X) || await R.setFlag(he, "immersive", { version: 1, mapId: X, scope: "galaxy", systemId: "" });
+          !game.user.isGM || !e.getRawMap(X) || await $.setFlag(he, "immersive", { version: 1, mapId: X, scope: "galaxy", systemId: "" });
         }
       });
     } catch (E) {
-      if (j !== s) return;
-      console.error("Galaxy Map | Immersive mount failed", E), f(B.mapId, "startup");
+      if (F !== s) return;
+      console.error("Galaxy Map | Immersive mount failed", E), f(z.mapId, "startup");
     }
   }
   let y;
-  function k(C) {
-    const R = y;
-    R && (y = void 0, requestAnimationFrame(() => {
-      const { target: B, loading: j } = R;
-      !C.ready || C.loading || C.scene !== j || game.scenes.viewed !== j || game.scenes.active !== B || B === j || B.view().catch((z) => console.warn("Galaxy Map | Scene switch failed", z));
+  function _(C) {
+    const $ = y;
+    $ && (y = void 0, requestAnimationFrame(() => {
+      const { target: z, loading: F } = $;
+      !C.ready || C.loading || C.scene !== F || game.scenes.viewed !== F || game.scenes.active !== z || z === F || z.view().catch((B) => console.warn("Galaxy Map | Scene switch failed", B));
     }));
   }
   function N() {
     var C;
-    Hooks.on("canvasReady", (R) => (k(R), h(R))), Hooks.on("canvasTearDown", g), Hooks.on("updateScene", (R, B) => {
-      var j, z, v;
-      if (B.active && game.settings.get("core", "noCanvas") && Qe(R)) return f(Qe(R).mapId, "canvas");
-      if (B.active) {
+    Hooks.on("canvasReady", ($) => (_($), h($))), Hooks.on("canvasTearDown", g), Hooks.on("updateScene", ($, z) => {
+      var F, B, b;
+      if (z.active && game.settings.get("core", "noCanvas") && Qe($)) return f(Qe($).mapId, "canvas");
+      if (z.active) {
         const q = globalThis.canvas;
-        y = q != null && q.loading && (Qe(R) || Qe(q.scene)) ? { target: R, loading: q.scene } : void 0, q != null && q.ready && k(q);
+        y = q != null && q.loading && (Qe($) || Qe(q.scene)) ? { target: $, loading: q.scene } : void 0, q != null && q.ready && _(q);
       }
-      R.id === ((z = (j = globalThis.canvas) == null ? void 0 : j.scene) == null ? void 0 : z.id) && ((v = B.flags) != null && v[he]) && h(canvas);
+      $.id === ((B = (F = globalThis.canvas) == null ? void 0 : F.scene) == null ? void 0 : B.id) && ((b = z.flags) != null && b[he]) && h(canvas);
     }), window.addEventListener("pagehide", g), (C = globalThis.canvas) != null && C.ready ? h(canvas) : game.settings.get("core", "noCanvas") && Qe(game.scenes.active) && f(Qe(game.scenes.active).mapId, "canvas");
   }
-  async function G(C, R, B) {
-    var j, z;
+  async function G(C, $, z) {
+    var F, B;
     if (!(o || !game.user.isGM)) {
       o = !0;
       try {
-        const v = await n.ensure(e.getRawMap(C), R);
-        if (!v) return;
+        const b = await n.ensure(e.getRawMap(C), $);
+        if (!b) return;
         if (game.settings.get("core", "noCanvas")) return e.notifyError("Enable Foundry canvas to open the immersive scene.");
-        await B.close(), ((z = (j = globalThis.canvas) == null ? void 0 : j.scene) == null ? void 0 : z.id) === v.id && canvas.ready ? await h(canvas) : await v.view();
-      } catch (v) {
-        console.error(v), e.notifyError("Could not open the immersive scene. Check scene permissions and canvas settings.");
+        await z.close(), ((B = (F = globalThis.canvas) == null ? void 0 : F.scene) == null ? void 0 : B.id) === b.id && canvas.ready ? await h(canvas) : await b.view();
+      } catch (b) {
+        console.error(b), e.notifyError("Could not open the immersive scene. Check scene permissions and canvas settings.");
       } finally {
         o = !1;
       }
@@ -165,17 +165,17 @@ function $s(e, t = () => import("./renderer-DGxHGP9H.js")) {
     start: h,
     stop: g,
     find: n.find,
-    setPlanetView(C, R) {
+    setPlanetView(C, $) {
       if (!r) return;
-      const B = m.size > 0;
-      R ? m.add(C) : m.delete(C), B !== m.size > 0 && r.setPaused(!B);
+      const z = m.size > 0;
+      $ ? m.add(C) : m.delete(C), z !== m.size > 0 && r.setPaused(!z);
     },
     refresh: (C) => {
       if (!(!r || C && C !== l))
         try {
           r.refresh();
-        } catch (R) {
-          console.error("Galaxy Map | Immersive refresh failed", R), f(l, "render");
+        } catch ($) {
+          console.error("Galaxy Map | Immersive refresh failed", $), f(l, "render");
         }
     },
     travel: (C) => {
@@ -386,16 +386,16 @@ function Nt(e, t = /* @__PURE__ */ new Set()) {
     animated: [...s.values()].some(({ attachment: o }) => o.period > 0),
     positions(o, m, g = !0, f) {
       const h = /* @__PURE__ */ new Map();
-      function y(k) {
-        const N = h.get(k.id);
+      function y(_) {
+        const N = h.get(_.id);
         if (N) return N;
-        const G = s.get(k.id), C = (f == null ? void 0 : f.id) === k.id ? f.point : k;
-        let R = { x: C.x, y: C.y };
+        const G = s.get(_.id), C = (f == null ? void 0 : f.id) === _.id ? f.point : _;
+        let $ = { x: C.x, y: C.y };
         if (G) {
-          const B = y(n.get(G.attachment.centerId)), z = ((f == null ? void 0 : f.id) === k.id ? f.angle ?? vi(C, B, o) : bi(G.attachment, m, g)) * Math.PI / 180, v = Si(G.orbit.radius, o);
-          R = { x: B.x + v.x * Math.cos(z), y: B.y + v.y * Math.sin(z) };
+          const z = y(n.get(G.attachment.centerId)), B = ((f == null ? void 0 : f.id) === _.id ? f.angle ?? vi(C, z, o) : bi(G.attachment, m, g)) * Math.PI / 180, b = Si(G.orbit.radius, o);
+          $ = { x: z.x + b.x * Math.cos(B), y: z.y + b.y * Math.sin(B) };
         }
-        return h.set(k.id, R), R;
+        return h.set(_.id, $), $;
       }
       return e.forEach(y), h;
     }
@@ -555,7 +555,7 @@ function Ve(e, t = !1) {
     const h = mn(g);
     if (!h || !f || typeof f != "object" || !pt(h, r)) continue;
     const y = ht(f);
-    Vs.some((k) => y[k] !== Pi[k]) && (o[be(h)] = y);
+    Vs.some((_) => y[_] !== Pi[_]) && (o[be(h)] = y);
   }
   const m = /* @__PURE__ */ new Map([["default", Gn(null, "default")]]);
   for (const g of Array.isArray(e == null ? void 0 : e.profiles) ? e.profiles.slice(0, 64) : []) {
@@ -830,7 +830,7 @@ function Hn(e) {
   return !!(e != null && e.id && (e == null ? void 0 : e.primaryObjectId) === `${e.id}-object` && Array.isArray(e.objects) && e.objects.some((t) => t.id === e.primaryObjectId));
 }
 function ir(e) {
-  var z, v, q, F;
+  var B, b, q, j;
   const t = Array.isArray(e.systems) ? e.systems : [], n = t.filter(Hn), s = t.filter((w) => !Hn(w));
   if (!n.length && t.length) return { ...e, schemaVersion: et };
   const r = new Set(s.map((w) => String(w.id)));
@@ -845,23 +845,23 @@ function ir(e) {
       visibility: E.visibility === "inherit" ? w.visibility : E.visibility,
       factionId: E.factionId || w.factionId || ""
     };
-  })), g = String(((z = e.currentLocation) == null ? void 0 : z.systemId) || e.currentSystemId || ""), f = n.find((w) => w.id === g), h = String(((v = e.currentLocation) == null ? void 0 : v.objectId) || (f == null ? void 0 : f.primaryObjectId) || ((q = m[0]) == null ? void 0 : q.id) || ""), y = Array.isArray(e.routes) ? e.routes : [], k = y.filter((w) => l.has(String(w.fromSystemId)) && l.has(String(w.toSystemId))).map((w) => ({ ...w, fromSystemId: o.get(String(w.fromSystemId)), toSystemId: o.get(String(w.toSystemId)) })), N = Fi(e, m, h, a, k), G = [N, ...s], C = new Set(G.map((w) => String(w.id))), R = /* @__PURE__ */ new Set(), B = y.filter((w) => !(l.has(String(w.fromSystemId)) && l.has(String(w.toSystemId)))).map((w) => ({
+  })), g = String(((B = e.currentLocation) == null ? void 0 : B.systemId) || e.currentSystemId || ""), f = n.find((w) => w.id === g), h = String(((b = e.currentLocation) == null ? void 0 : b.objectId) || (f == null ? void 0 : f.primaryObjectId) || ((q = m[0]) == null ? void 0 : q.id) || ""), y = Array.isArray(e.routes) ? e.routes : [], _ = y.filter((w) => l.has(String(w.fromSystemId)) && l.has(String(w.toSystemId))).map((w) => ({ ...w, fromSystemId: o.get(String(w.fromSystemId)), toSystemId: o.get(String(w.toSystemId)) })), N = Fi(e, m, h, a, _), G = [N, ...s], C = new Set(G.map((w) => String(w.id))), $ = /* @__PURE__ */ new Set(), z = y.filter((w) => !(l.has(String(w.fromSystemId)) && l.has(String(w.toSystemId)))).map((w) => ({
     ...w,
     fromSystemId: l.has(String(w.fromSystemId)) ? a : w.fromSystemId,
     toSystemId: l.has(String(w.toSystemId)) ? a : w.toSystemId
   })).filter((w) => {
     if (w.fromSystemId === w.toSystemId || !C.has(String(w.fromSystemId)) || !C.has(String(w.toSystemId))) return !1;
     const E = [w.fromSystemId, w.toSystemId].sort().join(":");
-    return R.has(E) ? !1 : (R.add(E), !0);
-  }), j = l.has(g) || !C.has(g) ? a : g;
+    return $.has(E) ? !1 : ($.add(E), !0);
+  }), F = l.has(g) || !C.has(g) ? a : g;
   return {
     ...e,
     schemaVersion: et,
     migratedFromSchema: 2,
     systems: G,
-    routes: B,
-    currentLocation: { systemId: j, objectId: j === a ? N.primaryObjectId : ((F = e.currentLocation) == null ? void 0 : F.objectId) ?? "" },
-    currentSystemId: j
+    routes: z,
+    currentLocation: { systemId: F, objectId: F === a ? N.primaryObjectId : ((j = e.currentLocation) == null ? void 0 : j.objectId) ?? "" },
+    currentSystemId: F
   };
 }
 function sr(e = {}) {
@@ -870,10 +870,10 @@ function sr(e = {}) {
   return t >= 3 ? { ...e, schemaVersion: et } : t < 2 ? nr(e, t) : ir(e);
 }
 function oe(e = {}) {
-  var N, G, C, R, B, j, z, v, q;
-  const t = sr(e), n = Array.isArray(t.systems) ? t.systems.map(Oi) : [], s = Array.isArray(t.routes) ? t.routes.map(yn) : [], r = Array.isArray(t.factions) ? t.factions.filter((F) => F && typeof F == "object").map($i) : [], a = new Set(r.filter((F) => F.kind === "major").map((F) => F.id)), l = new Set(n.map((F) => F.id));
-  for (const F of r)
-    (!a.has(F.parentFactionId) || F.parentFactionId === F.id) && (F.parentFactionId = ""), F.systemProminence = Object.fromEntries(Object.entries(F.systemProminence).filter(([w]) => l.has(w))), F.systemProminencePercent = Object.fromEntries(Object.entries(F.systemProminencePercent).filter(([w]) => l.has(w)));
+  var N, G, C, $, z, F, B, b, q;
+  const t = sr(e), n = Array.isArray(t.systems) ? t.systems.map(Oi) : [], s = Array.isArray(t.routes) ? t.routes.map(yn) : [], r = Array.isArray(t.factions) ? t.factions.filter((j) => j && typeof j == "object").map($i) : [], a = new Set(r.filter((j) => j.kind === "major").map((j) => j.id)), l = new Set(n.map((j) => j.id));
+  for (const j of r)
+    (!a.has(j.parentFactionId) || j.parentFactionId === j.id) && (j.parentFactionId = ""), j.systemProminence = Object.fromEntries(Object.entries(j.systemProminence).filter(([w]) => l.has(w))), j.systemProminencePercent = Object.fromEntries(Object.entries(j.systemProminencePercent).filter(([w]) => l.has(w)));
   const o = (N = t.currentLocation) == null ? void 0 : N.encounter, m = o && Number.isInteger(o.step) && o.step > 0 && Number.isInteger(o.q) && Number.isInteger(o.r) && Number.isFinite(o.x) && Number.isFinite(o.y) && o.origin && o.destination && o.requestId && (!t.currentLocation.systemId || l.has(t.currentLocation.systemId)) ? {
     step: o.step,
     q: o.q,
@@ -888,10 +888,10 @@ function oe(e = {}) {
     course: {
       routeId: String(((G = o.course) == null ? void 0 : G.routeId) || ""),
       profileId: String(((C = o.course) == null ? void 0 : C.profileId) || "default"),
-      strategy: ((R = o.course) == null ? void 0 : R.strategy) || "direct",
-      waypoints: pn((B = o.course) == null ? void 0 : B.waypoints)
+      strategy: (($ = o.course) == null ? void 0 : $.strategy) || "direct",
+      waypoints: pn((z = o.course) == null ? void 0 : z.waypoints)
     }
-  } : void 0, g = String(((j = t.currentLocation) == null ? void 0 : j.systemId) || t.currentSystemId || ((z = n[0]) == null ? void 0 : z.id) || ""), f = n.some((F) => F.id === g) ? g : ((v = n[0]) == null ? void 0 : v.id) ?? "", h = n.find((F) => F.id === f), y = String(((q = t.currentLocation) == null ? void 0 : q.objectId) || ""), k = h != null && h.objects.some((F) => F.id === y) ? y : (h == null ? void 0 : h.primaryObjectId) ?? "";
+  } : void 0, g = String(((F = t.currentLocation) == null ? void 0 : F.systemId) || t.currentSystemId || ((B = n[0]) == null ? void 0 : B.id) || ""), f = n.some((j) => j.id === g) ? g : ((b = n[0]) == null ? void 0 : b.id) ?? "", h = n.find((j) => j.id === f), y = String(((q = t.currentLocation) == null ? void 0 : q.objectId) || ""), _ = h != null && h.objects.some((j) => j.id === y) ? y : (h == null ? void 0 : h.primaryObjectId) ?? "";
   return {
     ...Gt(t),
     schemaVersion: et,
@@ -902,7 +902,7 @@ function oe(e = {}) {
     backgroundImage: String(t.backgroundImage || ""),
     visibility: Tt(t.visibility, "players"),
     travelApprovalMode: dn(t.travelApprovalMode),
-    currentLocation: m ? { systemId: String(t.currentLocation.systemId || ""), objectId: "", encounter: m } : { systemId: f, objectId: k },
+    currentLocation: m ? { systemId: String(t.currentLocation.systemId || ""), objectId: "", encounter: m } : { systemId: f, objectId: _ },
     currentSystemId: m ? String(t.currentLocation.systemId || "") : f,
     systems: n,
     routes: s,
@@ -992,20 +992,20 @@ function Ut(e, t) {
     });
     for (const a of r)
       a.dataset.gmfDragBound !== "true" && (a.dataset.gmfDragBound = "true", a.addEventListener("pointerdown", (l) => {
-        var G, C, R;
+        var G, C, $;
         if (l.button !== 0) return;
         const o = l.target;
         if ((G = o == null ? void 0 : o.closest) != null && G.call(o, "button, input, select, textarea, a, [data-action]")) return;
         const m = s.getBoundingClientRect(), g = l.clientX, f = l.clientY, h = m.left, y = m.top;
-        (C = e.bringToFront ?? e.bringToTop) == null || C.call(e), (R = a.setPointerCapture) == null || R.call(a, l.pointerId), a.classList.add("is-dragging");
-        const k = (B) => {
-          var F;
-          const j = s.getBoundingClientRect().width, z = s.getBoundingClientRect().height, v = Math.max(0, Math.min(window.innerWidth - Math.min(j, 80), h + B.clientX - g)), q = Math.max(0, Math.min(window.innerHeight - Math.min(z, 48), y + B.clientY - f));
-          (F = e.setPosition) == null || F.call(e, { left: v, top: q });
+        (C = e.bringToFront ?? e.bringToTop) == null || C.call(e), ($ = a.setPointerCapture) == null || $.call(a, l.pointerId), a.classList.add("is-dragging");
+        const _ = (z) => {
+          var j;
+          const F = s.getBoundingClientRect().width, B = s.getBoundingClientRect().height, b = Math.max(0, Math.min(window.innerWidth - Math.min(F, 80), h + z.clientX - g)), q = Math.max(0, Math.min(window.innerHeight - Math.min(B, 48), y + z.clientY - f));
+          (j = e.setPosition) == null || j.call(e, { left: b, top: q });
         }, N = () => {
-          a.classList.remove("is-dragging"), a.removeEventListener("pointermove", k), a.removeEventListener("pointerup", N), a.removeEventListener("pointercancel", N);
+          a.classList.remove("is-dragging"), a.removeEventListener("pointermove", _), a.removeEventListener("pointerup", N), a.removeEventListener("pointercancel", N);
         };
-        a.addEventListener("pointermove", k), a.addEventListener("pointerup", N), a.addEventListener("pointercancel", N);
+        a.addEventListener("pointermove", _), a.addEventListener("pointerup", N), a.addEventListener("pointercancel", N);
       }));
   }
 }
@@ -1126,7 +1126,7 @@ function zi(e) {
   });
 }
 function fr(e) {
-  var v;
+  var b;
   const {
     templateRoot: t,
     getMaps: n,
@@ -1140,16 +1140,16 @@ function fr(e) {
     deleteSystem: f,
     deleteObject: h,
     deleteRoute: y,
-    deleteFaction: k,
+    deleteFaction: _,
     openMap: N,
     showMapToPlayers: G,
     hideSystemFromPlayers: C,
-    hideRouteFromPlayers: R,
-    hideFactionFromPlayers: B,
-    notifyError: j,
-    clearManagerApp: z
+    hideRouteFromPlayers: $,
+    hideFactionFromPlayers: z,
+    notifyError: F,
+    clearManagerApp: B
   } = e;
-  return v = class extends Vt() {
+  return b = class extends Vt() {
     constructor(w = {}) {
       super(w);
       re(this, "selectedMapId");
@@ -1221,17 +1221,17 @@ function fr(e) {
       }), E.querySelectorAll("[data-edit-route]").forEach((V) => {
         V.addEventListener("click", () => this._openViewportEditor("route", { id: V.dataset.editRoute, systemId: V.dataset.routeSystem }));
       }), E.querySelectorAll("[data-show-route]").forEach((V) => {
-        V.addEventListener("click", () => R(this.selectedMapId, V.dataset.showRoute, !1, V.dataset.routeSystem));
+        V.addEventListener("click", () => $(this.selectedMapId, V.dataset.showRoute, !1, V.dataset.routeSystem));
       }), E.querySelectorAll("[data-hide-route]").forEach((V) => {
-        V.addEventListener("click", () => R(this.selectedMapId, V.dataset.hideRoute, !0, V.dataset.routeSystem));
+        V.addEventListener("click", () => $(this.selectedMapId, V.dataset.hideRoute, !0, V.dataset.routeSystem));
       }), E.querySelectorAll("[data-delete-route]").forEach((V) => {
         V.addEventListener("click", () => this._confirmDeleteRoute(V.dataset.deleteRoute, V.dataset.routeSystem));
       }), E.querySelectorAll("[data-edit-faction]").forEach((V) => {
         V.addEventListener("click", () => this._openViewportEditor("faction", { id: V.dataset.editFaction }));
       }), E.querySelectorAll("[data-show-faction]").forEach((V) => {
-        V.addEventListener("click", () => B(this.selectedMapId, V.dataset.showFaction, !1));
+        V.addEventListener("click", () => z(this.selectedMapId, V.dataset.showFaction, !1));
       }), E.querySelectorAll("[data-hide-faction]").forEach((V) => {
-        V.addEventListener("click", () => B(this.selectedMapId, V.dataset.hideFaction, !0));
+        V.addEventListener("click", () => z(this.selectedMapId, V.dataset.hideFaction, !0));
       }), E.querySelectorAll("[data-delete-faction]").forEach((V) => {
         V.addEventListener("click", () => this._confirmDeleteFaction(V.dataset.deleteFaction));
       }), (ve = E.querySelector("[data-action='export-map']")) == null || ve.addEventListener("click", () => {
@@ -1274,7 +1274,7 @@ function fr(e) {
             this.selectedMapId = X.id, this.expandedSystemId = void 0, this.render({ force: !0 });
           } catch (Q) {
             const X = Q instanceof Error ? Q.message : "The selected file could not be read.";
-            j(`Could not import map: ${X}`);
+            F(`Could not import map: ${X}`);
           }
       }, { once: !0 }), w.click();
     }
@@ -1324,12 +1324,12 @@ function fr(e) {
       await Dialog.confirm({
         title: "Delete Faction",
         content: "<p>Delete this faction? Systems assigned to it become unaffiliated.</p>"
-      }, rt) && await k(this.selectedMapId, w);
+      }, rt) && await _(this.selectedMapId, w);
     }
     async close(w = {}) {
-      return z(this), super.close(w);
+      return B(this), super.close(w);
     }
-  }, re(v, "DEFAULT_OPTIONS", {
+  }, re(b, "DEFAULT_OPTIONS", {
     id: "galaxy-map-manager",
     classes: ["galaxy-map", "galaxy-map-framework", "gmf-manager-window"],
     window: {
@@ -1341,11 +1341,11 @@ function fr(e) {
       width: 980,
       height: 720
     }
-  }), re(v, "PARTS", {
+  }), re(b, "PARTS", {
     main: {
       template: `${t}/map-manager.hbs`
     }
-  }), v;
+  }), b;
 }
 function mr(e, t) {
   if (!(e != null && e.grid.enabled) || e.territory !== "hex") return !1;
@@ -1387,21 +1387,21 @@ function Bi(e, t, { cluster: n = !0 } = {}) {
   return t.filter((o) => o.kind !== "minor").flatMap(({ id: o, name: m, color: g }) => {
     const f = Zn(s.get(o) ?? []);
     return f.length ? (n ? hr(f) : [f]).map((h) => {
-      const y = Zn(h.flatMap(([G, C]) => Array.from({ length: 12 }, (R, B) => {
-        const j = B * Math.PI / 6;
-        return [l(G + Math.cos(j) * r), l(C + Math.sin(j) * a)];
-      }))), k = gr(y), N = k.reduce(({ left: G, right: C, top: R }, [B, j]) => ({
-        left: Math.min(G, B),
-        right: Math.max(C, B),
-        top: Math.min(R, j)
+      const y = Zn(h.flatMap(([G, C]) => Array.from({ length: 12 }, ($, z) => {
+        const F = z * Math.PI / 6;
+        return [l(G + Math.cos(F) * r), l(C + Math.sin(F) * a)];
+      }))), _ = gr(y), N = _.reduce(({ left: G, right: C, top: $ }, [z, F]) => ({
+        left: Math.min(G, z),
+        right: Math.max(C, z),
+        top: Math.min($, F)
       }), { left: 100, right: 0, top: 100 });
       return {
         id: o,
         name: m,
         color: g,
-        hull: k,
+        hull: _,
         members: h,
-        points: k.map((G) => G.join(",")).join(" "),
+        points: _.map((G) => G.join(",")).join(" "),
         labelX: Math.max(12, Math.min(88, (N.left + N.right) / 2)),
         labelY: Math.max(3, N.top + 1)
       };
@@ -1473,8 +1473,8 @@ async function wr(e) {
     const f = (h, y) => g[y * s + h];
     for (let h = 1; h < r - 1; h++)
       for (let y = 1; y < s - 1; y++) {
-        const k = -f(y - 1, h - 1) + f(y + 1, h - 1) - 2 * f(y - 1, h) + 2 * f(y + 1, h) - f(y - 1, h + 1) + f(y + 1, h + 1), N = -f(y - 1, h - 1) - 2 * f(y, h - 1) - f(y + 1, h - 1) + f(y - 1, h + 1) + 2 * f(y, h + 1) + f(y + 1, h + 1), G = Math.hypot(k, N), C = Math.max(0, Math.min(235, (G - 34) * 2.1)), R = (h * s + y) * 4;
-        m.data[R] = 104, m.data[R + 1] = 241, m.data[R + 2] = 255, m.data[R + 3] = C;
+        const _ = -f(y - 1, h - 1) + f(y + 1, h - 1) - 2 * f(y - 1, h) + 2 * f(y + 1, h) - f(y - 1, h + 1) + f(y + 1, h + 1), N = -f(y - 1, h - 1) - 2 * f(y, h - 1) - f(y + 1, h - 1) + f(y - 1, h + 1) + 2 * f(y, h + 1) + f(y + 1, h + 1), G = Math.hypot(_, N), C = Math.max(0, Math.min(235, (G - 34) * 2.1)), $ = (h * s + y) * 4;
+        m.data[$] = 104, m.data[$ + 1] = 241, m.data[$ + 2] = 255, m.data[$ + 3] = C;
       }
     return l.clearRect(0, 0, s, r), l.putImageData(m, 0, 0), a.toDataURL("image/png");
   } catch {
@@ -1500,58 +1500,58 @@ function Mr({ root: e, stage: t, resolveItems: n, onOpen: s }) {
   o.className = "gmf-intel-callout", o.setAttribute("aria-label", "Bounty intel"), o.hidden = !0, o.innerHTML = `
     <span class="gmf-intel-callout__connector" aria-hidden="true"></span>
     <div class="gmf-intel-callout__stack" data-intel-list role="group" aria-label="Matching bounties"></div>`, r.append(o);
-  let m = [], g = null, f = null, h = null, y = 0, k = 0;
+  let m = [], g = null, f = null, h = null, y = 0, _ = 0;
   const N = () => {
     f && clearTimeout(f), f = null;
   }, G = () => {
-    y++, h && clearTimeout(h), h = null, f = null, g = null, m = [], k++, o.hidden = !0, o.classList.remove("is-visible", "is-left");
-  }, C = (v = 180) => {
-    N(), y++, h && clearTimeout(h), h = null, f = setTimeout(G, v);
-  }, R = () => {
+    y++, h && clearTimeout(h), h = null, f = null, g = null, m = [], _++, o.hidden = !0, o.classList.remove("is-visible", "is-left");
+  }, C = (b = 180) => {
+    N(), y++, h && clearTimeout(h), h = null, f = setTimeout(G, b);
+  }, $ = () => {
     if (!g || o.hidden) return;
-    const v = t.getBoundingClientRect(), q = g.getBoundingClientRect();
-    o.style.setProperty("--gmf-intel-stack-height", `${Math.max(80, v.height - 72)}px`);
-    const F = o.offsetWidth || 224, w = o.offsetHeight || 126, E = q.right - v.left + F + 24 > v.width, U = E ? q.left - v.left - F - 18 : q.right - v.left + 18, Q = Math.max(48, Math.min(v.height - w - 12, q.top - v.top + q.height / 2 - w / 2));
+    const b = t.getBoundingClientRect(), q = g.getBoundingClientRect();
+    o.style.setProperty("--gmf-intel-stack-height", `${Math.max(80, b.height - 72)}px`);
+    const j = o.offsetWidth || 224, w = o.offsetHeight || 126, E = q.right - b.left + j + 24 > b.width, U = E ? q.left - b.left - j - 18 : q.right - b.left + 18, Q = Math.max(48, Math.min(b.height - w - 12, q.top - b.top + q.height / 2 - w / 2));
     o.classList.toggle("is-left", E), o.style.left = `${Math.max(8, U)}px`, o.style.top = `${Q}px`;
-  }, B = () => {
-    const v = o.querySelector("[data-intel-list]");
-    if (!v || !m.length) return G();
-    v.replaceChildren();
-    const q = ++k;
-    m.forEach((F, w) => {
+  }, z = () => {
+    const b = o.querySelector("[data-intel-list]");
+    if (!b || !m.length) return G();
+    b.replaceChildren();
+    const q = ++_;
+    m.forEach((j, w) => {
       const E = document.createElement("button");
-      E.type = "button", E.className = "gmf-intel-callout__body", E.dataset.intelOpen = F.id, E.style.setProperty("--gmf-intel-index", String(w)), E.style.setProperty("--gmf-intel-delay", `${w * 55}ms`), E.innerHTML = `
+      E.type = "button", E.className = "gmf-intel-callout__body", E.dataset.intelOpen = j.id, E.style.setProperty("--gmf-intel-index", String(w)), E.style.setProperty("--gmf-intel-delay", `${w * 55}ms`), E.innerHTML = `
         <span class="gmf-intel-callout__portrait"><img alt="" hidden /><i class="fa-solid fa-crosshairs"></i></span>
         <span class="gmf-intel-callout__copy"><small></small><strong></strong><span></span></span>`;
       const U = E.querySelector("strong"), Q = E.querySelector("small"), X = E.querySelector(".gmf-intel-callout__copy > span"), se = E.querySelector("img"), de = E.querySelector("i");
-      U && (U.textContent = F.name), Q && (Q.textContent = `BOUNTY // ${(F.statusLabel || "INTEL").toUpperCase()}`), X && (X.textContent = F.reward || ""), E.addEventListener("click", () => s(F.id), { signal: l }), F.image && se && (se.src = F.image, se.classList.add("is-css-fallback"), se.hidden = !1, de && (de.hidden = !0), se.onerror = () => {
-        q === k && (se.hidden = !0, de && (de.hidden = !1));
-      }, xr(F.image, F.id).then((Se) => {
-        !Se || q !== k || !E.isConnected || (se.classList.remove("is-css-fallback"), se.src = Se);
-      })), v.append(E);
-    }), R();
-  }, j = async (v) => {
-    N(), g = v;
+      U && (U.textContent = j.name), Q && (Q.textContent = `BOUNTY // ${(j.statusLabel || "INTEL").toUpperCase()}`), X && (X.textContent = j.reward || ""), E.addEventListener("click", () => s(j.id), { signal: l }), j.image && se && (se.src = j.image, se.classList.add("is-css-fallback"), se.hidden = !1, de && (de.hidden = !0), se.onerror = () => {
+        q === _ && (se.hidden = !0, de && (de.hidden = !1));
+      }, xr(j.image, j.id).then((Se) => {
+        !Se || q !== _ || !E.isConnected || (se.classList.remove("is-css-fallback"), se.src = Se);
+      })), b.append(E);
+    }), $();
+  }, F = async (b) => {
+    N(), g = b;
     const q = ++y;
-    let F = [];
+    let j = [];
     try {
-      F = await n(v.dataset.systemId ?? "");
+      j = await n(b.dataset.systemId ?? "");
     } catch {
     }
-    if (!(q !== y || g !== v)) {
-      if (!F.length) return G();
-      m = F, o.hidden = !1, B(), requestAnimationFrame(() => {
-        R(), o.classList.add("is-visible");
+    if (!(q !== y || g !== b)) {
+      if (!j.length) return G();
+      m = j, o.hidden = !1, z(), requestAnimationFrame(() => {
+        $(), o.classList.add("is-visible");
       });
     }
-  }, z = (v) => {
+  }, B = (b) => {
     N(), y++, h && clearTimeout(h), h = setTimeout(() => {
-      h = null, j(v);
+      h = null, F(b);
     }, 90);
   };
-  return e.querySelectorAll("[data-system-id]").forEach((v) => {
-    v.addEventListener("pointerenter", () => z(v), { signal: l }), v.addEventListener("pointerleave", () => C(), { signal: l }), v.addEventListener("focus", () => z(v), { signal: l }), v.addEventListener("blur", () => C(), { signal: l }), v.addEventListener("pointerdown", () => G(), { signal: l });
-  }), o.addEventListener("pointerenter", N, { signal: l }), o.addEventListener("pointerleave", () => C(), { signal: l }), o.addEventListener("click", (v) => v.stopPropagation(), { signal: l }), t.addEventListener("wheel", () => requestAnimationFrame(R), { signal: l }), window.addEventListener("resize", R, { signal: l }), {
+  return e.querySelectorAll("[data-system-id]").forEach((b) => {
+    b.addEventListener("pointerenter", () => B(b), { signal: l }), b.addEventListener("pointerleave", () => C(), { signal: l }), b.addEventListener("focus", () => B(b), { signal: l }), b.addEventListener("blur", () => C(), { signal: l }), b.addEventListener("pointerdown", () => G(), { signal: l });
+  }), o.addEventListener("pointerenter", N, { signal: l }), o.addEventListener("pointerleave", () => C(), { signal: l }), o.addEventListener("click", (b) => b.stopPropagation(), { signal: l }), t.addEventListener("wheel", () => requestAnimationFrame($), { signal: l }), window.addEventListener("resize", $, { signal: l }), {
     dispose() {
       y++, f && clearTimeout(f), h && clearTimeout(h), a.abort(), o.remove();
     }
@@ -1569,8 +1569,8 @@ function Er({ host: e }) {
     a(), n = null, t.hidden = !0, t.classList.remove("is-visible", "is-left");
   }, o = () => {
     if (!n || t.hidden || !s.visible) return;
-    const f = t.offsetWidth || 180, h = t.offsetHeight || 24, y = s.x + f + 76 > e.clientWidth, k = y ? s.x - f - 64 : s.x + 64, N = Math.max(8, Math.min(e.clientHeight - h - 8, s.y - h / 2));
-    t.classList.toggle("is-left", y), t.style.left = `${Math.max(8, k)}px`, t.style.top = `${N}px`;
+    const f = t.offsetWidth || 180, h = t.offsetHeight || 24, y = s.x + f + 76 > e.clientWidth, _ = y ? s.x - f - 64 : s.x + 64, N = Math.max(8, Math.min(e.clientHeight - h - 8, s.y - h / 2));
+    t.classList.toggle("is-left", y), t.style.left = `${Math.max(8, _)}px`, t.style.top = `${N}px`;
   }, m = (f) => {
     a(), n = f;
     const h = t.querySelector("[data-location-name]");
@@ -1598,110 +1598,110 @@ function Lr(e, t, n, s) {
   if (!r || !a) return Promise.resolve();
   const l = (r.parentElement ?? a).getBoundingClientRect(), o = (t.x - e.x) * l.width / 100, m = (t.y - e.y) * l.height / 100, g = Math.atan2(m, o) * 180 / Math.PI, f = document.createElement("div");
   if (f.className = "gmf-travel-ship", f.innerHTML = '<i class="fa-solid fa-rocket"></i>', f.style.left = `${e.x}%`, f.style.top = `${e.y}%`, f.style.setProperty("--gmf-ship-angle", `${g}deg`), r.replaceChildren(f), s && s.length > 2 && typeof f.animate == "function" && !globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const h = [e, ...s.slice(1, -1), t], y = [0];
-    h.slice(1).forEach((N, G) => {
-      const C = h[G];
-      y.push(y[G] + Math.hypot((N.x - C.x) * l.width, (N.y - C.y) * l.height));
-    });
-    const k = y.at(-1);
-    if (k > 0)
-      return f.animate(h.map((G, C) => ({
-        left: `${G.x}%`,
-        top: `${G.y}%`,
-        offset: y[C] / k
-      })), { duration: Dt, fill: "forwards", easing: "linear" }).finished.then(() => f.remove(), () => f.remove());
+    const h = [e, ...s.slice(1, -1), t], y = [];
+    let _ = 0;
+    for (let N = 1; N < h.length; N++) {
+      const G = h[N - 1], C = h[N], $ = (C.x - G.x) * l.width, z = (C.y - G.y) * l.height, F = Math.hypot($, z);
+      if (!F) continue;
+      const b = `translate(-50%, -50%) rotate(${Math.atan2(z, $) * 180 / Math.PI}deg)`;
+      y.push({ left: `${G.x}%`, top: `${G.y}%`, transform: b, offset: _ }), _ += F, y.push({ left: `${C.x}%`, top: `${C.y}%`, transform: b, offset: _ });
+    }
+    if (_ > 0) {
+      for (const G of y) G.offset /= _;
+      return f.animate(y, { duration: Dt, fill: "forwards", easing: "linear" }).finished.then(() => f.remove(), () => f.remove());
+    }
   }
   return new Promise((h) => {
     let y = !1;
-    const k = () => {
-      y || (y = !0, f.removeEventListener("transitionend", k), f.classList.add("is-arrived"), globalThis.setTimeout(() => {
+    const _ = () => {
+      y || (y = !0, f.removeEventListener("transitionend", _), f.classList.add("is-arrived"), globalThis.setTimeout(() => {
         f.remove(), h();
       }, 260));
     };
-    f.addEventListener("transitionend", k, { once: !0 }), requestAnimationFrame(() => {
+    f.addEventListener("transitionend", _, { once: !0 }), requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         f.style.left = `${t.x}%`, f.style.top = `${t.y}%`;
       });
-    }), globalThis.setTimeout(k, Dt);
+    }), globalThis.setTimeout(_, Dt);
   });
 }
 function Pr(e, t, n) {
-  const s = e.querySelector(".gmf-orbits"), r = s ? t.rings.map((B) => {
-    const j = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-    return j.setAttribute("vector-effect", "non-scaling-stroke"), s.append(j), { ...B, ellipse: j };
-  }) : [], a = Array.from(e.querySelectorAll(".gmf-system[data-system-id]")), l = Array.from(e.querySelectorAll("[data-route-from][data-route-to]")), o = new Map(l.filter((B) => B.tagName.toLowerCase() === "polyline").map((B) => [B, (B.getAttribute("points") ?? "").trim().split(/\s+/).slice(1, -1).join(" ")])), m = e.querySelector("[data-route-preview]"), g = Array.from(e.querySelectorAll("[data-territory-faction]")), f = Array.from(e.querySelectorAll("[data-territory-label]")), h = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
-  let y = gi, k = null, N;
-  const G = (B = ft()) => t.positions(y, B, !h.matches, N);
+  const s = e.querySelector(".gmf-orbits"), r = s ? t.rings.map((z) => {
+    const F = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    return F.setAttribute("vector-effect", "non-scaling-stroke"), s.append(F), { ...z, ellipse: F };
+  }) : [], a = Array.from(e.querySelectorAll(".gmf-system[data-system-id]")), l = Array.from(e.querySelectorAll("[data-route-from][data-route-to]")), o = new Map(l.filter((z) => z.tagName.toLowerCase() === "polyline").map((z) => [z, (z.getAttribute("points") ?? "").trim().split(/\s+/).slice(1, -1).join(" ")])), m = e.querySelector("[data-route-preview]"), g = Array.from(e.querySelectorAll("[data-territory-faction]")), f = Array.from(e.querySelectorAll("[data-territory-label]")), h = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  let y = gi, _ = null, N;
+  const G = (z = ft()) => t.positions(y, z, !h.matches, N);
   function C() {
-    const B = G();
-    for (const j of a) {
-      const z = B.get(j.dataset.systemId);
-      if (!z) continue;
-      const v = `${Number(z.x.toFixed(5))}%`, q = `${Number(z.y.toFixed(5))}%`;
-      j.style.left !== v && (j.style.left = v), j.style.top !== q && (j.style.top = q);
+    const z = G();
+    for (const F of a) {
+      const B = z.get(F.dataset.systemId);
+      if (!B) continue;
+      const b = `${Number(B.x.toFixed(5))}%`, q = `${Number(B.y.toFixed(5))}%`;
+      F.style.left !== b && (F.style.left = b), F.style.top !== q && (F.style.top = q);
     }
     if (m && m.dataset.start && m.dataset.end) {
-      const j = B.get(m.dataset.start), z = B.get(m.dataset.end);
-      if (j && z) {
-        const v = `${j.x},${j.y} ${m.dataset.bends} ${z.x},${z.y}`;
-        m.getAttribute("points") !== v && m.setAttribute("points", v);
+      const F = z.get(m.dataset.start), B = z.get(m.dataset.end);
+      if (F && B) {
+        const b = `${F.x},${F.y} ${m.dataset.bends} ${B.x},${B.y}`;
+        m.getAttribute("points") !== b && m.setAttribute("points", b);
       }
     }
-    for (const j of l) {
-      const z = B.get(j.dataset.routeFrom), v = B.get(j.dataset.routeTo);
-      if (z && v && o.has(j)) {
-        const q = `${z.x},${z.y} ${o.get(j)} ${v.x},${v.y}`;
-        j.getAttribute("points") !== q && j.setAttribute("points", q);
-      } else z && v && (Ke(j, "x1", z.x), Ke(j, "y1", z.y), Ke(j, "x2", v.x), Ke(j, "y2", v.y));
+    for (const F of l) {
+      const B = z.get(F.dataset.routeFrom), b = z.get(F.dataset.routeTo);
+      if (B && b && o.has(F)) {
+        const q = `${B.x},${B.y} ${o.get(F)} ${b.x},${b.y}`;
+        F.getAttribute("points") !== q && F.setAttribute("points", q);
+      } else B && b && (Ke(F, "x1", B.x), Ke(F, "y1", B.y), Ke(F, "x2", b.x), Ke(F, "y2", b.y));
     }
-    for (const { centerId: j, radius: z, ellipse: v } of r) {
-      const q = B.get(j), F = Si(z, y);
-      Ke(v, "cx", q.x), Ke(v, "cy", q.y), Ke(v, "rx", F.x), Ke(v, "ry", F.y);
+    for (const { centerId: F, radius: B, ellipse: b } of r) {
+      const q = z.get(F), j = Si(B, y);
+      Ke(b, "cx", q.x), Ke(b, "cy", q.y), Ke(b, "rx", j.x), Ke(b, "ry", j.y);
     }
     if (n && g.length) {
-      const j = Bi(n.members.map((z) => ({
-        ...z,
-        ...B.get(z.id)
+      const F = Bi(n.members.map((B) => ({
+        ...B,
+        ...z.get(B.id)
       })), n.factions, { cluster: !1 });
-      for (const z of j) {
-        const v = g.find((F) => F.dataset.territoryFaction === z.id);
-        v && v.getAttribute("points") !== z.points && v.setAttribute("points", z.points);
-        const q = f.find((F) => F.dataset.territoryLabel === z.id);
-        q && (q.style.left = `${z.labelX}%`, q.style.top = `${z.labelY}%`);
+      for (const B of F) {
+        const b = g.find((j) => j.dataset.territoryFaction === B.id);
+        b && b.getAttribute("points") !== B.points && b.setAttribute("points", B.points);
+        const q = f.find((j) => j.dataset.territoryLabel === B.id);
+        q && (q.style.left = `${B.labelX}%`, q.style.top = `${B.labelY}%`);
       }
     }
   }
-  function R() {
-    k !== null && cancelAnimationFrame(k), k = null, e.isConnected && (C(), t.animated && !h.matches && (k = requestAnimationFrame(R)));
+  function $() {
+    _ !== null && cancelAnimationFrame(_), _ = null, e.isConnected && (C(), t.animated && !h.matches && (_ = requestAnimationFrame($)));
   }
-  return h.addEventListener("change", R), {
+  return h.addEventListener("change", $), {
     get aspect() {
       return y;
     },
     get motion() {
       return !h.matches;
     },
-    setAspect(B) {
-      Number.isFinite(B) && B > 0 && (y = B), R();
+    setAspect(z) {
+      Number.isFinite(z) && z > 0 && (y = z), $();
     },
-    previewDrag(B, j) {
-      N = { id: B, point: j }, C();
+    previewDrag(z, F) {
+      N = { id: z, point: F }, C();
     },
-    finishDrag(B, j) {
-      var F;
-      const z = (F = t.attachments.get(B)) == null ? void 0 : F.attachment, v = z && G().get(z.centerId);
-      if (!z || !v) return;
-      const q = vi(j, v, y);
-      return N = { id: B, point: j, angle: q }, { centerId: z.centerId, orbitId: z.orbitId, angle: q };
+    finishDrag(z, F) {
+      var j;
+      const B = (j = t.attachments.get(z)) == null ? void 0 : j.attachment, b = B && G().get(B.centerId);
+      if (!B || !b) return;
+      const q = vi(F, b, y);
+      return N = { id: z, point: F, angle: q }, { centerId: B.centerId, orbitId: B.orbitId, angle: q };
     },
     cancelDrag() {
       N = void 0, C();
     },
-    position(B, j) {
-      return t.attachments.has(B) ? G(j).get(B) : void 0;
+    position(z, F) {
+      return t.attachments.has(z) ? G(F).get(z) : void 0;
     },
     dispose() {
-      k !== null && cancelAnimationFrame(k), h.removeEventListener("change", R);
+      _ !== null && cancelAnimationFrame(_), h.removeEventListener("change", $);
     }
   };
 }
@@ -1714,8 +1714,8 @@ function Tr(e, t) {
   if (!n) return;
   const s = n.querySelector("[data-orbit-rows]"), r = n.querySelector("[data-orbit-row-template]"), a = n.querySelector("[data-orbit-attachment]"), l = n.querySelector("[data-orbit-placement]"), o = n.querySelector("[data-orbit-angle]"), m = n.querySelector("[data-orbit-motion]"), g = n.querySelector("[data-orbit-speed]"), f = n.querySelector("[data-orbit-period]");
   function h(N, G = !1) {
-    const C = r.content.firstElementChild.cloneNode(!0), R = C.querySelector("[data-orbit-radius]");
-    C.dataset.orbitId = N.id, R.value = String(N.radius), C.querySelector("[data-remove-orbit]").addEventListener("click", () => C.remove()), s.append(C), G && R.focus();
+    const C = r.content.firstElementChild.cloneNode(!0), $ = C.querySelector("[data-orbit-radius]");
+    C.dataset.orbitId = N.id, $.value = String(N.radius), C.querySelector("[data-remove-orbit]").addEventListener("click", () => C.remove()), s.append(C), G && $.focus();
   }
   for (const N of t.orbits ?? []) h(N);
   n.querySelector("[data-add-orbit]").addEventListener("click", () => {
@@ -1723,25 +1723,25 @@ function Tr(e, t) {
   });
   const y = t.orbit;
   y && (o.value = String(y.angle), y.period && (m.value = y.clockwise ? "clockwise" : "counterclockwise", f.value = String(y.period)));
-  function k() {
+  function _() {
     l.hidden = !a.value;
     const N = e.querySelector('[name="elevation"]'), G = e.querySelector('[name="inclination"]');
     N && (N.disabled = !l.hidden), G && (G.disabled = l.hidden), o.disabled = l.hidden, g.hidden = m.value === "fixed", f.disabled = l.hidden || g.hidden;
   }
-  return a.addEventListener("change", k), m.addEventListener("change", k), k(), () => {
+  return a.addEventListener("change", _), m.addEventListener("change", _), _(), () => {
     const N = Array.from(s.querySelectorAll("[data-orbit-row]"), (q) => ({
       id: q.dataset.orbitId,
       radius: Number(q.querySelector("[data-orbit-radius]").value)
-    })), G = t.orbits ?? [], R = N.length !== G.length || N.some((q, F) => q.id !== G[F].id || q.radius !== G[F].radius) ? { orbits: N } : {};
-    if (!a.value) return y ? { ...R, orbit: null } : R;
-    const [B, j] = JSON.parse(a.value), z = {
-      centerId: B,
-      orbitId: j,
+    })), G = t.orbits ?? [], $ = N.length !== G.length || N.some((q, j) => q.id !== G[j].id || q.radius !== G[j].radius) ? { orbits: N } : {};
+    if (!a.value) return y ? { ...$, orbit: null } : $;
+    const [z, F] = JSON.parse(a.value), B = {
+      centerId: z,
+      orbitId: F,
       angle: Number(o.value),
       period: g.hidden ? 0 : Number(f.value),
       clockwise: g.hidden ? (y == null ? void 0 : y.clockwise) ?? !0 : m.value === "clockwise"
     };
-    return y && Object.entries(z).every(([q, F]) => y[q] === F) ? R : { ...R, orbit: { ...z, epoch: ft() } };
+    return y && Object.entries(B).every(([q, j]) => y[q] === j) ? $ : { ...$, orbit: { ...B, epoch: ft() } };
   };
 }
 const _r = 8e4, Ui = 3e4;
@@ -1786,8 +1786,8 @@ function qr(e, t, n, s) {
       }
       for (const h of Us(f.hex)) {
         if (!pt(h, n)) continue;
-        const y = be(h), k = f.cost + s(y);
-        !Number.isFinite(k) || k >= (l.get(y) ?? 1 / 0) || (l.set(y, k), o.set(y, f), m.push({ hex: h, key: y, cost: k }));
+        const y = be(h), _ = f.cost + s(y);
+        !Number.isFinite(_) || _ >= (l.get(y) ?? 1 / 0) || (l.set(y, _), o.set(y, f), m.push({ hex: h, key: y, cost: _ }));
       }
     }
   }
@@ -1834,7 +1834,7 @@ function on(e, t, n, s = !1) {
   return [{ x: t.x, y: t.y }, ...s ? [...e.waypoints].reverse() : e.waypoints, { x: n.x, y: n.y }];
 }
 function xt(e, t, n, s, r = {}) {
-  var F;
+  var j;
   function a(w) {
     var E;
     return (E = r.onUnavailable) == null || E.call(r, w), null;
@@ -1866,47 +1866,47 @@ function xt(e, t, n, s, r = {}) {
       fuel: m.fuelCost,
       hours: null
     };
-  const k = Ar(e, r.objects), N = k.get(t.id) ?? { x: t.x, y: t.y }, G = k.get(n.id) ?? { x: n.x, y: n.y }, C = s.waypoints ?? [];
+  const _ = Ar(e, r.objects), N = _.get(t.id) ?? { x: t.x, y: t.y }, G = _.get(n.id) ?? { x: n.x, y: n.y }, C = s.waypoints ?? [];
   if (!Array.isArray(C) || C.length > Ht || C.some((w) => !w || !Number.isFinite(w.x) || !Number.isFinite(w.y) || !Lt(w))) return null;
-  const R = m ? on(m, N, G, m.fromSystemId !== t.id) : [N, ...C.map(({ x: w, y: E }) => ({ x: w, y: E })), G], B = R.map((w) => Et({ x: Math.max(0, Math.min(100, w.x)), y: Math.max(0, Math.min(100, w.y)) }, o)), j = !!m || !s.strategy || s.strategy === "direct", z = ((F = r.approvedPath) == null ? void 0 : F.slice()) ?? [];
+  const $ = m ? on(m, N, G, m.fromSystemId !== t.id) : [N, ...C.map(({ x: w, y: E }) => ({ x: w, y: E })), G], z = $.map((w) => Et({ x: Math.max(0, Math.min(100, w.x)), y: Math.max(0, Math.min(100, w.y)) }, o)), F = !!m || !s.strategy || s.strategy === "direct", B = ((j = r.approvedPath) == null ? void 0 : j.slice()) ?? [];
   if (!r.approvedPath)
-    if (j) z.push(...Hs(B));
+    if (F) B.push(...Hs(z));
     else {
       if (!["shortest", "fuel", "fastest"].includes(s.strategy)) return null;
-      z.push(B[0]);
+      B.push(z[0]);
       const w = (E) => {
         const U = Yi(l.sectors[E], r.player);
         if (U != null && U.blocked) return 1 / 0;
         const Q = Xi(o.distance, h, U);
         return s.strategy === "fuel" ? Q.fuel : s.strategy === "fastest" ? Q.hours : 1;
       };
-      for (let E = 1; E < B.length; E++) {
-        const U = qr(B[E - 1], B[E], o, w);
-        if (!U || z.length + U.length - 1 > Ui + 1) return null;
-        z.push(...U.slice(1));
+      for (let E = 1; E < z.length; E++) {
+        const U = qr(z[E - 1], z[E], o, w);
+        if (!U || B.length + U.length - 1 > Ui + 1) return null;
+        B.push(...U.slice(1));
       }
     }
-  if (!z.length || be(z[0]) !== be(B[0]) || be(z.at(-1)) !== be(B.at(-1))) return null;
-  const v = Cr(z, l, h, m, r);
-  if (!v) return null;
+  if (!B.length || be(B[0]) !== be(z[0]) || be(B.at(-1)) !== be(z.at(-1))) return null;
+  const b = Cr(B, l, h, m, r);
+  if (!b) return null;
   const q = [N];
-  if (j) q.push(...R.slice(1));
+  if (F) q.push(...$.slice(1));
   else {
     let w = 0;
-    for (let E = 1; E < B.length; E++) {
-      for (; w < z.length && be(z[w]) !== be(B[E]); )
-        w++, w < z.length && be(z[w]) !== be(B[E]) && q.push(gt(z[w], o));
-      if (w === z.length) return null;
-      q.push(R[E]);
+    for (let E = 1; E < z.length; E++) {
+      for (; w < B.length && be(B[w]) !== be(z[E]); )
+        w++, w < B.length && be(B[w]) !== be(z[E]) && q.push(gt(B[w], o));
+      if (w === B.length) return null;
+      q.push($[E]);
     }
   }
   return {
     ...y,
-    ...v,
-    path: z,
+    ...b,
+    path: B,
     points: q,
-    fuel: g ? m.fuelCost : v.fuel,
-    hours: g ? null : v.hours
+    fuel: g ? m.fuelCost : b.fuel,
+    hours: g ? null : b.hours
   };
 }
 function Or(e, t, n, s) {
@@ -1958,10 +1958,10 @@ function Fr(e) {
   }) : Promise.resolve(St);
 }
 function Rr(e, t, n) {
-  var k, N, G;
+  var _, N, G;
   const s = e.querySelector("[data-navigation-settings]");
   if (!s) return;
-  const r = Ve(t.navigation), { grid: a } = r, l = a.enabled || n && ((N = (k = t.navigation) == null ? void 0 : k.grid) == null ? void 0 : N.enabled) == null;
+  const r = Ve(t.navigation), { grid: a } = r, l = a.enabled || n && ((N = (_ = t.navigation) == null ? void 0 : _.grid) == null ? void 0 : N.enabled) == null;
   s.innerHTML = `<details class="gmf-navigation-settings">
     <summary>Navigation</summary>
     ${Zt("hex-enabled", "Enable grid features", l)}
@@ -2001,7 +2001,7 @@ function Rr(e, t, n) {
   function m() {
     const C = !!(o("columns").value || o("rows").value);
     o("columns").required = o("rows").required = C;
-    for (const R of ["size", "originX", "originY"]) o(R).disabled = C;
+    for (const $ of ["size", "originX", "originY"]) o($).disabled = C;
   }
   const g = s.querySelector("[data-grid-options]");
   function f() {
@@ -2010,27 +2010,27 @@ function Rr(e, t, n) {
   o("enabled").addEventListener("change", f), f(), o("columns").addEventListener("input", m), o("rows").addEventListener("input", m), m();
   const h = s.querySelector("[data-hex-profiles]");
   function y(C) {
-    var B;
-    const R = document.createElement("fieldset");
-    R.dataset.profileId = C.id, R.className = "gmf-nav-profile", R.innerHTML = `<legend>${C.id === "default" ? "Default profile" : "Ship profile"}</legend>
+    var z;
+    const $ = document.createElement("fieldset");
+    $.dataset.profileId = C.id, $.className = "gmf-nav-profile", $.innerHTML = `<legend>${C.id === "default" ? "Default profile" : "Ship profile"}</legend>
       <div class="gmf-panel-create__grid">
         ${_e("profile-name", "Name", C.name, "text", 'maxlength="100" required')}
         ${_e("profile-fuelRate", "Fuel per distance unit", C.fuelRate, "number", 'min="0" max="1000000000000" step="any" required')}
         ${_e("profile-fuelLabel", "Fuel label", C.fuelLabel, "text", 'maxlength="32" required')}
         ${_e("profile-speed", "Distance per minute, hour or day", C.speed, "number", 'min="0.000000001" max="1000000000000" step="any" required')}
         <label>Time unit<select name="profile-timeUnit">${tt([["minutes", "Minutes"], ["hours", "Hours"], ["days", "Days"]], C.timeUnit)}</select></label>
-      </div>${C.id === "default" ? "" : '<button type="button" data-profile-remove>Remove profile</button>'}`, (B = R.querySelector("[data-profile-remove]")) == null || B.addEventListener("click", () => R.remove()), h.append(R);
+      </div>${C.id === "default" ? "" : '<button type="button" data-profile-remove>Remove profile</button>'}`, (z = $.querySelector("[data-profile-remove]")) == null || z.addEventListener("click", () => $.remove()), h.append($);
   }
   return r.profiles.forEach(y), (G = s.querySelector("[data-hex-profile-add]")) == null || G.addEventListener("click", () => {
     h.childElementCount >= 64 || y({ id: crypto.randomUUID(), name: "Ship", speed: 1, fuelRate: 1, fuelLabel: "fuel", timeUnit: "hours" });
   }), async (C) => {
-    const R = (w) => C[`hex-${w}`], B = R("enabled") === "on";
-    function j(w, E) {
+    const $ = (w) => C[`hex-${w}`], z = $("enabled") === "on";
+    function F(w, E) {
       for (const U of Object.keys(C)) (U.startsWith("hex-") || U.startsWith("profile-")) && delete C[U];
       return Object.assign(C, { navigation: w, confirmedGridGeometry: E }), !0;
     }
-    if (!B) return j({ ...r, grid: { ...a, enabled: !1 } });
-    const z = R("aspect") || await Fr(C.backgroundImage), v = Array.from(h.querySelectorAll("[data-profile-id]"), (w) => ({
+    if (!z) return F({ ...r, grid: { ...a, enabled: !1 } });
+    const B = $("aspect") || await Fr(C.backgroundImage), b = Array.from(h.querySelectorAll("[data-profile-id]"), (w) => ({
       id: w.dataset.profileId,
       ...Object.fromEntries(Array.from(
         w.querySelectorAll("[name]"),
@@ -2038,36 +2038,36 @@ function Rr(e, t, n) {
       ))
     })), q = Ve({
       mode: r.mode,
-      territory: R("territory"),
-      profiles: v,
+      territory: $("territory"),
+      profiles: b,
       grid: {
-        columns: R("columns"),
-        rows: R("rows"),
-        enabled: B,
-        aspect: z,
-        reference: !!R("aspect") || B,
-        orientation: R("orientation"),
-        size: R("size"),
-        originX: R("originX"),
-        originY: R("originY"),
-        color: R("color"),
-        opacity: R("opacity"),
-        distance: R("distance"),
-        unit: R("unit"),
-        snap: R("snap") === "on",
-        playersShow: R("playersShow") === "on"
+        columns: $("columns"),
+        rows: $("rows"),
+        enabled: z,
+        aspect: B,
+        reference: !!$("aspect") || z,
+        orientation: $("orientation"),
+        size: $("size"),
+        originX: $("originX"),
+        originY: $("originY"),
+        color: $("color"),
+        opacity: $("opacity"),
+        distance: $("distance"),
+        unit: $("unit"),
+        snap: $("snap") === "on",
+        playersShow: $("playersShow") === "on"
       }
     });
-    R("columns") || Object.assign(q.grid, { columns: null, rows: null });
-    let F;
+    $("columns") || Object.assign(q.grid, { columns: null, rows: null });
+    let j;
     if (jt(r, q)) {
       if (!await Dialog.confirm({
         title: "Clear edited sectors?",
         content: "<p>Changing the grid will clear all sector edits, including faction control. Your waypoints will stay in place.</p>"
       })) return !1;
-      F = Ye(a);
+      j = Ye(a);
     }
-    return j(q, F);
+    return F(q, j);
   };
 }
 function vt(e) {
@@ -2083,7 +2083,7 @@ function jr(e, t, n, s, r = 8) {
   for (let o = 0; o < e.length - 1; o++) {
     const m = e[o], g = e[o + 1], f = (g.x - m.x) * n / 100, h = (g.y - m.y) * s / 100, y = f * f + h * h;
     if (!y) continue;
-    const k = (t.x - m.x) * n / 100, N = (t.y - m.y) * s / 100, G = Math.max(0, Math.min(1, (k * f + N * h) / y)), C = (k - G * f) ** 2 + (N - G * h) ** 2;
+    const _ = (t.x - m.x) * n / 100, N = (t.y - m.y) * s / 100, G = Math.max(0, Math.min(1, (_ * f + N * h) / y)), C = (_ - G * f) ** 2 + (N - G * h) ** 2;
     C >= l || (l = C, a = { index: o, x: m.x + G * (g.x - m.x), y: m.y + G * (g.y - m.y) });
   }
   return a;
@@ -2106,38 +2106,38 @@ function Nr(e, t, n, s, r, a) {
     </div>
     <output data-route-estimate></output>
   </details>`;
-  const f = l.querySelector("[data-route-estimate]"), h = a.querySelector("[data-route-preview]"), y = a.querySelector(".gmf-map-viewport"), k = l.querySelector("textarea");
+  const f = l.querySelector("[data-route-estimate]"), h = a.querySelector("[data-route-preview]"), y = a.querySelector(".gmf-map-viewport"), _ = l.querySelector("textarea");
   let N;
-  function G(q = N, F = !1) {
+  function G(q = N, j = !1) {
     N = q;
-    const E = k.value.split(`
+    const E = _.value.split(`
 `).flatMap((de, Se) => de.trim() ? [Se] : []), U = q === void 0 ? void 0 : E[q];
     if (U === void 0) {
-      k.removeAttribute("data-highlight-stop");
+      _.removeAttribute("data-highlight-stop");
       return;
     }
-    const Q = getComputedStyle(k), X = parseFloat(Q.lineHeight), se = parseFloat(Q.paddingTop) + U * X;
-    F && (se < k.scrollTop ? k.scrollTop = se : se + X > k.scrollTop + k.clientHeight && (k.scrollTop = se + X - k.clientHeight)), k.style.setProperty("--gmf-stop-top", `${se - k.scrollTop}px`), k.style.setProperty("--gmf-stop-bottom", `${se + X - k.scrollTop}px`), k.setAttribute("data-highlight-stop", String(q + 1));
+    const Q = getComputedStyle(_), X = parseFloat(Q.lineHeight), se = parseFloat(Q.paddingTop) + U * X;
+    j && (se < _.scrollTop ? _.scrollTop = se : se + X > _.scrollTop + _.clientHeight && (_.scrollTop = se + X - _.clientHeight)), _.style.setProperty("--gmf-stop-top", `${se - _.scrollTop}px`), _.style.setProperty("--gmf-stop-bottom", `${se + X - _.scrollTop}px`), _.setAttribute("data-highlight-stop", String(q + 1));
   }
-  k.addEventListener("scroll", () => G());
+  _.addEventListener("scroll", () => G());
   function C() {
     N = void 0, G();
   }
-  const R = [];
-  function B(q) {
-    k.value = q.map((F) => F.x + "," + F.y).join(`
-`), k.dispatchEvent(new Event("input", { bubbles: !0 }));
+  const $ = [];
+  function z(q) {
+    _.value = q.map((j) => j.x + "," + j.y).join(`
+`), _.dispatchEvent(new Event("input", { bubbles: !0 }));
   }
-  function j(q) {
+  function F(q) {
     if (y) {
-      for (; R.length > q.length; ) R.pop().remove();
-      N !== void 0 && N >= q.length && C(), q.forEach((F, w) => {
-        if (!R[w]) {
+      for (; $.length > q.length; ) $.pop().remove();
+      N !== void 0 && N >= q.length && C(), q.forEach((j, w) => {
+        if (!$[w]) {
           const E = document.createElement("button");
           E.type = "button", E.className = "gmf-waypoint", E.textContent = String(w + 1), E.onpointerenter = () => G(w, !0), E.onpointerleave = C, E.onfocus = () => G(w, !0), E.onblur = C, E.title = `Stop ${w + 1} · Drag to move, right-click to remove`;
           const U = () => {
-            const Q = vt(k.value);
-            Q && (C(), Q.splice(w, 1), B(Q));
+            const Q = vt(_.value);
+            Q && (C(), Q.splice(w, 1), z(Q));
           };
           E.oncontextmenu = (Q) => {
             Q.preventDefault(), Q.stopPropagation(), U();
@@ -2146,62 +2146,62 @@ function Nr(e, t, n, s, r, a) {
           }, E.onpointerdown = (Q) => {
             if (Q.stopPropagation(), Q.button !== 0 || !Q.isPrimary) return;
             Q.preventDefault();
-            const X = vt(k.value);
+            const X = vt(_.value);
             if (!X) return;
             const se = X[w], de = y.getBoundingClientRect(), Se = (ve) => Number(Math.max(0, Math.min(100, ve)).toFixed(3));
             E.setPointerCapture(Q.pointerId), E.onpointermove = (ve) => {
               ve.pointerId === Q.pointerId && (X[w] = {
                 x: Se(se.x + 100 * (ve.clientX - Q.clientX) / de.width),
                 y: Se(se.y + 100 * (ve.clientY - Q.clientY) / de.height)
-              }, B(X));
+              }, z(X));
             }, E.onlostpointercapture = () => {
               E.onpointermove = null;
             }, E.onpointercancel = () => {
-              X[w] = se, B(X);
+              X[w] = se, z(X);
             };
-          }, E.style.setProperty("--gmf-inverse-zoom", String(1 / (Number(y.dataset.gmfZoom) || 1))), y.append(E), R.push(E);
+          }, E.style.setProperty("--gmf-inverse-zoom", String(1 / (Number(y.dataset.gmfZoom) || 1))), y.append(E), $.push(E);
         }
-        R[w].style.left = F.x + "%", R[w].style.top = F.y + "%";
+        $[w].style.left = j.x + "%", $[w].style.top = j.y + "%";
       });
     }
   }
-  function z(q) {
+  function B(q) {
     if (!y || q.target.closest(".gmf-waypoint")) return;
-    const F = y.getBoundingClientRect(), w = { x: 100 * (q.clientX - F.left) / F.width, y: 100 * (q.clientY - F.top) / F.height };
+    const j = y.getBoundingClientRect(), w = { x: 100 * (q.clientX - j.left) / j.width, y: 100 * (q.clientY - j.top) / j.height };
     if (w.x < 0 || w.x > 100 || w.y < 0 || w.y > 100) return;
     const E = h ? Array.from(h.points) : [];
-    return jr(E, w, F.width, F.height);
+    return jr(E, w, j.width, j.height);
   }
   y == null || y.addEventListener("pointerdown", (q) => {
-    q.button !== 0 || !q.isPrimary || !z(q) || (q.preventDefault(), q.stopImmediatePropagation());
+    q.button !== 0 || !q.isPrimary || !B(q) || (q.preventDefault(), q.stopImmediatePropagation());
   }, !0), y == null || y.addEventListener("click", (q) => {
-    const F = z(q);
-    if (q.button !== 0 || !F) return;
+    const j = B(q);
+    if (q.button !== 0 || !j) return;
     q.stopImmediatePropagation();
-    const w = vt(k.value);
+    const w = vt(_.value);
     if (!w || w.length >= Ht) {
       f.textContent = "Check your coordinates. A route can have up to 32 stops.";
       return;
     }
-    const { x: E, y: U } = F;
-    w.splice(F.index, 0, { x: Number(E.toFixed(3)), y: Number(U.toFixed(3)) }), B(w);
+    const { x: E, y: U } = j;
+    w.splice(j.index, 0, { x: Number(E.toFixed(3)), y: Number(U.toFixed(3)) }), z(w);
   }, !0), y == null || y.addEventListener("dblclick", (q) => {
-    z(q) && q.stopImmediatePropagation();
+    B(q) && q.stopImmediatePropagation();
   }, !0);
-  function v() {
+  function b() {
     const q = Object.fromEntries(new FormData(e));
     h && (h.removeAttribute("points"), delete h.dataset.start);
     for (const se of ["profileId", "fuelMultiplier", "timeMultiplier"]) {
       const de = l.querySelector(`[name="${se}"]`).closest("label");
       de.hidden = se === "profileId" ? q.calculation === "manual" : q.calculation !== "modified";
     }
-    const F = vt(String(q.routeWaypoints ?? ""));
-    if (j(F ?? []), G(), !F) {
+    const j = vt(String(q.routeWaypoints ?? ""));
+    if (F(j ?? []), G(), !j) {
       f.textContent = "Enter up to 32 waypoint pairs between 0 and 100.";
       return;
     }
     const w = {
-      ...tn({ ...q, waypoints: F }),
+      ...tn({ ...q, waypoints: j }),
       id: "editing-route",
       fromSystemId: q.fromSystemId,
       toSystemId: q.toSystemId,
@@ -2210,7 +2210,7 @@ function Nr(e, t, n, s, r, a) {
       fuelCost: Number(q.fuelCost),
       travelTime: q.travelTime
     }, E = s.find((se) => se.id === w.fromSystemId), U = s.find((se) => se.id === w.toSystemId);
-    h && E && U && E !== U && (h.dataset.start = E.id, h.dataset.end = U.id, h.dataset.bends = F.map((se) => se.x + "," + se.y).join(" "), h.setAttribute("points", `${E.x},${E.y} ${h.dataset.bends} ${U.x},${U.y}`));
+    h && E && U && E !== U && (h.dataset.start = E.id, h.dataset.end = U.id, h.dataset.bends = j.map((se) => se.x + "," + se.y).join(" "), h.setAttribute("points", `${E.x},${E.y} ${h.dataset.bends} ${U.x},${U.y}`));
     let Q = "Travel is unavailable for this course.";
     const X = xt({ ...n, routes: [w] }, E, U, { routeId: w.id }, {
       objects: r ? s : void 0,
@@ -2220,7 +2220,7 @@ function Nr(e, t, n, s, r, a) {
     });
     f.textContent = X ? `${Pt(X)}${r && X.hex ? " · Estimates use saved orbit positions" : ""}` : !E || !U || E === U ? "Choose two different locations." : Q;
   }
-  e.addEventListener("input", v), v();
+  e.addEventListener("input", b), b();
 }
 const Dr = (e) => e.map(({ x: t, y: n }) => `${t},${n}`).join(" ");
 let Gr = 0;
@@ -2244,7 +2244,7 @@ function zr(e) {
   const r = s === "flat", a = [], l = (o, m) => {
     const g = Bs(o, m, e), f = Bt(g, e).map(({ x: h, y }) => h.toFixed(7) + " " + y.toFixed(7));
     for (let h = 0; h < 6; h++) {
-      const y = Ii[((r ? 6 : 5) - h) % 6], k = g.q + y.q, N = g.r + y.r, G = r ? k : k + Math.floor(N / 2), C = r ? N + Math.floor(k / 2) : N;
+      const y = Ii[((r ? 6 : 5) - h) % 6], _ = g.q + y.q, N = g.r + y.r, G = r ? _ : _ + Math.floor(N / 2), C = r ? N + Math.floor(_ / 2) : N;
       (G < 0 || G >= t || C < 0 || C >= n) && a.push([f[h], f[(h + 1) % 6]]);
     }
   };
@@ -2280,23 +2280,23 @@ function Ur(e, t) {
   for (const [m, g] of Object.entries(t)) {
     const f = e.showTerritories && e.navigation.territory === "hex" ? s.get(g.factionId) : null;
     if (!f && !g.color && !g.blocked && !e.tool) continue;
-    const y = Bt(mn(m), n).map((k) => Math.round(k.x * 1e7) / 1e7 + "," + Math.round(k.y * 1e7) / 1e7);
+    const y = Bt(mn(m), n).map((_) => Math.round(_.x * 1e7) / 1e7 + "," + Math.round(_.y * 1e7) / 1e7);
     if (f) {
-      let k = r.get(f.id);
-      k || r.set(f.id, k = { faction: f, edges: /* @__PURE__ */ new Map() });
+      let _ = r.get(f.id);
+      _ || r.set(f.id, _ = { faction: f, edges: /* @__PURE__ */ new Map() });
       for (let N = 0; N < y.length; N++) {
-        const G = y[N], C = y[(N + 1) % 6], R = G < C ? G + "/" + C : C + "/" + G;
-        k.edges.has(R) ? k.edges.delete(R) : k.edges.set(R, [G, C]);
+        const G = y[N], C = y[(N + 1) % 6], $ = G < C ? G + "/" + C : C + "/" + G;
+        _.edges.has($) ? _.edges.delete($) : _.edges.set($, [G, C]);
       }
     }
     if (g.color) {
-      let k = a.get(g.color);
-      k || a.set(g.color, k = []), k.push("M" + y.join("L") + "Z");
+      let _ = a.get(g.color);
+      _ || a.set(g.color, _ = []), _.push("M" + y.join("L") + "Z");
     }
     if (g.blocked || e.tool === "sector") {
-      const k = g.blocked ? "#ff7575" : "#a0c9d6";
+      const _ = g.blocked ? "#ff7575" : "#a0c9d6";
       l.push(`<polygon points="${y.join(" ")}" fill="none"
-        stroke="${k}" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
+        stroke="${_}" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
     }
   }
   const o = [];
@@ -2348,19 +2348,19 @@ function Kn(e, t) {
   }).join("");
 }
 function Yr(e, t) {
-  var B;
+  var z;
   const n = e.querySelector(".gmf-hex-layer"), s = e.querySelector(".gmf-map-stage"), r = e.querySelector(".gmf-map-viewport");
   if (!n || !s || !r) return;
   const { navigation: a, tool: l } = t, { grid: o } = a, m = Ti(a, t.player);
   n.innerHTML = `${t.showGrid ? Hr(o) : ""}${Ur(t, m)}<g data-hex-highlight></g>`;
   const g = n.querySelector("[data-hex-highlight]"), f = e.querySelector("[data-hex-panel]"), h = e.querySelector("[data-hex-hover]"), y = /* @__PURE__ */ new Map();
-  let k = "", N = null;
-  function G(j) {
-    const z = r.getBoundingClientRect();
-    return { x: (j.clientX - z.left) / z.width * 100, y: (j.clientY - z.top) / z.height * 100 };
+  let _ = "", N = null;
+  function G(F) {
+    const B = r.getBoundingClientRect();
+    return { x: (F.clientX - B.left) / B.width * 100, y: (F.clientY - B.top) / B.height * 100 };
   }
   function C() {
-    g.innerHTML = [...y.values()].map((j) => `<polygon class="gmf-hex-selected" points="${Dr(Bt(j, o))}"/>`).join("");
+    g.innerHTML = [...y.values()].map((F) => `<polygon class="gmf-hex-selected" points="${Dr(Bt(F, o))}"/>`).join("");
   }
   if (f && l === "sector") {
     f.innerHTML = `<h3>Edit sectors</h3><p>Click or drag to select hexes. Shift adds to the selection. Uncheck a setting to clear it. For groups, only checked settings change. Drag with the middle mouse button to pan.</p>
@@ -2369,20 +2369,20 @@ function Yr(e, t) {
         <button type="submit" disabled>Apply changes</button>
         <button type="button" data-hex-reset disabled>Reset selected sectors</button>
       </form>`;
-    const j = f.querySelector("form"), z = () => j.querySelector('[data-sector-value="color"]'), v = (w) => {
-      z().value = w, z().dispatchEvent(new Event("input", { bubbles: !0 }));
+    const F = f.querySelector("form"), B = () => F.querySelector('[data-sector-value="color"]'), b = (w) => {
+      B().value = w, B().dispatchEvent(new Event("input", { bubbles: !0 }));
     };
-    j.addEventListener("click", (w) => {
-      w.target.closest("[data-clear-colour]") && v("");
-    }), j.addEventListener("change", (w) => {
+    F.addEventListener("click", (w) => {
+      w.target.closest("[data-clear-colour]") && b("");
+    }), F.addEventListener("change", (w) => {
       const E = w.target;
       if (!E.dataset.documentPicker) return;
       const U = E.nextElementSibling;
-      U.hidden = U.disabled = E.value !== "custom", U.required = !U.disabled, U.disabled || U.focus(), j.querySelector(`[data-sector-include="${E.dataset.sectorValue}"]`).checked = !0;
-    }), j.addEventListener("dragover", (w) => {
+      U.hidden = U.disabled = E.value !== "custom", U.required = !U.disabled, U.disabled || U.focus(), F.querySelector(`[data-sector-include="${E.dataset.sectorValue}"]`).checked = !0;
+    }), F.addEventListener("dragover", (w) => {
       var E;
       (E = w.target.closest(".gmf-sector-field")) != null && E.querySelector("[data-document-picker]") && w.preventDefault();
-    }), j.addEventListener("drop", (w) => {
+    }), F.addEventListener("drop", (w) => {
       var Q, X;
       const E = (Q = w.target.closest(".gmf-sector-field")) == null ? void 0 : Q.querySelector("[data-document-picker]");
       if (!E) return;
@@ -2394,14 +2394,14 @@ function Yr(e, t) {
         return;
       }
       (U == null ? void 0 : U.type) !== E.dataset.documentPicker || typeof U.uuid != "string" || !U.uuid || (E.value = Array.from(E.options).some((se) => se.value === U.uuid) ? U.uuid : "custom", E.nextElementSibling.value = U.uuid, E.dispatchEvent(new Event("change", { bubbles: !0 })));
-    }), j.addEventListener("input", (w) => {
+    }), F.addEventListener("input", (w) => {
       const E = w.target;
-      if (E.hasAttribute("data-colour-picker")) return v(E.value);
+      if (E.hasAttribute("data-colour-picker")) return b(E.value);
       const U = E.dataset.sectorValue || E.dataset.documentUuid;
-      U === "color" && (j.querySelector("[data-colour-picker]").value = /^#[a-f0-9]{6}$/i.test(E.value) ? E.value : "#58d8ff"), U && (j.querySelector(`[data-sector-include="${U}"]`).checked = !0);
+      U === "color" && (F.querySelector("[data-colour-picker]").value = /^#[a-f0-9]{6}$/i.test(E.value) ? E.value : "#58d8ff"), U && (F.querySelector(`[data-sector-include="${U}"]`).checked = !0);
     });
     let q = !1;
-    const F = async (w) => {
+    const j = async (w) => {
       if (!(q || !y.size)) {
         q = !0;
         try {
@@ -2413,61 +2413,61 @@ function Yr(e, t) {
         }
       }
     };
-    j.addEventListener("submit", (w) => {
+    F.addEventListener("submit", (w) => {
       w.preventDefault();
       const E = {}, U = ht(), Q = y.size === 1 ? a.sectors[y.keys().next().value] : null;
       for (const [X, , se] of Zi) {
-        if (!j.querySelector(`[data-sector-include="${X}"]`).checked) {
+        if (!F.querySelector(`[data-sector-include="${X}"]`).checked) {
           Q && Q[X] !== U[X] && (E[X] = U[X]);
           continue;
         }
-        const de = j.querySelector(`[data-sector-value="${X}"]`), Se = de.dataset.documentPicker && de.value === "custom" ? de.nextElementSibling.value.trim() : de.value;
+        const de = F.querySelector(`[data-sector-value="${X}"]`), Se = de.dataset.documentPicker && de.value === "custom" ? de.nextElementSibling.value.trim() : de.value;
         E[X] = se === "blocked" || se === "macro" || se === "toggle" ? Se === "true" : Se;
       }
-      Object.keys(E).length && F(E);
-    }), (B = j.querySelector("[data-hex-reset]")) == null || B.addEventListener("click", () => void F(null));
+      Object.keys(E).length && j(E);
+    }), (z = F.querySelector("[data-hex-reset]")) == null || z.addEventListener("click", () => void j(null));
   }
-  if (s.addEventListener("pointermove", (j) => {
-    const z = G(j);
-    if (!Lt(z)) {
-      h && (h.textContent = ""), k = "";
+  if (s.addEventListener("pointermove", (F) => {
+    const B = G(F);
+    if (!Lt(B)) {
+      h && (h.textContent = ""), _ = "";
       return;
     }
-    const v = Et(z, o), q = be(v), F = m[q];
-    if (h && q !== k && (t.showGrid || l || F != null && F.name || F != null && F.description || F != null && F.blocked) ? h.textContent = [F == null ? void 0 : F.name, F == null ? void 0 : F.description, (F == null ? void 0 : F.blocked) && "Blocked"].filter(Boolean).join(" · ") : h && q !== k && (h.textContent = ""), k = q, !(!N || N.id !== j.pointerId || q === be(N.last))) {
-      for (const w of xi(N.last, v)) y.set(be(w), w);
-      N.last = v, C();
+    const b = Et(B, o), q = be(b), j = m[q];
+    if (h && q !== _ && (t.showGrid || l || j != null && j.name || j != null && j.description || j != null && j.blocked) ? h.textContent = [j == null ? void 0 : j.name, j == null ? void 0 : j.description, (j == null ? void 0 : j.blocked) && "Blocked"].filter(Boolean).join(" · ") : h && q !== _ && (h.textContent = ""), _ = q, !(!N || N.id !== F.pointerId || q === be(N.last))) {
+      for (const w of xi(N.last, b)) y.set(be(w), w);
+      N.last = b, C();
     }
   }), s.addEventListener("pointerleave", () => {
-    h && (h.textContent = ""), k = "";
+    h && (h.textContent = ""), _ = "";
   }), !l) return;
-  s.addEventListener("click", (j) => {
-    j.button !== 0 || j.target.closest("[data-gmf-context-menu]") || j.stopImmediatePropagation();
-  }, !0), s.addEventListener("pointerdown", (j) => {
-    if (j.button !== 0 || !j.isPrimary || j.target.closest("[data-gmf-context-menu]")) return;
-    const z = G(j);
-    if (!Lt(z)) return;
-    j.preventDefault(), j.stopImmediatePropagation();
-    const v = Et(z, o);
-    N = { id: j.pointerId, before: new Map(y), last: v }, j.shiftKey || y.clear(), j.shiftKey && y.has(be(v)) ? y.delete(be(v)) : y.set(be(v), v), s.setPointerCapture(j.pointerId), C();
+  s.addEventListener("click", (F) => {
+    F.button !== 0 || F.target.closest("[data-gmf-context-menu]") || F.stopImmediatePropagation();
+  }, !0), s.addEventListener("pointerdown", (F) => {
+    if (F.button !== 0 || !F.isPrimary || F.target.closest("[data-gmf-context-menu]")) return;
+    const B = G(F);
+    if (!Lt(B)) return;
+    F.preventDefault(), F.stopImmediatePropagation();
+    const b = Et(B, o);
+    N = { id: F.pointerId, before: new Map(y), last: b }, F.shiftKey || y.clear(), F.shiftKey && y.has(be(b)) ? y.delete(be(b)) : y.set(be(b), b), s.setPointerCapture(F.pointerId), C();
   }, !0);
-  function R(j) {
-    if (!N || N.id !== j.pointerId) return;
-    if (j.type !== "pointerup") {
+  function $(F) {
+    if (!N || N.id !== F.pointerId) return;
+    if (F.type !== "pointerup") {
       y.clear();
-      for (const [v, q] of N.before) y.set(v, q);
+      for (const [b, q] of N.before) y.set(b, q);
     }
     N = null, C();
-    const z = f.querySelector("[data-sector-fields]");
-    if (j.type === "pointerup") {
-      const [v] = y.keys(), q = y.size === 1 ? a.sectors[v] : void 0;
-      z.innerHTML = Kn(q ?? ht(), t.factions);
+    const B = f.querySelector("[data-sector-fields]");
+    if (F.type === "pointerup") {
+      const [b] = y.keys(), q = y.size === 1 ? a.sectors[b] : void 0;
+      B.innerHTML = Kn(q ?? ht(), t.factions);
     }
-    f.querySelector("[data-hex-result]").textContent = `${y.size} selected`, f.querySelectorAll("form button[type=submit], [data-hex-reset]").forEach((v) => {
-      v.disabled = !y.size;
+    f.querySelector("[data-hex-result]").textContent = `${y.size} selected`, f.querySelectorAll("form button[type=submit], [data-hex-reset]").forEach((b) => {
+      b.disabled = !y.size;
     });
   }
-  s.addEventListener("pointerup", R), s.addEventListener("pointercancel", R), s.addEventListener("lostpointercapture", R);
+  s.addEventListener("pointerup", $), s.addEventListener("pointercancel", $), s.addEventListener("lostpointercapture", $);
 }
 function Qn(e, t) {
   return { ...e, sectors: Ti(e, t) };
@@ -2509,48 +2509,48 @@ function Zr(e, t) {
   return t === "planet" ? { station: "station", anomaly: "diamond", ruins: "diamond", unknown: "diamond" }[e] ?? t : t;
 }
 function Kr(e, { playerMode: t = !1, selectedSystemId: n = null, selectedRouteId: s = null, factionsDisabled: r = !1 } = {}) {
-  var B, j, z;
-  t = t || !((B = game.user) != null && B.isGM);
-  const a = oe(e), l = t ? a.systems.filter(Wr) : a.systems, o = new Set(l.map((v) => v.id)), m = r ? [] : a.factions.filter((v) => !t || v.visibility === "players"), g = new Map(m.filter((v) => v.kind === "major").map((v) => [v.id, v])), f = l.map((v) => {
-    const q = Jr(v, t), F = q ? "unknown" : v.type, w = q ? "diamond" : Zr(F, v.iconStyle), E = q ? "" : v.markerImage;
+  var z, F, B;
+  t = t || !((z = game.user) != null && z.isGM);
+  const a = oe(e), l = t ? a.systems.filter(Wr) : a.systems, o = new Set(l.map((b) => b.id)), m = r ? [] : a.factions.filter((b) => !t || b.visibility === "players"), g = new Map(m.filter((b) => b.kind === "major").map((b) => [b.id, b])), f = l.map((b) => {
+    const q = Jr(b, t), j = q ? "unknown" : b.type, w = q ? "diamond" : Zr(j, b.iconStyle), E = q ? "" : b.markerImage;
     return {
-      ...v,
-      navigation: Qn(v.navigation, t),
-      image: v.image,
-      sceneIds: [...v.sceneIds],
-      journalId: v.journalId,
-      planetPreset: v.planetPreset,
-      planetShape: v.planetShape,
-      planetTexture: v.planetTexture,
-      planetColor: v.planetColor,
+      ...b,
+      navigation: Qn(b.navigation, t),
+      image: b.image,
+      sceneIds: [...b.sceneIds],
+      journalId: b.journalId,
+      planetPreset: b.planetPreset,
+      planetShape: b.planetShape,
+      planetTexture: b.planetTexture,
+      planetColor: b.planetColor,
       iconStyle: w,
       displayMarkerImage: E,
       hasCustomMarker: !!E,
-      displayName: q ? "???" : v.name,
-      displayDescription: q ? "Unresolved sensor contact. Details are not available." : v.description,
-      displayType: F,
-      displayStatus: q ? "undiscovered" : v.status,
-      ...ei(v, g, q, r),
-      objects: v.objects.filter((U) => !t || _t(v, U) === "players").map((U) => ({
+      displayName: q ? "???" : b.name,
+      displayDescription: q ? "Unresolved sensor contact. Details are not available." : b.description,
+      displayType: j,
+      displayStatus: q ? "undiscovered" : b.status,
+      ...ei(b, g, q, r),
+      objects: b.objects.filter((U) => !t || _t(b, U) === "players").map((U) => ({
         ...U,
         ...ei(U, g, q || t && U.status === "undiscovered", r)
       })),
       obscured: q,
-      isCurrent: v.id === a.currentSystemId,
-      isSelected: v.id === n,
-      gmOnly: v.visibility === "gm",
+      isCurrent: b.id === a.currentSystemId,
+      isSelected: b.id === n,
+      gmOnly: b.visibility === "gm",
       animatedCelestial: !E && gn.includes(w),
-      hasAlert: ["danger", "locked"].includes(q ? "undiscovered" : v.status),
-      alertLabel: v.status === "danger" ? "Hazard advisory" : v.status === "locked" ? "Restricted access" : "",
-      hasJournal: !!(!q && v.journalId),
-      hasScenes: !!(!q && v.sceneIds.length),
-      showImage: !!(!q && v.image),
-      canInspectSystem: !!Ue({ ...v, obscured: q })
+      hasAlert: ["danger", "locked"].includes(q ? "undiscovered" : b.status),
+      alertLabel: b.status === "danger" ? "Hazard advisory" : b.status === "locked" ? "Restricted access" : "",
+      hasJournal: !!(!q && b.journalId),
+      hasScenes: !!(!q && b.sceneIds.length),
+      showImage: !!(!q && b.image),
+      canInspectSystem: !!Ue({ ...b, obscured: q })
     };
-  }), h = f.filter((v) => !v.obscured), y = m.map((v) => {
-    const q = h.find((V) => V.id === v.headquartersSystemId), { id: F, name: w, color: E, emblem: U, tagline: Q, type: X, description: se, visibility: de, kind: Se, prominence: ve, reputation: je } = v;
+  }), h = f.filter((b) => !b.obscured), y = m.map((b) => {
+    const q = h.find((V) => V.id === b.headquartersSystemId), { id: j, name: w, color: E, emblem: U, tagline: Q, type: X, description: se, visibility: de, kind: Se, prominence: ve, reputation: je } = b;
     return {
-      id: F,
+      id: j,
       name: w,
       color: E,
       emblem: U,
@@ -2561,32 +2561,32 @@ function Kr(e, { playerMode: t = !1, selectedSystemId: n = null, selectedRouteId
       kind: Se,
       prominence: ve,
       reputation: je,
-      prominencePercent: v.prominencePercent,
-      reputationPercent: v.reputationPercent,
-      systemProminencePercent: Object.fromEntries(h.filter((V) => Object.hasOwn(v.systemProminencePercent, V.id)).map((V) => [V.id, v.systemProminencePercent[V.id]])),
-      parentFactionId: g.has(v.parentFactionId) ? v.parentFactionId : "",
-      systemProminence: Object.fromEntries(h.filter((V) => Object.hasOwn(v.systemProminence, V.id)).map((V) => [V.id, v.systemProminence[V.id]])),
-      gmNotes: t ? void 0 : v.gmNotes,
+      prominencePercent: b.prominencePercent,
+      reputationPercent: b.reputationPercent,
+      systemProminencePercent: Object.fromEntries(h.filter((V) => Object.hasOwn(b.systemProminencePercent, V.id)).map((V) => [V.id, b.systemProminencePercent[V.id]])),
+      parentFactionId: g.has(b.parentFactionId) ? b.parentFactionId : "",
+      systemProminence: Object.fromEntries(h.filter((V) => Object.hasOwn(b.systemProminence, V.id)).map((V) => [V.id, b.systemProminence[V.id]])),
+      gmNotes: t ? void 0 : b.gmNotes,
       headquarters: q ? { id: q.id, name: q.displayName } : null,
-      controlledSystems: h.filter((V) => V.factionId === F).map((V) => ({ id: V.id, name: V.displayName }))
+      controlledSystems: h.filter((V) => V.factionId === j).map((V) => ({ id: V.id, name: V.displayName }))
     };
-  }), k = a.routes.filter((v) => !t || v.visibility === "players").filter((v) => o.has(v.fromSystemId) && o.has(v.toSystemId)).map((v) => {
-    const q = f.find((w) => w.id === v.fromSystemId), F = f.find((w) => w.id === v.toSystemId);
+  }), _ = a.routes.filter((b) => !t || b.visibility === "players").filter((b) => o.has(b.fromSystemId) && o.has(b.toSystemId)).map((b) => {
+    const q = f.find((w) => w.id === b.fromSystemId), j = f.find((w) => w.id === b.toSystemId);
     return {
-      ...v,
+      ...b,
       from: q,
-      to: F,
-      fromName: (q == null ? void 0 : q.displayName) ?? v.fromSystemId,
-      toName: (F == null ? void 0 : F.displayName) ?? v.toSystemId,
-      isSelected: v.id === s,
-      connectsCurrent: v.fromSystemId === a.currentSystemId || v.toSystemId === a.currentSystemId,
-      gmOnly: v.visibility === "gm"
+      to: j,
+      fromName: (q == null ? void 0 : q.displayName) ?? b.fromSystemId,
+      toName: (j == null ? void 0 : j.displayName) ?? b.toSystemId,
+      isSelected: b.id === s,
+      connectsCurrent: b.fromSystemId === a.currentSystemId || b.toSystemId === a.currentSystemId,
+      gmOnly: b.visibility === "gm"
     };
-  }), N = k.find((v) => v.id === s) ?? null, G = N ? null : f.find((v) => v.id === n) ?? null;
+  }), N = _.find((b) => b.id === s) ?? null, G = N ? null : f.find((b) => b.id === n) ?? null;
   G && (G.isSelected = !0);
-  const C = f.find((v) => v.id === a.currentSystemId) ?? (a.currentLocation.encounter ? null : f[0]) ?? null, R = !a.currentLocation.encounter && G && C && G.id !== C.id ? k.find((v) => v.fromSystemId === C.id && v.toSystemId === G.id || v.toSystemId === C.id && v.fromSystemId === G.id) : null;
-  return G && (G.canTravel = !!R, G.travelRouteId = (R == null ? void 0 : R.id) ?? "", G.isCurrent = G.id === (C == null ? void 0 : C.id), G.isDestination = !!(R && !G.isCurrent)), k.forEach((v) => {
-    v.isActive = v.isSelected || v.id === (R == null ? void 0 : R.id);
+  const C = f.find((b) => b.id === a.currentSystemId) ?? (a.currentLocation.encounter ? null : f[0]) ?? null, $ = !a.currentLocation.encounter && G && C && G.id !== C.id ? _.find((b) => b.fromSystemId === C.id && b.toSystemId === G.id || b.toSystemId === C.id && b.fromSystemId === G.id) : null;
+  return G && (G.canTravel = !!$, G.travelRouteId = ($ == null ? void 0 : $.id) ?? "", G.isCurrent = G.id === (C == null ? void 0 : C.id), G.isDestination = !!($ && !G.isCurrent)), _.forEach((b) => {
+    b.isActive = b.isSelected || b.id === ($ == null ? void 0 : $.id);
   }), {
     ...a,
     currentLocation: t && a.currentLocation.encounter ? { systemId: a.currentLocation.systemId, objectId: "", encounter: {
@@ -2595,15 +2595,15 @@ function Kr(e, { playerMode: t = !1, selectedSystemId: n = null, selectedRouteId
     } } : a.currentLocation,
     navigation: Qn(a.navigation, t),
     systems: f,
-    routes: k,
+    routes: _,
     factions: y,
     selectedSystem: G,
     selectedRoute: N,
     currentSystem: C,
     selectedType: N ? "route" : G ? "system" : null,
     playerMode: t,
-    isGM: ((j = game.user) == null ? void 0 : j.isGM) ?? !1,
-    canEdit: ((z = game.user) == null ? void 0 : z.isGM) && !t
+    isGM: ((F = game.user) == null ? void 0 : F.isGM) ?? !1,
+    canEdit: ((B = game.user) == null ? void 0 : B.isGM) && !t
   };
 }
 function Qr(e) {
@@ -2722,17 +2722,17 @@ function sa(e) {
     deleteFaction: f,
     getTextureGuideMarkup: h,
     activateObjectEditorControls: y,
-    revealSystemToPlayers: k,
+    revealSystemToPlayers: _,
     revealRouteToPlayers: N,
     hideSystemFromPlayers: G,
     setObjectVisibility: C,
-    hideRouteFromPlayers: R,
-    deleteSystem: B,
-    deleteObject: j,
-    deleteRoute: z,
-    setCurrentSystem: v,
+    hideRouteFromPlayers: $,
+    deleteSystem: z,
+    deleteObject: F,
+    deleteRoute: B,
+    setCurrentSystem: b,
     setCurrentObject: q,
-    requestTravelToSystem: F,
+    requestTravelToSystem: j,
     requestTravelToObject: w,
     exportMap: E,
     initiateGMTravel: U,
@@ -2825,14 +2825,14 @@ function sa(e) {
         animatedCelestial: !1,
         hasCustomMarker: !!K.displayMarkerImage
       })), i.selectedSystem && (i.selectedSystem = i.systems.find((K) => K.id === i.selectedSystem.id) ?? null)), i != null && i.systems && this.externalFocus && (i.systems = i.systems.map((K) => K.id === this.externalFocus.systemId ? { ...K, isExternalFocus: !0, externalFocus: this.externalFocus } : K), ((Le = i.selectedSystem) == null ? void 0 : Le.id) === this.externalFocus.systemId && (i.selectedSystem = i.systems.find((K) => K.id === this.externalFocus.systemId))), !this.activeSystemId && this.selectedSystemId && !(i != null && i.selectedSystem) && (this.selectedSystemId = null);
-      const b = (i == null ? void 0 : i.systems) ?? [], I = b.find((K) => K.id === this.activeSystemId) ?? null;
+      const S = (i == null ? void 0 : i.systems) ?? [], I = S.find((K) => K.id === this.activeSystemId) ?? null;
       I && (i.backgroundImage = I.obscured ? "" : I.backgroundImage || "");
       const D = ea(I, i, this.playerMode, this.selectedObjectId);
       I && this.selectedObjectId && !D.some((K) => K.id === this.selectedObjectId) && (this.selectedObjectId = null);
-      const A = D.find((K) => K.id === this.selectedObjectId) ?? null, $ = ta(I, D, this.playerMode, this.selectedRouteId), W = $.find((K) => K.id === this.selectedRouteId) ?? null, Z = D.find((K) => K.isCurrent) ?? null, ne = A && Z && A.id !== Z.id ? $.find((K) => K.fromSystemId === Z.id && K.toSystemId === A.id || K.toSystemId === Z.id && K.fromSystemId === A.id) : null;
-      A && (A.canTravel = !!ne, A.isDestination = !!(ne && !A.isCurrent), A.travelRouteId = (ne == null ? void 0 : ne.id) ?? ""), $.forEach((K) => {
+      const A = D.find((K) => K.id === this.selectedObjectId) ?? null, R = ta(I, D, this.playerMode, this.selectedRouteId), W = R.find((K) => K.id === this.selectedRouteId) ?? null, Z = D.find((K) => K.isCurrent) ?? null, ne = A && Z && A.id !== Z.id ? R.find((K) => K.fromSystemId === Z.id && K.toSystemId === A.id || K.toSystemId === Z.id && K.fromSystemId === A.id) : null;
+      A && (A.canTravel = !!ne, A.isDestination = !!(ne && !A.isCurrent), A.travelRouteId = (ne == null ? void 0 : ne.id) ?? ""), R.forEach((K) => {
         K.isActive = K.isSelected || K.id === (ne == null ? void 0 : ne.id);
-      }), I && (i.systems = D, i.routes = $, i.selectedSystem = W ? null : A, i.selectedRoute = W, i.currentSystem = Z);
+      }), I && (i.systems = D, i.routes = R, i.selectedSystem = W ? null : A, i.selectedRoute = W, i.currentSystem = Z);
       const te = (ke = I ?? i) == null ? void 0 : ke.navigation, J = (I == null ? void 0 : I.id) ?? "";
       this.hexScope !== J && (this.hexScope = J, this.hexTool = "");
       const le = D.find((K) => K.id === this.planetSystemId) ?? (I ? null : i == null ? void 0 : i.systems.find((K) => K.id === this.planetSystemId)), ce = !this.playerMode || (P == null ? void 0 : P.visibility) === "players" ? Ue(le) : null;
@@ -2845,13 +2845,13 @@ function sa(e) {
         new Set(D.filter((K) => K.obscured).map((K) => K.id))
       ) : null, Pe = le && ce ? `${le.id}:${ce.preset}` : null;
       Pe !== this._planetStaticViewKey && (this._planetStaticViewKey = Pe, this.planetStatic = !!(Pe && js(ce == null ? void 0 : ce.preset)));
-      const ge = le && ce ? this._preparePlanetLocations(le, ce.shape) : [], S = le ?? A, L = !!((Oe = game.user) != null && Oe.isGM && !this.playerMode && I && S), T = ((S == null ? void 0 : S.sceneIds) ?? []).map((K) => {
+      const ge = le && ce ? this._preparePlanetLocations(le, ce.shape) : [], v = le ?? A, L = !!((Oe = game.user) != null && Oe.isGM && !this.playerMode && I && v), T = ((v == null ? void 0 : v.sceneIds) ?? []).map((K) => {
         var qe, nt;
         return (nt = (qe = game.scenes) == null ? void 0 : qe.get) == null ? void 0 : nt.call(qe, K);
       }).filter((K) => {
         var qe, nt;
         return K && (((qe = game.user) == null ? void 0 : qe.isGM) || ((nt = K.testUserPermission) == null ? void 0 : nt.call(K, game.user, "OBSERVER")));
-      }).map((K) => ({ id: K.id, uuid: K.uuid, name: K.name || "Linked Scene" })), M = S != null && S.journalId ? (Ge = (Ne = game.journal) == null ? void 0 : Ne.get) == null ? void 0 : Ge.call(Ne, S.journalId) : null, _ = M && ((Ze = game.user) != null && Ze.isGM || (lt = M.testUserPermission) != null && lt.call(M, game.user, "OBSERVER")) ? { id: M.id, uuid: M.uuid, name: M.name || "Linked Journal" } : null, O = this.creationPanel ? {
+      }).map((K) => ({ id: K.id, uuid: K.uuid, name: K.name || "Linked Scene" })), M = v != null && v.journalId ? (Ge = (Ne = game.journal) == null ? void 0 : Ne.get) == null ? void 0 : Ge.call(Ne, v.journalId) : null, k = M && ((Ze = game.user) != null && Ze.isGM || (lt = M.testUserPermission) != null && lt.call(M, game.user, "OBSERVER")) ? { id: M.id, uuid: M.uuid, name: M.name || "Linked Journal" } : null, O = this.creationPanel ? {
         ...this.creationPanel,
         ...this.creationPanel.data,
         kind: this.creationPanel.kind,
@@ -2878,8 +2878,8 @@ function sa(e) {
           }];
         })) : [],
         missingFaction: !!(this.creationPanel.data.factionId && !(i != null && i.factions.some((K) => K.id === this.creationPanel.data.factionId))),
-        missingHeadquarters: !!(this.creationPanel.data.headquartersSystemId && !b.some((K) => K.id === this.creationPanel.data.headquartersSystemId)),
-        headquartersOptions: this.creationPanel.kind === "faction" ? b.map((K) => ({ id: K.id, name: K.name })) : [],
+        missingHeadquarters: !!(this.creationPanel.data.headquartersSystemId && !S.some((K) => K.id === this.creationPanel.data.headquartersSystemId)),
+        headquartersOptions: this.creationPanel.kind === "faction" ? S.map((K) => ({ id: K.id, name: K.name })) : [],
         factionOptions: ((i == null ? void 0 : i.factions) ?? []).filter((K) => K.kind === "major").map((K) => ({ id: K.id, name: K.name })),
         parentFactionOptions: ((i == null ? void 0 : i.factions) ?? []).filter((K) => K.kind === "major" && K.id !== this.creationPanel.editId)
       } : null, Y = !!(te != null && te.grid.enabled && !ce && (!this.playerMode || !(I != null && I.obscured)));
@@ -2912,7 +2912,7 @@ function sa(e) {
         hasPlanetLocations: ge.length > 0,
         canPlacePlanetLocations: L,
         linkedPlanetScenes: T,
-        linkedPlanetJournal: _,
+        linkedPlanetJournal: k,
         creationPanel: O,
         factionRegistry: this.factionRegistry,
         appearanceGuideMarkup: O != null && O.isEntity ? h(O.planetShape || "sphere") : "",
@@ -2950,15 +2950,15 @@ function sa(e) {
       };
     }
     _prepareFactionPanel(u, c) {
-      var $;
+      var R;
       const p = this.factionPanelTab === "reputation", P = p ? "reputation" : "prominence", { showLabels: i, showPercentages: d } = Xn(P), x = an(P);
       p || x.unshift({ id: "Unrated", label: "Unrated" });
-      const b = /* @__PURE__ */ new Map();
+      const S = /* @__PURE__ */ new Map();
       for (const W of u.factions) {
-        const Z = b.get(W.parentFactionId) ?? [];
-        Z.push(W), b.set(W.parentFactionId, Z);
+        const Z = S.get(W.parentFactionId) ?? [];
+        Z.push(W), S.set(W.parentFactionId, Z);
       }
-      const I = (c == null ? void 0 : c.id) ?? "", D = !!(($ = game.user) != null && $.isGM && (p || !(c != null && c.obscured))), A = (b.get("") ?? []).flatMap((W) => [W, ...b.get(W.id) ?? []]).map((W) => {
+      const I = (c == null ? void 0 : c.id) ?? "", D = !!((R = game.user) != null && R.isGM && (p || !(c != null && c.obscured))), A = (S.get("") ?? []).flatMap((W) => [W, ...S.get(W.id) ?? []]).map((W) => {
         var J;
         const Z = p ? W.reputation : I ? W.systemProminence[I] ?? "Unrated" : W.prominence, ne = ((J = x.find((le) => le.id === Z)) == null ? void 0 : J.label) ?? "Unrated", te = p ? W.reputationPercent : I ? W.systemProminencePercent[I] : W.prominencePercent;
         return { ...W, ratingId: Z, value: ne, percentage: te, hasPercentage: wt(te) };
@@ -2988,13 +2988,13 @@ function sa(e) {
       }
       const d = n(this.mapId);
       if (!d) return;
-      const x = oe(d), b = x.factions.find((A) => A.id === u);
-      if (!b || !P && c && !x.systems.some((A) => A.id === c)) {
+      const x = oe(d), S = x.factions.find((A) => A.id === u);
+      if (!S || !P && c && !x.systems.some((A) => A.id === c)) {
         X("The faction or system is no longer on this map.");
         return;
       }
       let I = P ? { reputationPercent: p } : { prominencePercent: p };
-      !P && c && (I = { systemProminencePercent: p === null ? Object.fromEntries(Object.entries(b.systemProminencePercent).filter(([$]) => $ !== c)) : { ...b.systemProminencePercent, [c]: p } });
+      !P && c && (I = { systemProminencePercent: p === null ? Object.fromEntries(Object.entries(S.systemProminencePercent).filter(([R]) => R !== c)) : { ...S.systemProminencePercent, [c]: p } });
       try {
         await m(this.mapId, { id: u, ...I });
       } catch (A) {
@@ -3012,44 +3012,44 @@ function sa(e) {
       const x = oe(d).factions.find((D) => D.id === u);
       if (!x)
         return X("That faction is no longer on this map."), !1;
-      const b = P ? { reputation: c } : p ? { systemProminence: { ...x.systemProminence, [p]: c } } : { prominence: c };
+      const S = P ? { reputation: c } : p ? { systemProminence: { ...x.systemProminence, [p]: c } } : { prominence: c };
       try {
-        return !!await m(this.mapId, { id: u, ...b });
+        return !!await m(this.mapId, { id: u, ...S });
       } catch (D) {
         console.error("Galaxy Map failed to save faction standing", D), X("Could not save the faction change.");
       }
       return !1;
     }
     _onRender(u, c) {
-      var P, i, d, x, b, I, D;
+      var P, i, d, x, S, I, D;
       (P = this._orbitLayer) == null || P.dispose(), this._orbitLayer = null, (i = this._bountyIntelCallout) == null || i.dispose(), this._bountyIntelCallout = null, this._disposePlanetRenderer(), super._onRender(u, c);
       const p = this.element;
       if (p) {
-        this._attachPartListeners("main", p, c), (d = p.querySelector("[data-action=immersive]")) == null || d.addEventListener("click", () => e.immersive.open(this.mapId, this.activeSystemId || "", this)), (x = this._inspectorResize) == null || x.abort(), this._inspectorResize = new AbortController(), (b = window.addEventListener) == null || b.call(window, "resize", () => this._positionInspector(), { signal: this._inspectorResize.signal }), this._positionInspector(!0), this._observeViewport(p);
+        this._attachPartListeners("main", p, c), (d = p.querySelector("[data-action=immersive]")) == null || d.addEventListener("click", () => e.immersive.open(this.mapId, this.activeSystemId || "", this)), (x = this._inspectorResize) == null || x.abort(), this._inspectorResize = new AbortController(), (S = window.addEventListener) == null || S.call(window, "resize", () => this._positionInspector(), { signal: this._inspectorResize.signal }), this._positionInspector(!0), this._observeViewport(p);
         const A = p.querySelector(".gmf-map-viewport");
         if (A && u.hasOrbits && (this._orbitLayer = Pr(A, u.orbitLayout, {
           members: u.map.systems,
           factions: u.map.factions
         })), u.hexLayerSettings) {
-          const $ = u.hexLayerSettings;
+          const R = u.hexLayerSettings;
           Yr(p, {
-            ...$,
-            edit: (W, Z) => o(this.mapId, $.systemId, Ye($.navigation.grid), W, Z)
+            ...R,
+            edit: (W, Z) => o(this.mapId, R.systemId, Ye(R.navigation.grid), W, Z)
           });
         }
         if (this._applyViewportTransform(p), this._mountBountyIntelCallout(p), this.externalFocus && this._pendingFocusZoom !== null) {
-          const $ = oe(n(this.mapId)).systems.find((W) => W.id === this.externalFocus.systemId);
-          $ && this._centerOnSystem($, p, this._pendingFocusZoom), this._pendingFocusZoom = null;
+          const R = oe(n(this.mapId)).systems.find((W) => W.id === this.externalFocus.systemId);
+          R && this._centerOnSystem(R, p, this._pendingFocusZoom), this._pendingFocusZoom = null;
         }
         (I = e.immersive) == null || I.setPlanetView(this, !!u.planetView), u.planetView ? this._mountPlanetRenderer(p, u.planetAppearance) : this._planetReturnFocus && ((D = p.querySelector("[data-action='inspect-system']")) == null || D.focus(), this._planetReturnFocus = !1);
       }
     }
     _attachPartListeners(u, c, p) {
-      var D, A, $, W, Z, ne, te, J, le, ce, ue, Pe, ge, S, L, T, M, _, O, Y, H, ee, ae, fe, me, Te, xe, Me;
+      var D, A, R, W, Z, ne, te, J, le, ce, ue, Pe, ge, v, L, T, M, k, O, Y, H, ee, ae, fe, me, Te, xe, Me;
       const P = (D = c.matches) != null && D.call(c, ".gmf-map-stage") ? c : (A = c.querySelector) == null ? void 0 : A.call(c, ".gmf-map-stage, .gmf-planet-stage");
       if ((P == null ? void 0 : P.dataset.gmfMapBound) === "true") return;
       P && (P.dataset.gmfMapBound = "true");
-      const i = ($ = P == null ? void 0 : P.matches) != null && $.call(P, ".gmf-map-stage") ? P : null;
+      const i = (R = P == null ? void 0 : P.matches) != null && R.call(P, ".gmf-map-stage") ? P : null;
       super._attachPartListeners(u, c, p), Ut(this, c), this._attachPlanetListeners(c), this._attachCreationPanel(c);
       const d = c.querySelector(".gmf-object-appearance-panel");
       d && (y(d), this._attachAppearancePreview(c)), (W = c.querySelector("[data-action='toggle-territories']")) == null || W.addEventListener("click", () => {
@@ -3061,7 +3061,7 @@ function sa(e) {
           this.factionPanelTab = ie.dataset.factionPanelTab ?? "prominence", this.render({ force: !0 });
         });
       });
-      const x = c.querySelectorAll("[data-faction-rating]"), b = c.querySelectorAll(
+      const x = c.querySelectorAll("[data-faction-rating]"), S = c.querySelectorAll(
         "[data-faction-rating], [data-faction-percentage] button[type='submit']"
       );
       x.forEach((ie) => {
@@ -3073,13 +3073,13 @@ function sa(e) {
             return;
           }
           const { factionStanding: ke = "", prominenceSystemId: Oe = "", reputation: Ne } = pe.dataset;
-          b.forEach((Ge) => {
+          S.forEach((Ge) => {
             Ge.disabled = !0;
           });
           try {
             await this._saveFactionStanding(ke, Le, Oe, Ne === "true") && (pe.open = !1);
           } finally {
-            b.forEach((Ge) => {
+            S.forEach((Ge) => {
               Ge.disabled = !1;
             });
           }
@@ -3089,13 +3089,13 @@ function sa(e) {
         !pe || !Le || ie.addEventListener("submit", async (ke) => {
           if (ke.preventDefault(), Le.disabled || !ie.reportValidity()) return;
           const Oe = pe.value === "" ? null : pe.valueAsNumber, { factionPercentage: Ne = "", prominenceSystemId: Ge = "", reputation: Ze } = ie.dataset;
-          b.forEach((lt) => {
+          S.forEach((lt) => {
             lt.disabled = !0;
           });
           try {
             await this._saveFactionPercentage(Ne, Ge, Oe, Ze === "true");
           } finally {
-            b.forEach((lt) => {
+            S.forEach((lt) => {
               lt.disabled = !1;
             });
           }
@@ -3128,7 +3128,7 @@ function sa(e) {
       }), (ge = c.querySelector("[data-action='edit-current-layer']")) == null || ge.addEventListener("click", () => {
         var ie;
         !((ie = game.user) != null && ie.isGM) || this.playerMode || (this.activeSystemId ? this._openEditPanel("system", this.activeSystemId) : this._openCreationPanel("map", oe(n(this.mapId)), this.mapId));
-      }), (S = c.querySelector("[data-action='toggle-hard-contrast']")) == null || S.addEventListener("click", (ie) => {
+      }), (v = c.querySelector("[data-action='toggle-hard-contrast']")) == null || v.addEventListener("click", (ie) => {
         var Le;
         this.hardContrast = !this.hardContrast;
         const pe = (Le = c.matches) != null && Le.call(c, ".gmf-galaxy") ? c : c.querySelector(".gmf-galaxy");
@@ -3170,7 +3170,7 @@ function sa(e) {
         this.activeSystemId && this.selectedObjectId ? this._openEditPanel("entity", this.selectedObjectId) : this.selectedSystemId && this._openEditPanel("system", this.selectedSystemId);
       }), (M = c.querySelector("[data-action='open-system']")) == null || M.addEventListener("click", () => {
         this.selectedSystemId && (this.activeSystemId = this.selectedSystemId, this.selectedObjectId = null, this.selectedRouteId = null, this.render({ force: !0 }));
-      }), (_ = c.querySelector("[data-action='navigate-up']")) == null || _.addEventListener("click", () => {
+      }), (k = c.querySelector("[data-action='navigate-up']")) == null || k.addEventListener("click", () => {
         if (this.creationPanel = null, this.planetSystemId)
           this._disposePlanetRenderer(), this.planetSystemId = null, this._planetReturnFocus = !0;
         else if (this.activeSystemId)
@@ -3178,15 +3178,15 @@ function sa(e) {
         else return;
         this.render({ force: !0 });
       }), (O = c.querySelector("[data-action='reveal-system']")) == null || O.addEventListener("click", () => {
-        this.activeSystemId && this.selectedObjectId ? C(this.mapId, this.activeSystemId, this.selectedObjectId, "players") : this.selectedSystemId && k(this.mapId, this.selectedSystemId);
+        this.activeSystemId && this.selectedObjectId ? C(this.mapId, this.activeSystemId, this.selectedObjectId, "players") : this.selectedSystemId && _(this.mapId, this.selectedSystemId);
       }), (Y = c.querySelector("[data-action='hide-system']")) == null || Y.addEventListener("click", () => {
         this.activeSystemId && this.selectedObjectId ? C(this.mapId, this.activeSystemId, this.selectedObjectId, "gm") : this.selectedSystemId && G(this.mapId, this.selectedSystemId, !0);
       }), (H = c.querySelector("[data-action='delete-system']")) == null || H.addEventListener("click", () => {
         this.activeSystemId && this.selectedObjectId ? this._confirmDeleteObject(this.activeSystemId, this.selectedObjectId) : this.selectedSystemId && this._confirmDeleteSystem(this.selectedSystemId);
       }), (ee = c.querySelector("[data-action='set-current-system']")) == null || ee.addEventListener("click", () => {
-        this.activeSystemId && this.selectedObjectId ? q(this.mapId, this.activeSystemId, this.selectedObjectId) : this.selectedSystemId && v(this.mapId, this.selectedSystemId);
+        this.activeSystemId && this.selectedObjectId ? q(this.mapId, this.activeSystemId, this.selectedObjectId) : this.selectedSystemId && b(this.mapId, this.selectedSystemId);
       }), (ae = c.querySelector("[data-action='travel-to-system']")) == null || ae.addEventListener("click", () => {
-        this.selectedSystemId && (this.playerMode ? F(this.mapId, this.selectedSystemId) : this._travelToSystem(this.selectedSystemId, c));
+        this.selectedSystemId && (this.playerMode ? j(this.mapId, this.selectedSystemId) : this._travelToSystem(this.selectedSystemId, c));
       }), (fe = c.querySelector("[data-action='travel-to-object']")) == null || fe.addEventListener("click", () => {
         !this.activeSystemId || !this.selectedObjectId || (this.playerMode ? w(this.mapId, this.activeSystemId, this.selectedObjectId) : this._travelToObject(this.activeSystemId, this.selectedObjectId, c));
       }), (me = c.querySelector("[data-action='edit-route']")) == null || me.addEventListener("click", () => {
@@ -3194,7 +3194,7 @@ function sa(e) {
       }), (Te = c.querySelector("[data-action='reveal-route']")) == null || Te.addEventListener("click", () => {
         this.selectedRouteId && N(this.mapId, this.selectedRouteId, this.activeSystemId ?? "");
       }), (xe = c.querySelector("[data-action='hide-route']")) == null || xe.addEventListener("click", () => {
-        this.selectedRouteId && R(this.mapId, this.selectedRouteId, !0, this.activeSystemId ?? "");
+        this.selectedRouteId && $(this.mapId, this.selectedRouteId, !0, this.activeSystemId ?? "");
       }), (Me = c.querySelector("[data-action='delete-route']")) == null || Me.addEventListener("click", () => {
         this.selectedRouteId && this._confirmDeleteRoute(this.selectedRouteId);
       });
@@ -3214,11 +3214,11 @@ function sa(e) {
         const ce = Number((Z = i.dataset) == null ? void 0 : Z.hexAspect) || le, ue = d.width / Math.max(1, d.height);
         ce && ce > ue ? (this._worldWidth = d.width, this._worldHeight = d.width / ce) : ce ? (this._worldHeight = d.height, this._worldWidth = d.height * ce) : (this._worldWidth = d.width, this._worldHeight = d.height), i.style.width = `${this._worldWidth}px`, i.style.height = `${this._worldHeight}px`, (ne = this._orbitLayer) == null || ne.setAspect(this._worldWidth / this._worldHeight), J && J.dataset.gmfWorldImageBound !== "true" && (J.dataset.gmfWorldImageBound = "true", J.addEventListener("load", () => this._applyViewportTransform(u), { once: !0 }));
       }
-      const x = this._worldWidth * this.zoom, b = this._worldHeight * this.zoom, I = Math.max(0, (d.width - x) / 2), D = Math.max(0, (d.height - b) / 2), A = Math.min(96, d.width * 0.22, d.height * 0.22), $ = (J, le, ce, ue = 0) => {
+      const x = this._worldWidth * this.zoom, S = this._worldHeight * this.zoom, I = Math.max(0, (d.width - x) / 2), D = Math.max(0, (d.height - S) / 2), A = Math.min(96, d.width * 0.22, d.height * 0.22), R = (J, le, ce, ue = 0) => {
         const Pe = c ? ce - ue : 0;
         return Ie(J + Pe, Math.min(le, 0) + ce - A, ce + A);
       };
-      if (this.panX = $(this.panX, d.width - x, I, this._panInsetX), this.panY = $(this.panY, d.height - b, D, this._panInsetY), this._panInsetX = I, this._panInsetY = D, Br(i, d.width, d.height, x, b, this.panX, this.panY), i.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`, i.dataset && i.dataset.gmfZoom !== String(this.zoom)) {
+      if (this.panX = R(this.panX, d.width - x, I, this._panInsetX), this.panY = R(this.panY, d.height - S, D, this._panInsetY), this._panInsetX = I, this._panInsetY = D, Br(i, d.width, d.height, x, S, this.panX, this.panY), i.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`, i.dataset && i.dataset.gmfZoom !== String(this.zoom)) {
         i.dataset.gmfZoom = String(this.zoom);
         const J = String(1 / this.zoom);
         i.querySelectorAll(".gmf-waypoint, .gmf-encounter").forEach((le) => {
@@ -3235,8 +3235,8 @@ function sa(e) {
     _positionInspector(u = !1) {
       const c = this.element, p = c == null ? void 0 : c.querySelector(".gmf-galaxy");
       if (!c || !(p != null && p.querySelector(".gmf-galaxy__content--inspector > .gmf-system-panel"))) return;
-      const { left: P, right: i, width: d } = c.getBoundingClientRect(), b = (parseFloat(getComputedStyle(p).getPropertyValue("--gmf-inspector-width")) || 300) + 18, I = document.documentElement.clientWidth;
-      i + b <= I ? p.dataset.inspectorSide = "right" : P >= b ? p.dataset.inspectorSide = "left" : u && d + b + 6 <= I ? this.setPosition({ left: Math.max(6, I - d - b) }) : p.dataset.inspectorSide = "below";
+      const { left: P, right: i, width: d } = c.getBoundingClientRect(), S = (parseFloat(getComputedStyle(p).getPropertyValue("--gmf-inspector-width")) || 300) + 18, I = document.documentElement.clientWidth;
+      i + S <= I ? p.dataset.inspectorSide = "right" : P >= S ? p.dataset.inspectorSide = "left" : u && d + S + 6 <= I ? this.setPosition({ left: Math.max(6, I - d - S) }) : p.dataset.inspectorSide = "below";
     }
     _adjustWindowToBackground(u, c) {
       const p = u.closest(".window-app, .application, .app");
@@ -3270,8 +3270,8 @@ function sa(e) {
         root: p,
         stage: c,
         resolveItems: (i) => {
-          var b;
-          const d = oe(n(this.mapId)), x = this.activeSystemId ? (b = d.systems.find((I) => I.id === this.activeSystemId)) == null ? void 0 : b.objects.find((I) => I.id === i) : d.systems.find((I) => I.id === i);
+          var S;
+          const d = oe(n(this.mapId)), x = this.activeSystemId ? (S = d.systems.find((I) => I.id === this.activeSystemId)) == null ? void 0 : S.objects.find((I) => I.id === i) : d.systems.find((I) => I.id === i);
           return x ? yr(x) : [];
         },
         onOpen: (i) => br(i)
@@ -3281,31 +3281,31 @@ function sa(e) {
       var c, p, P, i, d, x;
       (c = u.querySelector("[data-action='inspect-system']")) == null || c.addEventListener("click", () => {
         var I, D;
-        const b = n(this.mapId);
-        if (!(this.playerMode && (b == null ? void 0 : b.visibility) !== "players")) {
+        const S = n(this.mapId);
+        if (!(this.playerMode && (S == null ? void 0 : S.visibility) !== "players")) {
           if (this.activeSystemId) {
-            const $ = (I = oe(b).systems.find((W) => W.id === this.activeSystemId)) == null ? void 0 : I.objects.find((W) => W.id === this.selectedObjectId);
-            if (!Ue($)) return;
+            const R = (I = oe(S).systems.find((W) => W.id === this.activeSystemId)) == null ? void 0 : I.objects.find((W) => W.id === this.selectedObjectId);
+            if (!Ue(R)) return;
             this.planetSystemId = this.selectedObjectId;
           } else {
             this.activeSystemId = this.selectedSystemId;
-            const A = oe(b);
-            this.selectedObjectId = ((D = A.systems.find(($) => $.id === this.activeSystemId)) == null ? void 0 : D.primaryObjectId) ?? null, this.planetSystemId = this.selectedObjectId;
+            const A = oe(S);
+            this.selectedObjectId = ((D = A.systems.find((R) => R.id === this.activeSystemId)) == null ? void 0 : D.primaryObjectId) ?? null, this.planetSystemId = this.selectedObjectId;
           }
           this.render({ force: !0 });
         }
       }), (p = u.querySelector("[data-action='planet-pause']")) == null || p.addEventListener("click", () => {
-        var b;
-        return (b = this._planetRenderer) == null ? void 0 : b.setPaused(!this._planetRenderer.paused);
+        var S;
+        return (S = this._planetRenderer) == null ? void 0 : S.setPaused(!this._planetRenderer.paused);
       }), (P = u.querySelector("[data-action='planet-zoom-in']")) == null || P.addEventListener("click", () => {
-        var b;
-        return (b = this._planetRenderer) == null ? void 0 : b.zoom(-0.25);
+        var S;
+        return (S = this._planetRenderer) == null ? void 0 : S.zoom(-0.25);
       }), (i = u.querySelector("[data-action='planet-zoom-out']")) == null || i.addEventListener("click", () => {
-        var b;
-        return (b = this._planetRenderer) == null ? void 0 : b.zoom(0.25);
+        var S;
+        return (S = this._planetRenderer) == null ? void 0 : S.zoom(0.25);
       }), (d = u.querySelector("[data-action='planet-reset']")) == null || d.addEventListener("click", () => {
-        var b;
-        return (b = this._planetRenderer) == null ? void 0 : b.reset();
+        var S;
+        return (S = this._planetRenderer) == null ? void 0 : S.reset();
       }), (x = u.querySelector("[data-action='planet-static']")) == null || x.addEventListener("click", () => {
         this.planetStatic = !this.planetStatic, this.render({ force: !0 });
       }), this._attachPlanetLocationList(u), this._attachLinkedContentDrop(u);
@@ -3316,8 +3316,8 @@ function sa(e) {
     }
     _preparePlanetLocations(u, c) {
       return ((u == null ? void 0 : u.planetLocations) ?? []).filter((p) => p.shape === c).map((p) => {
-        var d, x, b, I, D, A;
-        const P = (x = (d = game.scenes) == null ? void 0 : d.get) == null ? void 0 : x.call(d, p.sceneId), i = !!(P && ((b = game.user) != null && b.isGM || (I = P.testUserPermission) != null && I.call(P, game.user, "OBSERVER")));
+        var d, x, S, I, D, A;
+        const P = (x = (d = game.scenes) == null ? void 0 : d.get) == null ? void 0 : x.call(d, p.sceneId), i = !!(P && ((S = game.user) != null && S.isGM || (I = P.testUserPermission) != null && I.call(P, game.user, "OBSERVER")));
         return {
           ...p,
           name: P ? i || (D = game.user) != null && D.isGM ? P.name || "Linked Scene" : "Restricted location" : "Missing linked scene",
@@ -3338,22 +3338,22 @@ function sa(e) {
       u.querySelectorAll("[data-planet-scene-drag]").forEach((i) => i.addEventListener("dragstart", (d) => {
         d.dataTransfer && (d.dataTransfer.setData("text/plain", JSON.stringify({ type: "Scene", id: i.dataset.planetSceneDrag, uuid: i.dataset.planetSceneUuid })), d.dataTransfer.effectAllowed = "link");
       })), u.querySelectorAll("[data-unlink-planet-scene]").forEach((i) => i.addEventListener("click", async (d) => {
-        var D, A, $;
+        var D, A, R;
         d.preventDefault(), d.stopPropagation();
-        const x = i.dataset.unlinkPlanetScene ?? "", b = this.planetSystemId || this.selectedObjectId;
-        if (!x || !this.activeSystemId || !b) return;
-        const I = (($ = (A = (D = game.scenes) == null ? void 0 : D.get) == null ? void 0 : A.call(D, x)) == null ? void 0 : $.name) || "Scene";
-        await je(this.mapId, this.activeSystemId, b, x) && Q(`${I} unlinked from this location.`);
+        const x = i.dataset.unlinkPlanetScene ?? "", S = this.planetSystemId || this.selectedObjectId;
+        if (!x || !this.activeSystemId || !S) return;
+        const I = ((R = (A = (D = game.scenes) == null ? void 0 : D.get) == null ? void 0 : A.call(D, x)) == null ? void 0 : R.name) || "Scene";
+        await je(this.mapId, this.activeSystemId, S, x) && Q(`${I} unlinked from this location.`);
       })), u.querySelectorAll("[data-open-linked-scene]").forEach((i) => i.addEventListener("click", () => {
-        var x, b, I;
-        const d = (b = (x = game.scenes) == null ? void 0 : x.get) == null ? void 0 : b.call(x, i.dataset.openLinkedScene ?? "");
+        var x, S, I;
+        const d = (S = (x = game.scenes) == null ? void 0 : x.get) == null ? void 0 : S.call(x, i.dataset.openLinkedScene ?? "");
         d != null && d.view ? d.view() : (I = d == null ? void 0 : d.sheet) == null || I.render(!0);
       })), u.querySelectorAll("[data-open-planet-location]").forEach((i) => i.addEventListener("click", () => this._openPlanetLocation(i.dataset.openPlanetLocation ?? ""))), u.querySelectorAll("[data-remove-planet-location]").forEach((i) => i.addEventListener("click", () => this._removePlanetLocation(i.dataset.removePlanetLocation ?? "", u))), u.querySelectorAll("[data-planet-location-drag]").forEach((i) => {
         i.addEventListener("dragstart", (d) => {
-          var b;
+          var S;
           if (!d.dataTransfer) return;
           const x = i.dataset.planetLocationDrag ?? "";
-          d.dataTransfer.setData("application/x-gmf-surface-location", x), d.dataTransfer.setData("text/plain", JSON.stringify({ type: "GalaxySurfaceLocation", locationId: x })), d.dataTransfer.effectAllowed = "move", (b = c.querySelector("[data-planet-location-trash]")) == null || b.classList.add("is-armed");
+          d.dataTransfer.setData("application/x-gmf-surface-location", x), d.dataTransfer.setData("text/plain", JSON.stringify({ type: "GalaxySurfaceLocation", locationId: x })), d.dataTransfer.effectAllowed = "move", (S = c.querySelector("[data-planet-location-trash]")) == null || S.classList.add("is-armed");
         }), i.addEventListener("dragend", () => {
           var d;
           return (d = c.querySelector("[data-planet-location-trash]")) == null ? void 0 : d.classList.remove("is-armed", "is-dragover");
@@ -3382,26 +3382,26 @@ function sa(e) {
         i.preventDefault(), i.stopPropagation(), c.classList.remove("is-document-dragover");
         const d = this.planetSystemId || this.selectedObjectId;
         if (!this.activeSystemId || !d) return;
-        const x = await Ki(i), b = (I = oe(n(this.mapId)).systems.find((D) => D.id === this.activeSystemId)) == null ? void 0 : I.objects.find((D) => D.id === d);
-        if (!x || !b) {
+        const x = await Ki(i), S = (I = oe(n(this.mapId)).systems.find((D) => D.id === this.activeSystemId)) == null ? void 0 : I.objects.find((D) => D.id === d);
+        if (!x || !S) {
           X("Drop a Foundry Scene or Journal here.");
           return;
         }
         if (x.documentName === "Scene") {
-          const D = [.../* @__PURE__ */ new Set([...b.sceneIds ?? [], x.id])];
-          await a(this.mapId, this.activeSystemId, { ...b, sceneIds: D }), Q(`${x.name || "Scene"} linked to ${b.name}.`);
+          const D = [.../* @__PURE__ */ new Set([...S.sceneIds ?? [], x.id])];
+          await a(this.mapId, this.activeSystemId, { ...S, sceneIds: D }), Q(`${x.name || "Scene"} linked to ${S.name}.`);
         } else if (x.documentName === "JournalEntry")
-          await a(this.mapId, this.activeSystemId, { ...b, journalId: x.id }), Q(`${x.name || "Journal"} linked to ${b.name}.`);
+          await a(this.mapId, this.activeSystemId, { ...S, journalId: x.id }), Q(`${x.name || "Journal"} linked to ${S.name}.`);
         else {
           X("Drop a Foundry Scene or Journal here.");
           return;
         }
       }), (P = u.querySelector("[data-unlink-linked-journal]")) == null || P.addEventListener("click", async (i) => {
-        var b;
+        var S;
         i.preventDefault(), i.stopPropagation();
         const d = this.planetSystemId || this.selectedObjectId;
         if (!this.activeSystemId || !d) return;
-        const x = (b = oe(n(this.mapId)).systems.find((I) => I.id === this.activeSystemId)) == null ? void 0 : b.objects.find((I) => I.id === d);
+        const x = (S = oe(n(this.mapId)).systems.find((I) => I.id === this.activeSystemId)) == null ? void 0 : S.objects.find((I) => I.id === d);
         x && await a(this.mapId, this.activeSystemId, { ...x, journalId: "" });
       }));
     }
@@ -3443,7 +3443,7 @@ function sa(e) {
       await Se(this.mapId, this.activeSystemId, this.planetSystemId, { ...c, sceneId: P.id }) && (this._syncPlanetLocations(p), Q(`${P.name || "Scene"} placed on the ${c.shape}. Drag it again to move it.`));
     }
     _syncPlanetLocations(u) {
-      var d, x, b;
+      var d, x, S;
       const c = this.element ?? u, p = this._getPlanetObject(), P = this._preparePlanetLocations(p, (d = Ue(p)) == null ? void 0 : d.shape);
       (x = this._planetRenderer) == null || x.setLocations((p == null ? void 0 : p.planetLocations) ?? []);
       const i = c.querySelector("[data-planet-location-list]");
@@ -3451,7 +3451,7 @@ function sa(e) {
         <div class="gmf-planet-location-row ${I.accessible ? "" : "is-restricted"}" ${I.canRemove ? `draggable="true" data-planet-location-drag="${Ee(I.id)}" title="Drag to the trash bin to remove"` : ""}>
           <button type="button" data-open-planet-location="${Ee(I.id)}" ${I.accessible ? "" : "disabled"}><i class="fa-solid ${I.accessible ? "fa-location-dot" : "fa-lock"}"></i><span>${Ee(I.name)}</span></button>
           ${I.canRemove ? `<button type="button" data-remove-planet-location="${Ee(I.id)}" title="Remove location" aria-label="Remove ${Ee(I.name)}"><i class="fa-solid fa-trash"></i></button>` : ""}
-        </div>`).join("") : '<p class="gmf-planet-locations__empty">No surface locations placed.</p>', this._attachPlanetLocationList(i), (b = c.querySelector("[data-planet-location-removal]")) == null || b.toggleAttribute("hidden", P.length === 0));
+        </div>`).join("") : '<p class="gmf-planet-locations__empty">No surface locations placed.</p>', this._attachPlanetLocationList(i), (S = c.querySelector("[data-planet-location-removal]")) == null || S.toggleAttribute("hidden", P.length === 0));
     }
     refreshPlanetLocations(u, c) {
       this.activeSystemId !== u || this.planetSystemId !== c || this.element && this._syncPlanetLocations(this.element);
@@ -3459,23 +3459,23 @@ function sa(e) {
     async focusSystem(u, c = {}) {
       var A;
       const p = oe(n(this.mapId));
-      if (!p.systems.find(($) => $.id === u)) return !1;
+      if (!p.systems.find((R) => R.id === u)) return !1;
       const i = s(p, {
         playerMode: this.playerMode,
         selectedSystemId: u,
         selectedRouteId: null
       });
-      if (!((A = i == null ? void 0 : i.systems) != null && A.some(($) => $.id === u))) return !1;
-      const d = String(c.focusId || u).slice(0, 80), x = ["distress", "warning", "objective", "custom"].includes(c.kind) ? c.kind : "custom", b = /^#[0-9a-f]{6}$/i.test(c.color ?? "") ? c.color : x === "distress" ? "#ff5c7a" : "#58d8ff", I = Ie(Number(c.duration) || 0, 0, 6e5), D = Ie(Number(c.zoom) || 1.45, Wt, Jt);
+      if (!((A = i == null ? void 0 : i.systems) != null && A.some((R) => R.id === u))) return !1;
+      const d = String(c.focusId || u).slice(0, 80), x = ["distress", "warning", "objective", "custom"].includes(c.kind) ? c.kind : "custom", S = /^#[0-9a-f]{6}$/i.test(c.color ?? "") ? c.color : x === "distress" ? "#ff5c7a" : "#58d8ff", I = Ie(Number(c.duration) || 0, 0, 6e5), D = Ie(Number(c.zoom) || 1.45, Wt, Jt);
       return this.externalFocus = {
         id: d,
         systemId: u,
         kind: x,
-        color: b,
+        color: S,
         label: String(c.label || (x === "distress" ? "Distress signal" : "Signal located")).slice(0, 120)
       }, this.selectedFactionId = "", this.selectedSystemId = u, this.planetSystemId = null, this.selectedRouteId = null, this._pendingFocusZoom = D, this._externalFocusTimeout && globalThis.clearTimeout(this._externalFocusTimeout), this._externalFocusTimeout = null, await this.render({ force: !0 }), this.bringToFront(), I > 0 && (this._externalFocusTimeout = globalThis.setTimeout(() => {
-        var $;
-        (($ = this.externalFocus) == null ? void 0 : $.id) === d && this.clearSystemFocus(d);
+        var R;
+        ((R = this.externalFocus) == null ? void 0 : R.id) === d && this.clearSystemFocus(d);
       }, I)), !0;
     }
     async focusLocation(u, c = "", p = {}) {
@@ -3495,31 +3495,31 @@ function sa(e) {
       u.preventDefault();
       const p = c.querySelector(".gmf-map-stage");
       if (!p) return;
-      const P = p.getBoundingClientRect(), i = this.zoom, d = c.querySelector(".gmf-map-background") ? 1 : Wt, x = Ie(i * Math.exp(-u.deltaY * 15e-4), d, Jt), b = u.clientX - P.left, I = u.clientY - P.top, D = (b - this.panX) / i, A = (I - this.panY) / i;
-      this.zoom = x, this.panX = b - D * x, this.panY = I - A * x, this._applyViewportTransform(c, !1, P);
+      const P = p.getBoundingClientRect(), i = this.zoom, d = c.querySelector(".gmf-map-background") ? 1 : Wt, x = Ie(i * Math.exp(-u.deltaY * 15e-4), d, Jt), S = u.clientX - P.left, I = u.clientY - P.top, D = (S - this.panX) / i, A = (I - this.panY) / i;
+      this.zoom = x, this.panX = S - D * x, this.panY = I - A * x, this._applyViewportTransform(c, !1, P);
     }
     _startPan(u, c) {
       var W;
       const p = ((W = this.creationPanel) == null ? void 0 : W.kind) === "route", P = (this.hexTool || p) && u.button === 1;
       if (u.button !== 0 && !P || !P && u.target.closest("[data-system-id], [data-route-id], button, input")) return;
       u.preventDefault();
-      const i = u.clientX, d = u.clientY, x = this.panX, b = this.panY, I = c.querySelector(".gmf-map-stage").getBoundingClientRect();
+      const i = u.clientX, d = u.clientY, x = this.panX, S = this.panY, I = c.querySelector(".gmf-map-stage").getBoundingClientRect();
       let D = !1;
       const A = (Z) => {
-        D = D || Math.abs(Z.clientX - i) > 3 || Math.abs(Z.clientY - d) > 3, this.panX = x + Z.clientX - i, this.panY = b + Z.clientY - d, this._applyViewportTransform(c, !0, I);
-      }, $ = () => {
-        window.removeEventListener("pointermove", A), window.removeEventListener("pointerup", $), window.removeEventListener("pointercancel", $), !(this.hexTool || p) && (D || (this.selectedFactionId = "", this.selectedRouteId = null, this.activeSystemId ? this.selectedObjectId = null : this.selectedSystemId = null, this.render({ force: !0 })));
+        D = D || Math.abs(Z.clientX - i) > 3 || Math.abs(Z.clientY - d) > 3, this.panX = x + Z.clientX - i, this.panY = S + Z.clientY - d, this._applyViewportTransform(c, !0, I);
+      }, R = () => {
+        window.removeEventListener("pointermove", A), window.removeEventListener("pointerup", R), window.removeEventListener("pointercancel", R), !(this.hexTool || p) && (D || (this.selectedFactionId = "", this.selectedRouteId = null, this.activeSystemId ? this.selectedObjectId = null : this.selectedSystemId = null, this.render({ force: !0 })));
       };
-      window.addEventListener("pointermove", A), window.addEventListener("pointerup", $, { once: !0 }), window.addEventListener("pointercancel", $, { once: !0 });
+      window.addEventListener("pointermove", A), window.addEventListener("pointerup", R, { once: !0 }), window.addEventListener("pointercancel", R, { once: !0 });
     }
     _startSystemDrag(u, c, p) {
       var J;
       if (u.button !== 0) return;
       u.preventDefault(), u.stopPropagation(), (J = p.setPointerCapture) == null || J.call(p, u.pointerId);
-      const P = u.clientX, i = u.clientY, d = this._orbitLayer, x = p.dataset.systemId, b = this.activeSystemId;
+      const P = u.clientX, i = u.clientY, d = this._orbitLayer, x = p.dataset.systemId, S = this.activeSystemId;
       let I = this._pointerToMapPercent(u, c), D = !1, A = null;
-      const $ = Array.from(c.querySelectorAll(`[data-route-from="${p.dataset.systemId}"]`)), W = Array.from(c.querySelectorAll(`[data-route-to="${p.dataset.systemId}"]`)), Z = () => {
-        d ? d.previewDrag(x, I) : (p.style.left = `${I.x}%`, p.style.top = `${I.y}%`, this._updateConnectedRoutes($, W, I.x, I.y));
+      const R = Array.from(c.querySelectorAll(`[data-route-from="${p.dataset.systemId}"]`)), W = Array.from(c.querySelectorAll(`[data-route-to="${p.dataset.systemId}"]`)), Z = () => {
+        d ? d.previewDrag(x, I) : (p.style.left = `${I.x}%`, p.style.top = `${I.y}%`, this._updateConnectedRoutes(R, W, I.x, I.y));
       }, ne = (le) => {
         const ce = Math.abs(le.clientX - P), ue = Math.abs(le.clientY - i);
         !D && ce <= 4 && ue <= 4 || (D = !0, p.classList.add("is-dragging"), I = this._pointerToMapPercent(le, c), p.dataset.dragged = "true", !A && (A = requestAnimationFrame(() => {
@@ -3530,12 +3530,12 @@ function sa(e) {
           p.dataset.dragged = "false", d ? d.cancelDrag() : D && this.render({ force: !0 });
           return;
         }
-        if (!(p.isConnected === !1 || b !== this.activeSystemId) && D) {
+        if (!(p.isConnected === !1 || S !== this.activeSystemId) && D) {
           Z();
           const ce = d == null ? void 0 : d.finishDrag(x, I);
-          if (b)
+          if (S)
             try {
-              await de(this.mapId, b, x, I.x, I.y, ce) || this.render({ force: !0 });
+              await de(this.mapId, S, x, I.x, I.y, ce) || this.render({ force: !0 });
             } catch {
               d == null || d.cancelDrag(), X("Could not save the location position."), this.render({ force: !0 });
             }
@@ -3549,20 +3549,20 @@ function sa(e) {
       if (u.button !== 0) return;
       u.preventDefault(), u.stopPropagation(), this._selectionTimer && clearTimeout(this._selectionTimer), this._selectionTimer = null;
       const p = Ie(Number(c.dataset.iconSize) || 28, 18, 56), P = c.getBoundingClientRect(), i = P.left + P.width / 2, d = P.top + P.height / 2, x = Math.hypot(u.clientX - i, u.clientY - d);
-      let b = p;
+      let S = p;
       c.dataset.dragged = "true", c.classList.add("is-resizing"), (A = c.setPointerCapture) == null || A.call(c, u.pointerId);
-      const I = ($) => {
-        const W = Math.hypot($.clientX - i, $.clientY - d);
-        b = Ie(Math.round(p + (W - x) / Math.max(this.zoom, 0.01)), 18, 56), c.dataset.iconSize = String(b), c.style.setProperty("--gmf-system-size", `${b}px`);
+      const I = (R) => {
+        const W = Math.hypot(R.clientX - i, R.clientY - d);
+        S = Ie(Math.round(p + (W - x) / Math.max(this.zoom, 0.01)), 18, 56), c.dataset.iconSize = String(S), c.style.setProperty("--gmf-system-size", `${S}px`);
       }, D = async () => {
         if (c.classList.remove("is-resizing"), window.removeEventListener("pointermove", I), window.removeEventListener("pointerup", D), window.removeEventListener("pointercancel", D), globalThis.setTimeout(() => {
           c.dataset.dragged = "false";
-        }, 0), b !== p)
+        }, 0), S !== p)
           if (this.activeSystemId) {
-            const $ = oe(n(this.mapId)).systems.find((Z) => Z.id === this.activeSystemId), W = $ == null ? void 0 : $.objects.find((Z) => Z.id === c.dataset.systemId);
-            W && await a(this.mapId, this.activeSystemId, { ...W, iconSize: b });
+            const R = oe(n(this.mapId)).systems.find((Z) => Z.id === this.activeSystemId), W = R == null ? void 0 : R.objects.find((Z) => Z.id === c.dataset.systemId);
+            W && await a(this.mapId, this.activeSystemId, { ...W, iconSize: S });
           } else
-            await r(this.mapId, { id: c.dataset.systemId, iconSize: b });
+            await r(this.mapId, { id: c.dataset.systemId, iconSize: S });
       };
       window.addEventListener("pointermove", I), window.addEventListener("pointerup", D, { once: !0 }), window.addEventListener("pointercancel", D, { once: !0 });
     }
@@ -3575,9 +3575,9 @@ function sa(e) {
     }
     _updateConnectedRoutes(u, c, p, P) {
       const i = (d, x) => {
-        const b = d.getAttribute("points");
-        if (b) {
-          const I = b.trim().split(/\s+/);
+        const S = d.getAttribute("points");
+        if (S) {
+          const I = S.trim().split(/\s+/);
           I[x === 1 ? 0 : I.length - 1] = `${p},${P}`, d.setAttribute("points", I.join(" "));
         } else
           d.setAttribute("x" + x, String(p)), d.setAttribute("y" + x, String(P));
@@ -3595,8 +3595,8 @@ function sa(e) {
       d.querySelectorAll("[data-context-show]").forEach((te) => {
         te.hidden = te.dataset.contextShow !== this._contextTarget.type;
       }), d.hidden = !1;
-      const x = d.offsetWidth || 184, b = d.offsetHeight || 260, D = c.querySelector(".gmf-map-stage").getBoundingClientRect(), A = u.clientX - D.left, $ = u.clientY - D.top, W = Math.max(4, D.width - x - 4), Z = Math.max(4, D.height - b - 4);
-      d.style.left = `${Ie(A, 4, W)}px`, d.style.top = `${Ie($, 4, Z)}px`, this._boundContextClose && document.removeEventListener("click", this._boundContextClose), this._boundContextClose = () => this._hideContextMenu(c), globalThis.setTimeout(() => document.addEventListener("click", this._boundContextClose, { once: !0 }), 0);
+      const x = d.offsetWidth || 184, S = d.offsetHeight || 260, D = c.querySelector(".gmf-map-stage").getBoundingClientRect(), A = u.clientX - D.left, R = u.clientY - D.top, W = Math.max(4, D.width - x - 4), Z = Math.max(4, D.height - S - 4);
+      d.style.left = `${Ie(A, 4, W)}px`, d.style.top = `${Ie(R, 4, Z)}px`, this._boundContextClose && document.removeEventListener("click", this._boundContextClose), this._boundContextClose = () => this._hideContextMenu(c), globalThis.setTimeout(() => document.addEventListener("click", this._boundContextClose, { once: !0 }), 0);
     }
     _hideContextMenu(u = null) {
       const c = u ?? this.element ?? null, p = c == null ? void 0 : c.querySelector("[data-gmf-context-menu]");
@@ -3605,21 +3605,21 @@ function sa(e) {
     async _handleContextAction(u, c) {
       u.preventDefault(), u.stopPropagation();
       const p = u.currentTarget.dataset.contextAction, P = this._contextTarget;
-      this._hideContextMenu(c), P && (p === "add-system" ? this._openCreationPanel("system", { x: P.position.x, y: P.position.y }) : p === "add-entity" ? this.activeSystemId && this._openCreationPanel("entity", { x: P.position.x, y: P.position.y }) : p === "manage-factions" ? (this.creationPanel = null, this.factionRegistry = !0, this.render({ force: !0 })) : p === "add-faction" ? this._openCreationPanel("faction") : p === "edit-map-details" ? this._openCreationPanel("map", oe(n(this.mapId)), this.mapId) : p === "export-map" ? E(this.mapId) : p === "edit-system" ? this._openEditPanel("system", P.id) : p === "edit-entity" ? this.activeSystemId && this._openEditPanel("entity", P.id) : p === "add-route-from-marker" ? this._openCreationPanel("route", { fromSystemId: P.id }) : p === "reveal-system" ? await k(this.mapId, P.id) : p === "hide-system" ? await G(this.mapId, P.id, !0) : p === "delete-system" ? await this._confirmDeleteSystem(P.id) : p === "reveal-entity" ? this.activeSystemId && await C(this.mapId, this.activeSystemId, P.id, "players") : p === "hide-entity" ? this.activeSystemId && await C(this.mapId, this.activeSystemId, P.id, "gm") : p === "delete-entity" ? this.activeSystemId && await this._confirmDeleteObject(this.activeSystemId, P.id) : p === "edit-route" ? this._openEditPanel("route", P.id) : p === "reveal-route" ? await N(this.mapId, P.id, this.activeSystemId ?? "") : p === "hide-route" ? await R(this.mapId, P.id, !0, this.activeSystemId ?? "") : p === "delete-route" && await this._confirmDeleteRoute(P.id));
+      this._hideContextMenu(c), P && (p === "add-system" ? this._openCreationPanel("system", { x: P.position.x, y: P.position.y }) : p === "add-entity" ? this.activeSystemId && this._openCreationPanel("entity", { x: P.position.x, y: P.position.y }) : p === "manage-factions" ? (this.creationPanel = null, this.factionRegistry = !0, this.render({ force: !0 })) : p === "add-faction" ? this._openCreationPanel("faction") : p === "edit-map-details" ? this._openCreationPanel("map", oe(n(this.mapId)), this.mapId) : p === "export-map" ? E(this.mapId) : p === "edit-system" ? this._openEditPanel("system", P.id) : p === "edit-entity" ? this.activeSystemId && this._openEditPanel("entity", P.id) : p === "add-route-from-marker" ? this._openCreationPanel("route", { fromSystemId: P.id }) : p === "reveal-system" ? await _(this.mapId, P.id) : p === "hide-system" ? await G(this.mapId, P.id, !0) : p === "delete-system" ? await this._confirmDeleteSystem(P.id) : p === "reveal-entity" ? this.activeSystemId && await C(this.mapId, this.activeSystemId, P.id, "players") : p === "hide-entity" ? this.activeSystemId && await C(this.mapId, this.activeSystemId, P.id, "gm") : p === "delete-entity" ? this.activeSystemId && await this._confirmDeleteObject(this.activeSystemId, P.id) : p === "edit-route" ? this._openEditPanel("route", P.id) : p === "reveal-route" ? await N(this.mapId, P.id, this.activeSystemId ?? "") : p === "hide-route" ? await $(this.mapId, P.id, !0, this.activeSystemId ?? "") : p === "delete-route" && await this._confirmDeleteRoute(P.id));
     }
     async _confirmDeleteSystem(u) {
       await Dialog.confirm({
         title: "Delete Star System",
         content: "<p>Delete this star system and any connected routes?</p>"
-      }, rt) && await B(this.mapId, u);
+      }, rt) && await z(this.mapId, u);
     }
     async _confirmDeleteObject(u, c) {
-      await Dialog.confirm({ title: "Delete Location", content: "<p>Delete this location and its linked content?</p>" }) && (await j(this.mapId, u, c), this.selectedObjectId = null);
+      await Dialog.confirm({ title: "Delete Location", content: "<p>Delete this location and its linked content?</p>" }) && (await F(this.mapId, u, c), this.selectedObjectId = null);
     }
     _openCreationPanel(u, c = {}, p = null) {
-      var b, I, D, A;
-      if (!((b = game.user) != null && b.isGM) || this.playerMode) return;
-      const P = oe(n(this.mapId)), i = this.activeSystemId ? ((I = P.systems.find(($) => $.id === this.activeSystemId)) == null ? void 0 : I.objects) ?? [] : P.systems;
+      var S, I, D, A;
+      if (!((S = game.user) != null && S.isGM) || this.playerMode) return;
+      const P = oe(n(this.mapId)), i = this.activeSystemId ? ((I = P.systems.find((R) => R.id === this.activeSystemId)) == null ? void 0 : I.objects) ?? [] : P.systems;
       if (u === "route" && i.length < 2) {
         X(this.activeSystemId ? "Create at least two locations before adding a route." : "Create at least two systems before adding a route.");
         return;
@@ -3653,7 +3653,7 @@ function sa(e) {
           x: Number.isFinite(Number(c.x)) ? Number(c.x) : 50,
           y: Number.isFinite(Number(c.y)) ? Number(c.y) : 50,
           fromSystemId: d,
-          toSystemId: c.toSystemId || ((A = i.find(($) => $.id !== d)) == null ? void 0 : A.id) || ""
+          toSystemId: c.toSystemId || ((A = i.find((R) => R.id !== d)) == null ? void 0 : A.id) || ""
         }
       }, this.factionRegistry = !1, u === "faction" && this.selectedFactionId === p) {
         this.render({ force: !0 });
@@ -3663,7 +3663,7 @@ function sa(e) {
     }
     _openEditPanel(u, c, p = !1) {
       var d, x;
-      const P = oe(n(this.mapId)), i = u === "system" ? P.systems.find((b) => b.id === c) : u === "entity" ? (d = P.systems.find((b) => b.id === this.activeSystemId)) == null ? void 0 : d.objects.find((b) => b.id === c) : u === "route" ? this.activeSystemId ? (x = P.systems.find((b) => b.id === this.activeSystemId)) == null ? void 0 : x.routes.find((b) => b.id === c) : P.routes.find((b) => b.id === c) : P.factions.find((b) => b.id === c);
+      const P = oe(n(this.mapId)), i = u === "system" ? P.systems.find((S) => S.id === c) : u === "entity" ? (d = P.systems.find((S) => S.id === this.activeSystemId)) == null ? void 0 : d.objects.find((S) => S.id === c) : u === "route" ? this.activeSystemId ? (x = P.systems.find((S) => S.id === this.activeSystemId)) == null ? void 0 : x.routes.find((S) => S.id === c) : P.routes.find((S) => S.id === c) : P.factions.find((S) => S.id === c);
       i && this._openCreationPanel(u, p ? { ...i, showOrbitEditor: p } : i, c);
     }
     openEditor(u, c = {}) {
@@ -3671,12 +3671,12 @@ function sa(e) {
       return !((p = game.user) != null && p.isGM) || this.playerMode || u === "faction" && !Be() ? !1 : (this._disposePlanetRenderer(), this.planetSystemId = null, u === "entity" ? (this.activeSystemId = c.systemId || this.activeSystemId, this.selectedSystemId = this.activeSystemId) : u === "route" ? this.activeSystemId = c.systemId || null : ["map", "system", "faction"].includes(u) && (this.activeSystemId = null), u === "map" ? this._openCreationPanel("map", oe(n(this.mapId)), this.mapId) : c.id ? this._openEditPanel(u, c.id) : this._openCreationPanel(u, c.defaults || {}), !0);
     }
     _attachCreationPanel(u) {
-      var x, b, I, D, A, $, W, Z;
+      var x, S, I, D, A, R, W, Z;
       (x = u.querySelector("[data-action='delete-edited-route']")) == null || x.addEventListener("click", () => {
         var te;
         const ne = this.creationPanel;
         (te = game.user) != null && te.isGM && !this.playerMode && (ne == null ? void 0 : ne.kind) === "route" && ne.editId && this._confirmDeleteRoute(ne.editId, ne);
-      }), (b = u.querySelector("[data-action='cancel-panel-create']")) == null || b.addEventListener("click", () => {
+      }), (S = u.querySelector("[data-action='cancel-panel-create']")) == null || S.addEventListener("click", () => {
         this.creationPanel = null, this.render({ force: !0 });
       }), (I = u.querySelector("[data-action='close-faction-registry']")) == null || I.addEventListener("click", () => {
         this.factionRegistry = !1, this.render({ force: !0 });
@@ -3695,7 +3695,7 @@ function sa(e) {
       }), zi(c);
       const i = Tr(c, ((A = this.creationPanel) == null ? void 0 : A.data) ?? {}), d = Rr(
         c,
-        (($ = this.creationPanel) == null ? void 0 : $.data) ?? {},
+        ((R = this.creationPanel) == null ? void 0 : R.data) ?? {},
         c.dataset.createKind === "system" && !((W = this.creationPanel) != null && W.editId)
       );
       if (c.dataset.createKind === "route") {
@@ -3705,18 +3705,18 @@ function sa(e) {
       c.addEventListener("submit", async (ne) => {
         ne.preventDefault();
         const te = c.dataset.createKind || "", J = Object.fromEntries(new FormData(c).entries());
-        u.querySelectorAll('[form="gmf-panel-editor-form"][name]').forEach((S) => {
-          S instanceof HTMLInputElement && ["checkbox", "radio"].includes(S.type) && !S.checked || (J[S.name] = S.value);
+        u.querySelectorAll('[form="gmf-panel-editor-form"][name]').forEach((v) => {
+          v instanceof HTMLInputElement && ["checkbox", "radio"].includes(v.type) && !v.checked || (J[v.name] = v.value);
         }), te === "entity" && (Object.assign(J, i == null ? void 0 : i()), J.markerImage = J.useCustomMarker === "true" ? J.markerImage ?? "" : "", delete J.useCustomMarker);
         const le = Number(J.x), ce = Number(J.y), ue = this.creationPanel, Pe = (ue == null ? void 0 : ue.data) ?? {};
         if (ue != null && ue.editId && (J.id = ue.editId), d && !await d(J) || !c.isConnected) return;
         if (te === "route") {
-          const S = vt(J.routeWaypoints ?? "");
-          if (!S) {
+          const v = vt(J.routeWaypoints ?? "");
+          if (!v) {
             X("Enter up to 32 waypoint pairs between 0 and 100.");
             return;
           }
-          J.waypoints = S, delete J.routeWaypoints;
+          J.waypoints = v, delete J.routeWaypoints;
         }
         this.creationPanel = null;
         let ge = null;
@@ -3724,7 +3724,7 @@ function sa(e) {
         else if (te === "system")
           delete J.x, delete J.y, ge = await r(this.mapId, ue != null && ue.editId ? J : { ...J, x: le, y: ce });
         else if (te === "entity" && this.activeSystemId) {
-          const { orbit: S, orbits: L, ...T } = Pe;
+          const { orbit: v, orbits: L, ...T } = Pe;
           if (ge = await a(this.mapId, this.activeSystemId, { ...T, ...J, x: le, y: ce }), !ge) {
             this.creationPanel = ue;
             return;
@@ -3746,23 +3746,23 @@ function sa(e) {
       const c = u.querySelector("[data-panel-marker-preview-system]"), p = u.querySelector("[data-panel-marker-preview-icon]"), P = u.querySelector("[data-panel-marker-preview-label]");
       if (!c) return;
       let i = 0;
-      const d = ["name", "kind", "status", "iconStyle", "iconColor", "markerImage"].map((b) => u.querySelector(`[name="${b}"]`)), x = async () => {
-        const b = (Z, ne) => {
+      const d = ["name", "kind", "status", "iconStyle", "iconColor", "markerImage"].map((S) => u.querySelector(`[name="${S}"]`)), x = async () => {
+        const S = (Z, ne) => {
           var te;
           return ((te = u.querySelector(`[name="${Z}"]`)) == null ? void 0 : te.value) || ne;
-        }, I = b("kind", "planet"), D = b("status", "known"), A = b("iconStyle", I), $ = b("markerImage", "").trim();
-        c.className = `gmf-system gmf-system--${I} gmf-icon--${A} gmf-status--${D}${$ ? " has-custom-marker" : ""}`, c.style.setProperty("--gmf-faction-color", b("iconColor", "#58d8ff")), c.style.setProperty("--gmf-system-size", "42px"), P && (P.textContent = b("name", "New Location"));
+        }, I = S("kind", "planet"), D = S("status", "known"), A = S("iconStyle", I), R = S("markerImage", "").trim();
+        c.className = `gmf-system gmf-system--${I} gmf-icon--${A} gmf-status--${D}${R ? " has-custom-marker" : ""}`, c.style.setProperty("--gmf-faction-color", S("iconColor", "#58d8ff")), c.style.setProperty("--gmf-system-size", "42px"), P && (P.textContent = S("name", "New Location"));
         const W = ++i;
-        if (p && $) {
+        if (p && R) {
           const Z = document.createElement("img");
-          Z.className = "gmf-custom-marker__image", Z.src = $, Z.alt = "", Z.draggable = !1, p.replaceChildren(Z);
+          Z.className = "gmf-custom-marker__image", Z.src = R, Z.alt = "", Z.draggable = !1, p.replaceChildren(Z);
         } else if (p && gn.includes(A)) {
           const Z = await globalThis.renderTemplate(`${t}/celestial-icon.hbs`, { system: { iconStyle: A } });
           W === i && (p.innerHTML = Z);
         } else p && (p.innerHTML = '<span class="gmf-system__core"></span>');
       };
-      d.forEach((b) => {
-        b == null || b.addEventListener("input", x), b == null || b.addEventListener("change", x);
+      d.forEach((S) => {
+        S == null || S.addEventListener("input", x), S == null || S.addEventListener("change", x);
       }), x();
     }
     async _confirmDeleteRoute(u, c) {
@@ -3771,10 +3771,10 @@ function sa(e) {
         title: "Delete Route",
         content: "<p>Delete this route?</p>"
       }, rt)) return;
-      await z(this.mapId, u, p) && c && this.creationPanel === c && (this.creationPanel = null, this.render({ force: !0 }));
+      await B(this.mapId, u, p) && c && this.creationPanel === c && (this.creationPanel = null, this.render({ force: !0 }));
     }
     _submitHexTravel(u, c, p) {
-      return this.playerMode ? u ? w(this.mapId, u, c, p) : F(this.mapId, c, p) : U(this.mapId, u, c, p);
+      return this.playerMode ? u ? w(this.mapId, u, c, p) : j(this.mapId, c, p) : U(this.mapId, u, c, p);
     }
     async _travelToSystem(u, c) {
       return this._submitHexTravel("", u);
@@ -3783,8 +3783,8 @@ function sa(e) {
       return this._submitHexTravel(u, c);
     }
     _animateShipTravel(u, c, p, P) {
-      var b, I;
-      const i = ft(), d = ((b = this._orbitLayer) == null ? void 0 : b.position(u.id, i)) ?? u, x = ((I = this._orbitLayer) == null ? void 0 : I.position(c.id, i + Dt)) ?? c;
+      var S, I;
+      const i = ft(), d = ((S = this._orbitLayer) == null ? void 0 : S.position(u.id, i)) ?? u, x = ((I = this._orbitLayer) == null ? void 0 : I.position(c.id, i + Dt)) ?? c;
       return Lr(d, x, p, P);
     }
     getOrbitGeometry(u) {
@@ -3823,7 +3823,7 @@ function sa(e) {
       i == null || i.style.setProperty("--gmf-planet-color", c.color);
     }
     async _mountPlanetRenderer(u, c) {
-      var x, b, I;
+      var x, S, I;
       const p = u.querySelector("[data-planet-canvas]");
       if (!p || !c) return;
       this._setPlanetFallback(u, c);
@@ -3849,31 +3849,31 @@ function sa(e) {
           finish: c.finish,
           detailStrength: c.detailStrength,
           locations: ((x = this._getPlanetObject()) == null ? void 0 : x.planetLocations) ?? [],
-          canPlaceLocations: !!((b = game.user) != null && b.isGM && !this.playerMode),
-          onLocationDrop: (A, $) => void this._placePlanetLocation(A, $, u),
+          canPlaceLocations: !!((S = game.user) != null && S.isGM && !this.playerMode),
+          onLocationDrop: (A, R) => void this._placePlanetLocation(A, R, u),
           onInvalidLocationDrop: () => X("Drop the scene directly onto the visible 3D surface."),
           onMarkerHover: (A) => {
             var W;
-            const $ = this._getPlanetLocationItem(A.id);
-            $ && ((W = this._planetLocationCallout) == null || W.show($));
+            const R = this._getPlanetLocationItem(A.id);
+            R && ((W = this._planetLocationCallout) == null || W.show(R));
           },
           onMarkerLeave: () => {
             var A;
             return (A = this._planetLocationCallout) == null ? void 0 : A.scheduleHide();
           },
           onMarkerPosition: (A) => {
-            var $;
-            return ($ = this._planetLocationCallout) == null ? void 0 : $.setAnchor(A);
+            var R;
+            return (R = this._planetLocationCallout) == null ? void 0 : R.setAnchor(A);
           },
           onMarkerOpen: (A) => this._openPlanetLocation(A.id),
           onMarkerContextMenu: (I = game.user) != null && I.isGM && !this.playerMode ? (A) => void this._removePlanetLocation(A.id, u) : null,
           isVisible: () => !this.minimized,
           onPaused: (A) => {
-            const $ = u.querySelector("[data-action='planet-pause']");
-            if ($) {
+            const R = u.querySelector("[data-action='planet-pause']");
+            if (R) {
               const W = A ? "Resume rotation" : "Pause rotation";
-              $.setAttribute("title", W), $.setAttribute("aria-label", W), $.setAttribute("aria-pressed", String(A));
-              const Z = $.querySelector("i");
+              R.setAttribute("title", W), R.setAttribute("aria-label", W), R.setAttribute("aria-pressed", String(A));
+              const Z = R.querySelector("i");
               Z && (Z.className = A ? "fa-solid fa-play" : "fa-solid fa-pause");
             }
           },
@@ -3942,7 +3942,7 @@ function aa(e, t) {
       return { ...g, canEdit: f, title: s, scale: t, ratings: f ? this.draft ?? an(t) : [] };
     }
     _onRender(m, g) {
-      var k;
+      var _;
       super._onRender(m, g);
       const h = this.element.querySelector("[data-faction-ratings]");
       if (!h) return;
@@ -3950,33 +3950,33 @@ function aa(e, t) {
         id: N.dataset.ratingLabel,
         label: N.value
       }));
-      (k = h.querySelector("[data-add-rating]")) == null || k.addEventListener("click", () => {
+      (_ = h.querySelector("[data-add-rating]")) == null || _.addEventListener("click", () => {
         this.draft = [...y(), { id: Ce(t), label: "" }], this.render({ force: !0 });
       }), h.querySelectorAll("[data-remove-rating]").forEach((N) => {
         N.addEventListener("click", () => {
           this.draft = y().filter((G) => G.id !== N.dataset.removeRating), this.render({ force: !0 });
         });
       }), h.addEventListener("submit", async (N) => {
-        var j;
-        if (N.preventDefault(), !((j = game.user) != null && j.isGM) || !Be()) return;
-        const G = h.querySelector("[data-rating-status]"), C = y().map(({ id: z, label: v }) => ({ id: z, label: v.trim() })), R = C.map((z) => z.label.toLowerCase());
-        if (R.includes("") || new Set(R).size !== C.length) {
+        var F;
+        if (N.preventDefault(), !((F = game.user) != null && F.isGM) || !Be()) return;
+        const G = h.querySelector("[data-rating-status]"), C = y().map(({ id: B, label: b }) => ({ id: B, label: b.trim() })), $ = C.map((B) => B.label.toLowerCase());
+        if ($.includes("") || new Set($).size !== C.length) {
           G.textContent = "Enter a unique name for each rating.";
           return;
         }
-        if (t === "prominence" && R.includes("unrated")) {
+        if (t === "prominence" && $.includes("unrated")) {
           G.textContent = "Unrated is reserved for factions without a prominence rating.";
           return;
         }
-        const B = h.querySelector("fieldset");
-        if (!B.disabled) {
-          B.disabled = !0, G.textContent = "Saving…";
+        const z = h.querySelector("fieldset");
+        if (!z.disabled) {
+          z.disabled = !0, G.textContent = "Saving…";
           try {
             await game.settings.set(he, n, { ratings: C }), this.draft = null, G.textContent = `${s} ratings saved.`;
-          } catch (z) {
-            G.textContent = `Could not save ${t} ratings.`, console.error(`Galaxy Map failed to save ${t} ratings`, z);
+          } catch (B) {
+            G.textContent = `Could not save ${t} ratings.`, console.error(`Galaxy Map failed to save ${t} ratings`, B);
           } finally {
-            B.disabled = !1;
+            z.disabled = !1;
           }
         }
       });
@@ -3990,33 +3990,33 @@ function aa(e, t) {
   }), a;
 }
 function oa(e) {
-  zi(e), e.querySelectorAll("[data-use-custom-marker]").forEach((k) => {
-    const N = (k.closest("form") ?? e).querySelector("[data-custom-marker-field]"), G = (N == null ? void 0 : N.querySelector('[name="markerImage"]')) ?? null, C = (N == null ? void 0 : N.querySelectorAll("button")) ?? [], R = () => {
-      const B = k.checked;
-      N == null || N.classList.toggle("is-disabled", !B), G && (G.disabled = !B), C.forEach((j) => {
-        j.disabled = !B;
-      }), !B && (G != null && G.value) && (G.value = "", G.dispatchEvent(new Event("input", { bubbles: !0 })), G.dispatchEvent(new Event("change", { bubbles: !0 })));
+  zi(e), e.querySelectorAll("[data-use-custom-marker]").forEach((_) => {
+    const N = (_.closest("form") ?? e).querySelector("[data-custom-marker-field]"), G = (N == null ? void 0 : N.querySelector('[name="markerImage"]')) ?? null, C = (N == null ? void 0 : N.querySelectorAll("button")) ?? [], $ = () => {
+      const z = _.checked;
+      N == null || N.classList.toggle("is-disabled", !z), G && (G.disabled = !z), C.forEach((F) => {
+        F.disabled = !z;
+      }), !z && (G != null && G.value) && (G.value = "", G.dispatchEvent(new Event("input", { bubbles: !0 })), G.dispatchEvent(new Event("change", { bubbles: !0 })));
     };
-    k.addEventListener("change", R), R();
+    _.addEventListener("change", $), $();
   });
   const t = e.querySelector("[data-texture-upload-fields]"), n = e.querySelector('[name="planetTexture"]'), s = e.querySelector('[name="planetPreset"]'), r = e.querySelector('[name="planetShape"]'), a = e.querySelector('[name="planetFinish"]'), l = e.querySelector('[name="planetColor"]'), o = e.querySelector("[data-texture-guide]"), m = e.querySelector("[data-texture-guide-section]"), g = e.querySelectorAll("[data-texture-guide-preview]"), f = () => {
     if (!s || !r) return;
-    const k = hi(s.value, r.value);
+    const _ = hi(s.value, r.value);
     s.replaceChildren(...pi(r.value).map((N) => {
       const G = document.createElement("option");
       return G.value = N.value, G.textContent = N.label, G;
-    })), s.value = k;
+    })), s.value = _;
   }, h = () => {
-    const k = (s == null ? void 0 : s.value) === "custom", N = (s == null ? void 0 : s.value) === "none";
-    return t && (t.hidden = !k), m && (m.hidden = !k), n && (n.required = k), r && (r.disabled = N), a && (a.disabled = N), l && (l.disabled = (s == null ? void 0 : s.value) !== "color"), k;
+    const _ = (s == null ? void 0 : s.value) === "custom", N = (s == null ? void 0 : s.value) === "none";
+    return t && (t.hidden = !_), m && (m.hidden = !_), n && (n.required = _), r && (r.disabled = N), a && (a.disabled = N), l && (l.disabled = (s == null ? void 0 : s.value) !== "color"), _;
   }, y = () => {
     var N;
     if (!o) return;
-    const k = (N = n == null ? void 0 : n.value) == null ? void 0 : N.trim();
-    k ? o.dataset.hasTexture = "true" : delete o.dataset.hasTexture, g.forEach((G) => {
-      G.onerror = k ? () => {
+    const _ = (N = n == null ? void 0 : n.value) == null ? void 0 : N.trim();
+    _ ? o.dataset.hasTexture = "true" : delete o.dataset.hasTexture, g.forEach((G) => {
+      G.onerror = _ ? () => {
         G.hidden = !0;
-      } : null, G.hidden = !k, k ? G.src = k : G.removeAttribute("src");
+      } : null, G.hidden = !_, _ ? G.src = _ : G.removeAttribute("src");
     });
   };
   s == null || s.addEventListener("change", () => {
@@ -4026,88 +4026,88 @@ function oa(e) {
   }), f(), h(), y();
 }
 function ca(e) {
-  const { notifyError: t, notifyInfo: n, requireGM: s, refreshOpenApps: r, closeOpenMap: a, getOpenMapViews: l } = e, o = (S) => foundry.utils.deepClone(S), m = (S) => game.socket.emit(Ae, { action: "refresh", mapId: S });
+  const { notifyError: t, notifyInfo: n, requireGM: s, refreshOpenApps: r, closeOpenMap: a, getOpenMapViews: l } = e, o = (v) => foundry.utils.deepClone(v), m = (v) => game.socket.emit(Ae, { action: "refresh", mapId: v });
   function g() {
     return o(game.settings.get(he, Ft) ?? {});
   }
-  async function f(S) {
-    return s("save galaxy map data") && await game.settings.set(he, Ft, S ?? {}), S;
+  async function f(v) {
+    return s("save galaxy map data") && await game.settings.set(he, Ft, v ?? {}), v;
   }
-  function h(S) {
+  function h(v) {
     var T;
-    const L = (T = game.settings.get(he, Ft)) == null ? void 0 : T[S];
+    const L = (T = game.settings.get(he, Ft)) == null ? void 0 : T[v];
     return L ? o(L) : null;
   }
-  async function y(S, L, { refresh: T = !0 } = {}) {
-    return S[L] = oe(S[L]), await f(S), T && r(L), m(L), S[L];
+  async function y(v, L, { refresh: T = !0 } = {}) {
+    return v[L] = oe(v[L]), await f(v), T && r(L), m(L), v[L];
   }
-  async function k(S = {}) {
+  async function _(v = {}) {
     if (!s("create galaxy maps")) return null;
-    const L = g(), T = oe(S);
+    const L = g(), T = oe(v);
     return L[T.id] = T, await f(L), r(T.id), o(T);
   }
-  async function N(S, L = {}) {
+  async function N(v, L = {}) {
     if (!s("update galaxy maps")) return null;
     const T = g();
-    if (!T[S])
-      return t(`Map "${S}" was not found.`), null;
-    const M = oe(T[S]), _ = oe({ ...L, id: S, navigation: L.navigation ?? M.navigation });
-    if (jt(M.navigation, _.navigation)) {
+    if (!T[v])
+      return t(`Map "${v}" was not found.`), null;
+    const M = oe(T[v]), k = oe({ ...L, id: v, navigation: L.navigation ?? M.navigation });
+    if (jt(M.navigation, k.navigation)) {
       if (L.confirmedGridGeometry !== Ye(M.navigation.grid))
         return t("Confirm the geometry change in Edit Galaxy to reset its sectors."), null;
-      _.navigation.sectors = {};
+      k.navigation.sectors = {};
     }
     const O = new Map(M.systems.map((H) => [H.id, H.navigation])), Y = new Set((Array.isArray(L.systems) ? L.systems : []).filter((H) => H == null ? void 0 : H.navigation).map((H) => String(H.id)));
-    for (const H of _.systems) {
+    for (const H of k.systems) {
       const ee = O.get(H.id);
       if (ee && (Y.has(H.id) || (H.navigation = ee), jt(ee, H.navigation)))
         return t("Confirm the geometry change in Edit System to reset its sectors."), null;
     }
-    return T[S] = _, await f(T), r(S), o(_);
+    return T[v] = k, await f(T), r(v), o(k);
   }
-  function G(S, L) {
+  function G(v, L) {
     var M;
     const T = Ve({
-      ...S,
+      ...v,
       ...L.navigation,
-      grid: { ...S.grid, ...(M = L.navigation) == null ? void 0 : M.grid },
-      sectors: S.sectors
+      grid: { ...v.grid, ...(M = L.navigation) == null ? void 0 : M.grid },
+      sectors: v.sectors
     });
-    if (jt(S, T)) {
-      if (L.confirmedGridGeometry !== Ye(S.grid))
+    if (jt(v, T)) {
+      if (L.confirmedGridGeometry !== Ye(v.grid))
         return t("The grid geometry changed. Reopen the editor before resetting sectors."), null;
       T.sectors = {};
     }
     return T;
   }
   let C = Promise.resolve();
-  function R(S, L, T, M, _) {
-    const O = C.then(() => B(S, L, T, M, _));
+  function $(v, L, T, M, k) {
+    const O = C.then(() => z(v, L, T, M, k));
     return C = O.catch(() => {
     }), O;
   }
-  async function B(S, L, T, M, _) {
+  async function z(v, L, T, M, k) {
     var ee;
     if (!s("edit map sectors")) return null;
     const O = g();
-    if (!O[S]) return null;
-    const Y = oe(O[S]), H = (ee = L ? Y.systems.find((ae) => ae.id === L) : Y) == null ? void 0 : ee.navigation;
+    if (!O[v]) return null;
+    const Y = oe(O[v]), H = (ee = L ? Y.systems.find((ae) => ae.id === L) : Y) == null ? void 0 : ee.navigation;
     if (!(H != null && H.grid.enabled) || Ye(H.grid) !== T)
       return t("The grid changed. Select the sectors again."), null;
     for (const ae of M) {
       const fe = mn(ae);
       if (!fe || !pt(fe, H.grid)) continue;
       const me = be(fe);
-      _ ? H.sectors[me] = { ...H.sectors[me], ..._ } : delete H.sectors[me];
+      k ? H.sectors[me] = { ...H.sectors[me], ...k } : delete H.sectors[me];
     }
-    return O[S] = Y, y(O, S);
+    return O[v] = Y, y(O, v);
   }
-  async function j(S, L = {}) {
-    const T = h(S);
+  async function F(v, L = {}) {
+    const T = h(v);
     if (!s("update galaxy map metadata") || !T)
-      return T || t(`Map "${S}" was not found.`), null;
+      return T || t(`Map "${v}" was not found.`), null;
     const M = G(Ve(T.navigation), L);
-    return M ? N(S, {
+    return M ? N(v, {
       ...T,
       navigation: M,
       confirmedGridGeometry: L.confirmedGridGeometry,
@@ -4120,289 +4120,289 @@ function ca(e) {
       travelApprovalMode: L.travelApprovalMode
     }) : null;
   }
-  async function z(S) {
+  async function B(v) {
     if (!s("delete galaxy maps")) return !1;
     const L = g();
-    return L[S] ? (delete L[S], await f(L), a(S), r(), !0) : !1;
+    return L[v] ? (delete L[v], await f(L), a(v), r(), !0) : !1;
   }
-  async function v(S) {
+  async function b(v) {
     if (!s("duplicate galaxy maps")) return null;
-    const L = h(S);
+    const L = h(v);
     if (!L)
-      return t(`Map "${S}" was not found.`), null;
+      return t(`Map "${v}" was not found.`), null;
     const T = oe({ ...L, id: Ce("map"), title: `${L.title} Copy` }), M = g();
     return M[T.id] = T, await f(M), r(T.id), o(T);
   }
-  async function q(S, L = {}) {
+  async function q(v, L = {}) {
     var Te;
     if (!s("save star systems")) return null;
     const T = g();
-    if (!T[S])
-      return t(`Map "${S}" was not found.`), null;
-    const M = oe(T[S]), _ = M.systems.find((xe) => xe.id === L.id);
-    if (L.factionId && L.factionId !== (_ == null ? void 0 : _.factionId) && !M.factions.some((xe) => xe.id === L.factionId))
+    if (!T[v])
+      return t(`Map "${v}" was not found.`), null;
+    const M = oe(T[v]), k = M.systems.find((xe) => xe.id === L.id);
+    if (L.factionId && L.factionId !== (k == null ? void 0 : k.factionId) && !M.factions.some((xe) => xe.id === L.factionId))
       return t("Choose a faction on this galaxy map."), null;
-    const O = L.objects ?? (_ == null ? void 0 : _.objects) ?? [], Y = (_ == null ? void 0 : _.primaryObjectId) || ((Te = O[0]) == null ? void 0 : Te.id), H = ["image", "sceneIds", "planetLocations", "journalId", "planetPreset", "planetShape", "planetFinish", "planetTexture", "planetColor"], ee = O.map((xe) => xe.id !== Y ? xe : Bn({
+    const O = L.objects ?? (k == null ? void 0 : k.objects) ?? [], Y = (k == null ? void 0 : k.primaryObjectId) || ((Te = O[0]) == null ? void 0 : Te.id), H = ["image", "sceneIds", "planetLocations", "journalId", "planetPreset", "planetShape", "planetFinish", "planetTexture", "planetColor"], ee = O.map((xe) => xe.id !== Y ? xe : Bn({
       ...xe,
       ...Object.fromEntries(H.filter((Me) => L[Me] !== void 0).map((Me) => [Me, L[Me]]))
-    })), ae = G(Ve(_ == null ? void 0 : _.navigation, !_), L);
+    })), ae = G(Ve(k == null ? void 0 : k.navigation, !k), L);
     if (!ae) return null;
-    const fe = Oi({ ..._, ...L, navigation: ae, objects: ee });
-    _ || Object.assign(fe, At(fe, M.navigation.grid));
+    const fe = Oi({ ...k, ...L, navigation: ae, objects: ee });
+    k || Object.assign(fe, At(fe, M.navigation.grid));
     const me = M.systems.findIndex((xe) => xe.id === fe.id);
-    return me >= 0 ? M.systems[me] = fe : M.systems.push(fe), T[S] = M, await y(T, S), o(fe);
+    return me >= 0 ? M.systems[me] = fe : M.systems.push(fe), T[v] = M, await y(T, v), o(fe);
   }
-  async function F(S, L, T = {}) {
+  async function j(v, L, T = {}) {
     var ae, fe, me;
     if (!s("save locations")) return null;
-    const M = g(), _ = M[S] ? oe(M[S]) : null, O = _ == null ? void 0 : _.systems.find((Te) => Te.id === L);
-    if (!_ || !O) return null;
+    const M = g(), k = M[v] ? oe(M[v]) : null, O = k == null ? void 0 : k.systems.find((Te) => Te.id === L);
+    if (!k || !O) return null;
     const Y = O.objects.findIndex((Te) => Te.id === T.id), H = O.objects[Y], ee = Bn({ orbits: H == null ? void 0 : H.orbits, orbit: H == null ? void 0 : H.orbit, ...T });
     if (ee.orbit && !fn(O.objects, ee.id, ee.orbit))
       return t("Choose an orbit that exists in this system and does not depend on this location."), null;
     if (H != null && H.orbit || (ae = H == null ? void 0 : H.orbits) != null && ae.length) {
-      const Te = ft(), xe = w(S, L), Me = Nt(O.objects).positions(xe.aspect, Te, xe.motion);
+      const Te = ft(), xe = w(v, L), Me = Nt(O.objects).positions(xe.aspect, Te, xe.motion);
       H.orbit && !ee.orbit && Xt(ee, Me.get(ee.id)), H.orbit && ee.orbit && ee.orbit.epoch !== H.orbit.epoch && ee.orbit.centerId === H.orbit.centerId && ee.orbit.orbitId === H.orbit.orbitId && ee.orbit.angle === H.orbit.angle && (ee.orbit.angle = bi(H.orbit, Te, xe.motion));
       for (const ie of O.objects)
         ((fe = ie.orbit) == null ? void 0 : fe.centerId) === ee.id && !((me = ee.orbits) != null && me.some((pe) => pe.id === ie.orbit.orbitId)) && Xt(ie, Me.get(ie.id));
     }
-    return !ee.orbit && (!H || H.x !== ee.x || H.y !== ee.y) && !(H != null && H.orbit) && Object.assign(ee, At(ee, O.navigation.grid)), Y >= 0 ? O.objects[Y] = ee : O.objects.push(ee), O.primaryObjectId || (O.primaryObjectId = ee.id), M[S] = _, await y(M, S), o(ee);
+    return !ee.orbit && (!H || H.x !== ee.x || H.y !== ee.y) && !(H != null && H.orbit) && Object.assign(ee, At(ee, O.navigation.grid)), Y >= 0 ? O.objects[Y] = ee : O.objects.push(ee), O.primaryObjectId || (O.primaryObjectId = ee.id), M[v] = k, await y(M, v), o(ee);
   }
-  function w(S, L) {
+  function w(v, L) {
     var T;
-    for (const M of l(S)) {
-      const _ = (T = M.getOrbitGeometry) == null ? void 0 : T.call(M, L);
-      if (_) return _;
+    for (const M of l(v)) {
+      const k = (T = M.getOrbitGeometry) == null ? void 0 : T.call(M, L);
+      if (k) return k;
     }
     return { aspect: gi, motion: !0 };
   }
-  function E(S, L, T) {
+  function E(v, L, T) {
     const M = L.objects.filter((H) => H.orbit && (H.id === T || H.orbit.centerId === T));
     if (!M.length) return;
-    const { aspect: _, motion: O } = w(S, L.id), Y = Nt(L.objects).positions(_, ft(), O);
+    const { aspect: k, motion: O } = w(v, L.id), Y = Nt(L.objects).positions(k, ft(), O);
     for (const H of M) Xt(H, Y.get(H.id));
   }
-  const U = (S, L, T) => {
+  const U = (v, L, T) => {
     var M;
-    for (const _ of l(S)) (M = _.refreshPlanetLocations) == null || M.call(_, L, T);
+    for (const k of l(v)) (M = k.refreshPlanetLocations) == null || M.call(k, L, T);
   };
-  async function Q(S, L, T, M = {}) {
+  async function Q(v, L, T, M = {}) {
     var fe;
     if (!s("place surface locations")) return null;
-    const _ = g(), O = _[S] ? oe(_[S]) : null, Y = (fe = O == null ? void 0 : O.systems.find((me) => me.id === L)) == null ? void 0 : fe.objects.find((me) => me.id === T);
+    const k = g(), O = k[v] ? oe(k[v]) : null, Y = (fe = O == null ? void 0 : O.systems.find((me) => me.id === L)) == null ? void 0 : fe.objects.find((me) => me.id === T);
     if (!O || !Y) return null;
     const H = String(M.sceneId || "");
     if (!Y.sceneIds.includes(H))
       return t("Only scenes linked to this object can be placed on its surface."), null;
     const ee = qi(M), ae = Y.planetLocations.findIndex((me) => me.sceneId === H && me.shape === ee.shape);
-    return ae >= 0 && (ee.id = Y.planetLocations[ae].id), ae >= 0 ? Y.planetLocations[ae] = ee : Y.planetLocations.push(ee), _[S] = oe(O), await f(_), U(S, L, T), game.socket.emit(Ae, { action: "planet-locations", mapId: S, systemId: L, objectId: T }), o(ee);
+    return ae >= 0 && (ee.id = Y.planetLocations[ae].id), ae >= 0 ? Y.planetLocations[ae] = ee : Y.planetLocations.push(ee), k[v] = oe(O), await f(k), U(v, L, T), game.socket.emit(Ae, { action: "planet-locations", mapId: v, systemId: L, objectId: T }), o(ee);
   }
-  async function X(S, L, T, M) {
+  async function X(v, L, T, M) {
     var ee;
     if (!s("remove surface locations")) return !1;
-    const _ = g(), O = _[S] ? oe(_[S]) : null, Y = (ee = O == null ? void 0 : O.systems.find((ae) => ae.id === L)) == null ? void 0 : ee.objects.find((ae) => ae.id === T);
+    const k = g(), O = k[v] ? oe(k[v]) : null, Y = (ee = O == null ? void 0 : O.systems.find((ae) => ae.id === L)) == null ? void 0 : ee.objects.find((ae) => ae.id === T);
     if (!O || !Y) return !1;
     const H = Y.planetLocations.length;
-    return Y.planetLocations = Y.planetLocations.filter((ae) => ae.id !== M), Y.planetLocations.length === H ? !1 : (_[S] = oe(O), await f(_), U(S, L, T), game.socket.emit(Ae, { action: "planet-locations", mapId: S, systemId: L, objectId: T }), !0);
+    return Y.planetLocations = Y.planetLocations.filter((ae) => ae.id !== M), Y.planetLocations.length === H ? !1 : (k[v] = oe(O), await f(k), U(v, L, T), game.socket.emit(Ae, { action: "planet-locations", mapId: v, systemId: L, objectId: T }), !0);
   }
-  async function se(S, L, T, M) {
+  async function se(v, L, T, M) {
     var O, Y;
     if (!s("unlink scenes from locations")) return !1;
-    const _ = (Y = (O = h(S)) == null ? void 0 : O.systems.find((H) => H.id === L)) == null ? void 0 : Y.objects.find((H) => H.id === T);
-    return _ != null && _.sceneIds.includes(M) ? !!await F(S, L, { ..._, sceneIds: _.sceneIds.filter((H) => H !== M) }) : !1;
+    const k = (Y = (O = h(v)) == null ? void 0 : O.systems.find((H) => H.id === L)) == null ? void 0 : Y.objects.find((H) => H.id === T);
+    return k != null && k.sceneIds.includes(M) ? !!await j(v, L, { ...k, sceneIds: k.sceneIds.filter((H) => H !== M) }) : !1;
   }
-  async function de(S, L, T) {
+  async function de(v, L, T) {
     var Y;
     if (!s("delete locations")) return !1;
-    const M = g(), _ = M[S] ? oe(M[S]) : null, O = _ == null ? void 0 : _.systems.find((H) => H.id === L);
-    return !_ || !O ? !1 : (E(S, O, T), O.objects = O.objects.filter((H) => H.id !== T), O.primaryObjectId === T && (O.primaryObjectId = ((Y = O.objects[0]) == null ? void 0 : Y.id) ?? ""), _.currentLocation.objectId === T && (_.currentLocation.objectId = O.primaryObjectId), M[S] = _, await y(M, S), !0);
+    const M = g(), k = M[v] ? oe(M[v]) : null, O = k == null ? void 0 : k.systems.find((H) => H.id === L);
+    return !k || !O ? !1 : (E(v, O, T), O.objects = O.objects.filter((H) => H.id !== T), O.primaryObjectId === T && (O.primaryObjectId = ((Y = O.objects[0]) == null ? void 0 : Y.id) ?? ""), k.currentLocation.objectId === T && (k.currentLocation.objectId = O.primaryObjectId), M[v] = k, await y(M, v), !0);
   }
-  async function Se(S, L, T) {
+  async function Se(v, L, T) {
     var ee;
     if (!s("move locations")) return null;
-    const M = g(), _ = M[S] ? oe(M[S]) : null, O = _ == null ? void 0 : _.systems.find((ae) => ae.objects.some((fe) => fe.id === L)), Y = _ == null ? void 0 : _.systems.find((ae) => ae.id === T), H = O == null ? void 0 : O.objects.find((ae) => ae.id === L);
-    return !_ || !O || !Y || !H ? null : (O.id !== Y.id && E(S, O, L), O.objects = O.objects.filter((ae) => ae.id !== L), Y.objects.push(H), O.primaryObjectId === L && (O.primaryObjectId = ((ee = O.objects[0]) == null ? void 0 : ee.id) ?? ""), Y.primaryObjectId || (Y.primaryObjectId = L), _.currentLocation.objectId === L && (_.currentLocation.systemId = Y.id), M[S] = _, await y(M, S), o(H));
+    const M = g(), k = M[v] ? oe(M[v]) : null, O = k == null ? void 0 : k.systems.find((ae) => ae.objects.some((fe) => fe.id === L)), Y = k == null ? void 0 : k.systems.find((ae) => ae.id === T), H = O == null ? void 0 : O.objects.find((ae) => ae.id === L);
+    return !k || !O || !Y || !H ? null : (O.id !== Y.id && E(v, O, L), O.objects = O.objects.filter((ae) => ae.id !== L), Y.objects.push(H), O.primaryObjectId === L && (O.primaryObjectId = ((ee = O.objects[0]) == null ? void 0 : ee.id) ?? ""), Y.primaryObjectId || (Y.primaryObjectId = L), k.currentLocation.objectId === L && (k.currentLocation.systemId = Y.id), M[v] = k, await y(M, v), o(H));
   }
-  async function ve(S, L, T) {
+  async function ve(v, L, T) {
     if (!s("set the arrival object")) return null;
-    const M = g(), _ = M[S] ? oe(M[S]) : null, O = _ == null ? void 0 : _.systems.find((Y) => Y.id === L);
-    return !_ || !(O != null && O.objects.some((Y) => Y.id === T)) ? null : (O.primaryObjectId = T, _.currentLocation.systemId === L && !_.currentLocation.objectId && (_.currentLocation.objectId = T), M[S] = _, await y(M, S), o(O));
+    const M = g(), k = M[v] ? oe(M[v]) : null, O = k == null ? void 0 : k.systems.find((Y) => Y.id === L);
+    return !k || !(O != null && O.objects.some((Y) => Y.id === T)) ? null : (O.primaryObjectId = T, k.currentLocation.systemId === L && !k.currentLocation.objectId && (k.currentLocation.objectId = T), M[v] = k, await y(M, v), o(O));
   }
-  async function je(S, L, T, M, _, O) {
+  async function je(v, L, T, M, k, O) {
     var fe;
     if (!s("place locations")) return null;
-    const Y = g(), H = Y[S] ? oe(Y[S]) : null, ee = H == null ? void 0 : H.systems.find((me) => me.id === L), ae = ee == null ? void 0 : ee.objects.find((me) => me.id === T);
+    const Y = g(), H = Y[v] ? oe(Y[v]) : null, ee = H == null ? void 0 : H.systems.find((me) => me.id === L), ae = ee == null ? void 0 : ee.objects.find((me) => me.id === T);
     if (!H || !ee || !ae) return null;
     if (O) {
       if (((fe = ae.orbit) == null ? void 0 : fe.centerId) !== O.centerId || ae.orbit.orbitId !== O.orbitId) return null;
       ae.orbit.angle = O.angle, ae.orbit.epoch = ft();
     } else
-      ae.x = Ie(Re(M, ae.x), 0, 100), ae.y = Ie(Re(_, ae.y), 0, 100);
-    return ae.orbit || Object.assign(ae, At(ae, Ve(ee.navigation).grid)), Y[S] = H, await y(Y, S), o(ae);
+      ae.x = Ie(Re(M, ae.x), 0, 100), ae.y = Ie(Re(k, ae.y), 0, 100);
+    return ae.orbit || Object.assign(ae, At(ae, Ve(ee.navigation).grid)), Y[v] = H, await y(Y, v), o(ae);
   }
-  async function V(S, L, T, M) {
+  async function V(v, L, T, M) {
     var H;
     if (!s("change object visibility")) return null;
-    const _ = g(), O = _[S] ? oe(_[S]) : null, Y = (H = O == null ? void 0 : O.systems.find((ee) => ee.id === L)) == null ? void 0 : H.objects.find((ee) => ee.id === T);
-    return !O || !Y ? null : (Y.visibility = ki.includes(M) ? M : "inherit", Y.visibility === "players" && ["undiscovered", "locked"].includes(Y.status) && (Y.status = "known"), _[S] = O, await y(_, S), o(Y));
+    const k = g(), O = k[v] ? oe(k[v]) : null, Y = (H = O == null ? void 0 : O.systems.find((ee) => ee.id === L)) == null ? void 0 : H.objects.find((ee) => ee.id === T);
+    return !O || !Y ? null : (Y.visibility = ki.includes(M) ? M : "inherit", Y.visibility === "players" && ["undiscovered", "locked"].includes(Y.status) && (Y.status = "known"), k[v] = O, await y(k, v), o(Y));
   }
-  async function we(S, L) {
-    var _;
+  async function we(v, L) {
+    var k;
     if (!s("delete star systems")) return !1;
-    const T = g(), M = T[S];
+    const T = g(), M = T[v];
     if (!M) return !1;
-    M.systems = M.systems.filter((O) => O.id !== L), M.routes = M.routes.filter((O) => O.fromSystemId !== L && O.toSystemId !== L), M.currentSystemId === L && (M.currentSystemId = ((_ = M.systems[0]) == null ? void 0 : _.id) ?? "");
+    M.systems = M.systems.filter((O) => O.id !== L), M.routes = M.routes.filter((O) => O.fromSystemId !== L && O.toSystemId !== L), M.currentSystemId === L && (M.currentSystemId = ((k = M.systems[0]) == null ? void 0 : k.id) ?? "");
     for (const O of M.factions ?? []) O.headquartersSystemId === L && (O.headquartersSystemId = "");
-    return await y(T, S), !0;
+    return await y(T, v), !0;
   }
-  async function Je(S, L, T) {
+  async function Je(v, L, T) {
     if (!s("pause travel")) return null;
     const M = g();
-    return M[S] ? (M[S].currentLocation = { systemId: L, objectId: "", encounter: T }, M[S].currentSystemId = L, y(M, S)) : null;
+    return M[v] ? (M[v].currentLocation = { systemId: L, objectId: "", encounter: T }, M[v].currentSystemId = L, y(M, v)) : null;
   }
-  async function De(S, L) {
+  async function De(v, L) {
     if (!s("set current location")) return null;
-    const T = g(), M = T[S] ? oe(T[S]) : null, _ = M == null ? void 0 : M.systems.find((O) => O.id === L);
-    return !M || !_ ? (t(`System "${L}" was not found.`), null) : ((M.currentLocation.encounter || M.currentLocation.systemId !== L) && (M.currentLocation = { systemId: L, objectId: _.primaryObjectId }), M.currentSystemId = L, T[S] = M, await y(T, S), o(_));
+    const T = g(), M = T[v] ? oe(T[v]) : null, k = M == null ? void 0 : M.systems.find((O) => O.id === L);
+    return !M || !k ? (t(`System "${L}" was not found.`), null) : ((M.currentLocation.encounter || M.currentLocation.systemId !== L) && (M.currentLocation = { systemId: L, objectId: k.primaryObjectId }), M.currentSystemId = L, T[v] = M, await y(T, v), o(k));
   }
-  async function u(S, L, T) {
+  async function u(v, L, T) {
     if (!s("set current location")) return null;
-    const M = g(), _ = M[S] ? oe(M[S]) : null, O = _ == null ? void 0 : _.systems.find((H) => H.id === L), Y = O == null ? void 0 : O.objects.find((H) => H.id === T);
-    return !_ || !O || !Y ? null : (_.currentSystemId = L, _.currentLocation = { systemId: L, objectId: T }, M[S] = _, await y(M, S), o(Y));
+    const M = g(), k = M[v] ? oe(M[v]) : null, O = k == null ? void 0 : k.systems.find((H) => H.id === L), Y = O == null ? void 0 : O.objects.find((H) => H.id === T);
+    return !k || !O || !Y ? null : (k.currentSystemId = L, k.currentLocation = { systemId: L, objectId: T }, M[v] = k, await y(M, v), o(Y));
   }
-  async function c(S, L = {}, T = "") {
+  async function c(v, L = {}, T = "") {
     var ee;
     if (!s("save routes")) return null;
-    const M = g(), _ = M[S], O = T ? (ee = _ == null ? void 0 : _.systems) == null ? void 0 : ee.find((ae) => ae.id === T) : _;
-    if (!_ || !O)
-      return t(T ? `System "${T}" was not found.` : `Map "${S}" was not found.`), null;
+    const M = g(), k = M[v], O = T ? (ee = k == null ? void 0 : k.systems) == null ? void 0 : ee.find((ae) => ae.id === T) : k;
+    if (!k || !O)
+      return t(T ? `System "${T}" was not found.` : `Map "${v}" was not found.`), null;
     Array.isArray(O.routes) || (O.routes = []);
     const Y = yn(L);
     if (!Y.fromSystemId || !Y.toSystemId || Y.fromSystemId === Y.toSystemId)
       return t("Routes require two different systems."), null;
     const H = O.routes.findIndex((ae) => ae.id === Y.id);
-    return H >= 0 ? O.routes[H] = Y : O.routes.push(Y), await y(M, S), o(Y);
+    return H >= 0 ? O.routes[H] = Y : O.routes.push(Y), await y(M, v), o(Y);
   }
-  async function p(S, L, T = "") {
+  async function p(v, L, T = "") {
     var Y;
     if (!s("delete routes")) return !1;
-    const M = g(), _ = M[S], O = T ? (Y = _ == null ? void 0 : _.systems) == null ? void 0 : Y.find((H) => H.id === T) : _;
-    return O ? (O.routes = (O.routes ?? []).filter((H) => H.id !== L), await y(M, S), !0) : !1;
+    const M = g(), k = M[v], O = T ? (Y = k == null ? void 0 : k.systems) == null ? void 0 : Y.find((H) => H.id === T) : k;
+    return O ? (O.routes = (O.routes ?? []).filter((H) => H.id !== L), await y(M, v), !0) : !1;
   }
-  async function P(S, L = {}) {
+  async function P(v, L = {}) {
     var Y;
     if (!s("save factions")) return null;
     const T = g();
-    if (!T[S])
-      return t(`Map "${S}" was not found.`), null;
-    const M = oe(T[S]), _ = M.factions.findIndex((H) => H.id === L.id), O = $i({ ...M.factions[_], ...L });
-    return O.parentFactionId && (O.parentFactionId === O.id || !M.factions.some((H) => H.id === O.parentFactionId && H.kind === "major")) ? (t("Choose a major faction on this galaxy map as the parent."), null) : O.headquartersSystemId && O.headquartersSystemId !== ((Y = M.factions[_]) == null ? void 0 : Y.headquartersSystemId) && !M.systems.some((H) => H.id === O.headquartersSystemId) ? (t("Choose a headquarters system on this galaxy map."), null) : (_ >= 0 ? M.factions[_] = O : M.factions.push(O), T[S] = M, await y(T, S), o(O));
+    if (!T[v])
+      return t(`Map "${v}" was not found.`), null;
+    const M = oe(T[v]), k = M.factions.findIndex((H) => H.id === L.id), O = $i({ ...M.factions[k], ...L });
+    return O.parentFactionId && (O.parentFactionId === O.id || !M.factions.some((H) => H.id === O.parentFactionId && H.kind === "major")) ? (t("Choose a major faction on this galaxy map as the parent."), null) : O.headquartersSystemId && O.headquartersSystemId !== ((Y = M.factions[k]) == null ? void 0 : Y.headquartersSystemId) && !M.systems.some((H) => H.id === O.headquartersSystemId) ? (t("Choose a headquarters system on this galaxy map."), null) : (k >= 0 ? M.factions[k] = O : M.factions.push(O), T[v] = M, await y(T, v), o(O));
   }
-  async function i(S, L) {
+  async function i(v, L) {
     if (!s("delete factions")) return !1;
     const T = g();
-    if (!T[S]) return !1;
-    const M = oe(T[S]);
-    M.factions = M.factions.filter((_) => _.id !== L);
-    for (const _ of [M, ...M.systems])
-      for (const O of Object.values(_.navigation.sectors))
+    if (!T[v]) return !1;
+    const M = oe(T[v]);
+    M.factions = M.factions.filter((k) => k.id !== L);
+    for (const k of [M, ...M.systems])
+      for (const O of Object.values(k.navigation.sectors))
         O.factionId === L && (O.factionId = "");
-    for (const _ of M.systems) {
-      _.factionId === L && (_.factionId = "");
-      for (const O of _.objects ?? []) O.factionId === L && (O.factionId = "");
+    for (const k of M.systems) {
+      k.factionId === L && (k.factionId = "");
+      for (const O of k.objects ?? []) O.factionId === L && (O.factionId = "");
     }
-    return T[S] = M, await y(T, S), !0;
+    return T[v] = M, await y(T, v), !0;
   }
-  async function d(S, L, T, M, _ = "") {
+  async function d(v, L, T, M, k = "") {
     var fe, me, Te, xe;
     if (!s(`${M ? "hide" : "reveal"} ${{ faction: "factions", system: "star systems", route: "routes" }[L]}`)) return null;
-    const Y = g(), H = Y[S], ee = _ ? (fe = H == null ? void 0 : H.systems) == null ? void 0 : fe.find((Me) => Me.id === _) : H, ae = L === "faction" ? (me = H == null ? void 0 : H.factions) == null ? void 0 : me.find((Me) => Me.id === T) : L === "system" ? (Te = H == null ? void 0 : H.systems) == null ? void 0 : Te.find((Me) => Me.id === T) : (xe = ee == null ? void 0 : ee.routes) == null ? void 0 : xe.find((Me) => Me.id === T);
-    return !H || !ae ? (t(`${L[0].toUpperCase()}${L.slice(1)} "${T}" was not found.`), null) : (ae.visibility = M ? "gm" : "players", L === "system" && !M && ["undiscovered", "locked"].includes(ae.status) && (ae.status = "known"), await y(Y, S), o(ae));
+    const Y = g(), H = Y[v], ee = k ? (fe = H == null ? void 0 : H.systems) == null ? void 0 : fe.find((Me) => Me.id === k) : H, ae = L === "faction" ? (me = H == null ? void 0 : H.factions) == null ? void 0 : me.find((Me) => Me.id === T) : L === "system" ? (Te = H == null ? void 0 : H.systems) == null ? void 0 : Te.find((Me) => Me.id === T) : (xe = ee == null ? void 0 : ee.routes) == null ? void 0 : xe.find((Me) => Me.id === T);
+    return !H || !ae ? (t(`${L[0].toUpperCase()}${L.slice(1)} "${T}" was not found.`), null) : (ae.visibility = M ? "gm" : "players", L === "system" && !M && ["undiscovered", "locked"].includes(ae.status) && (ae.status = "known"), await y(Y, v), o(ae));
   }
-  async function x(S, L, T = !0) {
-    const M = await d(S, "faction", L, T);
+  async function x(v, L, T = !0) {
+    const M = await d(v, "faction", L, T);
     return M && n(`${M.name} ${T ? "hidden from" : "visible to"} players.`), M;
   }
-  async function b(S, L, { notify: T = !0 } = {}) {
-    const M = await d(S, "system", L, !1);
-    return M ? (T && W(S, M.id), n(`${M.name} revealed to players.`), M) : null;
+  async function S(v, L, { notify: T = !0 } = {}) {
+    const M = await d(v, "system", L, !1);
+    return M ? (T && W(v, M.id), n(`${M.name} revealed to players.`), M) : null;
   }
-  async function I(S, L, T = !0) {
-    const M = await d(S, "system", L, T);
+  async function I(v, L, T = !0) {
+    const M = await d(v, "system", L, T);
     return M && n(`${M.name} ${T ? "hidden from" : "visible to"} players.`), M;
   }
-  async function D(S, L, T = "") {
-    const M = await d(S, "route", L, !1, T);
+  async function D(v, L, T = "") {
+    const M = await d(v, "route", L, !1, T);
     return M && n("Route revealed to players."), M;
   }
-  async function A(S, L, T = !0, M = "") {
-    const _ = await d(S, "route", L, T, M);
-    return _ && n(`Route ${T ? "hidden from" : "visible to"} players.`), _;
+  async function A(v, L, T = !0, M = "") {
+    const k = await d(v, "route", L, T, M);
+    return k && n(`Route ${T ? "hidden from" : "visible to"} players.`), k;
   }
-  async function $(S, L, T, M) {
+  async function R(v, L, T, M) {
     var H;
     if (!s("move star systems")) return null;
-    const _ = g(), O = _[S], Y = (H = O == null ? void 0 : O.systems) == null ? void 0 : H.find((ee) => ee.id === L);
-    return Y ? (Y.x = Ie(Re(T, Y.x), 0, 100), Y.y = Ie(Re(M, Y.y), 0, 100), Object.assign(Y, At(Y, Ve(O.navigation).grid)), await y(_, S, { refresh: !1 }), o(Y)) : (t(`System "${L}" was not found.`), null);
+    const k = g(), O = k[v], Y = (H = O == null ? void 0 : O.systems) == null ? void 0 : H.find((ee) => ee.id === L);
+    return Y ? (Y.x = Ie(Re(T, Y.x), 0, 100), Y.y = Ie(Re(M, Y.y), 0, 100), Object.assign(Y, At(Y, Ve(O.navigation).grid)), await y(k, v, { refresh: !1 }), o(Y)) : (t(`System "${L}" was not found.`), null);
   }
-  function W(S, L) {
-    var M, _;
+  function W(v, L) {
+    var M, k;
     if (!s("notify players about discoveries")) return;
-    const T = (_ = (M = h(S)) == null ? void 0 : M.systems) == null ? void 0 : _.find((O) => O.id === L);
+    const T = (k = (M = h(v)) == null ? void 0 : M.systems) == null ? void 0 : k.find((O) => O.id === L);
     if (!T) {
       t(`System "${L}" was not found.`);
       return;
     }
-    game.socket.emit(Ae, { action: "notify", mapId: S, systemId: L, message: `New System Discovered: ${T.name}` }), n(`Discovery notification sent: ${T.name}.`);
+    game.socket.emit(Ae, { action: "notify", mapId: v, systemId: L, message: `New System Discovered: ${T.name}` }), n(`Discovery notification sent: ${T.name}.`);
   }
-  async function Z(S, { replace: L = !1 } = {}) {
+  async function Z(v, { replace: L = !1 } = {}) {
     if (!s("import galaxy maps")) return null;
     const T = g();
-    let M = oe(S);
+    let M = oe(v);
     return T[M.id] && !L && (M = oe({ ...M, id: Ce("map"), title: `${M.title} Import` })), T[M.id] = M, await f(T), r(M.id), n(`Imported ${M.title}.`), o(M);
   }
-  function ne(S) {
+  function ne(v) {
     if (!s("export galaxy maps")) return;
-    const L = h(S);
+    const L = h(v);
     if (!L) {
-      t(`Map "${S}" was not found.`);
+      t(`Map "${v}" was not found.`);
       return;
     }
     dr(`${lr(L.title)}.json`, oe(L));
   }
-  const te = () => Object.values(g()).map(oe), J = (S, L) => o(oe(h(S)).systems.find((T) => T.id === String(L)) ?? null);
-  function le(S, L) {
-    const T = oe(h(S));
+  const te = () => Object.values(g()).map(oe), J = (v, L) => o(oe(h(v)).systems.find((T) => T.id === String(L)) ?? null);
+  function le(v, L) {
+    const T = oe(h(v));
     for (const M of T.systems) {
-      const _ = M.objects.find((O) => O.id === String(L));
-      if (_) return { systemId: M.id, object: o(_) };
+      const k = M.objects.find((O) => O.id === String(L));
+      if (k) return { systemId: M.id, object: o(k) };
     }
     return null;
   }
-  const ce = (S, L) => {
-    const T = oe(h(S)).systems.find((M) => M.id === String(L));
+  const ce = (v, L) => {
+    const T = oe(h(v)).systems.find((M) => M.id === String(L));
     return [...new Set((T == null ? void 0 : T.objects.flatMap((M) => M.sceneIds)) ?? [])];
-  }, ue = (S, L) => {
+  }, ue = (v, L) => {
     var T;
-    return [...((T = le(S, L)) == null ? void 0 : T.object.sceneIds) ?? []];
+    return [...((T = le(v, L)) == null ? void 0 : T.object.sceneIds) ?? []];
   };
-  function Pe(S) {
-    return te().flatMap((L) => L.systems.flatMap((T) => T.objects.filter((M) => M.sceneIds.includes(String(S))).map((M) => ({ mapId: L.id, mapTitle: L.title, systemId: T.id, systemName: T.name, object: o(M) }))));
+  function Pe(v) {
+    return te().flatMap((L) => L.systems.flatMap((T) => T.objects.filter((M) => M.sceneIds.includes(String(v))).map((M) => ({ mapId: L.id, mapTitle: L.title, systemId: T.id, systemName: T.name, object: o(M) }))));
   }
-  function ge(S) {
-    return te().flatMap((L) => L.systems.filter((T) => T.objects.some((M) => M.sceneIds.includes(String(S)))).map((T) => ({ mapId: L.id, mapTitle: L.title, system: o(T) })));
+  function ge(v) {
+    return te().flatMap((L) => L.systems.filter((T) => T.objects.some((M) => M.sceneIds.includes(String(v)))).map((T) => ({ mapId: L.id, mapTitle: L.title, system: o(T) })));
   }
   return {
     getMapStore: g,
     saveMapStore: f,
     getRawMap: h,
-    createMap: k,
+    createMap: _,
     updateMap: N,
-    updateMapMetadata: j,
-    deleteMap: z,
-    duplicateMap: v,
+    updateMapMetadata: F,
+    deleteMap: B,
+    duplicateMap: b,
     upsertSystem: q,
-    upsertObject: F,
+    upsertObject: j,
     savePlanetLocation: Q,
     removePlanetLocation: X,
     unlinkPlanetScene: se,
@@ -4415,14 +4415,14 @@ function ca(e) {
     setCurrentSystem: De,
     setCurrentObject: u,
     setEncounter: Je,
-    editSectors: R,
+    editSectors: $,
     upsertRoute: c,
     deleteRoute: p,
     upsertFaction: P,
     deleteFaction: i,
     hideFactionFromPlayers: x,
-    saveSystemPosition: $,
-    revealSystemToPlayers: b,
+    saveSystemPosition: R,
+    revealSystemToPlayers: S,
     hideSystemFromPlayers: I,
     revealRouteToPlayers: D,
     hideRouteFromPlayers: A,
@@ -4505,8 +4505,8 @@ function fa(e) {
     getActiveUsers: m,
     getPrimaryGM: g,
     isPrimaryGM: f
-  } = e, h = /* @__PURE__ */ new Map(), y = /* @__PURE__ */ new Set(), k = /* @__PURE__ */ new Map(), N = /* @__PURE__ */ new Map(), G = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Set();
-  function R(i, d, x, b, I) {
+  } = e, h = /* @__PURE__ */ new Map(), y = /* @__PURE__ */ new Set(), _ = /* @__PURE__ */ new Map(), N = /* @__PURE__ */ new Map(), G = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Set();
+  function $(i, d, x, S, I) {
     const D = t(i);
     if (!D) return null;
     const A = oe(D);
@@ -4515,11 +4515,11 @@ function fa(e) {
       if ((W == null ? void 0 : W.requestId) !== I.requestId || W.step !== I.step || A.currentLocation.systemId !== d) return null;
       A.currentSystemId = d || W.origin, A.currentLocation = { systemId: A.currentSystemId, objectId: d ? W.origin : "" };
     }
-    const $ = Or(A, d, x, b);
-    return $ ? { ...$, map: A } : null;
+    const R = Or(A, d, x, S);
+    return R ? { ...R, map: A } : null;
   }
-  function B(i, d, x) {
-    const b = (I) => x && I.status === "undiscovered" ? "???" : I.name;
+  function z(i, d, x) {
+    const S = (I) => x && I.status === "undiscovered" ? "???" : I.name;
     return {
       travelScope: d ? "object" : "system",
       systemId: d,
@@ -4527,61 +4527,61 @@ function fa(e) {
       toSystemId: d || i.to.id,
       fromObjectId: d ? i.from.id : "",
       toObjectId: d ? i.to.id : "",
-      fromName: b(i.from),
-      toName: b(i.to)
+      fromName: S(i.from),
+      toName: S(i.to)
     };
   }
-  function j(i, d) {
-    const x = i.owner.routes.find((b) => Wi(b, i.from.id, i.to.id) && (!d || b.visibility === "players"));
+  function F(i, d) {
+    const x = i.owner.routes.find((S) => Wi(S, i.from.id, i.to.id) && (!d || S.visibility === "players"));
     return x ? { routeId: x.id } : { strategy: "direct", profileId: "default" };
   }
-  function z(i, d, x, b) {
-    const I = R(i, d, x, !0);
+  function B(i, d, x, S) {
+    const I = $(i, d, x, !0);
     if (!I)
       return o("The origin or travel destination is unavailable."), null;
     if (!g())
       return o("A GM must be online to approve player travel."), null;
-    const D = b ?? j(I, !0);
+    const D = S ?? F(I, !0);
     let A = "No route is available to that destination.";
-    const $ = xt(I.owner, I.from, I.to, D, {
+    const R = xt(I.owner, I.from, I.to, D, {
       ...I,
       onUnavailable: (Z) => {
         A = Z;
       }
     });
-    if (!$)
+    if (!R)
       return o(A), null;
     const W = {
       action: "travel-request",
       requestId: Ce("travel"),
       mapId: i,
-      ...B(I, d, !0),
+      ...z(I, d, !0),
       requesterId: game.user.id,
       course: D,
-      quote: dt($)
+      quote: dt(R)
     };
     return game.socket.emit(Ae, W), l(`Travel request sent: ${W.fromName} to ${W.toName}.`), W;
   }
-  function v(i, d, x) {
-    return z(i, "", d, x);
+  function b(i, d, x) {
+    return B(i, "", d, x);
   }
-  function q(i, d, x, b) {
-    return z(i, d, x, b);
+  function q(i, d, x, S) {
+    return B(i, d, x, S);
   }
-  function F(i, d) {
-    var A, $;
+  function j(i, d) {
+    var A, R;
     if (!d) return;
     N.set(i, d);
-    const x = (A = k.get(i)) == null ? void 0 : A.root;
+    const x = (A = _.get(i)) == null ? void 0 : A.root;
     if (!x) return;
-    const b = x.querySelector("[data-travel-progress-count]"), I = x.querySelector("[data-travel-progress-pending]"), D = x.querySelector("[data-travel-progress-bar]");
-    b && (b.textContent = `${d.acceptedCount} of ${d.requiredApprovals} approvals`), I && (I.textContent = ($ = d.pendingNames) != null && $.length ? `Waiting for: ${d.pendingNames.join(", ")}` : "All votes received"), D && (D.style.width = `${Math.min(100, d.acceptedCount / Math.max(1, d.requiredApprovals) * 100)}%`);
+    const S = x.querySelector("[data-travel-progress-count]"), I = x.querySelector("[data-travel-progress-pending]"), D = x.querySelector("[data-travel-progress-bar]");
+    S && (S.textContent = `${d.acceptedCount} of ${d.requiredApprovals} approvals`), I && (I.textContent = (R = d.pendingNames) != null && R.length ? `Waiting for: ${d.pendingNames.join(", ")}` : "All votes received"), D && (D.style.width = `${Math.min(100, d.acceptedCount / Math.max(1, d.requiredApprovals) * 100)}%`);
   }
   function w(i) {
-    var A, $, W, Z, ne;
-    if (!(i != null && i.requestId) || i.requesterId === ((A = game.user) == null ? void 0 : A.id) || !((W = i.voterIds) != null && W.includes(($ = game.user) == null ? void 0 : $.id)) || y.has(i.requestId)) return;
+    var A, R, W, Z, ne;
+    if (!(i != null && i.requestId) || i.requesterId === ((A = game.user) == null ? void 0 : A.id) || !((W = i.voterIds) != null && W.includes((R = game.user) == null ? void 0 : R.id)) || y.has(i.requestId)) return;
     y.add(i.requestId);
-    let d = !1, x = !1, b = null;
+    let d = !1, x = !1, S = null;
     const I = (te) => {
       if (d) return;
       d = !0;
@@ -4595,7 +4595,7 @@ function fa(e) {
       };
       game.socket.emit(Ae, J), u(J);
     }, D = ((Z = ln.find((te) => te.value === i.approvalMode)) == null ? void 0 : Z.label) ?? "Unanimous agreement";
-    b = new Dialog({
+    S = new Dialog({
       title: "Travel Request",
       content: `<section class="gmf-travel-request">
         <p><strong>${Ee(i.requesterName)}</strong> wants to travel on <strong>${Ee(i.mapTitle)}</strong>.</p>
@@ -4609,8 +4609,8 @@ function fa(e) {
           <strong data-travel-progress-count>Waiting for vote status…</strong><span data-travel-progress-pending></span>
         </div></section>`,
       render: (te) => {
-        const J = Gi(te), le = k.get(i.requestId);
-        le && (le.root = J), F(i.requestId, N.get(i.requestId));
+        const J = Gi(te), le = _.get(i.requestId);
+        le && (le.root = J), j(i.requestId, N.get(i.requestId));
       },
       buttons: {
         accept: { icon: '<i class="fa-solid fa-check"></i>', label: "Accept", callback: () => I(!0) },
@@ -4618,11 +4618,11 @@ function fa(e) {
       },
       default: "accept",
       close: () => {
-        k.delete(i.requestId), x || I(!1);
+        _.delete(i.requestId), x || I(!1);
       }
-    }, { classes: ["galaxy-map", "gmf-crud-dialog"], width: 420, height: Math.max(320, Math.min(440, window.innerHeight - 80)) }), k.set(i.requestId, { root: null, resolve: () => {
-      x = !0, d = !0, b == null || b.close();
-    } }), b.render(!0);
+    }, { classes: ["galaxy-map", "gmf-crud-dialog"], width: 420, height: Math.max(320, Math.min(440, window.innerHeight - 80)) }), _.set(i.requestId, { root: null, resolve: () => {
+      x = !0, d = !0, S == null || S.close();
+    } }), S.render(!0);
   }
   const E = (i) => {
     var d;
@@ -4641,70 +4641,70 @@ function fa(e) {
       requiredApprovals: d.required,
       participantCount: i.participantCount,
       pendingNames: d.pendingIds.map((x) => {
-        var b;
-        return ((b = i.voterNames) == null ? void 0 : b[x]) || "Navigator";
+        var S;
+        return ((S = i.voterNames) == null ? void 0 : S[x]) || "Navigator";
       }),
       coordinatorId: game.user.id
     };
   }
   function Q(i) {
     const d = U(i);
-    return F(i.requestId, d), game.socket.emit(Ae, d), d;
+    return j(i.requestId, d), game.socket.emit(Ae, d), d;
   }
   function X(i) {
-    var x, b, I;
+    var x, S, I;
     if (!(i != null && i.requestId) || !E(i)) return;
     const d = N.get(i.requestId);
-    if (F(i.requestId, i), i.requesterId === ((x = game.user) == null ? void 0 : x.id) && (!d || d.acceptedCount !== i.acceptedCount || d.declinedCount !== i.declinedCount)) {
-      const D = (b = i.pendingNames) != null && b.length ? ` Waiting for ${i.pendingNames.join(", ")}.` : "";
+    if (j(i.requestId, i), i.requesterId === ((x = game.user) == null ? void 0 : x.id) && (!d || d.acceptedCount !== i.acceptedCount || d.declinedCount !== i.declinedCount)) {
+      const D = (S = i.pendingNames) != null && S.length ? ` Waiting for ${i.pendingNames.join(", ")}.` : "";
       (I = ui.notifications) == null || I.info(`Travel vote: ${i.acceptedCount}/${i.requiredApprovals} approvals.${D}`);
     }
   }
   function se(i) {
     return !i || typeof i != "object" || i.routeId !== void 0 && (typeof i.routeId != "string" || i.routeId.length > 200) || i.profileId !== void 0 && (typeof i.profileId != "string" || i.profileId.length > 80) || i.strategy !== void 0 && !["direct", "shortest", "fuel", "fastest"].includes(i.strategy) ? null : { routeId: i.routeId, profileId: i.profileId, strategy: i.strategy, waypoints: i.waypoints };
   }
-  function de(i, d, x, b, I, D) {
-    const A = R(i, d, x, I, D);
-    if (!A || !b.routeId && !A.owner.navigation.grid.enabled) return null;
-    const $ = xt(A.owner, A.from, A.to, b, A);
-    if (!$) return null;
-    const W = d ? A.owner.objects : void 0, Z = I && $.hex ? xt(A.owner, A.from, A.to, b, {
+  function de(i, d, x, S, I, D) {
+    const A = $(i, d, x, I, D);
+    if (!A || !S.routeId && !A.owner.navigation.grid.enabled) return null;
+    const R = xt(A.owner, A.from, A.to, S, A);
+    if (!R) return null;
+    const W = d ? A.owner.objects : void 0, Z = I && R.hex ? xt(A.owner, A.from, A.to, S, {
       objects: W,
-      approvedPath: b.routeId ? void 0 : $.path
-    }) : $;
-    if (!Z || Z.path.length !== $.path.length || Z.path.some((le, ce) => le.q !== $.path[ce].q || le.r !== $.path[ce].r)) return null;
+      approvedPath: S.routeId ? void 0 : R.path
+    }) : R;
+    if (!Z || Z.path.length !== R.path.length || Z.path.some((le, ce) => le.q !== R.path[ce].q || le.r !== R.path[ce].r)) return null;
     const ne = A.owner.navigation, te = JSON.stringify([
       A.from.id,
       A.from.visibility,
       A.to.visibility,
       A.to.primaryObjectId,
       A.map.travelApprovalMode,
-      dt($),
+      dt(R),
       dt(Z),
       Z.hex ? Ye(ne.grid) : "",
       Z.points,
       la(ne, Z)
     ]), J = JSON.stringify([Ye(ne.grid), Z.path.map(be), Z.points]);
-    return D && (D.itinerary !== J || !Z.path[D.step]) ? null : { scope: A, publicQuote: $, actual: Z, navigation: ne, snapshot: te, itinerary: J };
+    return D && (D.itinerary !== J || !Z.path[D.step]) ? null : { scope: A, publicQuote: R, actual: Z, navigation: ne, snapshot: te, itinerary: J };
   }
   function Se(i) {
     if (!f() || typeof (i == null ? void 0 : i.requestId) != "string" || !i.requestId || i.requestId.length > 80 || h.has(i.requestId) || G.has(i.requestId)) return null;
-    const d = m().find((_) => _.id === i.requesterId && !_.isGM);
+    const d = m().find((k) => k.id === i.requesterId && !k.isGM);
     if (!d || typeof i.mapId != "string") return null;
     const x = i.travelScope === "object" ? i.systemId : "";
     if (i.travelScope === "object" && (typeof x != "string" || !x)) return null;
-    const b = x ? i.toObjectId : i.toSystemId, I = x ? i.fromObjectId : i.fromSystemId, D = se(i.course), A = D && de(i.mapId, x, b, D, !0), $ = C.has(i.mapId) || [...h.values()].some((_) => _.mapId === i.mapId), W = A && A.scope.from.id === I && dt(A.publicQuote) !== i.quote;
-    if ($ || !A || A.scope.from.id !== I || W)
+    const S = x ? i.toObjectId : i.toSystemId, I = x ? i.fromObjectId : i.fromSystemId, D = se(i.course), A = D && de(i.mapId, x, S, D, !0), R = C.has(i.mapId) || [...h.values()].some((k) => k.mapId === i.mapId), W = A && A.scope.from.id === I && dt(A.publicQuote) !== i.quote;
+    if (R || !A || A.scope.from.id !== I || W)
       return De(
         { requestId: i.requestId, mapId: i.mapId },
-        { reason: $ ? "Another journey is already pending on this map." : W ? "The travel estimate changed. Review it and try again." : "That route is no longer available. Choose a route and try again." }
+        { reason: R ? "Another journey is already pending on this map." : W ? "The travel estimate changed. Review it and try again." : "That route is no longer available. Choose a route and try again." }
       ), null;
     const { scope: Z, publicQuote: ne, actual: te, snapshot: J } = A, le = Ns(m(), d.id, g(), Z.map.travelApprovalMode), ce = {
       action: "travel-ballot",
       requestId: i.requestId,
       mapId: Z.map.id,
       mapTitle: Z.map.title,
-      ...B(Z, x, !0),
+      ...z(Z, x, !0),
       requesterId: d.id,
       requesterName: d.name,
       coordinatorId: game.user.id,
@@ -4718,36 +4718,36 @@ function fa(e) {
       snapshot: J,
       player: !0,
       timeoutId: globalThis.setTimeout(() => {
-        const _ = h.get(i.requestId);
-        _ && De(_, { reason: "Travel request timed out." });
+        const k = h.get(i.requestId);
+        k && De(k, { reason: "Travel request timed out." });
       }, Zs)
     };
     h.set(ce.requestId, ce), Q(ce);
-    const { fullEstimate: ue, snapshot: Pe, timeoutId: ge, accepted: S, declined: L, course: T, ...M } = ce;
+    const { fullEstimate: ue, snapshot: Pe, timeoutId: ge, accepted: v, declined: L, course: T, ...M } = ce;
     return M;
   }
   function ve(i) {
     var A;
-    const d = oe(t(i.mapId)), x = i.travelScope === "object", b = x ? d.systems.find(($) => $.id === i.systemId) : null, I = x ? b == null ? void 0 : b.objects.find(($) => $.id === i.fromObjectId) : d.systems.find(($) => $.id === i.fromSystemId), D = x ? b == null ? void 0 : b.objects.find(($) => $.id === i.toObjectId) : d.systems.find(($) => $.id === i.toSystemId);
-    if (!(!I || !D) && !((i.stopping || i.resuming) && (!Array.isArray(i.points) || i.points.length < 2 || !i.points.every(($) => Number.isFinite($ == null ? void 0 : $.x) && Number.isFinite($ == null ? void 0 : $.y))))) {
+    const d = oe(t(i.mapId)), x = i.travelScope === "object", S = x ? d.systems.find((R) => R.id === i.systemId) : null, I = x ? S == null ? void 0 : S.objects.find((R) => R.id === i.fromObjectId) : d.systems.find((R) => R.id === i.fromSystemId), D = x ? S == null ? void 0 : S.objects.find((R) => R.id === i.toObjectId) : d.systems.find((R) => R.id === i.toSystemId);
+    if (!(!I || !D) && !((i.stopping || i.resuming) && (!Array.isArray(i.points) || i.points.length < 2 || !i.points.every((R) => Number.isFinite(R == null ? void 0 : R.x) && Number.isFinite(R == null ? void 0 : R.y))))) {
       try {
         (A = e.onAnimation) == null || A.call(e, i);
-      } catch ($) {
-        console.warn("Galaxy Map | Immersive animation failed", $);
+      } catch (R) {
+        console.warn("Galaxy Map | Immersive animation failed", R);
       }
-      r(i.mapId).forEach(($) => {
+      r(i.mapId).forEach((R) => {
         var Z;
-        const W = a($);
+        const W = a(R);
         if (W) {
           if (x) {
-            if ($.activeSystemId !== b.id) return;
-            $.selectedObjectId = D.id;
+            if (R.activeSystemId !== S.id) return;
+            R.selectedObjectId = D.id;
           } else {
-            if ($.activeSystemId) return;
-            $.selectedSystemId = D.id;
+            if (R.activeSystemId) return;
+            R.selectedSystemId = D.id;
           }
-          $.selectedRouteId = null, !($.playerMode && (d.visibility !== "players" || x && b.visibility !== "players" || (x ? [I, D].some((ne) => _t(b, ne) !== "players") : [I, D].some((ne) => ne.visibility !== "players")))) && ((Z = $._animateShipTravel) == null || Z.call(
-            $,
+          R.selectedRouteId = null, !(R.playerMode && (d.visibility !== "players" || x && S.visibility !== "players" || (x ? [I, D].some((ne) => _t(S, ne) !== "players") : [I, D].some((ne) => ne.visibility !== "players")))) && ((Z = R._animateShipTravel) == null || Z.call(
+            R,
             i.resuming ? i.points[0] : I,
             i.stopping ? i.points.at(-1) : D,
             W,
@@ -4759,11 +4759,11 @@ function fa(e) {
   }
   function je(i) {
     var d;
-    h.delete(i.requestId), i.timeoutId && globalThis.clearTimeout(i.timeoutId), y.delete(i.requestId), (d = k.get(i.requestId)) == null || d.resolve(), k.delete(i.requestId), N.delete(i.requestId);
+    h.delete(i.requestId), i.timeoutId && globalThis.clearTimeout(i.timeoutId), y.delete(i.requestId), (d = _.get(i.requestId)) == null || d.resolve(), _.delete(i.requestId), N.delete(i.requestId);
   }
   async function V(i) {
-    var D, A, $;
-    const d = i.systemId || "", x = d ? i.toObjectId : i.toSystemId, b = () => de(i.mapId, d, x, i.course, i.player, i.resume), I = b();
+    var D, A, R;
+    const d = i.systemId || "", x = d ? i.toObjectId : i.toSystemId, S = () => de(i.mapId, d, x, i.course, i.player, i.resume), I = S();
     if (C.has(i.mapId) || G.has(i.requestId) || !I || I.snapshot !== i.snapshot) {
       De(i, { reason: "That route changed or is no longer available. Choose a route and try again." });
       return;
@@ -4776,23 +4776,23 @@ function fa(e) {
         action: "travel-animation",
         requestId: i.requestId,
         mapId: i.mapId,
-        ...B(I.scope, d, i.player),
+        ...z(I.scope, d, i.player),
         coordinatorId: game.user.id,
         routeId: i.course.routeId,
         points: ti(I.navigation, I.actual, W, Z)
       }, te = i.player ? I.publicQuote : (A = de(i.mapId, d, x, i.course, !0, i.resume)) == null ? void 0 : A.publicQuote;
-      te && te.path.length === I.actual.path.length && te.path.every((ge, S) => be(ge) === be(I.actual.path[S])) && game.socket.emit(Ae, {
+      te && te.path.length === I.actual.path.length && te.path.every((ge, v) => be(ge) === be(I.actual.path[v])) && game.socket.emit(Ae, {
         ...ne,
-        ...B(I.scope, d, !0),
+        ...z(I.scope, d, !0),
         points: ti(I.navigation, te, W, Z)
       }), ve(ne), await new Promise((ge) => globalThis.setTimeout(ge, Dt));
-      const J = b();
+      const J = S();
       if (!J || J.snapshot !== i.snapshot || !f()) {
         const ge = J && dt(I.publicQuote) !== dt(J.publicQuote);
         De(i, { reason: ge ? "The travel estimate changed. Review it and try again." : "That route is no longer available. Choose a route and try again." });
         return;
       }
-      const le = (($ = i.resume) == null ? void 0 : $.requestId) ?? i.requestId, ce = J.scope.from.id, ue = J.actual.path[Z];
+      const le = ((R = i.resume) == null ? void 0 : R.requestId) ?? i.requestId, ce = J.scope.from.id, ue = J.actual.path[Z];
       if (!(Z ? await e.setEncounter(i.mapId, d, {
         ...ue,
         ...gt(ue, J.navigation.grid),
@@ -4820,34 +4820,34 @@ function fa(e) {
   function we(i) {
     if (!f()) return o("The primary GM can continue travel.");
     if (C.has(i)) return o("The current travel step is still running.");
-    const d = oe(t(i) ?? {}), { systemId: x, encounter: b } = d.currentLocation;
-    if (!b) return;
-    const I = se(b.course), D = I && de(i, x, b.destination, I, b.player, b);
+    const d = oe(t(i) ?? {}), { systemId: x, encounter: S } = d.currentLocation;
+    if (!S) return;
+    const I = se(S.course), D = I && de(i, x, S.destination, I, S.player, S);
     return D ? V({
       mapId: i,
       requestId: Ce("travel"),
-      ...B(D.scope, x, b.player),
+      ...z(D.scope, x, S.player),
       course: I,
       snapshot: D.snapshot,
-      player: b.player,
-      resume: b
+      player: S.player,
+      resume: S
     }) : o("The course changed or is blocked. Restore it or set a new party location.");
   }
-  function Je(i, d, x, b) {
+  function Je(i, d, x, S) {
     if (!f()) {
       o("The primary GM coordinates travel on this map.");
       return;
     }
-    if (C.has(i) || [...h.values()].some(($) => $.mapId === i)) {
+    if (C.has(i) || [...h.values()].some((R) => R.mapId === i)) {
       o("Another journey is already pending on this map.");
       return;
     }
-    const I = R(i, d, x, !1);
+    const I = $(i, d, x, !1);
     if (!I) {
       o("The origin or travel destination is unavailable.");
       return;
     }
-    const D = b ?? j(I, !1), A = de(i, d, x, D, !1);
+    const D = S ?? F(I, !1), A = de(i, d, x, D, !1);
     if (!A) {
       o("No available course to that destination.");
       return;
@@ -4855,7 +4855,7 @@ function fa(e) {
     return V({
       mapId: i,
       requestId: Ce("travel"),
-      ...B(I, d, !1),
+      ...z(I, d, !1),
       course: D,
       snapshot: A.snapshot,
       player: !1
@@ -4863,17 +4863,17 @@ function fa(e) {
   }
   function De(i, { voterName: d = "", reason: x = "" } = {}) {
     je(i);
-    const b = x || `${d || "A participant"} declined the request.`, I = {
+    const S = x || `${d || "A participant"} declined the request.`, I = {
       action: "travel-declined",
       requestId: i.requestId,
       mapId: i.mapId,
       fromName: i.fromName,
       toName: i.toName,
       voterName: d,
-      reason: b,
+      reason: S,
       coordinatorId: game.user.id
     };
-    i.player !== !1 && game.socket.emit(Ae, I), l(`Travel cancelled: ${b}`);
+    i.player !== !1 && game.socket.emit(Ae, I), l(`Travel cancelled: ${S}`);
   }
   function u(i) {
     if (!f() || !(i != null && i.requestId)) return;
@@ -4888,7 +4888,7 @@ function fa(e) {
   }
   function c(i) {
     var d;
-    i.requestId && y.delete(i.requestId), (d = k.get(i.requestId)) == null || d.resolve(), k.delete(i.requestId), N.delete(i.requestId);
+    i.requestId && y.delete(i.requestId), (d = _.get(i.requestId)) == null || d.resolve(), _.delete(i.requestId), N.delete(i.requestId);
   }
   function p(i) {
     var d, x;
@@ -4899,7 +4899,7 @@ function fa(e) {
     !E(i) || i.coordinatorId === ((d = game.user) == null ? void 0 : d.id) || (c(i), (x = ui.notifications) == null || x.warn(`Travel cancelled: ${i.reason || `${i.voterName || "A participant"} declined.`}`));
   }
   return {
-    requestTravelToSystem: v,
+    requestTravelToSystem: b,
     requestTravelToObject: q,
     initiateGMTravel: Je,
     continueTravel: we,
