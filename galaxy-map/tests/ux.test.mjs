@@ -138,7 +138,6 @@ test("map chrome stays minimal without search, zoom, add, scan, or ping controls
   assert.match(view, /action === "add-entity"[\s\S]*_openCreationPanel\("entity"/);
   assert.match(view, /action === "add-route-from-marker"[\s\S]*_openCreationPanel\("route", \{ fromSystemId: target\.id \}/);
   assert.doesNotMatch(view, /action === "add-route-from-system"|action === "add-route-from-entity"|action === "add-route"/);
-  assert.match(view, /data-action='toggle-routes'[\s\S]*showRoutes = !this\.showRoutes/);
   assert.match(view, /data-action='edit-current-layer'[\s\S]*_openEditPanel\("system", this\.activeSystemId\)[\s\S]*_openCreationPanel\("map"/);
   assert.match(view, /addEventListener\("dblclick"[\s\S]*planetSystemId = id/);
   assert.match(view, /addEventListener\("dblclick"[\s\S]*activeSystemId = id/);

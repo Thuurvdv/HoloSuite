@@ -32,6 +32,9 @@ declare const foundry: any;
 declare const Dialog: any;
 declare const game: any;
 
+const MAP_LAYERS = ["hex-grid", "orbits", "territories", "routes"] as const;
+type MapLayer = typeof MAP_LAYERS[number];
+
 function getSceneDropData(event: DragEvent) {
   // v13 moved TextEditor into a namespace; v12 only has the global.
   const TextEditorClass = foundry.applications?.ux?.TextEditor ?? (globalThis as any).TextEditor;
@@ -92,6 +95,7 @@ export function createGalaxyMapViewClass(deps: any) {
     unlinkPlanetScene,
     clearMapView
   } = deps;
+  const unsavedLayerVisibility = new Map<string, boolean>();
 
   return class GalaxyMapView extends getApplicationBase() {
     mapId: string;
@@ -111,13 +115,9 @@ export function createGalaxyMapViewClass(deps: any) {
     externalFocus: any;
     _externalFocusTimeout: any;
     _pendingFocusZoom: number | null;
-    showTerritories = true;
-    showGalaxyTerritories = false;
     selectedFactionId = "";
-    showRoutes = true;
     hexTool: HexTool = "";
     hexScope: string | null = null;
-    gridVisibility = new Map<string, boolean>();
     hardContrast = false;
     planetSystemId: string | null = null;
     planetStatic = false;
@@ -135,7 +135,6 @@ export function createGalaxyMapViewClass(deps: any) {
     _worldWidth = 0;
     _worldHeight = 0;
     _orbitLayer: ReturnType<typeof mountOrbitLayer> | null = null;
-    showOrbits = true;
     _viewportResizeObserver: ResizeObserver | null = null;
     _viewportStage: HTMLElement | null = null;
     _baseWindowHeight: number | null = null;
@@ -194,6 +193,32 @@ export function createGalaxyMapViewClass(deps: any) {
       const map = getRawMap(this.mapId);
       const suffix = this.playerMode ? "Player View" : "GM View";
       return map ? `${map.title} - ${suffix}` : `Galaxy Map - ${suffix}`;
+    }
+
+    private _layerVisibilityKey(layer: MapLayer, systemId: string) {
+      const name = layer === "hex-grid" ? "grid" : layer;
+      return `galaxy-map.${name}Visibility:${JSON.stringify([game.world?.id, game.user?.id, this.mapId, systemId])}`;
+    }
+
+    private _layerVisible(layer: MapLayer, systemId: string) {
+      const key = this._layerVisibilityKey(layer, systemId);
+      const unsaved = unsavedLayerVisibility.get(key);
+      if (unsaved !== undefined) return unsaved;
+      try {
+        const saved = globalThis.localStorage.getItem(key);
+        if (saved === "true" || saved === "false") return saved === "true";
+      } catch { /* Browser storage is unavailable. */ }
+      return layer !== "territories" || Boolean(systemId);
+    }
+
+    private _setLayerVisibility(layer: MapLayer, systemId: string, visible: boolean) {
+      const key = this._layerVisibilityKey(layer, systemId);
+      try {
+        globalThis.localStorage.setItem(key, String(visible));
+        unsavedLayerVisibility.delete(key);
+      } catch {
+        unsavedLayerVisibility.set(key, visible);
+      }
     }
 
     async _prepareContext(options: any) {
@@ -336,12 +361,12 @@ export function createGalaxyMapViewClass(deps: any) {
       const hexEnabled = Boolean(navigation?.grid.enabled && !planetAppearance && (!this.playerMode || !activeSystem?.obscured));
       if (!hexEnabled) this.hexTool = "";
       const canShowGrid = hexEnabled && (!this.playerMode || navigation.grid.playersShow);
-      const showGrid = canShowGrid && (this.gridVisibility.get(scopeId) ?? true);
+      const showGrid = canShowGrid && this._layerVisible("hex-grid", scopeId);
       const hexTool = creationPanel || this.factionPanelOpen || this.factionRegistry ? "" : this.hexTool;
       if (displayMap) prepareNavigationRoutes(displayMap.routes, activeSystem ?? displayMap,
         activeSystem ? systemObjects : undefined, this.playerMode, displayMap.selectedRoute?.id);
       const showFactionPanel = this.factionPanelOpen && !planetAppearance && !creationPanel && !this.factionRegistry;
-      const showTerritories = !factionsDisabled && (activeSystem ? this.showTerritories : this.showGalaxyTerritories);
+      const showTerritories = !factionsDisabled && this._layerVisible("territories", scopeId);
       const paintedTerritories = usesPaintedTerritories(navigation, displayMap?.factions ?? []);
       const highlightedFactionId = !planetAppearance && !creationPanel && !this.factionRegistry && factionDossier?.kind === "major"
         ? factionDossier.id : undefined;
@@ -382,10 +407,10 @@ export function createGalaxyMapViewClass(deps: any) {
         territories: showTerritories && displayMap && !planetAppearance && !paintedTerritories
           ? buildTerritories(displayMap.systems, displayMap.factions, { cluster: !activeSystem }) : [],
         showTerritories,
-        showRoutes: this.showRoutes,
+        showRoutes: this._layerVisible("routes", scopeId),
         orbitLayout,
         hasOrbits: Boolean(orbitLayout?.rings.length),
-        showOrbits: this.showOrbits,
+        showOrbits: this._layerVisible("orbits", scopeId),
         hardContrast: this.hardContrast,
         mapId: this.mapId,
         playerMode: this.playerMode,
@@ -539,11 +564,13 @@ export function createGalaxyMapViewClass(deps: any) {
         activateObjectEditorControls(appearancePanel);
         this._attachAppearancePreview(html);
       }
-      html.querySelector("[data-action='toggle-territories']")?.addEventListener("click", () => {
-        if (this.activeSystemId) this.showTerritories = !this.showTerritories;
-        else this.showGalaxyTerritories = !this.showGalaxyTerritories;
-        this.render({ force: true });
-      });
+      for (const layer of MAP_LAYERS) {
+        html.querySelector(`[data-action='toggle-${layer}']`)?.addEventListener("click", (event: Event) => {
+          const button = event.currentTarget as HTMLButtonElement;
+          this._setLayerVisibility(layer, this.activeSystemId ?? "", button.getAttribute("aria-pressed") !== "true");
+          this.render({ force: true });
+        });
+      }
       html.querySelector("[data-action='toggle-faction-panel']")?.addEventListener("click", () => {
         this.factionPanelOpen = !this.factionPanelOpen;
         this.factionRegistry = false;
@@ -604,14 +631,6 @@ export function createGalaxyMapViewClass(deps: any) {
         this.selectedFactionId = "";
         this.render({ force: true });
       });
-      html.querySelector("[data-action='toggle-routes']")?.addEventListener("click", () => {
-        this.showRoutes = !this.showRoutes;
-        this.render({ force: true });
-      });
-      html.querySelector("[data-action='toggle-orbits']")?.addEventListener("click", () => {
-        this.showOrbits = !this.showOrbits;
-        this.render({ force: true });
-      });
       html.querySelector("[data-action='add-route']")?.addEventListener("click", () => {
         const fromSystemId = this.activeSystemId ? this.selectedObjectId : this.selectedSystemId;
         if (fromSystemId) this._openCreationPanel("route", { fromSystemId });
@@ -620,11 +639,6 @@ export function createGalaxyMapViewClass(deps: any) {
         if (!this.playerMode && game.user?.isGM && this.selectedObjectId) this._openEditPanel("entity", this.selectedObjectId, true);
       });
       html.querySelector("[data-action='continue-travel']")?.addEventListener("click", () => deps.continueTravel(this.mapId));
-      html.querySelector("[data-action='toggle-hex-grid']")?.addEventListener("click", (event: Event) => {
-        const button = event.currentTarget as HTMLButtonElement;
-        this.gridVisibility.set(this.activeSystemId ?? "", button.getAttribute("aria-pressed") !== "true");
-        this.render({ force: true });
-      });
       html.querySelectorAll("[data-hex-tool]").forEach((button: HTMLButtonElement) => {
         button.addEventListener("click", () => {
           const tool = button.dataset.hexTool as HexTool;
@@ -1698,7 +1712,7 @@ export function createGalaxyMapViewClass(deps: any) {
         if (saved?.id) {
           if (kind === "system") this.selectedSystemId = saved.id;
           if (kind === "entity") this.selectedObjectId = saved.id;
-          if (kind === "route") { this.selectedRouteId = saved.id; this.showRoutes = true; }
+          if (kind === "route") this.selectedRouteId = saved.id;
         }
         this.render({ force: true });
       });
