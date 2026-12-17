@@ -34,7 +34,10 @@ function setup(isGM = true) {
   let maps = { map: fixture() };
   globalThis.foundry = {
     applications: { api: {
-      ApplicationV2: class { async _prepareContext() { return {}; } },
+      ApplicationV2: class {
+        async _prepareContext() { return {}; }
+        _attachPartListeners() {}
+      },
       HandlebarsApplicationMixin: Base => Base
     } },
     utils: { deepClone: structuredClone, randomID: () => "new-id" }
@@ -51,6 +54,80 @@ function setup(isGM = true) {
   });
   return { store, refreshes, emissions, downloads };
 }
+
+test("the map layer toggles persist independently per user, world, map, and system", async t => {
+  setup();
+  const saved = new Map();
+  const storage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const { HTMLElement } = globalThis;
+  t.after(() => {
+    if (storage) Object.defineProperty(globalThis, "localStorage", storage);
+    else delete globalThis.localStorage;
+    globalThis.HTMLElement = HTMLElement;
+  });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: key => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value)
+  } });
+  globalThis.HTMLElement = class {};
+  game.world = { id: "world" };
+  game.user.id = "gm";
+  const navigation = { grid: { enabled: true, playersShow: true } };
+  const raw = { ...fixture(), visibility: "players", navigation,
+    systems: [{ id: "sol", name: "Sol", visibility: "players", navigation }] };
+  const open = options => {
+    const View = createGalaxyMapViewClass({ getRawMap: () => raw, prepareMapForDisplay });
+    return new View({ mapId: "map", ...options });
+  };
+  const toggle = (app, layer, pressed) => {
+    let click;
+    const button = {
+      getAttribute: () => String(pressed),
+      addEventListener: (_, listener) => { click = listener; }
+    };
+    app.render = () => {};
+    app._attachPlanetListeners = app._attachCreationPanel = app._mountBountyIntelCallout = () => {};
+    app._attachPartListeners("main", {
+      querySelector: selector => selector === `[data-action='toggle-${layer}']` ? button : null,
+      querySelectorAll: () => []
+    }, {});
+    click({ currentTarget: button });
+  };
+
+  assert.equal((await open()._prepareContext({})).showGrid, true);
+  toggle(open(), "hex-grid", true);
+  assert.equal((await open()._prepareContext({})).showGrid, false);
+  assert.equal((await open({ activeSystemId: "sol" })._prepareContext({})).showGrid, true);
+  assert.equal((await open({ mapId: "other" })._prepareContext({})).showGrid, true);
+
+  const system = { activeSystemId: "sol" };
+  for (const [layer, field] of [["orbits", "showOrbits"], ["territories", "showTerritories"], ["routes", "showRoutes"]]) {
+    assert.equal((await open(system)._prepareContext({}))[field], true);
+    toggle(open(system), layer, true);
+    assert.equal((await open(system)._prepareContext({}))[field], false);
+  }
+  assert.equal((await open()._prepareContext({})).showTerritories, false);
+  toggle(open(), "territories", false);
+  assert.equal((await open()._prepareContext({})).showTerritories, true);
+  assert.equal((await open(system)._prepareContext({})).showTerritories, false);
+  assert.equal((await open()._prepareContext({})).showRoutes, true);
+  assert.equal((await open(system)._prepareContext({})).showGrid, true);
+
+  game.user = { id: "player", isGM: false };
+  assert.equal((await open()._prepareContext({})).showGrid, true);
+  assert.equal((await open(system)._prepareContext({})).showOrbits, true);
+  navigation.grid.playersShow = false;
+  const restricted = await open()._prepareContext({});
+  assert.equal(restricted.canShowGrid, false);
+  assert.equal(restricted.showGrid, false);
+
+  game.user = { id: "gm", isGM: true };
+  game.world.id = "other-world";
+  assert.equal((await open()._prepareContext({})).showGrid, true);
+  game.world.id = "world";
+  toggle(open(), "hex-grid", false);
+  assert.equal((await open()._prepareContext({})).showGrid, true);
+});
 
 test("legacy factions keep their IDs and receive additive defaults", () => {
   setup();
@@ -148,7 +225,7 @@ test("the territory overlay is independent of faction prominence and falls back 
   let context = await app._prepareContext({});
   assert.ok(context.factionPanel);
   assert.equal(context.showTerritories, false);
-  app.showGalaxyTerritories = true;
+  app._setLayerVisibility("territories", "", true);
   context = await app._prepareContext({});
   assert.ok(context.territories.some(region => region.id === "alliance"));
   assert.equal(context.hexLayerSettings.showTerritories, false);
@@ -169,7 +246,7 @@ test("the real viewport uses faction colors, scopes the overlays and preserves t
   assert.equal(context.factionDossier.headquarters.name, "Unknown Colony");
   assert.equal(context.highlightedFactionId, "alliance");
   assert.deepEqual(context.territories, []);
-  app.showGalaxyTerritories = true;
+  app._setLayerVisibility("territories", "", true);
   context = await app._prepareContext({});
   assert.equal(context.systemView, false);
   assert.equal(context.territories.filter(region => region.id === "alliance").length, 3);

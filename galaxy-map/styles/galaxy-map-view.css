@@ -149,11 +149,8 @@
   text-shadow: 0 0 7px #58d8ff;
 }
 
-.gmf-faction-toggle[aria-pressed="true"] {
-  color: var(--gmf-green, #7dffbd);
-}
-
-.gmf-contrast-toggle[aria-pressed="true"] {
+.gmf-actions :is(.gmf-contrast-toggle, [data-action="toggle-hex-grid"], [data-action="toggle-orbits"],
+  [data-action="toggle-territories"], [data-action="toggle-routes"])[aria-pressed="true"] {
   border-color: var(--gmf-green, #7dffbd) !important;
   color: var(--gmf-green, #7dffbd) !important;
 }

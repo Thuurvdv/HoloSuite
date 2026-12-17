@@ -20,17 +20,25 @@ export function animateShipTravel(from: any, to: any, html: HTMLElement, path?: 
 
   if (path && path.length > 2 && typeof ship.animate === "function" && !globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const points = [from, ...path.slice(1, -1), to];
-    const distances = [0];
-    points.slice(1).forEach((point, index) => {
-      const previous = points[index];
-      distances.push(distances[index] + Math.hypot((point.x - previous.x) * rect.width, (point.y - previous.y) * rect.height));
-    });
-    const total = distances.at(-1)!;
-    if (total > 0) {
+    const frames: { left: string; top: string; transform: string; offset: number }[] = [];
+    let distance = 0;
+    for (let i = 1; i < points.length; i++) {
+      const start = points[i - 1], end = points[i];
+      const dx = (end.x - start.x) * rect.width;
+      const dy = (end.y - start.y) * rect.height;
+      const length = Math.hypot(dx, dy);
+      if (!length) continue;
+      const heading = Math.atan2(dy, dx) * 180 / Math.PI;
+      const transform = `translate(-50%, -50%) rotate(${heading}deg)`;
+      // The incoming and outgoing legs share a waypoint but have separate headings.
+      frames.push({ left: `${start.x}%`, top: `${start.y}%`, transform, offset: distance });
+      distance += length;
+      frames.push({ left: `${end.x}%`, top: `${end.y}%`, transform, offset: distance });
+    }
+    if (distance > 0) {
+      for (const frame of frames) frame.offset /= distance;
       // The store controls arrival independently of animation completion.
-      const animation = ship.animate(points.map((point, index) => ({
-        left: `${point.x}%`, top: `${point.y}%`, offset: distances[index] / total
-      })), { duration: TRAVEL_ANIMATION_MS, fill: "forwards", easing: "linear" });
+      const animation = ship.animate(frames, { duration: TRAVEL_ANIMATION_MS, fill: "forwards", easing: "linear" });
       return animation.finished.then(() => ship.remove(), () => ship.remove());
     }
   }
