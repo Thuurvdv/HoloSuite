@@ -30,7 +30,13 @@ import { MODULE_ID, MODULE_TITLE, SOCKET_NAME, TEMPLATE_PATHS } from "./constant
 import { registerSettings } from "./settings";
 import { registerHandlebarsHelpers } from "./handlebars";
 import { escapeHtml, labelize, slugify } from "./text-utils";
-import { canApplyPlayerTimeline, isTimelineVisible, restoreProtectedTimeline, stripProtectedTimeline } from "./timeline-access";
+import {
+  canApplyPlayerRecords,
+  isTimelineVisible,
+  restoreProtectedCardPositions,
+  restoreProtectedRecords,
+  stripProtectedRecords
+} from "./timeline-access";
 import { normalizeReliability, readTimingForm } from "./timeline-time";
 import { getLegacyApplicationBase } from "../../shared/src/application-base";
 
@@ -110,6 +116,7 @@ declare const ui: any;
     const cases: Record<string, any> = duplicateData(game.settings.get(MODULE_ID, "cases") ?? {});
     if (!game.user?.isGM) {
       for (const csiCase of Object.values(cases)) {
+        stripProtectedRecords(csiCase, { keepHiddenTimeline: true });
         maskGMNotes(csiCase);
         for (const event of Array.isArray(csiCase?.timeline) ? csiCase.timeline : []) {
           if (!event || isTimelineVisible(event)) continue;
@@ -149,7 +156,7 @@ declare const ui: any;
     const csiCase = normalizeCase(caseData);
     if (!game.user?.isGM) {
       maskGMNotes(csiCase);
-      stripProtectedTimeline(csiCase);
+      stripProtectedRecords(csiCase);
       return requestCaseSave(csiCase, { notify, render });
     }
 
@@ -360,11 +367,7 @@ declare const ui: any;
     const currentLayout = normalizeBoardLayout(csiCase.boardLayout);
     const publishedLayout = normalizeBoardLayout(layout);
     if (userId !== game.user?.id) {
-      for (const event of csiCase.timeline) {
-        if (isTimelineVisible(event)) continue;
-        if (currentLayout.cards[event.id]) publishedLayout.cards[event.id] = currentLayout.cards[event.id];
-        else delete publishedLayout.cards[event.id];
-      }
+      restoreProtectedCardPositions(publishedLayout.cards, csiCase);
     }
     csiCase.boardLayout = normalizeBoardLayout({
       ...currentLayout,
@@ -392,12 +395,12 @@ declare const ui: any;
       if (!game.user?.isGM || !message.caseData) return;
       const requester = game.users?.get(message.userId);
       const stored = getCase(message.caseData.id);
-      if (!requester?.active || requester.isGM || !canApplyPlayerTimeline(message.caseData, stored)) return;
+      if (!requester?.active || requester.isGM || !canApplyPlayerRecords(message.caseData, stored)) return;
       const playerCase = normalizeCase(message.caseData);
       playerCase.visibility = stored.visibility;
       playerCase.boardLayout.connectorShape = stored.boardLayout.connectorShape;
       maskGMNotes(playerCase, stored);
-      restoreProtectedTimeline(playerCase, stored);
+      restoreProtectedRecords(playerCase, stored);
       saveCase(playerCase, { render: false })
         .then(csiCase => {
           if (csiCase) {
@@ -793,9 +796,13 @@ declare const ui: any;
         cards: layoutOverride.cards
       });
     }
-    const allowed = (collection) => timelineView && !game.user?.isGM ? collection.filter(isTimelineVisible) : collection;
-    for (const key of ["evidence", "suspects", "locations", "timeline", "connections"]) {
-      boardCase[key] = allowed(boardCase[key]);
+    if (playerMode || !game.user?.isGM) {
+      stripProtectedRecords(boardCase, { keepHiddenTimeline: !timelineView });
+      if (timelineView) {
+        for (const key of ["evidence", "suspects", "locations", "connections"]) {
+          boardCase[key] = boardCase[key].filter(isTimelineVisible);
+        }
+      }
     }
 
     const cards = buildBoardCards(boardCase);
@@ -872,7 +879,7 @@ declare const ui: any;
       label,
       x: Number(position.x) || 0,
       y: Number(position.y) || 0,
-      layer: "public",
+      layer: item.visibility === "gm" ? "private" : "public",
       style: `left: ${Number(position.x) || 0}px; top: ${Number(position.y) || 0}px;`
     };
   }

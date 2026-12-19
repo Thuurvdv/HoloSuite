@@ -1,4 +1,7 @@
 import { isValidTiming } from "./timeline-time";
+import { COLLECTIONS } from "./case-model";
+
+const CARD_COLLECTIONS = COLLECTIONS.filter(collection => collection !== "connections");
 
 // The legacy Board treats hidden records as dimmed. Apply this boundary before
 // preparing the dedicated timeline, including the records it can navigate to.
@@ -19,57 +22,86 @@ export function reorderTimeline<Event extends { id: string; visibility?: string;
   return true;
 }
 
-function protectedRecordIds(caseData: any) {
-  return new Set<string>(["evidence", "suspects", "locations", "timeline"].flatMap(collection =>
-    caseData[collection].filter((record: any) => !isTimelineVisible(record)).map((record: any) => record.id)));
+function records(caseData: any, collection: string): any[] {
+  const items = caseData[collection];
+  return Array.isArray(items) ? items : [];
 }
 
-function touchesProtectedEvent(link: { fromId: string; toId: string }, ids: Set<string>) {
-  return ids.has(link.fromId) || ids.has(link.toId);
+function isProtectedCard(card: any, collection: string, keepHiddenTimeline = false) {
+  return card.visibility === "gm" || (!keepHiddenTimeline && collection === "timeline" && card.hidden);
 }
 
-export function stripProtectedTimeline(caseData: any) {
-  const protectedIds = new Set<string>(caseData.timeline.filter((event: any) => !isTimelineVisible(event)).map((event: any) => event.id));
-  const privateRecords = protectedRecordIds(caseData);
-  caseData.timeline = caseData.timeline.filter(isTimelineVisible);
-  for (const event of caseData.timeline) event.linkedItemIds = event.linkedItemIds.filter((id: string) => !privateRecords.has(id));
-  caseData.connections = caseData.connections.filter((link: any) => !touchesProtectedEvent(link, protectedIds));
-  for (const id of protectedIds) delete caseData.boardLayout.cards[id];
+function protectedCardIds(caseData: any, keepHiddenTimeline = false) {
+  return new Set<string>(CARD_COLLECTIONS.flatMap(collection =>
+    records(caseData, collection).filter(card => card && isProtectedCard(card, collection, keepHiddenTimeline)).map(card => card.id)));
 }
 
-export function canApplyPlayerTimeline(incoming: any, stored: any) {
-  if (!stored || !Array.isArray(incoming.timeline)) return false;
-  const privateIds = new Set(stored.timeline.filter((event: any) => !isTimelineVisible(event)).map((event: any) => event.id));
-  return incoming.timeline.every((event: any) =>
-    event && !privateIds.has(event.id) && isTimelineVisible(event) && isValidTiming(event.timing));
+function isProtectedConnection(link: any, ids: Set<string>) {
+  return link.visibility === "gm" || ids.has(link.fromId) || ids.has(link.toId);
 }
 
-export function restoreProtectedTimeline(incoming: any, stored: any) {
-  const protectedEvents = stored.timeline.filter((event: any) => !isTimelineVisible(event));
-  const ids = new Set<string>(protectedEvents.map((event: any) => event.id));
-  const privateRecords = protectedRecordIds(stored);
-  const priorById = new Map<string, any>(stored.timeline.map((event: any) => [event.id, event]));
+export function stripProtectedRecords(caseData: any, { keepHiddenTimeline = false } = {}) {
+  const ids = protectedCardIds(caseData, keepHiddenTimeline);
+  for (const collection of CARD_COLLECTIONS) {
+    caseData[collection] = records(caseData, collection).filter(card => card && !ids.has(card.id));
+  }
+  const linkedIds = new Set(ids);
+  if (!keepHiddenTimeline) {
+    for (const collection of CARD_COLLECTIONS) {
+      for (const card of caseData[collection]) if (card.hidden) linkedIds.add(card.id);
+    }
+  }
+  for (const event of caseData.timeline) {
+    if (Array.isArray(event.linkedItemIds)) event.linkedItemIds = event.linkedItemIds.filter((id: string) => !linkedIds.has(id));
+  }
+  caseData.connections = records(caseData, "connections").filter(link => link && !isProtectedConnection(link, ids));
+  const positions = caseData.boardLayout?.cards;
+  if (positions) for (const id of ids) delete positions[id];
+}
+
+export function canApplyPlayerRecords(incoming: any, stored: any) {
+  if (!stored) return false;
+  const ids = protectedCardIds(stored);
+  const privateConnectionIds = new Set(stored.connections.filter(link => isProtectedConnection(link, ids)).map(link => link.id));
+  return CARD_COLLECTIONS.every(collection => Array.isArray(incoming[collection]) &&
+    incoming[collection].every(card => card && !ids.has(card.id) && !isProtectedCard(card, collection) &&
+      (collection !== "timeline" || isValidTiming(card.timing)))) &&
+    Array.isArray(incoming.connections) && incoming.connections.every(link =>
+      link && !privateConnectionIds.has(link.id) && !isProtectedConnection(link, ids));
+}
+
+export function restoreProtectedCardPositions(positions: any, stored: any) {
+  for (const id of protectedCardIds(stored)) {
+    if (Object.hasOwn(stored.boardLayout.cards, id)) positions[id] = stored.boardLayout.cards[id];
+    else delete positions[id];
+  }
+}
+
+export function restoreProtectedRecords(incoming: any, stored: any) {
+  const ids = protectedCardIds(stored);
+  const privateRecords = new Set(CARD_COLLECTIONS.flatMap(collection =>
+    stored[collection].filter(card => !isTimelineVisible(card)).map(card => card.id)));
+  const priorById = new Map<string, any>(stored.timeline.map(event => [event.id, event]));
   for (const event of incoming.timeline) {
     const privateLinks = priorById.get(event.id)?.linkedItemIds.filter((id: string) => privateRecords.has(id)) ?? [];
     event.linkedItemIds = [...event.linkedItemIds.filter((id: string) => !privateRecords.has(id)), ...privateLinks];
   }
-  stored.timeline.forEach((event: any, index: number) => {
-    if (!ids.has(event.id)) return;
-    incoming.timeline.splice(index, 0, event);
-    if (stored.boardLayout.cards[event.id]) incoming.boardLayout.cards[event.id] = stored.boardLayout.cards[event.id];
-    else delete incoming.boardLayout.cards[event.id];
-  });
-  const existingEndpoints = new Set(["evidence", "suspects", "locations", "timeline"]
-    .flatMap(collection => incoming[collection].map((record: any) => record.id)));
-  const removedIds = new Set(["evidence", "suspects", "locations", "timeline"]
-    .flatMap(collection => stored[collection].map((record: any) => record.id))
+  for (const collection of CARD_COLLECTIONS) {
+    stored[collection].forEach((card, index) => {
+      if (ids.has(card.id)) incoming[collection].splice(index, 0, card);
+    });
+  }
+  restoreProtectedCardPositions(incoming.boardLayout.cards, stored);
+
+  const existingEndpoints = new Set(CARD_COLLECTIONS.flatMap(collection => incoming[collection].map(card => card.id)));
+  const removedIds = new Set(CARD_COLLECTIONS.flatMap(collection => stored[collection].map(card => card.id))
     .filter(id => !existingEndpoints.has(id)));
   for (const event of incoming.timeline) {
     event.linkedItemIds = event.linkedItemIds.filter((id: string) => !removedIds.has(id));
   }
-  const privateLinks = stored.connections.filter((link: any) => touchesProtectedEvent(link, ids));
-  const privateLinkIds = new Set(privateLinks.map((link: any) => link.id));
-  incoming.connections = incoming.connections.filter((link: any) =>
-    !privateLinkIds.has(link.id) && !touchesProtectedEvent(link, ids));
-  incoming.connections.push(...privateLinks.filter((link: any) => existingEndpoints.has(link.fromId) && existingEndpoints.has(link.toId)));
+  stored.connections.forEach((link, index) => {
+    if (isProtectedConnection(link, ids) && existingEndpoints.has(link.fromId) && existingEndpoints.has(link.toId)) {
+      incoming.connections.splice(index, 0, link);
+    }
+  });
 }

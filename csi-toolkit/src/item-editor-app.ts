@@ -5,6 +5,7 @@ import {
   EVIDENCE_STATUSES,
   EVIDENCE_TYPES,
   SUSPECT_STATUSES,
+  VISIBILITIES,
   defaultItem,
   randomId
 } from "./case-model";
@@ -186,7 +187,8 @@ export function createCSIBoardItemEditorClass(deps: any) {
       const updated = parseItemElement(this.collection, form);
       if (!updated) return false;
       updated.id = this.itemId;
-      updated.visibility = existing?.visibility ?? "players";
+      const visibility = game.user?.isGM ? form.elements.namedItem("visibility")?.value : undefined;
+      updated.visibility = VISIBILITIES.includes(visibility) ? visibility : existing?.visibility ?? "players";
       updated.hidden = Boolean(existing?.hidden);
       if (index >= 0) csiCase[this.collection][index] = updated;
       else csiCase[this.collection].push(updated);

@@ -82,6 +82,15 @@
       </div>
     {{/if}}
 
+    {{#if isGM}}{{#unless isConnection}}
+      <div class="csi-form-grid">
+        <label><span>Visibility</span><select name="visibility">
+          <option value="players" {{csiOption "players" item.visibility}}>Players</option>
+          <option value="gm" {{csiOption "gm" item.visibility}}>GM only</option>
+        </select></label>
+      </div>
+    {{/unless}}{{/if}}
+
     <footer class="csi-editor-actions csi-board-edit-actions">
       {{#unless isNew}}
         <button type="button" class="csi-danger" data-action="delete-board-item"><i class="fas fa-trash"></i> Delete</button>

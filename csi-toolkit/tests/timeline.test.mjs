@@ -123,22 +123,45 @@ test("reliability filters and player reorder preserve timing and hidden slots", 
   assert.equal(api.reorderTimeline(events, "private", "up", false), false);
 });
 
-test("player saves omit protected event data and host merges protected records without allowing mutations", () => {
+test("player views and saves omit GM-only cards, links, and positions", () => {
   const hidden = { ...event("hidden", -900), visibility: "gm" };
-  const publicEvent = { ...event("public", 0), linkedItemIds: ["hidden"] };
+  const legacyHidden = { ...event("legacy", -100), hidden: true };
+  const publicEvent = { ...event("public", 0), linkedItemIds: ["secret", "hidden"] };
   const gmCase = api.normalizeCase({
-    id: "case", timeline: [publicEvent, hidden], connections: [{ id: "edge", fromId: "public", toId: "hidden" }],
-    boardLayout: { cards: { hidden: { x: 12, y: 7 } } }
+    id: "case",
+    evidence: [{ id: "open" }, { id: "secret", title: "Hidden evidence", visibility: "gm" }],
+    timeline: [publicEvent, hidden, legacyHidden],
+    connections: [{ id: "edge", fromId: "public", toId: "secret" }],
+    boardLayout: { cards: { hidden: { x: 12, y: 7 }, secret: { x: 8, y: 16 } } }
   });
+  const view = structuredClone(gmCase);
+  api.stripProtectedRecords(view, { keepHiddenTimeline: true });
+  assert.deepEqual(view.timeline.map(item => item.id), ["public", "legacy"]);
+  assert.deepEqual(view.evidence.map(item => item.id), ["open"]);
+  assert.deepEqual(view.timeline[0].linkedItemIds, []);
+  assert.deepEqual(view.connections, []);
+  assert.deepEqual(view.boardLayout.cards, {});
+
   const update = structuredClone(gmCase);
-  api.stripProtectedTimeline(update);
+  api.stripProtectedRecords(update);
   assert.deepEqual(update.timeline.map(item => item.id), ["public"]);
-  assert.deepEqual(update.timeline[0].linkedItemIds, []);
-  assert.deepEqual(update.connections, []);
-  assert.equal(update.boardLayout.cards.hidden, undefined);
-  assert.equal(api.canApplyPlayerTimeline(update, gmCase), true);
-  assert.equal(api.canApplyPlayerTimeline({ timeline: [{ ...hidden, visibility: "players" }] }, gmCase), false);
-  assert.equal(api.canApplyPlayerTimeline({ timeline: [{ ...publicEvent, visibility: "gm" }] }, gmCase), false);
-  api.restoreProtectedTimeline(update, gmCase);
+  assert.equal(api.canApplyPlayerRecords(update, gmCase), true);
+  assert.equal(api.canApplyPlayerRecords({ ...update, timeline: [{ ...hidden, visibility: "players" }] }, gmCase), false);
+  assert.equal(api.canApplyPlayerRecords({ ...update, evidence: [{ id: "secret", visibility: "players" }] }, gmCase), false);
+  assert.equal(api.canApplyPlayerRecords({ ...update, evidence: [{ id: "open", visibility: "gm" }] }, gmCase), false);
+  assert.equal(api.canApplyPlayerRecords({ ...update, connections: gmCase.connections }, gmCase), false);
+
+  api.restoreProtectedRecords(update, gmCase);
   assert.deepEqual(update, gmCase);
+});
+
+test("publishing a player layout preserves private card positions", () => {
+  const gmCase = api.normalizeCase({
+    id: "case", locations: [{ id: "secret", visibility: "gm" }, { id: "public" }],
+    suspects: [{ id: "unplaced", visibility: "gm" }],
+    boardLayout: { cards: { secret: { x: 12, y: 7 } } }
+  });
+  const positions = { secret: { x: 5, y: 5 }, public: { x: 21, y: 44 }, unplaced: { x: 4, y: 6 } };
+  api.restoreProtectedCardPositions(positions, gmCase);
+  assert.deepEqual(positions, { secret: { x: 12, y: 7 }, public: { x: 21, y: 44 } });
 });
