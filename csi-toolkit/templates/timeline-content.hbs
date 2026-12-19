@@ -1,0 +1,6 @@
+{{#each events}}
+  <li class="csi-timeline-slot">
+    {{> "modules/csi-toolkit/templates/timeline-event.hbs"}}
+    <span class="csi-time-anchor {{#if (csiEq timing.precision 'approximate')}}is-approximate{{/if}}" aria-hidden="true"></span>
+  </li>
+{{/each}}

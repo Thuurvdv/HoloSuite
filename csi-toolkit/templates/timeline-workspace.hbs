@@ -1,0 +1,41 @@
+<section class="csi-matrix csi-timeline-workspace" data-csi-timeline-workspace aria-label="Investigation timeline">
+  {{#if showTimelineFilterBar}}
+  <div class="csi-timeline-toolbar">
+    <label class="csi-timeline-search"><span class="csi-visually-hidden">Search titles</span><input type="search" data-timeline-search placeholder="Search events" /></label>
+    <label><span class="csi-visually-hidden">Filter by reliability</span><select data-timeline-reliability>
+      <option value="">All reliability</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="unverified">Unverified</option>
+      <option value="disputed">Disputed</option>
+      <option value="unspecified">Unspecified</option>
+    </select></label>
+    <button type="button" data-timeline-clear hidden>Clear filters</button>
+  </div>
+  {{/if}}
+  <div class="csi-timeline-viewport" data-timeline-viewport tabindex="0" aria-label="Timeline events. Scroll or use the left and right arrow keys to change events.">
+    <ol class="csi-timeline-world" data-timeline-world></ol>
+    <div class="csi-timeline-empty" data-timeline-empty hidden>
+      <p data-timeline-empty-text></p>
+    </div>
+  </div>
+  <section class="csi-timeline-notes" aria-label="Event notes">
+    <header class="csi-timeline-notes-heading">
+      <h3 class="csi-section-label"><i class="fas fa-pen" aria-hidden="true"></i> Event Notes</h3>
+      <div class="csi-timeline-notes-nav" role="group" aria-label="Browse timeline events">
+        <button type="button" data-timeline-previous data-tooltip="Previous event" aria-label="Previous event"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+        <span data-timeline-position></span>
+        <button type="button" data-timeline-next data-tooltip="Next event" aria-label="Next event"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+    </header>
+    <div class="csi-timeline-note-event" data-timeline-note-event aria-live="polite">
+      <span data-timeline-note-time></span>
+      <h4 data-timeline-note-title></h4>
+    </div>
+    <p class="csi-timeline-note-description" data-timeline-note-description hidden></p>
+    <textarea data-timeline-note placeholder="Add your observations…" aria-label="Event notes" disabled></textarea>
+    <div class="csi-timeline-note-footer">
+      <span data-timeline-note-visibility></span>
+      <span data-timeline-note-status role="status"></span>
+    </div>
+  </section>
+</section>

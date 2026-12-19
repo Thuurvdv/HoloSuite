@@ -2,7 +2,7 @@
   "id": "csi-toolkit",
   "title": "Crime Scene Investigation Toolkit",
   "description": "A system-agnostic case board, evidence, suspect, location, timeline, and connection toolkit for investigation-heavy Foundry VTT games.",
-  "version": "1.0.6",
+  "version": "2.0.0",
   "socket": true,
   "authors": [
     {
@@ -21,10 +21,10 @@
     "styles/holosuite-tokens.css",
     "styles/csi-toolkit.css"
   ],
-  "languages": [],
-  "url": "https://github.com/Thuurvdv/MageTowerFoundryModules/tree/main/csi-toolkit",
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+  "url": "https://github.com/Thuurvdv/HoloSuite/tree/main/csi-toolkit",
   "manifest": "https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/csi-toolkit/module.json",
-  "download": "https://github.com/Thuurvdv/HoloSuite/releases/download/csi-toolkit-v1.0.6/csi-toolkit.zip",
+  "download": "https://github.com/Thuurvdv/HoloSuite/releases/download/csi-toolkit-v2.0.0/csi-toolkit.zip",
   "license": "GPL-3.0-or-later",
   "readme": "README.md",
   "relationships": {

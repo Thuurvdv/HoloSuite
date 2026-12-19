@@ -1,41 +1,8 @@
-.csi-browser-shell {
-  height: 100%;
-  overflow: auto;
-  padding: 14px;
-}
-
-.csi-browser-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--csi-line);
-}
-
-.csi-browser-header h1 {
-  margin: 0;
-  color: #ffffff;
-  font-size: 22px;
-}
-
-.csi-browser-header p {
-  margin: 4px 0 0;
-  color: var(--csi-muted);
-}
-
-.csi-browser-list {
-  display: grid;
-  gap: 10px;
-}
-
 .csi-browser-case {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  width: 100%;
   padding: 10px;
   border: 1px solid var(--csi-line);
   border-radius: var(--hs-radius);
@@ -92,40 +59,3 @@
   margin: 3px 0 6px;
   color: var(--csi-muted);
 }
-
-.csi-theme-noir .csi-board-viewport {
-  background:
-    radial-gradient(circle at 20px 20px, rgba(90, 56, 28, 0.7) 2px, transparent 2px) 0 0 / 38px 38px,
-    linear-gradient(90deg, rgba(89, 48, 18, 0.34), rgba(33, 21, 14, 0.42)),
-    #2a1c13;
-}
-
-.csi-theme-noir .csi-card {
-  /* Shared v12 card styles also read this token with !important. */
-  --hs-surface-card: #d8c9a6;
-  background: var(--hs-surface-card);
-  color: #24170f;
-  border-color: rgba(91, 50, 24, 0.45);
-  box-shadow: 0 9px 18px rgba(0, 0, 0, 0.32);
-}
-
-.csi-theme-noir .csi-card h3,
-.csi-theme-noir .csi-card p {
-  color: #24170f;
-}
-
-.csi-theme-noir .csi-card-topline,
-.csi-theme-noir .csi-card .csi-card-subtitle {
-  color: #6f4e32;
-}
-
-.csi-theme-noir .csi-card.csi-layer-private::after {
-  background: #d8c9a6;
-  border-color: #6f4e32;
-  color: #6f4e32;
-}
-
-.csi-theme-noir .csi-connection-svg line {
-  filter: none;
-}
-

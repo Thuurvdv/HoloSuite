@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="sketch" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"/>
+    <feColorMatrix type="matrix"
+      values="0 0 0 0 .28  0 0 0 0 .16  0 0 0 0 .08  -1 0 0 0 1"/>
+    <feComponentTransfer>
+      <feFuncA type="table" tableValues="0 0 .12 .36 .62 .91"/>
+    </feComponentTransfer>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+</svg>

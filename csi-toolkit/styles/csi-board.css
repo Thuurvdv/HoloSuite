@@ -258,8 +258,8 @@
 }
 
 .csi-connection-visible {
-  stroke: inherit;
-  stroke-dasharray: inherit;
+  stroke: var(--csi-link-color, inherit);
+  stroke-dasharray: var(--csi-link-dash, none);
   stroke-width: 3;
   stroke-linecap: round;
   filter: drop-shadow(0 0 7px rgba(255, 76, 95, 0.38));
@@ -284,6 +284,7 @@
   paint-order: stroke;
   pointer-events: none;
   stroke: rgba(3, 9, 12, 0.92);
+  stroke-dasharray: none;
   stroke-width: 6px;
   text-anchor: middle;
   transition: opacity 120ms ease;
@@ -331,61 +332,59 @@
 
 .csi-connection-svg .csi-connection-color--cyan,
 .csi-toolkit .csi-connection-color--cyan {
-  stroke: rgba(95, 220, 255, 0.82);
+  --csi-link-color: rgba(95, 220, 255, 0.82);
   border-color: rgba(95, 220, 255, 0.44);
   background: rgba(95, 220, 255, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--green,
 .csi-toolkit .csi-connection-color--green {
-  stroke: rgba(115, 230, 161, 0.86);
+  --csi-link-color: rgba(115, 230, 161, 0.86);
   border-color: rgba(115, 230, 161, 0.48);
   background: rgba(115, 230, 161, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--red,
 .csi-toolkit .csi-connection-color--red {
-  stroke: rgba(255, 76, 95, 0.9);
+  --csi-link-color: rgba(255, 76, 95, 0.9);
   border-color: rgba(255, 76, 95, 0.52);
   background: rgba(255, 76, 95, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--amber,
 .csi-toolkit .csi-connection-color--amber {
-  stroke: rgba(247, 198, 106, 0.9);
+  --csi-link-color: rgba(247, 198, 106, 0.9);
   border-color: rgba(247, 198, 106, 0.52);
   background: rgba(247, 198, 106, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--violet,
 .csi-toolkit .csi-connection-color--violet {
-  stroke: rgba(209, 177, 255, 0.9);
+  --csi-link-color: rgba(209, 177, 255, 0.9);
   border-color: rgba(209, 177, 255, 0.52);
   background: rgba(209, 177, 255, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--orange,
 .csi-toolkit .csi-connection-color--orange {
-  stroke: rgba(255, 160, 80, 0.92);
+  --csi-link-color: rgba(255, 160, 80, 0.92);
   border-color: rgba(255, 160, 80, 0.54);
   background: rgba(255, 160, 80, 0.12);
 }
 
 .csi-connection-svg .csi-connection-color--white,
 .csi-toolkit .csi-connection-color--white {
-  stroke: rgba(244, 250, 255, 0.94);
+  --csi-link-color: rgba(244, 250, 255, 0.94);
   border-color: rgba(244, 250, 255, 0.58);
   background: rgba(244, 250, 255, 0.1);
 }
 
 .csi-toolkit .csi-connection-line--dashed {
-  stroke-dasharray: 18 12;
-  border-style: dashed;
+  --csi-link-dash: 18 12;
 }
 
 .csi-toolkit .csi-connection-line--dotted {
-  stroke-dasharray: 3 10;
-  border-style: dotted;
+  --csi-link-dash: 3 10;
 }
 
 .csi-board-card {
@@ -610,6 +609,7 @@
 .csi-evidence-tag--physical { border-color: rgba(247, 198, 106, 0.55); }
 .csi-evidence-tag--digital { border-color: rgba(95, 220, 255, 0.55); }
 .csi-evidence-tag--biological { border-color: rgba(115, 230, 161, 0.55); }
+.csi-evidence-tag--magical { border-color: rgba(209, 177, 255, 0.55); }
 .csi-evidence-tag--weapon { border-color: rgba(255, 76, 95, 0.55); }
 .csi-evidence-tag--document { border-color: rgba(209, 177, 255, 0.55); }
 .csi-evidence-tag--testimony { border-color: rgba(255, 180, 112, 0.55); }
@@ -642,11 +642,6 @@
 .csi-timeline p {
   margin: 0;
   color: var(--csi-text);
-}
-
-.csi-toolkit .csi-linked {
-  margin-top: 8px;
-  color: var(--csi-muted);
 }
 
 .csi-board-summary {

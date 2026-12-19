@@ -1,10 +1,13 @@
+import { normalizeReliability, normalizeTiming } from "./timeline-time";
+
 export const CASE_STATUSES = ["open", "cold", "solved", "classified"];
 export const VISIBILITIES = ["gm", "players"];
-export const THEMES = ["database", "noir"];
-export const EVIDENCE_TYPES = ["physical", "digital", "biological", "weapon", "document", "testimony", "other"];
+export const THEMES = ["database", "noir", "fantasy"];
+export const EVIDENCE_TYPES = ["physical", "digital", "biological", "magical", "weapon", "document", "testimony", "other"];
 export const EVIDENCE_STATUSES = ["unknown", "relevant", "red_herring", "confirmed"];
 export const SUSPECT_STATUSES = ["unknown", "cleared", "person_of_interest", "prime_suspect", "arrested", "dead"];
 export const CONNECTION_TYPES = ["link", "supports", "contradicts", "location", "timeline", "identity"];
+export const CONNECTOR_SHAPES = ["smooth", "straight"];
 export const CONNECTION_STYLES = ["solid", "dashed", "dotted"];
 export const CONNECTION_COLORS = ["cyan", "green", "red", "amber", "violet", "orange", "white"];
 export const COLLECTIONS = ["evidence", "suspects", "locations", "timeline", "connections"];
@@ -13,6 +16,8 @@ export const CARD_WIDTH = 220;
 export const CARD_HEIGHT = 246;
 export const BOARD_WIDTH = 5200;
 export const BOARD_HEIGHT = 3600;
+export const BOARD_MIN_ZOOM = 0.05;
+export const BOARD_MAX_ZOOM = 1.8;
 
 export function normalizeCase(data: any = {}, { forceNewId = false }: any = {}) {
   return {
@@ -81,6 +86,8 @@ export function normalizeTimelineItem(data: any = {}) {
     title: String(data.title || "Timeline Event"),
     description: String(data.description || ""),
     linkedItemIds: Array.isArray(data.linkedItemIds) ? data.linkedItemIds.map(String) : [],
+    ...(data.timing ? { timing: normalizeTiming(data.timing) } : {}),
+    ...(normalizeReliability(data.reliability) ? { reliability: normalizeReliability(data.reliability) } : {}),
     visibility: normalizeEnum(data.visibility, VISIBILITIES, "players"),
     hidden: Boolean(data.hidden)
   };
@@ -102,10 +109,11 @@ export function normalizeConnection(data: any = {}) {
 export function normalizeBoardLayout(data: any = {}) {
   return {
     theme: normalizeEnum(data.theme, THEMES, "database"),
+    connectorShape: normalizeEnum(data.connectorShape, CONNECTOR_SHAPES, "smooth"),
     view: {
       x: Number(data.view?.x) || 0,
       y: Number(data.view?.y) || 0,
-      scale: clamp(Number(data.view?.scale) || 1, 0.45, 1.8)
+      scale: clamp(Number(data.view?.scale) || 1, BOARD_MIN_ZOOM, BOARD_MAX_ZOOM)
     },
     cards: Object.fromEntries(Object.entries(data.cards ?? {}).map(([id, position]: any) => [id, {
       x: Number(position?.x) || 0,
@@ -114,12 +122,16 @@ export function normalizeBoardLayout(data: any = {}) {
   };
 }
 
-export function defaultItem(collection: string, visibility = "players", id = randomId()) {
+export function defaultItem(collection: string, visibility = "players", id = randomId(), theme?: string) {
   if (collection === "evidence") return normalizeEvidence({ id, visibility });
   if (collection === "suspects") return normalizeSuspect({ id, visibility });
   if (collection === "locations") return normalizeLocation({ id, visibility });
   if (collection === "timeline") return normalizeTimelineItem({ id, visibility });
-  return normalizeConnection({ id, visibility });
+  return normalizeConnection({ id, visibility, color: defaultLinkColor(theme) });
+}
+
+export function defaultLinkColor(theme?: string) {
+  return theme === "noir" ? "red" : "cyan";
 }
 
 function normalizeCollection(collection: any, normalizer: (item: any) => any) {
