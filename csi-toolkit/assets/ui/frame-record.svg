@@ -1,5 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M1 1h51l11 11v51H11L1 53Z" fill="none" stroke="#7195a0" stroke-opacity=".48"/>
-  <path d="M44 1h8l11 11v7M1 45v8l10 10h8" fill="none" stroke="#91c6d0" stroke-width="1.5"/>
-  <path d="M5 6h8M51 58h7" stroke="#7195a0" stroke-opacity=".65"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="frame-record.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title3">frame-record</title>
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="18.234375"
+     inkscape:cx="32"
+     inkscape:cy="36.387318"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="2552"
+     inkscape:window-y="156"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <path
+     d="M1 1h51l11 11v51H11L1 53Z"
+     fill="none"
+     stroke="#7195a0"
+     stroke-opacity=".48"
+     id="path1" />
+  <path
+     d="M44 1h8l11 11v7M1 45v8l10 10h8"
+     fill="none"
+     stroke="#91c6d0"
+     stroke-width="1.5"
+     id="path2" />
+  <path
+     d="M5 6h8M51 58h7"
+     stroke="#7195a0"
+     stroke-opacity=".65"
+     id="path3" />
+  <metadata
+     id="metadata3">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:creator>
+          <cc:Agent>
+            <dc:title>Mage Tower Studios</dc:title>
+          </cc:Agent>
+        </dc:creator>
+        <dc:title>frame-record</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
 </svg>

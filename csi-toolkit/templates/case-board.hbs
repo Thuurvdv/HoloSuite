@@ -20,25 +20,46 @@
           {{/if}}
           {{#unless (csiEq case.status "open")}}<span class="csi-pill csi-pill--{{case.status}}">{{csiLabel case.status}}</span>{{/unless}}
           {{#if canEditBoard}}
-            <button type="button" data-action="open-add-menu" {{#if isTimelineView}}title="Add timeline event" aria-label="Add timeline event"{{else}}title="Add board item" aria-label="Add board item" aria-expanded="false"{{/if}}><i class="fas fa-plus" aria-hidden="true"></i></button>
+            <button type="button" data-action="open-add-menu" {{#if isTimelineView}}title="{{csiBoardLabel 'AddEvent'}}" aria-label="{{csiBoardLabel 'AddEvent'}}"{{else}}title="{{csiBoardLabel 'AddCard'}}" aria-label="{{csiBoardLabel 'AddCard'}}" aria-expanded="false"{{/if}}>
+              <i class="fas fa-plus" aria-hidden="true"></i>
+              {{#if isCorkboard}}<span class="csi-noir-add-label">{{#if isTimelineView}}{{csiBoardLabel 'AddEvent'}}{{else}}{{csiBoardLabel 'AddCard'}}{{/if}}</span>{{/if}}
+            </button>
           {{/if}}
-          <button type="button" data-action="toggle-dossier" title="Case file" aria-label="Case file" aria-expanded="false" aria-controls="{{dossierId}}"><i class="fas fa-book-open" aria-hidden="true"></i></button>
-          <button type="button" data-action="toggle-inspector" title="Inspector" aria-label="Inspector" aria-expanded="false" aria-controls="{{inspectorId}}"><i class="fas fa-id-card" aria-hidden="true"></i></button>
-          <details class="csi-board-dim-menu" data-csi-dim-menu>
-            <summary title="Dim entity types" aria-label="Dim entity types"><i class="fas fa-adjust" aria-hidden="true"></i></summary>
-            <div class="csi-board-dim-options">
+          {{#if isCorkboard}}
+          <details class="csi-noir-board-tools" data-csi-board-tools>
+            <summary title="{{csiBoardLabel 'Actions'}}" aria-label="{{csiBoardLabel 'Actions'}}"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></summary>
+            <div class="csi-noir-board-tools-panel">
+          {{/if}}
+          <button type="button" data-action="toggle-dossier" title="{{csiBoardLabel 'CaseFile'}}" aria-label="{{csiBoardLabel 'CaseFile'}}" aria-expanded="false" aria-controls="{{dossierId}}"><i class="fas fa-book-open" aria-hidden="true"></i>{{#if isCorkboard}}{{csiBoardLabel 'CaseFile'}}{{/if}}</button>
+          <button type="button" data-action="toggle-inspector" title="{{csiBoardLabel 'Inspector'}}" aria-label="{{csiBoardLabel 'Inspector'}}" aria-expanded="false" aria-controls="{{inspectorId}}"><i class="fas fa-id-card" aria-hidden="true"></i>{{#if isCorkboard}}{{csiBoardLabel 'Inspector'}}{{/if}}</button>
+          {{#if isCorkboard}}
+            <fieldset class="csi-noir-dim-options">
+              <legend>{{csiBoardLabel 'DimTypes'}}</legend>
+          {{else}}
+            <details class="csi-board-dim-menu" data-csi-dim-menu>
+              <summary title="{{csiBoardLabel 'DimTypes'}}" aria-label="{{csiBoardLabel 'DimTypes'}}"><i class="fas fa-adjust" aria-hidden="true"></i></summary>
+              <div class="csi-board-dim-options">
+          {{/if}}
               <label><input type="checkbox" data-csi-dim-kind value="evidence" /> Evidence</label>
               <label><input type="checkbox" data-csi-dim-kind value="suspects" /> Suspects</label>
               <label><input type="checkbox" data-csi-dim-kind value="locations" /> Locations</label>
               <label><input type="checkbox" data-csi-dim-kind value="timeline" /> Timeline</label>
+          {{#if isCorkboard}}
+            </fieldset>
+          {{else}}
+              </div>
+            </details>
+          {{/if}}
+          {{#if canEditBoard}}
+            <button type="button" data-action="publish-layout" title="{{csiBoardLabel 'Publish'}}" aria-label="{{csiBoardLabel 'Publish'}}"><i class="fas fa-upload" aria-hidden="true"></i>{{#if isCorkboard}}{{csiBoardLabel 'Publish'}}{{/if}}</button>
+          {{/if}}
+          <button type="button" data-action="refresh-board" title="{{csiBoardLabel 'Refresh'}}" aria-label="{{csiBoardLabel 'Refresh'}}"><i class="fas fa-sync-alt" aria-hidden="true"></i>{{#if isCorkboard}}{{csiBoardLabel 'Refresh'}}{{/if}}</button>
+          {{#if isGM}}
+            <button type="button" data-action="open-manager" title="{{csiBoardLabel 'Manager'}}" aria-label="{{csiBoardLabel 'Manager'}}"><i class="fas fa-folder-open" aria-hidden="true"></i>{{#if isCorkboard}}{{csiBoardLabel 'Manager'}}{{/if}}</button>
+          {{/if}}
+          {{#if isCorkboard}}
             </div>
           </details>
-          {{#if canEditBoard}}
-            <button type="button" data-action="publish-layout" title="Publish layout" aria-label="Publish layout"><i class="fas fa-upload" aria-hidden="true"></i></button>
-          {{/if}}
-          <button type="button" data-action="refresh-board" title="Refresh board" aria-label="Refresh board"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
-          {{#if isGM}}
-            <button type="button" data-action="open-manager" title="Open case manager" aria-label="Open case manager"><i class="fas fa-folder-open" aria-hidden="true"></i></button>
           {{/if}}
           {{/unless}}
           <button type="button" data-action="close-board" data-csi-window-close title="{{localize 'Close'}}" aria-label="{{localize 'Close'}}"><i class="fas fa-times" aria-hidden="true"></i></button>
@@ -127,7 +148,7 @@
             </svg>
 
             {{#each cards}}
-              {{> "modules/csi-toolkit/templates/item-card.hbs" item=this kind=kind collection=collection playerMode=../playerMode isGM=../isGM canEditBoard=../canEditBoard floating=(csiEq ../themeClass "csi-theme-database")}}
+              {{> "modules/csi-toolkit/templates/item-card.hbs" item=this kind=kind collection=collection playerMode=../playerMode isGM=../isGM canEditBoard=../canEditBoard isFantasy=../isFantasy isCorkboard=../isCorkboard floating=(csiEq ../themeClass "csi-theme-database")}}
             {{else}}
               <p class="csi-empty-state csi-board-empty"><i class="fas fa-fingerprint" aria-hidden="true"></i> No cards on this board yet.</p>
             {{/each}}

@@ -160,7 +160,7 @@ export function createCSIBoardItemEditorClass(deps: any) {
       const item = csiCase?.[this.collection]?.find((candidate: any) => candidate.id === this.itemId);
       if (item) return this.collection === "timeline" && !game.user?.isGM && !isTimelineVisible(item) ? null : item;
       if (!this.isNew) return null;
-      return defaultItem(this.collection, "players", this.itemId);
+      return defaultItem(this.collection, "players", this.itemId, csiCase?.boardLayout.theme);
     }
 
     async _save(event: any) {

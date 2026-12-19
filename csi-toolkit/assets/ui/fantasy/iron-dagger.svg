@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="34"
+   height="38"
+   viewBox="0 0 34 38"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="iron-dagger.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <sodipodi:namedview
+     id="namedview8"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="21.715621"
+     inkscape:cx="25.028066"
+     inkscape:cy="28.113402"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="2552"
+     inkscape:window-y="156"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <defs
+     id="defs3">
+    <linearGradient
+       id="linearGradient8"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#727272;stop-opacity:1;"
+         offset="0"
+         id="stop8" />
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="1"
+         id="stop9" />
+    </linearGradient>
+    <linearGradient
+       id="steel"
+       x2="1"
+       y2="1">
+      <stop
+         stop-color="#f2ece1"
+         id="stop1" />
+      <stop
+         offset=".48"
+         stop-color="#afb1ad"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#5a6260"
+         id="stop3" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient8"
+       id="linearGradient9"
+       x1="-3.9995442"
+       y1="21.478217"
+       x2="4.0010433"
+       y2="21.478217"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <ellipse
+     cx="17.454597"
+     cy="31.065908"
+     rx="7.4076853"
+     ry="1.0855519"
+     fill="#40281b"
+     opacity="0.45"
+     id="ellipse3"
+     style="stroke-width:1.15769" />
+  <g
+     transform="matrix(0.83747445,-0.58020351,0.58640592,0.82861649,8.1883129,7.0598243)"
+     stroke="#322a24"
+     stroke-linejoin="round"
+     id="g8">
+    <path
+       id="path3"
+       d="m 3.501046,12.999714 -7.0005929,3.05e-4 0.7992223,14.999096 0.6607131,1.957608 4.1603557,-0.24135 0.5794617,-1.716306 z"
+       style="fill:url(#linearGradient9);stroke:#322a24;stroke-opacity:1" />
+    <path
+       d="M -0.05059476,14.861169 0.1128236,28.861993"
+       stroke="#f4eee1"
+       opacity="0.8"
+       id="path4"
+       style="stroke:#f4eee1;stroke-width:0.702961;stroke-opacity:0.425107" />
+    <path
+       d="M -2.3,2 H 2.3 V 12 H -2.3 Z"
+       fill="#655146"
+       id="path5" />
+    <path
+       d="M -4,0 0,-2 4,0 3,3 h -6 z"
+       fill="#aaa498"
+       id="path7"
+       style="fill:#45362e;fill-opacity:1" />
+    <path
+       d="m -6,10 4,1 h 4 l 4,-1 v 3 l -4,1 h -4 l -4,-1 z"
+       fill="#908b80"
+       id="path8" />
+  </g>
+  <path
+     style="fill:#1a110a;fill-opacity:0.918688;stroke:none;stroke-width:1.73942;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers"
+     d="m 21.630935,36.250645 -0.132254,-4.687328 4.583666,-0.563416 0.575441,-1.736535 0.864688,0.376103 -0.333535,-1.757839 1.985635,0.974049 0.534511,1.704217 -2.601698,1.327376 -2.675614,2.87733 -1.853075,0.837415"
+     id="path11" />
+  <rect
+     style="fill:#1a110a;fill-opacity:0.918688;stroke:none;stroke-width:0.707179;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers"
+     id="rect11"
+     width="3.9794633"
+     height="1.0461605"
+     x="0.70127672"
+     y="19.026997"
+     ry="0.52308023"
+     transform="matrix(0.82019928,-0.57207791,0.5743661,0.81859855,0,0)" />
+  <rect
+     style="fill:#1a110a;fill-opacity:0.918688;stroke:none;stroke-width:0.707179;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers"
+     id="rect11-8"
+     width="3.9794633"
+     height="1.0461605"
+     x="0.71315742"
+     y="17.254698"
+     ry="0.52308023"
+     transform="matrix(0.82019928,-0.57207791,0.5743661,0.81859855,0,0)" />
+  <rect
+     style="fill:#1a110a;fill-opacity:0.918688;stroke:none;stroke-width:0.707179;stroke-miterlimit:0;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers"
+     id="rect11-8-2"
+     width="3.9794633"
+     height="1.0461605"
+     x="0.73592436"
+     y="15.458337"
+     ry="0.52308023"
+     transform="matrix(0.82019928,-0.57207791,0.5743661,0.81859855,0,0)" />
+  <metadata
+     id="metadata11">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:creator>
+          <cc:Agent>
+            <dc:title>Mage Tower Studios</dc:title>
+          </cc:Agent>
+        </dc:creator>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

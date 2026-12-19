@@ -94,6 +94,14 @@
               {{/each}}
             </select>
           </label>
+          <label>
+            <span>Connector Shape</span>
+            <select name="connectorShape">
+              {{#each options.connectorShapes}}
+                <option value="{{this}}" {{csiOption this ../selected.boardLayout.connectorShape}}>{{csiLabel this}}</option>
+              {{/each}}
+            </select>
+          </label>
           <label class="csi-image-field">
             <span>Case Image</span>
             <div class="csi-field-with-button">

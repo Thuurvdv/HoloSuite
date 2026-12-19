@@ -47,18 +47,18 @@
   background: var(--csi-board-surface);
 }
 .csi-toolkit .csi-theme-noir .csi-timeline-workspace {
-  --csi-time-surface: #f3e8d2;
-  --csi-time-text: #322319;
-  --csi-time-muted: #624935;
-  --csi-time-accent: #76352d;
-  --csi-time-axis: #72252a;
-  --csi-time-marker-fill: #aa3437;
-  --csi-time-marker-ring: #f0c897;
-  --csi-time-border: #977953;
+  --csi-time-surface: var(--csi-paper);
+  --csi-time-text: var(--csi-ink);
+  --csi-time-muted: var(--csi-ink-muted);
+  --csi-time-accent: var(--csi-ink-red);
+  --csi-time-axis: var(--csi-noir-thread);
+  --csi-time-marker-fill: var(--csi-noir-thread);
+  --csi-time-marker-ring: var(--csi-paper-light);
+  --csi-time-border: var(--csi-paper-rule);
   --csi-time-confirmed: #365336;
   --csi-time-unverified: #694619;
   --csi-time-disputed: #762f39;
-  --csi-time-note-input: #fff7e4;
+  --csi-time-note-input: var(--csi-paper-light);
   --csi-time-title-font: var(--csi-detective-type);
 }
 .csi-toolkit .csi-theme-fantasy .csi-timeline-workspace {
@@ -248,6 +248,7 @@
   background: var(--csi-time-marker-fill);
   pointer-events: none;
 }
+.csi-toolkit .csi-theme-fantasy .csi-timeline-event::after { top: 6px; }
 .csi-toolkit .csi-theme-fantasy .csi-timeline-slot::before {
   content: "";
   position: absolute;

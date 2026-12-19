@@ -1,0 +1,15 @@
+{
+  "CSI": {
+    "Board": {
+      "AddCard": "Add card",
+      "AddEvent": "Add event",
+      "Actions": "Board actions",
+      "CaseFile": "Case file",
+      "Inspector": "Inspector",
+      "DimTypes": "Dim entity types",
+      "Publish": "Publish layout",
+      "Refresh": "Refresh board",
+      "Manager": "Open case manager"
+    }
+  }
+}

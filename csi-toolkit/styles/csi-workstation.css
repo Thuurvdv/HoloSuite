@@ -243,11 +243,24 @@
 
 :is(.csi-case-board-window:has(.csi-theme-database), .csi-case-manager, .csi-case-browser):is(.window-app, .application) {
   --csi-workstation-cut: 22px;
-  clip-path: polygon(
+  --csi-workstation-outline: polygon(
     var(--csi-workstation-cut) 0, 100% 0,
     100% calc(100% - var(--csi-workstation-cut)), calc(100% - var(--csi-workstation-cut)) 100%,
     0 100%, 0 var(--csi-workstation-cut)
   );
+  clip-path: var(--csi-workstation-outline);
+}
+
+.csi-toolkit .csi-manager-shell {
+  clip-path: var(--csi-workstation-outline);
+}
+
+/* The inner frame supplies the visible background for these window shapes. */
+.csi-toolkit:is(.csi-case-manager, .csi-case-board-window:has(.csi-board-shell.csi-theme-fantasy)):is(.window-app, .application),
+.csi-toolkit:is(.csi-case-manager, .csi-case-board-window:has(.csi-board-shell.csi-theme-fantasy)):is(.window-app, .application) > .window-content {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 :is(.csi-case-board-window:has(.csi-theme-database), .csi-case-manager, .csi-case-browser):is(.window-app, .application)

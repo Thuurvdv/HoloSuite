@@ -1,7 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8">
-  <defs><radialGradient id="pin" cx=".32" cy=".27" r=".72">
-    <stop stop-color="#f6ad95"/><stop offset=".42" stop-color="#b93d39"/><stop offset="1" stop-color="#651b1e"/>
-  </radialGradient></defs>
-  <circle cx="4" cy="4.6" r="3.3" fill="#34170c" opacity=".65"/>
-  <circle cx="4" cy="4" r="3.1" fill="url(#pin)"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="8"
+   height="8"
+   viewBox="0 0 8 8"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="cork-pin.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title4">cork-pin</title>
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="51.574601"
+     inkscape:cx="-3.364059"
+     inkscape:cy="4.3723072"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="2552"
+     inkscape:window-y="156"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
+  <defs
+     id="defs3">
+    <radialGradient
+       id="pin"
+       cx=".32"
+       cy=".27"
+       r=".72">
+      <stop
+         stop-color="#db9a96"
+         id="stop1"
+         offset="0"
+         style="stop-color:#eb6e66;stop-opacity:1;" />
+      <stop
+         offset=".38"
+         stop-color="#94454c"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#542229"
+         id="stop3"
+         style="stop-color:#3d0e15;stop-opacity:1;" />
+    </radialGradient>
+  </defs>
+  <circle
+     cx="4"
+     cy="4.6"
+     r="3.3"
+     fill="#34170c"
+     opacity=".65"
+     id="circle3"
+     style="fill:#34170c;fill-opacity:0.85306704" />
+  <circle
+     cx="4"
+     cy="4"
+     r="3.1"
+     fill="url(#pin)"
+     id="circle4" />
+  <metadata
+     id="metadata4">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>cork-pin</dc:title>
+        <dc:creator>
+          <cc:Agent>
+            <dc:title>Mage Tower Studios</dc:title>
+          </cc:Agent>
+        </dc:creator>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
 </svg>

@@ -7,6 +7,7 @@ export const EVIDENCE_TYPES = ["physical", "digital", "biological", "magical", "
 export const EVIDENCE_STATUSES = ["unknown", "relevant", "red_herring", "confirmed"];
 export const SUSPECT_STATUSES = ["unknown", "cleared", "person_of_interest", "prime_suspect", "arrested", "dead"];
 export const CONNECTION_TYPES = ["link", "supports", "contradicts", "location", "timeline", "identity"];
+export const CONNECTOR_SHAPES = ["smooth", "straight"];
 export const CONNECTION_STYLES = ["solid", "dashed", "dotted"];
 export const CONNECTION_COLORS = ["cyan", "green", "red", "amber", "violet", "orange", "white"];
 export const COLLECTIONS = ["evidence", "suspects", "locations", "timeline", "connections"];
@@ -108,6 +109,7 @@ export function normalizeConnection(data: any = {}) {
 export function normalizeBoardLayout(data: any = {}) {
   return {
     theme: normalizeEnum(data.theme, THEMES, "database"),
+    connectorShape: normalizeEnum(data.connectorShape, CONNECTOR_SHAPES, "smooth"),
     view: {
       x: Number(data.view?.x) || 0,
       y: Number(data.view?.y) || 0,
@@ -120,12 +122,16 @@ export function normalizeBoardLayout(data: any = {}) {
   };
 }
 
-export function defaultItem(collection: string, visibility = "players", id = randomId()) {
+export function defaultItem(collection: string, visibility = "players", id = randomId(), theme?: string) {
   if (collection === "evidence") return normalizeEvidence({ id, visibility });
   if (collection === "suspects") return normalizeSuspect({ id, visibility });
   if (collection === "locations") return normalizeLocation({ id, visibility });
   if (collection === "timeline") return normalizeTimelineItem({ id, visibility });
-  return normalizeConnection({ id, visibility });
+  return normalizeConnection({ id, visibility, color: defaultLinkColor(theme) });
+}
+
+export function defaultLinkColor(theme?: string) {
+  return theme === "noir" ? "red" : "cyan";
 }
 
 function normalizeCollection(collection: any, normalizer: (item: any) => any) {

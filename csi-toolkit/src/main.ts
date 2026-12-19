@@ -7,6 +7,7 @@ import {
   CONNECTION_COLORS,
   CONNECTION_STYLES,
   CONNECTION_TYPES,
+  CONNECTOR_SHAPES,
   EVIDENCE_STATUSES,
   EVIDENCE_TYPES,
   SUSPECT_STATUSES,
@@ -394,6 +395,7 @@ declare const ui: any;
       if (!requester?.active || requester.isGM || !canApplyPlayerTimeline(message.caseData, stored)) return;
       const playerCase = normalizeCase(message.caseData);
       playerCase.visibility = stored.visibility;
+      playerCase.boardLayout.connectorShape = stored.boardLayout.connectorShape;
       maskGMNotes(playerCase, stored);
       restoreProtectedTimeline(playerCase, stored);
       saveCase(playerCase, { render: false })
@@ -546,6 +548,7 @@ declare const ui: any;
         options: {
           caseStatuses: CASE_STATUSES,
           themes: THEMES,
+          connectorShapes: CONNECTOR_SHAPES,
           evidenceTypes: EVIDENCE_TYPES,
           evidenceStatuses: EVIDENCE_STATUSES,
           suspectStatuses: SUSPECT_STATUSES,
@@ -697,7 +700,8 @@ declare const ui: any;
       connections: existing.connections,
       boardLayout: {
         ...existing.boardLayout,
-        theme: formData.get("theme")
+        theme: formData.get("theme"),
+        connectorShape: formData.get("connectorShape")
       }
     });
 
@@ -783,7 +787,11 @@ declare const ui: any;
 
     const boardCase = duplicateData(csiCase);
     if (layoutOverride) {
-      boardCase.boardLayout = normalizeBoardLayout({ ...layoutOverride, theme: boardCase.boardLayout.theme });
+      boardCase.boardLayout = normalizeBoardLayout({
+        ...boardCase.boardLayout,
+        view: layoutOverride.view,
+        cards: layoutOverride.cards
+      });
     }
     const allowed = (collection) => timelineView && !game.user?.isGM ? collection.filter(isTimelineVisible) : collection;
     for (const key of ["evidence", "suspects", "locations", "timeline", "connections"]) {
@@ -860,12 +868,24 @@ declare const ui: any;
       collection,
       kind: collection === "suspects" ? "suspect" : collection === "locations" ? "location" : collection === "timeline" ? "timeline" : "evidence",
       kindLabel,
+      fantasyFastener: layout.theme === "fantasy" ? pickFantasyFastener(String(item.id)) : null,
       label,
       x: Number(position.x) || 0,
       y: Number(position.y) || 0,
       layer: "public",
       style: `left: ${Number(position.x) || 0}px; top: ${Number(position.y) || 0}px;`
     };
+  }
+
+  function pickFantasyFastener(id: string) {
+    // Keep each card's fastener stable across moves, reloads, and clients.
+    let hash = 0;
+    for (const character of id) hash = Math.imul(hash, 31) + character.codePointAt(0);
+    const roll = (hash >>> 0) % 100;
+    if (roll < 55) return "pin";
+    if (roll < 75) return "nail";
+    if (roll < 90) return "seal";
+    return roll < 95 ? "iron-dagger" : "brass-dagger";
   }
 
   function defaultBoardPosition(index) {

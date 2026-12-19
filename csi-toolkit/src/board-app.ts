@@ -6,6 +6,7 @@ import {
   CARD_WIDTH,
   COLLECTIONS,
   clamp,
+  defaultLinkColor,
   normalizeBoardLayout,
   normalizeConnection,
   randomId
@@ -69,6 +70,7 @@ export function createCSICaseBoardClass(deps: any) {
     _closing: Promise<void> | null = null;
     _reopenAfterClose = false;
     _panelObserver: ResizeObserver | null = null;
+    _boardToolsListeners: AbortController | null = null;
     _connectionFrame: number | null = null;
     _dragMoved = false;
     _caseView: "board" | "timeline" = "board";
@@ -136,6 +138,7 @@ export function createCSICaseBoardClass(deps: any) {
       // The legacy compatibility wrapper can reuse the same content element on render.
       html.off(".csiBoard");
       this._timeline.unmount();
+      this._bindBoardTools(html[0]);
       html.find("[data-action='open-manager']").on("click", () => openCaseManager());
       html.find("[data-action='refresh-board']").on("click", () => this._caseView === "timeline" ? this.render(true) : this._reloadSharedBoard());
       html.find("[data-action='publish-layout']").on("click", () => this._publishLayout());
@@ -173,12 +176,22 @@ export function createCSICaseBoardClass(deps: any) {
         this._preferredPanel = panel;
         this._syncPanels(html[0]);
         if (!this[state] && button.closest("aside")) {
-          html.find(`.csi-board-actions [data-action='toggle-${panel}']`)[0]?.focus();
+          const toggle = html.find(`.csi-board-actions [data-action='toggle-${panel}']`)[0];
+          const summary = toggle?.closest("[data-csi-board-tools]:not([open])")?.querySelector("summary");
+          (summary ?? toggle)?.focus();
         }
       });
       html.find("[data-action='open-add-menu']").on("click", (event: any) => this._caseView === "timeline" ? this._addBoardItem("timeline") : this._openAddMenu(event));
       html.on("keydown.csiBoard", (event: KeyboardEvent) => {
         if (event.key !== "Escape") return;
+        const tools = html[0].querySelector("[data-csi-board-tools][open]");
+        if (tools) {
+          event.preventDefault();
+          event.stopPropagation();
+          tools.open = false;
+          tools.querySelector("summary")?.focus();
+          return;
+        }
         const menu = html[0].querySelector("[data-csi-context-menu]:not([hidden])");
         if (!menu && !this._pendingConnection && !this._selectedConnectionId) return;
         event.preventDefault();
@@ -256,6 +269,48 @@ export function createCSICaseBoardClass(deps: any) {
         html[0].querySelector(`[data-csi-case-view="${this._focusAfterView}"]`)?.focus({ preventScroll: true });
       }
       this._focusAfterView = null;
+    }
+
+    _bindBoardTools(root: HTMLElement) {
+      this._boardToolsListeners?.abort();
+      const tools = root.querySelector<HTMLDetailsElement>("[data-csi-board-tools]");
+      if (!tools) return;
+      const controller = this._boardToolsListeners = new AbortController();
+      const { signal } = controller;
+      const summary = tools.querySelector("summary")!;
+      const panel = tools.querySelector<HTMLElement>(".csi-noir-board-tools-panel")!;
+      const shell = tools.closest(".csi-board-shell")!;
+      const fitPanel = () => {
+        const space = shell.getBoundingClientRect().bottom - summary.getBoundingClientRect().bottom - 12;
+        panel.style.maxHeight = `${Math.max(0, space)}px`;
+      };
+      const observer = new ResizeObserver(fitPanel);
+      observer.observe(shell);
+      signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+
+      summary.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+        tools.open = !tools.open;
+        if (tools.open) {
+          fitPanel();
+          panel.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+        }
+      }, { signal });
+      tools.addEventListener("toggle", () => { if (tools.open) fitPanel(); }, { signal });
+      tools.addEventListener("focusout", event => {
+        if (event.relatedTarget instanceof Node && !tools.contains(event.relatedTarget)) tools.open = false;
+      }, { signal });
+      panel.addEventListener("click", event => {
+        if (!(event.target instanceof Element) || !event.target.closest("button")) return;
+        if (tools.contains(document.activeElement)) summary.focus();
+        tools.open = false;
+      }, { signal });
+      document.addEventListener("pointerdown", event => {
+        if (event.target instanceof Node && !tools.contains(event.target)) tools.open = false;
+      }, { signal, capture: true });
     }
 
     _switchCaseView(view: string, locate?: string) {
@@ -420,7 +475,7 @@ export function createCSICaseBoardClass(deps: any) {
 
     _onCardMouseDown(event: any) {
       this._dragMoved = false;
-      if (!canUserEditBoard(this.caseId) || event.button !== 0 || event.target.closest("button")) return;
+      if (!canUserEditBoard(this.caseId) || event.button !== 0 || event.target.closest("button, .csi-theme-noir .csi-card-excerpt")) return;
       const card = event.currentTarget;
       const view = this._getView();
       const layout = this._getLayout();
@@ -637,6 +692,7 @@ export function createCSICaseBoardClass(deps: any) {
     _updateConnectionLines(groups: any[] | null = null, cards: Map<string, any> | null = null) {
       const root = this.element[0];
       if (!root) return;
+      const straight = this._boardData?.case?.boardLayout.connectorShape === "straight";
       const cardMap = cards ?? this._getBoardCardMap();
       const connectionGroups = groups ?? Array.from(root.querySelectorAll("[data-csi-connection-group]"));
       const rects = new Map<string, ReturnType<typeof this._getCardBoardRect>>();
@@ -652,25 +708,32 @@ export function createCSICaseBoardClass(deps: any) {
         const start = getRectEdgeAnchor(fromRect, toRect);
         const end = getRectEdgeAnchor(toRect, fromRect);
         if (!isFinitePoint(start) || !isFinitePoint(end)) continue;
-        const reach = Math.min(110, Math.hypot(end.x - start.x, end.y - start.y) * 0.42);
-        const control = (anchor: typeof start, rect: typeof fromRect) => {
-          const dx = anchor.x - rect.centerX;
-          const dy = anchor.y - rect.centerY;
-          return Math.abs(dx / rect.width) >= Math.abs(dy / rect.height)
-            ? { x: anchor.x + Math.sign(dx) * reach, y: anchor.y }
-            : { x: anchor.x, y: anchor.y + Math.sign(dy) * reach };
-        };
-        const a = control(start, fromRect);
-        const b = control(end, toRect);
-        const path = `M ${start.x} ${start.y} C ${a.x} ${a.y}, ${b.x} ${b.y}, ${end.x} ${end.y}`;
+        let path = `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
+        let labelX = (start.x + end.x) / 2;
+        let labelY = (start.y + end.y) / 2;
+        if (!straight) {
+          const reach = Math.min(110, Math.hypot(end.x - start.x, end.y - start.y) * 0.42);
+          const control = (anchor: typeof start, rect: typeof fromRect) => {
+            const dx = anchor.x - rect.centerX;
+            const dy = anchor.y - rect.centerY;
+            return Math.abs(dx / rect.width) >= Math.abs(dy / rect.height)
+              ? { x: anchor.x + Math.sign(dx) * reach, y: anchor.y }
+              : { x: anchor.x, y: anchor.y + Math.sign(dy) * reach };
+          };
+          const a = control(start, fromRect);
+          const b = control(end, toRect);
+          path = `M ${start.x} ${start.y} C ${a.x} ${a.y}, ${b.x} ${b.y}, ${end.x} ${end.y}`;
+          // Evaluate the cubic at t = 0.5 so the label follows the visible curve.
+          labelX = (start.x + 3 * a.x + 3 * b.x + end.x) / 8;
+          labelY = (start.y + 3 * a.y + 3 * b.y + end.y) / 8;
+        }
         for (const line of group.querySelectorAll("[data-csi-connection-line], [data-csi-connection-hit]")) {
           line.setAttribute("d", path);
         }
         const label = group.querySelector("[data-csi-connection-label]");
         if (label) {
-          // Evaluate the cubic at t = 0.5 so the label follows the visible curve.
-          label.setAttribute("x", Math.round((start.x + 3 * a.x + 3 * b.x + end.x) / 8));
-          label.setAttribute("y", Math.round((start.y + 3 * a.y + 3 * b.y + end.y) / 8 - 7));
+          label.setAttribute("x", Math.round(labelX));
+          label.setAttribute("y", Math.round(labelY - 7));
         }
       }
     }
@@ -911,7 +974,7 @@ export function createCSICaseBoardClass(deps: any) {
         label: "linked to",
         type: "link",
         style: "solid",
-        color: "cyan",
+        color: defaultLinkColor(csiCase.boardLayout.theme),
         visibility: "players"
       });
       csiCase.connections.push(connection);
@@ -928,6 +991,7 @@ export function createCSICaseBoardClass(deps: any) {
       this._reopenAfterClose = false;
       if (this._closing) return this._closing;
       this._timeline.unmount();
+      this._boardToolsListeners?.abort();
       this._panelObserver?.disconnect();
       if (this._connectionFrame !== null) cancelAnimationFrame(this._connectionFrame);
       this._connectionFrame = null;

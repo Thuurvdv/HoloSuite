@@ -5,11 +5,13 @@
   data-collection="{{collection}}"
   data-x="{{item.x}}"
   data-y="{{item.y}}"
+  {{#if item.fantasyFastener}}data-csi-fastener="{{item.fantasyFastener}}"{{/if}}
   style="{{item.style}}"
 >
   {{#if floating}}<div class="csi-card-face">{{/if}}
+  {{#if isCorkboard}}{{#unless (csiEq kind "timeline")}}<div class="csi-noir-photo">{{/unless}}{{/if}}
   <header class="csi-card-classification">
-    <i class="fas {{#if (csiEq kind "suspect")}}fa-user-secret{{else if (csiEq kind "location")}}fa-map-marker-alt{{else if (csiEq kind "timeline")}}fa-clock{{else}}fa-fingerprint{{/if}}" aria-hidden="true"></i>
+    {{#unless isFantasy}}<i class="fas {{#if (csiEq kind "suspect")}}fa-user-secret{{else if (csiEq kind "location")}}fa-map-marker-alt{{else if (csiEq kind "timeline")}}fa-clock{{else}}fa-fingerprint{{/if}}" aria-hidden="true"></i>{{/unless}}
     <span>{{item.kindLabel}}</span>
     {{#if (csiEq item.layer "private")}}<span class="csi-card-private">GM</span>{{/if}}
   </header>
@@ -26,6 +28,7 @@
       </div>
     </div>
   {{/unless}}
+  {{#if isCorkboard}}{{#unless (csiEq kind "timeline")}}</div>{{/unless}}{{/if}}
 
   <div class="csi-card-body">
     {{#if item.time}}<time class="csi-card-time" title="{{item.time}}">{{item.time}}</time>{{/if}}
