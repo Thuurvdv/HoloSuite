@@ -1,8 +1,21 @@
-import { normalizeContact } from "./call-model";
+import { getCyberCallCharacterId, normalizeContact } from "./call-model";
 import { MODULE_ID } from "./constants";
 
 const DIRECTORY_FLAG = "playerContactDirectory";
 const PERSONAL_FLAG = "playerPersonalContactDirectory";
+
+function getCharacterId(playerId: string) {
+  return getCyberCallCharacterId(game.users?.get?.(playerId));
+}
+
+function getContactData(entry: any, flag: string, actorId: string) {
+  const data = entry?.getFlag(MODULE_ID, flag);
+  return actorId ? data?.characters?.[actorId] : data;
+}
+
+function getContactPath(flag: string, actorId: string) {
+  return `flags.${MODULE_ID}.${flag}${actorId ? `.characters.${actorId}` : ""}`;
+}
 
 export function isPlayerContactDirectory(entry: any) {
   const playerId = entry.getFlag(MODULE_ID, DIRECTORY_FLAG)?.playerId
@@ -20,7 +33,7 @@ function getPersonalDirectory(playerId: string) {
 
 /** Null means this browser's legacy list has not been imported yet. */
 export function getSyncedPersonalContacts(playerId: string): any[] | null {
-  const data = getPersonalDirectory(playerId)?.getFlag(MODULE_ID, PERSONAL_FLAG);
+  const data = getContactData(getPersonalDirectory(playerId), PERSONAL_FLAG, getCharacterId(playerId));
   if (!data?.initialized) return null;
   return Object.values(data.contacts ?? {}).map(normalizeContact)
     .filter((contact) => contact.name && contact.number)
@@ -59,7 +72,7 @@ export async function ensurePersonalContactDirectories() {
 export async function writePersonalContact(playerId: string, contactId: string, contact: any = null) {
   const directory = getPersonalDirectory(playerId);
   if (!directory || !contactId) return false;
-  const path = `flags.${MODULE_ID}.${PERSONAL_FLAG}`;
+  const path = getContactPath(PERSONAL_FLAG, getCharacterId(playerId));
   await directory.update({
     [`${path}.initialized`]: true,
     [`${path}.contacts.${contact ? contactId : `-=${contactId}`}`]: contact
@@ -71,7 +84,7 @@ export async function savePersonalContacts(playerId: string, contacts: any[]) {
   const directory = getPersonalDirectory(playerId);
   if (!directory) return false;
   const previous = getSyncedPersonalContacts(playerId) ?? [];
-  const path = `flags.${MODULE_ID}.${PERSONAL_FLAG}`;
+  const path = getContactPath(PERSONAL_FLAG, getCharacterId(playerId));
   const update: Record<string, any> = { [`${path}.initialized`]: true };
   const ids = new Set(contacts.map((contact) => contact.id));
   for (const contact of contacts) update[`${path}.contacts.${contact.id}`] = normalizeContact(contact);
@@ -89,7 +102,7 @@ function getDirectory(playerId: string) {
 }
 
 export function getAssignedContacts(playerId: string) {
-  const contacts = getDirectory(playerId)?.getFlag(MODULE_ID, DIRECTORY_FLAG)?.contacts ?? {};
+  const contacts = getContactData(getDirectory(playerId), DIRECTORY_FLAG, getCharacterId(playerId))?.contacts ?? {};
   return Object.values(contacts)
     .map(normalizeContact)
     .filter((contact) => contact.name && contact.number)
@@ -101,20 +114,22 @@ export async function writeAssignedContact(playerId: string, contactId: string, 
   const user = game.users?.get(playerId);
   if (!user || user.isGM) return;
 
+  const actorId = getCyberCallCharacterId(user);
   const directory = getDirectory(playerId);
   if (!directory) {
     if (!contact) return;
     const Journal = game.journal.documentClass;
     const levels = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+    const data = { contacts: { [contactId]: contact } };
     await Journal.create({
       name: `CyberCall Contacts · ${user.name}`,
       ownership: { default: levels.NONE, [playerId]: levels.OBSERVER },
-      flags: { [MODULE_ID]: { [DIRECTORY_FLAG]: { playerId, contacts: { [contactId]: contact } } } }
+      flags: { [MODULE_ID]: { [DIRECTORY_FLAG]: { playerId, ...(actorId ? { characters: { [actorId]: data } } : data) } } }
     }, { render: false });
     return;
   }
 
-  const path = `flags.${MODULE_ID}.${DIRECTORY_FLAG}.contacts`;
+  const path = `${getContactPath(DIRECTORY_FLAG, actorId)}.contacts`;
   const key = contact ? contactId : `-=${contactId}`;
   await directory.update({ [`${path}.${key}`]: contact }, { render: false });
 }

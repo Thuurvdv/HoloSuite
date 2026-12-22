@@ -1,7 +1,10 @@
-import { MESSAGE_SCHEMA_VERSION, MODULE_ID } from "./constants";
-import { archivedMessages, legacyMessage, MIGRATED, queueMessage } from "./message-archive";
+import { MESSAGE_SCHEMA_VERSION } from "./constants";
+import { liveOutboxMessages, queueMessage } from "./message-archive";
+import { playerMessageHistory } from "./message-history";
+import { archivedMessages, readableArchiveRecord } from "./message-vault";
+import { isArchiveGM } from "./archive-access";
 import { createThreadIdForContact, CyberCallMessage, normalizeMessage } from "./message-model";
-import { getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
+import { getCyberCallCharacterId, getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
 
 declare const game: any;
 
@@ -13,19 +16,6 @@ function getGMUserIds() {
 
 function uniqueStrings(values: any[]) {
   return [...new Set(values.map((value) => String(value ?? "").trim()).filter(Boolean))];
-}
-
-function canCurrentUserReadMessage(message: CyberCallMessage) {
-  const currentUserId = String(game.user?.id ?? "").trim();
-  if (!currentUserId) return false;
-  const isParticipant = message.senderUserId === currentUserId || message.recipientUserIds.includes(currentUserId);
-  if (isParticipant) return true;
-  if (game.user?.isGM === true) {
-    if (!message.contactUserId && (message.contactManagedByGM || message.contactIsNpc)) return true;
-    return game.settings.get(MODULE_ID, "gmViewPlayerMessages") === true;
-  }
-
-  return false;
 }
 
 function getRecipientUserIds(contact: any) {
@@ -44,16 +34,13 @@ function hasExplicitUserRecipient(contact: any) {
 }
 
 export function getStoredMessages(): CyberCallMessage[] {
-  const messages = archivedMessages();
-  if (!game.settings.get(MODULE_ID, MIGRATED)) {
-    const migrated = new Set(messages.map(message => message.chatMessageId));
-    for (const document of game.messages.contents) {
-      if (migrated.has(document.id)) continue;
-      const message = legacyMessage(document);
-      if (message) messages.push(message);
-    }
+  if (isArchiveGM()) return archivedMessages().filter(message => readableArchiveRecord(message, game.user));
+  const messages = new Map<string, CyberCallMessage>();
+  for (const user of game.users.contents) {
+    for (const message of liveOutboxMessages(user)) messages.set(message.id, message);
   }
-  return messages.filter(canCurrentUserReadMessage);
+  for (const message of playerMessageHistory()) messages.set(message.id, message);
+  return [...messages.values()];
 }
 
 export async function sendMessageToContact(contactSource: any, bodySource: any, options: any = {}) {
@@ -67,9 +54,13 @@ export async function sendMessageToContact(contactSource: any, bodySource: any, 
     : getRecipientUserIds(contactSource);
   const routesToGMManagedContact = !hasExplicitUserRecipient(contactSource);
   const isGroup = options.conversationType === "group";
-  const threadId = String(options.threadId ?? createThreadIdForContact(contactSource, senderUser?.id, options));
+  const participantActorIds = Object.fromEntries(uniqueStrings([senderUser?.id, ...recipientUserIds]).map(id => [
+    id, options.participantActorIds?.[id] ?? getCyberCallCharacterId(game.users?.get?.(id))
+  ]));
+  const threadId = String(options.threadId ?? createThreadIdForContact(contactSource, senderUser?.id, { ...options, participantActorIds }));
   const senderName = String(options.senderName ?? "").trim() || getUserDisplayName(senderUser, "Unknown Sender");
-  const senderActorId = String(options.senderActorId ?? senderUser?.character?.id ?? "").trim();
+  const defaultActorId = senderUser?.isGM === true ? "" : senderUser?.character?.id;
+  const senderActorId = String(options.senderActorId ?? defaultActorId ?? "").trim();
   const senderNumber = String(options.senderNumber ?? "").trim();
   const message = normalizeMessage({
     threadId,
@@ -79,6 +70,7 @@ export async function sendMessageToContact(contactSource: any, bodySource: any, 
     senderNumber,
     senderImage: String(options.senderImage ?? getUserTokenImage(senderUser)).trim(),
     recipientUserIds,
+    participantActorIds,
     recipientActorIds: contact.actorId ? [contact.actorId] : [],
     recipientNumbers: options.recipientNumbers ?? (contact.number ? [contact.number] : []),
     contactName: String(options.contactName ?? contact.name ?? ""),

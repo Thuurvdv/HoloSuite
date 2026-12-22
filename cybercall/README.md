@@ -52,11 +52,15 @@ GMs can select **Send As** to message as an NPC. Choosing an Actor links it imme
 
 Enable **GM: View Player Conversations** to show player-to-player conversations in the GM's CyberCall inbox. An eye indicator shows when this setting is on.
 
-CyberCall saves conversations in world journals. Clearing Foundry chat removes the chat cards and leaves the inbox intact. If no GM is connected, your message stays in your world-saved outbox. The next connected GM delivers it, even if you have logged out. **Delete Thread** hides a conversation only for you. Call history keeps the newest **100 call events per world**. Text messages are kept.
+CyberCall keeps message history in a GM-only **CyberCall Archive** compendium. The archive stores module data without journal pages, so messages stay out of journal-page pickers. Clearing Foundry chat removes activity notices and leaves the inbox intact. **Delete Thread** hides a conversation only for you. Call history keeps the newest **100 call events per world**. Text messages are kept.
 
-An active GM imports surviving CyberCall chat messages on first use. Records with inconsistent author or whisper information stay in chat for GM review. Messages cleared before migration can only be recovered from a backup.
+Players can exchange new messages while the GM is offline. CyberCall shows these messages to participants directly from the sender's world-saved outbox, even after the sender logs out. When a full GM connects, CyberCall saves them to the compendium and loads archived conversations and call history for players and Assistant GMs. Messages addressed only to a GM or GM-managed contact stay queued until a full GM connects.
 
-Participants can read their conversation in normal play. Foundry sends world journal data to player clients, so a player deliberately inspecting their client can read the underlying records. GMs retain world access.
+CyberCall keeps new messages, call history, personal contacts, and GM-assigned contacts separate for each character selected in Foundry's **Player Configuration**. Assigning a replacement character there opens that character's inbox and contacts. Reassigning the previous character on the same account brings their records back. World-wide group contacts remain shared. Existing account-level history and contacts are preserved and can be accessed with no character assigned.
+
+The first active full GM automatically migrates existing message pages and surviving older chat records. CyberCall verifies copies before removing the old pages and replaces verified chat copies with activity notices. It leaves unverified records in place for GM review. Archives created by the earlier encrypted build are converted from an already-authorized GM browser.
+
+CyberCall enforces conversation access in its inbox. Foundry clients that deliberately inspect underlying world data may be able to read archives or queued messages.
 
 ## Commlink device shell
 

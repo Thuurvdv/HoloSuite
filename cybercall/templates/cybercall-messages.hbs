@@ -1,4 +1,4 @@
-<section data-holosuite-branding="cybercall" class="cybercall-messages {{#if isFoundryV13Plus}}cybercall-modern-messages{{/if}}" data-cybercall-active-thread="{{activeThreadId}}">
+<section data-holosuite-branding="cybercall" class="cybercall-messages {{#if isFoundryV13Plus}}cybercall-modern-messages{{/if}}" data-cybercall-active-thread="{{activeThreadId}}" data-cybercall-character-id="{{characterId}}">
   {{#unless inPhone}}
   <nav class="cybercall-mode-tabs">
     <button type="button" data-cybercall-message-action="open-calls" data-cybercall-mode-tab="calls">Calls</button>
@@ -22,7 +22,8 @@
       </div>
     </header>
 
-    {{#if pendingCount}}<p role="status">Awaiting delivery: {{pendingCount}}</p>{{/if}}
+    {{#if pendingCount}}<p role="status">In outbox: {{pendingCount}}</p>{{/if}}
+    {{#if historyStatus}}<p role="status" class="cybercall-messages-empty">{{historyStatus}}</p>{{/if}}
     {{#if hasThreads}}
       {{#each threads}}
         <button type="button" class="cybercall-thread {{#if active}}active{{/if}} {{#if hasRouteLabel}}routed{{/if}} {{#if hasNpcBinding}}npc-linked{{/if}}" data-cybercall-thread-id="{{id}}" {{#if canLinkNpc}}data-cybercall-npc-link-drop data-cybercall-npc-thread-id="{{id}}"{{/if}}>
@@ -55,11 +56,12 @@
         </button>
       {{/each}}
     {{else}}
-      <div class="cybercall-messages-empty">No messages yet.</div>
+      {{#unless historyStatus}}<div class="cybercall-messages-empty">No messages yet.</div>{{/unless}}
     {{/if}}
   </aside>
 
   <main class="cybercall-conversation {{#if activeThread.showNpcLinkPanel}}has-npc-link{{/if}}" {{#if inPhone}}{{#unless showConversation}}hidden{{/unless}}{{/if}}>
+    {{#if inPhone}}{{#if historyStatus}}<p role="status" class="cybercall-messages-empty">{{historyStatus}}</p>{{/if}}{{/if}}
     <header>
       <div class="cybercall-conversation-identity">
         {{#if inPhone}}<button type="button" class="cybercall-message-back" data-cybercall-message-action="back" aria-label="Back to conversations" title="Back to conversations"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>{{/if}}

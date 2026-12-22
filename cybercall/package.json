@@ -1,7 +1,7 @@
 {
   "name": "@holosuite/cybercall",
   "private": true,
-  "version": "2.0.2",
+  "version": "2.0.3",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -10,5 +10,8 @@
   "devDependencies": {
     "vite": "^5.2.0",
     "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "tweetnacl": "1.0.3"
   }
 }

@@ -40,6 +40,7 @@ export function createCyberCallAppClasses(deps: any) {
     getGroupContacts,
     getMessageContext,
     getCallHistory,
+    messageHistoryStatus,
     bindPhoneNavigation,
     getRingtoneChoices,
     getMessageSoundOptions,
@@ -123,7 +124,8 @@ export function createCyberCallAppClasses(deps: any) {
       isHistoryMode,
       isSettingsMode,
       isContactsMode,
-      history: isHistoryMode ? getCallHistory() : []
+      history: isHistoryMode ? getCallHistory() : [],
+      historyStatus: isHistoryMode ? messageHistoryStatus() : data.historyStatus
     };
   }
 
