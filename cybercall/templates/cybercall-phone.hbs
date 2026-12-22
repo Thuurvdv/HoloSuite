@@ -15,7 +15,7 @@
           <ul class="cybercall-history-list">
             {{#each history}}
               <li class="cybercall-history-{{eventType}}"><i class="fa-solid fa-phone" aria-hidden="true"></i><div>{{body}}{{#if createdAtLabel}}<time>{{createdAtLabel}}</time>{{/if}}</div></li>
-            {{else}}<li>No recorded calls.</li>{{/each}}
+            {{else}}<li>{{#if historyStatus}}{{historyStatus}}{{else}}No recorded calls.{{/if}}</li>{{/each}}
           </ul>
         </section>
       {{/if}}

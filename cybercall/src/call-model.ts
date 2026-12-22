@@ -185,7 +185,7 @@ export function getUserCharacter(user: any) {
 }
 
 export function getUserDisplayName(user: any, fallback = "") {
-  const characterName = String(getUserCharacter(user)?.name ?? "").trim();
+  const characterName = user?.isGM === true ? "" : String(getUserCharacter(user)?.name ?? "").trim();
   if (characterName) return characterName;
   return String(user?.name ?? "").trim() || fallback;
 }

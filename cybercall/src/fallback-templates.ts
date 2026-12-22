@@ -246,7 +246,8 @@ export function renderMessagesFallbackTemplate(data: any, escapeHTML: EscapeHTML
           ${thread.unread ? `<span class="cybercall-thread-unread">${thread.unreadCount}</span>` : ""}
         </button>
       `).join("")
-    : '<div class="cybercall-messages-empty">No messages yet.</div>';
+    : data.historyStatus ? `<p role="status" class="cybercall-messages-empty">${escapeHTML(data.historyStatus)}</p>`
+      : '<div class="cybercall-messages-empty">No messages yet.</div>';
   const contactOptions = contacts
     .map((contact: any) => `<option value="${escapeHTML(contact.id)}" ${data.selectedContactId === contact.id ? "selected" : ""}>${escapeHTML(contact.name)} - ${escapeHTML(contact.number)}</option>`)
     .join("");
@@ -375,7 +376,7 @@ export function renderMessagesFallbackTemplate(data: any, escapeHTML: EscapeHTML
             <button type="button" data-cybercall-message-action="refresh">Refresh</button>
           </div>
         </header>
-        ${data.pendingCount ? `<p role="status">Awaiting delivery: ${Number(data.pendingCount)}</p>` : ""}
+        ${data.pendingCount ? `<p role="status">In outbox: ${Number(data.pendingCount)}</p>` : ""}
         ${threadMarkup}
       </aside>
       <main class="cybercall-conversation ${activeThread?.showNpcLinkPanel ? "has-npc-link" : ""}">
