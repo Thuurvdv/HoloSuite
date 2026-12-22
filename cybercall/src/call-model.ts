@@ -190,11 +190,18 @@ export function getUserDisplayName(user: any, fallback = "") {
   return String(user?.name ?? "").trim() || fallback;
 }
 
+export function getCyberCallCharacterId(user: any): string {
+  if (!user || user.isGM) return "";
+  const reference = user.character ?? user._source?.character ?? user.characterId;
+  return String(typeof reference === "string" ? reference : reference?.id ?? getUserCharacter(user)?.id ?? "");
+}
+
 export function createUserContact(user: any, fallbackName = "Player") {
   const name = getUserDisplayName(user, fallbackName);
   const userId = String(user?.id ?? "");
+  const characterId = getCyberCallCharacterId(user);
   return {
-    id: `user-${userId}`,
+    id: characterId ? `user-${userId}-${characterId}` : `user-${userId}`,
     name,
     number: `@${String(user?.name ?? "").trim() || name}`,
     image: getUserTokenImage(user),

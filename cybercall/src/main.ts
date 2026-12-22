@@ -8,6 +8,7 @@ import {
   createUserContact,
   getInitials,
   getUserDisplayName,
+  getCyberCallCharacterId,
   getUserTokenImage,
   normalizeCallData,
   normalizeContact
@@ -136,6 +137,12 @@ function getWorldContactsKey() {
   return String(game.world?.id ?? game.world?.title ?? "default");
 }
 
+function getPersonalContactsKey() {
+  const world = getWorldContactsKey();
+  const actorId = getCyberCallCharacterId(game.user);
+  return actorId ? `${world}:actor:${actorId}` : world;
+}
+
 function getContactsStore() {
   const contacts = game.settings.get(MODULE_ID, "contacts");
   if (Array.isArray(contacts)) return { [getWorldContactsKey()]: contacts };
@@ -148,7 +155,7 @@ function getPersonalContacts() {
     const synced = getSyncedPersonalContacts(game.user?.id);
     if (synced !== null) return synced;
   }
-  const contacts = getContactsStore()[getWorldContactsKey()];
+  const contacts = getContactsStore()[getPersonalContactsKey()];
   if (!Array.isArray(contacts)) return [];
 
   return contacts
@@ -208,17 +215,18 @@ function getAllMessageContacts() {
 }
 
 async function saveContacts(contacts) {
+  const key = getPersonalContactsKey();
   if (!game.user?.isGM) await savePersonalContacts(game.user.id, contacts);
   await game.settings.set(MODULE_ID, "contacts", {
     ...getContactsStore(),
-    [getWorldContactsKey()]: contacts.map(normalizeContact)
+    [key]: contacts.map(normalizeContact)
   });
 }
 
 let personalContactSync: Promise<unknown> | null = null;
 async function synchronizePersonalContacts() {
   if (game.user?.isGM || personalContactSync || getSyncedPersonalContacts(game.user?.id) !== null) return;
-  const legacy = getContactsStore()[getWorldContactsKey()];
+  const legacy = getContactsStore()[getPersonalContactsKey()];
   personalContactSync = savePersonalContacts(game.user.id, Array.isArray(legacy) ? legacy : []);
   try { await personalContactSync; }
   finally { personalContactSync = null; }
@@ -475,12 +483,14 @@ function getMessageComposerStateKey(element: HTMLElement) {
 function captureMessageComposerState(app: any) {
   const element = getElement(app);
   if (!(element instanceof HTMLElement)) return null;
+  const characterId = element.querySelector<HTMLElement>("[data-cybercall-active-thread]")?.dataset.cybercallCharacterId ?? "";
 
   const groupForm = element.querySelector("form[data-cybercall-group-form]") as HTMLFormElement | null;
   if (groupForm) {
     const groupName = groupForm.elements.namedItem("groupName") as HTMLInputElement | null;
     return {
       key: getMessageComposerStateKey(element),
+      characterId,
       groupName: groupName?.value ?? "",
       groupMembers: [...groupForm.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')]
         .map((input) => `${input.name}:${input.value}`)
@@ -493,6 +503,7 @@ function captureMessageComposerState(app: any) {
   const getValue = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
   return {
     key: getMessageComposerStateKey(element),
+    characterId,
     body: body?.value ?? "",
     contactId: getValue("contactId"),
     replyAs: getValue("replyAs"),
@@ -506,7 +517,7 @@ function captureMessageComposerState(app: any) {
 function restoreMessageComposerState(app: any, element: HTMLElement) {
   const state = app?._cybercallMessageComposerState;
   delete app._cybercallMessageComposerState;
-  if (!state || state.key !== getMessageComposerStateKey(element)) return;
+  if (!state || state.key !== getMessageComposerStateKey(element) || state.characterId !== getCyberCallCharacterId(game.user)) return;
 
   const groupForm = element.querySelector("form[data-cybercall-group-form]") as HTMLFormElement | null;
   if (groupForm) {
@@ -950,11 +961,14 @@ function getMessageContext(contact = null) {
     threads,
     hasThreads: threads.length > 0,
     historyStatus: messageHistoryStatus(),
-    pendingCount: Object.keys(game.user.getFlag(MODULE_ID, OUTBOX) ?? {}).length,
+    pendingCount: Object.values(game.user.getFlag(MODULE_ID, OUTBOX) ?? {}).filter((entry: any) =>
+      (entry?.participantActorIds?.[game.user.id] ?? "") === getCyberCallCharacterId(game.user)
+    ).length,
     unreadCount,
     hasUnreadMessages: unreadCount > 0,
     activeThread,
     activeThreadId: activeThread?.id ?? contextActiveThreadId,
+    characterId: getCyberCallCharacterId(game.user),
     allContacts: allContacts.map((entry) => ({
       ...entry,
       selected: entry.id === selectedContactId
@@ -1001,6 +1015,16 @@ function getThreadRecipientUserIds(thread, options: any = {}) {
     }
   }
   return [...ids];
+}
+
+function getThreadParticipantActorIds(thread: CyberCallThread) {
+  const actorIds: Record<string, string> = {};
+  for (const message of thread.messages) {
+    for (const id of [message.senderUserId, ...message.recipientUserIds]) {
+      actorIds[id] = message.participantActorIds?.[id] ?? "";
+    }
+  }
+  return actorIds;
 }
 
 function getGMUserIds() {
@@ -1247,6 +1271,7 @@ async function createMessageGroup(form, app) {
 function bindMessagesControls(app: any, html: any = null) {
   const element = getElement(app, html);
   if (!element) return;
+  const characterId = element.querySelector("[data-cybercall-active-thread]")?.dataset.cybercallCharacterId ?? "";
 
   restoreMessageScrollState(app, element);
   restoreMessageComposerState(app, element);
@@ -1355,6 +1380,7 @@ function bindMessagesControls(app: any, html: any = null) {
   const groupForm = element.querySelector("form[data-cybercall-group-form]");
   groupForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (characterId !== getCyberCallCharacterId(game.user)) return;
     await createMessageGroup(groupForm, app);
   });
 
@@ -1362,7 +1388,7 @@ function bindMessagesControls(app: any, html: any = null) {
   const formRevision = messageConversationRevision;
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (formRevision !== messageConversationRevision) return;
+    if (formRevision !== messageConversationRevision || characterId !== getCyberCallCharacterId(game.user)) return;
     const context = getMessageContext();
     const isReply = !form.elements.namedItem("contactId");
     const activeThread = isReply ? context.activeThread : null;
@@ -1370,7 +1396,9 @@ function bindMessagesControls(app: any, html: any = null) {
     const contact = activeThread?.contact ?? getSelectedMessageContact(form, context);
     const body = form.elements.body?.value ?? "";
     const replyAs = activeThread?.isGroup ? form.elements.replyAs?.value : "";
-    const composerState = replyAs ? { key: getMessageComposerStateKey(element), replyAs } : null;
+    const composerState = replyAs ? {
+      key: getMessageComposerStateKey(element), characterId, replyAs
+    } : null;
     const messageIdentity = getMessageIdentity(form, activeThread);
     const preserveGMs = activeThread?.isGroup || Boolean(activeThread?.contact && !activeThread.contact.userId && (activeThread.contact.managedByGM || activeThread.contact.isNpc));
     const recipientUserIds = activeThread
@@ -1384,6 +1412,7 @@ function bindMessagesControls(app: any, html: any = null) {
     const document = await sendMessageToContact(contact, body, {
       ...messageIdentity,
       threadId,
+      participantActorIds: activeThread ? getThreadParticipantActorIds(activeThread) : undefined,
       recipientUserIds: activeThread?.isGroup || recipientUserIds?.length ? recipientUserIds : undefined,
       recipientNumbers: messageIdentity.senderNumber ? [] : undefined,
       conversationType: activeThread?.isGroup ? "group" : "direct",
@@ -1607,7 +1636,7 @@ function getCallHistoryContact(callData) {
     };
   }
   if (game.user?.isGM && callData.callerUserId) {
-    return getUserContact(callData.callerUserId, callData.callerName);
+    return { ...getUserContact(callData.callerUserId, callData.callerName), name: callData.callerName };
   }
   return null;
 }
@@ -1628,6 +1657,8 @@ async function recordCallHistoryEvent(callData, eventType) {
   const contact = getCallHistoryContact(callData);
   if (!contact) return null;
   const threadOwnerUserId = callData?.callerUserId || game.user?.id;
+  const participantActorIds = callData?.callerUserId && typeof callData.callerActorId === "string"
+    ? { [callData.callerUserId]: callData.callerActorId } : undefined;
   const labels = {
     outgoing: `Outgoing call to ${contact.name}.`,
     connected: `Call connected with ${contact.name}.`,
@@ -1635,7 +1666,8 @@ async function recordCallHistoryEvent(callData, eventType) {
     missed: `Call missed or declined with ${contact.name}.`
   };
   return createMessageEvent(contact, labels[eventType] ?? "Call event.", {
-    threadId: createThreadIdForContact(contact, threadOwnerUserId),
+    threadId: createThreadIdForContact(contact, threadOwnerUserId, { participantActorIds }),
+    participantActorIds,
     eventType,
     senderName: "CyberCall",
     senderNumber: contact.number,
@@ -1683,6 +1715,7 @@ async function requestCallToGM(contact) {
     accepted: false,
     allowBroadcast: false,
     callerUserId: game.user.id,
+    callerActorId: getCyberCallCharacterId(game.user),
     contactNumber: contact.number,
     contactName: contact.name,
     contactImage: contact.image,
@@ -2579,6 +2612,16 @@ Hooks.on("userConnected", (user) => {
 });
 
 Hooks.on("updateUser", (user, changes, _options, authorId) => {
+  if (Object.hasOwn(changes, "character")) {
+    if (user.id === game.user.id) {
+      setMessageConversation();
+      if (activePhone) activePhone.contact = null;
+      resetMessageHistoryConnection();
+      void synchronizePersonalContacts();
+    }
+    void refreshMessages();
+    void refreshContacts();
+  }
   const cybercall = changes.flags?.[MODULE_ID];
   if (!isArchiveGM() && isArchiveGM(user) && Object.hasOwn(cybercall ?? {}, HISTORY_TRANSPORT)) resetMessageHistoryConnection();
   if (cybercall?.[HISTORY_REQUEST]) void answerHistoryRequest(user, changes, authorId).catch(error => console.warn("CyberCall history request failed.", error));

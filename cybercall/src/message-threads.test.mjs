@@ -15,7 +15,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const source = buildSync({ stdin: { contents: ["message-model", "message-archive", "message-service", "message-history", "message-vault", "message-crypto", "archive-access"]
   .map(name => `export * from './${name}.ts';`).join("\n"), resolveDir: fileURLToPath(new URL(".", import.meta.url)) },
   bundle: true, write: false, format: "esm", platform: "browser" }).outputFiles[0].text;
-const { createThreadIdForContact, prepareThreads, serviceArchive, sendMessageToContact, getStoredMessages, readableArchiveRecord,
+const { createThreadIdForContact, prepareThreads, serviceArchive, sendMessageToContact, createMessageEvent, getStoredMessages, readableArchiveRecord,
   answerHistoryRequest, receiveHistoryResponse, refreshPlayerMessageHistory, resetPlayerMessageHistory, onMessageHistoryChanged,
   messageHistoryStatus, HISTORY_REQUEST, HISTORY_TRANSPORT, ARCHIVE_PACK, LEGACY_ARCHIVE_PUBLIC_KEY, createBoxKeyPair, openMessage,
   publishHistoryTransport, archiveRecord, archiveDocumentId, archiveEncryptionKey, encodeBytes, sealMessage } =
@@ -187,6 +187,47 @@ test("sending as GM after sending as an assigned NPC keeps both identities and t
     assert.equal(gmThreads.find(thread => thread.id === npcThread.id).messages.length, 1);
   } finally {
     delete gm.character;
+  }
+});
+
+test("switching characters hides old messages, groups, and call events without losing them", async () => {
+  await setup();
+  const first = { id: "first-character", name: "First Character" };
+  const replacement = { id: "replacement", name: "Replacement" };
+  try {
+    const legacy = await sendMessageToContact(pc, "Account inbox message");
+    player.character = first;
+    const firstMessage = await sendMessageToContact(pc, "Old character message");
+    const call = await createMessageEvent(pc, "Old character call", { eventType: "missed" });
+    const group = await sendMessageToContact(pc, "Old group", {
+      threadId: "group:existing", conversationType: "group", groupId: "existing"
+    });
+    await asPlayer();
+    assert.deepEqual(getStoredMessages().map(message => message.id), [firstMessage.id, call.id, group.id]);
+
+    player.character = replacement;
+    assert.deepEqual(getStoredMessages(), []);
+    game.user = gm;
+    const newMessage = await sendMessageToContact(pc, "Replacement character message");
+    assert.notEqual(newMessage.threadId, firstMessage.threadId);
+    const oldReply = await sendMessageToContact(pc, "Reply in the old thread", {
+      threadId: group.threadId, conversationType: "group", groupId: group.groupId,
+      participantActorIds: group.participantActorIds
+    });
+    await asPlayer();
+    assert.deepEqual(getStoredMessages().map(message => message.id), [newMessage.id]);
+
+    player.character = first;
+    assert.deepEqual(getStoredMessages(), []);
+    await asPlayer();
+    assert.deepEqual(getStoredMessages().map(message => message.id), [firstMessage.id, call.id, group.id, oldReply.id]);
+
+    delete player.character;
+    await asPlayer();
+    assert.deepEqual(getStoredMessages().map(message => message.id), [legacy.id]);
+  } finally {
+    delete player.character;
+    game.user = gm;
   }
 });
 

@@ -4,7 +4,7 @@ import { playerMessageHistory } from "./message-history";
 import { archivedMessages, readableArchiveRecord } from "./message-vault";
 import { isArchiveGM } from "./archive-access";
 import { createThreadIdForContact, CyberCallMessage, normalizeMessage } from "./message-model";
-import { getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
+import { getCyberCallCharacterId, getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
 
 declare const game: any;
 
@@ -54,7 +54,10 @@ export async function sendMessageToContact(contactSource: any, bodySource: any, 
     : getRecipientUserIds(contactSource);
   const routesToGMManagedContact = !hasExplicitUserRecipient(contactSource);
   const isGroup = options.conversationType === "group";
-  const threadId = String(options.threadId ?? createThreadIdForContact(contactSource, senderUser?.id, options));
+  const participantActorIds = Object.fromEntries(uniqueStrings([senderUser?.id, ...recipientUserIds]).map(id => [
+    id, options.participantActorIds?.[id] ?? getCyberCallCharacterId(game.users?.get?.(id))
+  ]));
+  const threadId = String(options.threadId ?? createThreadIdForContact(contactSource, senderUser?.id, { ...options, participantActorIds }));
   const senderName = String(options.senderName ?? "").trim() || getUserDisplayName(senderUser, "Unknown Sender");
   const defaultActorId = senderUser?.isGM === true ? "" : senderUser?.character?.id;
   const senderActorId = String(options.senderActorId ?? defaultActorId ?? "").trim();
@@ -67,6 +70,7 @@ export async function sendMessageToContact(contactSource: any, bodySource: any, 
     senderNumber,
     senderImage: String(options.senderImage ?? getUserTokenImage(senderUser)).trim(),
     recipientUserIds,
+    participantActorIds,
     recipientActorIds: contact.actorId ? [contact.actorId] : [],
     recipientNumbers: options.recipientNumbers ?? (contact.number ? [contact.number] : []),
     contactName: String(options.contactName ?? contact.name ?? ""),

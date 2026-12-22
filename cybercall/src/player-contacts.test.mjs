@@ -67,3 +67,27 @@ test("GM can edit both personal and assigned contacts; edits survive owner recon
   game.user = player;assert.deepEqual(contacts.getSyncedPersonalContacts(player.id), []);
   assert.equal(contacts.getPlayerContacts(player.id).length, 1);
 });
+
+test("personal and GM-assigned contact lists follow the assigned character", async () => {
+  setup();
+  await contacts.ensurePersonalContactDirectories();
+  try {
+    game.user = player;
+    await contacts.savePersonalContacts(player.id, [{ ...personal, name: "Account contact" }]);
+    game.user = gm;
+    player.character = "first";
+    await contacts.writeAssignedContact(player.id, "assigned", { ...personal, id: "assigned", name: "Old GM contact" });
+    game.user = player;
+    await contacts.savePersonalContacts(player.id, [personal]);
+    player.character = "second";
+    assert.deepEqual(contacts.getPlayerContacts(player.id), []);
+    await contacts.savePersonalContacts(player.id, [{ ...personal, name: "New contact" }]);
+    assert.deepEqual(contacts.getPlayerContacts(player.id).map(contact => contact.name), ["New contact"]);
+    player.character = "first";
+    assert.deepEqual(contacts.getPlayerContacts(player.id).map(contact => contact.name), ["Friend", "Old GM contact"]);
+    delete player.character;
+    assert.deepEqual(contacts.getPlayerContacts(player.id).map(contact => contact.name), ["Account contact"]);
+  } finally {
+    delete player.character;
+  }
+});

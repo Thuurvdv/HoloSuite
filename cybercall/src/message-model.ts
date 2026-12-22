@@ -1,5 +1,5 @@
 import { MESSAGE_SCHEMA_VERSION } from "./constants";
-import { createCallId, getInitials, getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
+import { createCallId, getCyberCallCharacterId, getInitials, getUserDisplayName, getUserTokenImage, normalizeContact } from "./call-model";
 
 declare const game: any;
 
@@ -19,6 +19,7 @@ export type CyberCallMessage = {
   senderImage: string;
   recipientUserIds: string[];
   recipientActorIds: string[];
+  participantActorIds?: Record<string, string>;
   recipientNumbers: string[];
   contactName: string;
   contactImage: string;
@@ -90,6 +91,13 @@ function createPairThreadId(left: string, right: string) {
   return ["direct", ...[left, right].sort()].join(":");
 }
 
+export function isMessageParticipant(message: CyberCallMessage, user: any) {
+  const userId = user?.id;
+  if (!userId || (message.senderUserId !== userId && !message.recipientUserIds.includes(userId))) return false;
+  const actorId = getCyberCallCharacterId(user);
+  return (message.participantActorIds?.[userId] ?? "") === actorId;
+}
+
 export function createMessageId() {
   return `msg-${createCallId()}`;
 }
@@ -100,12 +108,16 @@ export function createGroupThreadId(groupId = createCallId()) {
 
 export function createThreadIdForContact(contact: any, userId = game?.user?.id, senderIdentity: any = {}) {
   const normalized = normalizeContact(contact);
+  const participantKey = (id: string) => {
+    const actorId = senderIdentity.participantActorIds?.[id] ?? getCyberCallCharacterId(game?.users?.get?.(id));
+    return actorId ? `actor:${id}:${actorId}` : `user:${normalizeString(id, "unknown")}`;
+  };
   const senderContactKey = normalizeString(senderIdentity.senderNumber) || normalizeString(senderIdentity.senderActorId);
   const senderKey = senderContactKey
     ? `contact:${senderContactKey}`
-    : `user:${normalizeString(userId, "unknown")}`;
+    : participantKey(userId);
   if (contact?.userId) {
-    return createPairThreadId(senderKey, `user:${normalizeString(contact.userId)}`);
+    return createPairThreadId(senderKey, participantKey(contact.userId));
   }
   const contactKey = normalized.number || normalized.actorId || normalized.id || normalized.name;
   return createPairThreadId(senderKey, `contact:${contactKey}`);
@@ -122,6 +134,9 @@ export function normalizeMessage(source: Partial<CyberCallMessage> & Record<stri
     senderImage: normalizeString(source.senderImage),
     recipientUserIds: unique(source.recipientUserIds ?? []),
     recipientActorIds: unique(source.recipientActorIds ?? []),
+    ...(source.participantActorIds && typeof source.participantActorIds === "object" && !Array.isArray(source.participantActorIds)
+      ? { participantActorIds: Object.fromEntries(Object.entries(source.participantActorIds)
+        .filter(([, id]) => typeof id === "string")) } : {}),
     recipientNumbers: unique(source.recipientNumbers ?? []),
     contactName: normalizeString(source.contactName),
     contactImage: normalizeString(source.contactImage),
@@ -186,6 +201,19 @@ export function prepareThreads(messages: CyberCallMessage[], contacts: any[] = [
       const otherUserId = lastMessage?.senderUserId === game?.user?.id
         ? lastMessage?.recipientUserIds?.find((id) => id !== game?.user?.id)
         : lastMessage?.senderUserId;
+      const getThreadUserContact = (id: string) => {
+        const current = contactsByUserId.get(id);
+        const actorId = lastMessage?.participantActorIds?.[id];
+        if (!actorId || actorId === getCyberCallCharacterId(game.users?.get?.(id))) return current;
+        const actor = game.actors?.get?.(actorId);
+        const sent = sorted.find(message => message.senderUserId === id && message.messageType === "text" && !message.senderNumber);
+        const received = sorted.find(message => message.contactUserId === id && !message.contactIsNpc);
+        const name = actor?.name || sent?.senderName || received?.contactName || "Previous character";
+        return normalizeContact({
+          ...current, id: `user-${id}-${actorId}`, userId: id, userIds: [id], name,
+          image: sent?.senderImage || actor?.img || received?.contactImage || ""
+        });
+      };
       const contactNumber = lastMessage?.senderUserId === game?.user?.id
         ? lastMessage?.recipientNumbers?.[0] || ""
         : lastMessage?.senderNumber || lastMessage?.recipientNumbers?.[0] || "";
@@ -245,7 +273,7 @@ export function prepareThreads(messages: CyberCallMessage[], contacts: any[] = [
         isGroup: true,
         initials: getInitials(groupName)
       } : null;
-      const contact = groupContact ?? routedContactIdentity ?? npcSenderContact ?? senderIdentityContact ?? contactsByUserId.get(otherUserId) ?? contactsByNumber.get(contactNumber) ?? {
+      const contact = groupContact ?? routedContactIdentity ?? npcSenderContact ?? senderIdentityContact ?? getThreadUserContact(otherUserId) ?? contactsByNumber.get(contactNumber) ?? {
         id: `contact-${contactNumber || threadId}`,
         name: lastMessage?.contactName || (lastMessage?.senderUserId === game?.user?.id
           ? contactNumber || "Unknown Contact"
@@ -272,10 +300,10 @@ export function prepareThreads(messages: CyberCallMessage[], contacts: any[] = [
       }) ?? null;
       const routedPlayerMessage = game?.user?.isGM === true ? npcRoutedMessage : null;
       const outgoingNpcPlayerId = game?.user?.isGM === true ? npcSentMessage?.contactUserId : "";
-      const outgoingNpcPlayer = contactsByUserId.get(outgoingNpcPlayerId);
+      const outgoingNpcPlayer = getThreadUserContact(outgoingNpcPlayerId);
       const routeLabel = routedPlayerMessage || outgoingNpcPlayerId ? `Replying as: ${contact.name}` : "";
       const routedSenderContact = routedPlayerMessage
-        ? contactsByUserId.get(routedPlayerMessage.senderUserId)
+        ? getThreadUserContact(routedPlayerMessage.senderUserId)
         : null;
       const displayTitle = routedPlayerMessage?.senderName || routedSenderContact?.name
         || outgoingNpcPlayer?.name || (outgoingNpcPlayerId ? getUserDisplayName(game.users?.get?.(outgoingNpcPlayerId)) : "")

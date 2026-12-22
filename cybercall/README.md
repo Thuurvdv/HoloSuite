@@ -56,6 +56,8 @@ CyberCall keeps message history in a GM-only **CyberCall Archive** compendium. T
 
 Players can exchange new messages while the GM is offline. CyberCall shows these messages to participants directly from the sender's world-saved outbox, even after the sender logs out. When a full GM connects, CyberCall saves them to the compendium and loads archived conversations and call history for players and Assistant GMs. Messages addressed only to a GM or GM-managed contact stay queued until a full GM connects.
 
+CyberCall keeps new messages, call history, personal contacts, and GM-assigned contacts separate for each character assigned to a player in Foundry. Assigning a replacement character opens that character's inbox and contacts. Reassigning the previous character on the same account brings their records back. World-wide group contacts remain shared. Existing account-level history and contacts are preserved and can be accessed with no character assigned.
+
 The first active full GM automatically migrates existing message pages and surviving older chat records. CyberCall verifies copies before removing the old pages and replaces verified chat copies with activity notices. It leaves unverified records in place for GM review. Archives created by the earlier encrypted build are converted from an already-authorized GM browser.
 
 CyberCall enforces conversation access in its inbox. Foundry clients that deliberately inspect underlying world data may be able to read archives or queued messages.

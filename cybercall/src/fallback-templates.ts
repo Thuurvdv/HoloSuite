@@ -355,7 +355,7 @@ export function renderMessagesFallbackTemplate(data: any, escapeHTML: EscapeHTML
   ` : "";
 
   return `
-    <section class="cybercall-messages ${data.isFoundryV13Plus ? "cybercall-modern-messages" : ""}" data-cybercall-active-thread="${escapeHTML(data.activeThreadId ?? "")}">
+    <section class="cybercall-messages ${data.isFoundryV13Plus ? "cybercall-modern-messages" : ""}" data-cybercall-active-thread="${escapeHTML(data.activeThreadId ?? "")}" data-cybercall-character-id="${escapeHTML(data.characterId ?? "")}">
       <nav class="cybercall-mode-tabs">
         <button type="button" data-cybercall-message-action="open-calls" data-cybercall-mode-tab="calls">Calls</button>
         <button type="button" class="active" data-cybercall-mode-tab="messages">Messages</button>

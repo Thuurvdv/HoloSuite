@@ -1,5 +1,5 @@
 import { MODULE_ID, MESSAGE_FLAG_KIND, SOCKET_NAME } from "./constants";
-import { normalizeMessage, type CyberCallMessage } from "./message-model";
+import { isMessageParticipant, normalizeMessage, type CyberCallMessage } from "./message-model";
 import { escapeHTML } from "./dom-utils";
 import { getExpiredCallEventIds, isCallHistoryEvent } from "./history-retention";
 import { openMessage } from "./message-crypto";
@@ -44,7 +44,7 @@ export function liveOutboxMessages(user: any, entries = user.getFlag(MODULE_ID, 
   return Object.entries(entries).flatMap(([key, raw]) => {
     const message = normalizeOutboxMessage(raw, user.id, key);
     if (!message || !canDeliverToPlayers(message)) return [];
-    return message.senderUserId === game.user.id || message.recipientUserIds.includes(game.user.id) ? [message] : [];
+    return isMessageParticipant(message, game.user) ? [message] : [];
   });
 }
 

@@ -1,6 +1,6 @@
 import { MESSAGE_FLAG_KIND, MODULE_ID } from "./constants";
 import { openArchiveRecord } from "./message-crypto";
-import { normalizeMessage, type CyberCallMessage } from "./message-model";
+import { isMessageParticipant, normalizeMessage, type CyberCallMessage } from "./message-model";
 import { isArchiveGM, isArchiveWriter, legacyArchiveKeys } from "./archive-access";
 
 declare const game: any;
@@ -36,7 +36,7 @@ export function archiveRecord(doc: any): ArchiveRecord | null {
 
 export function readableArchiveRecord(message: CyberCallMessage, user: any): boolean {
   if (!user?.id) return false;
-  if (message.senderUserId === user.id || message.recipientUserIds.includes(user.id)) return true;
+  if (isMessageParticipant(message, user)) return true;
   if (!isArchiveGM(user)) return false;
   if (!message.contactUserId && (message.contactManagedByGM || message.contactIsNpc)) return true;
   return game.settings.get(MODULE_ID, "gmViewPlayerMessages") === true;
