@@ -32,6 +32,9 @@ jobs:
         run: |
           MANIFEST_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/$MODULE_ID/module.json"
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$MODULE_ID.zip"
+          if [ "$MODULE_ID" = "holosuite-importer" ]; then
+            MANIFEST_URL="${DOWNLOAD_URL%/*}/module.json"
+          fi
 
           if ! jq -e \
             --arg id "$MODULE_ID" \
@@ -46,7 +49,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ steps.meta.outputs.module_id == 'holosuite-importer' && '24' || '20' }}
           cache: npm
 
       - name: Install dependencies
@@ -127,6 +130,10 @@ jobs:
           TAG="${{ steps.meta.outputs.tag }}"
           VERSION="${{ steps.meta.outputs.version }}"
           NOTES=(--generate-notes)
+          LATEST=()
+          if [ "$MODULE_ID" = "holosuite-importer" ]; then
+            LATEST=(--latest=false)
+          fi
           NOTES_FILE="$MODULE_ID/release-notes/$VERSION.md"
           if [ -f "$NOTES_FILE" ]; then
             NOTES=(--notes-file "$NOTES_FILE")
@@ -134,6 +141,6 @@ jobs:
 
           gh release create "$TAG" "$MODULE_ID.zip" "staging/$MODULE_ID/module.json" \
             --title "$MODULE_ID v$VERSION" \
-            "${NOTES[@]}"
+            "${NOTES[@]}" "${LATEST[@]}"
 
       # ── Protected (Patreon) modules: artifact only ──────────────────

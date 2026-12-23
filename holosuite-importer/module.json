@@ -1,0 +1,58 @@
+{
+  "id": "holosuite-importer",
+  "title": "HoloSuite Importer",
+  "description": "GM-facing JSON importer for D&D5e Actors and Items using HoloSuite.",
+  "version": "1.1.0",
+  "compatibility": {
+    "minimum": "14.369",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Mage Tower Studios",
+      "email": "Magetowerfoundry@gmail.com"
+    }
+  ],
+  "esmodules": [
+    "dist/main.js"
+  ],
+  "styles": [
+    "styles/holosuite-tokens.css",
+    "styles/importer.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [],
+  "socket": false,
+  "url": "https://github.com/Thuurvdv/HoloSuite/tree/holosuite-importer-v1.1.0/holosuite-importer",
+  "manifest": "https://github.com/Thuurvdv/HoloSuite/releases/download/holosuite-importer-v1.1.0/module.json",
+  "download": "https://github.com/Thuurvdv/HoloSuite/releases/download/holosuite-importer-v1.1.0/holosuite-importer.zip",
+  "license": "GPL-3.0-or-later",
+  "readme": "README.md",
+  "relationships": {
+    "requires": [
+      {
+        "id": "holosuite-core",
+        "type": "module",
+        "compatibility": {
+          "minimum": "1.0.0"
+        },
+        "manifest": "https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/holosuite-core/module.json"
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.0"
+        }
+      }
+    ]
+  }
+}

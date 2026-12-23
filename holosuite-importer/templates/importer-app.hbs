@@ -1,0 +1,53 @@
+<section data-holosuite-branding="holosuite-importer" class="holosuite-importer">
+  <header class="holosuite-importer-header">
+    <div>
+      <p class="holosuite-importer-kicker">D&amp;D5e JSON Import</p>
+      <h2><span data-holosuite-brand-icon></span><span data-holosuite-brand-name>HoloSuite Importer</span></h2>
+      <span>Creates Actors and Items from the HoloSuite schema.</span>
+    </div>
+  </header>
+
+  <div class="holosuite-importer-layout">
+    <div class="holosuite-importer-editor">
+      <textarea data-import-json aria-label="Import JSON" spellcheck="false" {{#if importing}}disabled{{/if}} placeholder='{"type":"npc","name":"Goblin Raider"}'>{{jsonText}}</textarea>
+    </div>
+
+    <aside class="holosuite-importer-sidebar">
+      <section class="holosuite-importer-drop" data-update-target>
+        <h3>Update Existing Actor</h3>
+        {{#if updateTarget}}
+          <div class="holosuite-importer-target">
+            <img src="{{updateTarget.img}}" alt="">
+            <span>{{updateTarget.name}}</span>
+            <button type="button" data-action="clear-target" title="Clear update target" {{#if importing}}disabled{{/if}}><i class="fas fa-xmark"></i></button>
+          </div>
+          <p>Existing items are kept. New items are added when their name and type are new.</p>
+          {{#if updateTarget.canReplaceItems}}
+            <label><input type="checkbox" data-replace-items {{#if replaceItems}}checked{{/if}} {{#if importing}}disabled{{/if}}> Replace all items</label>
+          {{/if}}
+        {{else}}
+          <p>Drop an actor or token here to update that sheet instead of creating a new one.</p>
+        {{/if}}
+      </section>
+
+      <section data-validation class="holosuite-importer-validation {{#if isValid}}is-valid{{else}}is-invalid{{/if}}" aria-live="polite">
+        <h3>Validation</h3>
+        {{#if hasValidation}}
+          <ul>
+            {{#each validationMessages}}
+              <li>{{#if ../isValid}}<i class="fas fa-check"></i>{{else}}<i class="fas fa-xmark"></i>{{/if}} {{this}}</li>
+            {{/each}}
+          </ul>
+        {{/if}}
+        <p data-validation-instructions {{#if hasValidation}}hidden{{/if}}>Paste JSON and validate before importing.</p>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="holosuite-importer-actions">
+    <button type="button" data-action="copy-prompt"><i class="fas fa-copy"></i> Copy AI Prompt</button>
+    <button type="button" data-action="validate" {{#if importing}}disabled{{/if}}><i class="fas fa-check-circle"></i> Validate</button>
+    <button type="button" data-action="import" {{#if importing}}disabled{{/if}}><i class="fas fa-file-import"></i> {{#if importing}}Importing…{{else}}Import{{/if}}</button>
+    <button type="button" data-action="clear" {{#if importing}}disabled{{/if}}><i class="fas fa-eraser"></i> Clear</button>
+  </footer>
+</section>

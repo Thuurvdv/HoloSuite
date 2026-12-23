@@ -1,0 +1,19 @@
+{
+  "HOLOSUITEIMPORTER.App.Title": "HoloSuite Importer",
+  "HOLOSUITEIMPORTER.Core.Description": "Import D&D5e actors and items from structured JSON.",
+  "HOLOSUITEIMPORTER.Core.Title": "Importer",
+  "HOLOSUITEIMPORTER.Notifications.GMOnly": "Only GMs can use HoloSuite Importer.",
+  "HOLOSUITEIMPORTER.Notifications.ImportedActor": "Imported actor: {name}",
+  "HOLOSUITEIMPORTER.Notifications.ImportedItem": "Imported item: {name}",
+  "HOLOSUITEIMPORTER.Notifications.ImportFailed": "HoloSuite Importer failed. See the console for details.",
+  "HOLOSUITEIMPORTER.Notifications.DropActorToken": "Drop a world actor or one of its tokens to select an update target.",
+  "HOLOSUITEIMPORTER.Notifications.PromptCopied": "HoloSuite Importer prompt copied.",
+  "HOLOSUITEIMPORTER.Notifications.PromptCopyFailed": "Could not copy the HoloSuite Importer prompt.",
+  "HOLOSUITEIMPORTER.Notifications.UpdatedActor": "Updated actor: {name}",
+  "HOLOSUITEIMPORTER.Notifications.UpdateTargetSelected": "Importer update target selected: {name}",
+  "HOLOSUITEIMPORTER.Replace.Title": "Replace Actor Items",
+  "HOLOSUITEIMPORTER.Replace.Confirm": "This deletes all existing items and their embedded effects from the selected actor before importing the supplied items. Continue?",
+  "HOLOSUITEIMPORTER.Settings.Importer.Hint": "Open the JSON importer.",
+  "HOLOSUITEIMPORTER.Settings.Importer.Label": "Open Importer",
+  "HOLOSUITEIMPORTER.Settings.Importer.Name": "HoloSuite Importer"
+}

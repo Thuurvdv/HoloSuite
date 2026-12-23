@@ -16,6 +16,7 @@
     "holosuite-performance-check",
     "holosuite-loot",
     "holosuite-presence",
+    "holosuite-importer",
     "shared"
   ],
   "scripts": {
