@@ -4,19 +4,25 @@ import { DEFAULT_SKY } from "../spatial-settings";
 import { bodyRadius, overview, spatialPositions, spatialRoute } from "./spatial";
 import { navigation, shipPath } from "./navigation";
 import { quoteSignature, quoteTravel } from "../travel-calculator";
-import { paintLines, type Layers } from "./overlays";
+import { hoveredRouteName, paintLines, type Layers, type RouteHit } from "./overlays";
 import { gridGeometry, type Point } from "../hex-grid";
 import { TRAVEL_ANIMATION_MS } from "../galaxy-model";
 import { bodies } from "./bodies";
 import * as T from "three";
 import { areFactionsEnabled } from "../faction-ratings";
-import { orbitTime } from "../orbits";
+import { playMapSound } from "../navigation-sounds";
+import { beltMeshes } from "./belts";
+import { createOrbitClock, orbitTime } from "../orbits";
 import { images } from "./assets";
 import { chart, type Chart } from "./chart";
 import { cameraRig } from "./camera";
-import { paintMarkers, type Hit } from "./markers";
+import { paintMarkers, paintMiniature, type Hit } from "./markers";
+import { getTravelShip, type TravelShip } from "../holodock-integration";
 import { plane } from "./projection";
 import { button, line, select, updateSelect } from "./ui";
+
+/** A waiting ship lies level with its nose to the left. */
+const HOVER_HEADING = -Math.PI / 2;
 
 declare const game: any;
 
@@ -31,7 +37,10 @@ export function mount(root: HTMLElement, link: any, deps: any) {
   const bar = document.createElement("nav");
   bar.ariaLabel = "Immersive chart controls";
   const panel = document.createElement("aside");
-  root.append(canvas,hud,bar,panel);
+  const routeTooltip = document.createElement("div");
+  routeTooltip.className = "gmf-route-tooltip";
+  routeTooltip.hidden = true;
+  root.append(canvas,hud,bar,panel,routeTooltip);
   const scene = new T.Scene();
   scene.background = new T.Color("#03070b");
   const backdrop = sky(scene);
@@ -42,9 +51,17 @@ export function mount(root: HTMLElement, link: any, deps: any) {
   const accent = getComputedStyle(root).getPropertyValue("--hs-cyan").trim() || "#69e8ff";
   const models = bodies(scene,accent);
   const territories = volumes(scene);
+  const belts = beltMeshes(scene);
+  const orbitClocks = new Map<string, ReturnType<typeof createOrbitClock>>();
+  function orbitClock() {
+    let clock = orbitClocks.get(systemId);
+    if (!clock) orbitClocks.set(systemId, clock = createOrbitClock());
+    return clock;
+  }
   const detail = line(panel,"","div");
   const nav = navigation(deps,panel,invalidate);
   let ship: { event: any; signature: string; at: ReturnType<typeof shipPath> } | null = null;
+  let shipHeading = 0;
   const layers: Layers = { Labels:true, Routes:true, Orbits:true, Factions:true };
   let frame = 0, width = 0, height = 0, dpr = 1;
   let ambient: ReturnType<typeof setTimeout> | undefined;
@@ -53,11 +70,13 @@ export function mount(root: HTMLElement, link: any, deps: any) {
   let hudDirty = true;
   let visible = true, hologram = false, paused = false;
   let data: Chart | null = null;
+  let vessel: TravelShip | null = null;
   let revision = "";
-  let reframe = true;
+  let reframe = true, orbitDirty = false;
   let systemId = link.systemId, selected = "", previous: any;
   let projection = plane();
   let hits: Hit[] = [];
+  let routeHits: RouteHit[] = [];
   let positions = new Map();
   const sizes = new Map<string,number>();
   const textures = images(invalidate, Math.min(4096,renderer.capabilities.maxTextureSize));
@@ -115,11 +134,20 @@ export function mount(root: HTMLElement, link: any, deps: any) {
       backdrop.update(textures.get(data.environment.panorama) ?? textures.get(DEFAULT_SKY),
         data.environment.brightness, width/height, !textures.get(data.environment.panorama) || data.environment.panorama===DEFAULT_SKY);
       const time = orbitTime();
-      const orbiting = data.layout.animated && !reduced.matches;
-      if (reframe || orbiting) positions = spatialPositions(data,ratio,time,orbiting);
-      territories.update(data,positions,ratio,layers.Factions,reframe || orbiting);
+      const clock = orbitClock();
+      const motion = !reduced.matches;
+      const animated = motion && !clock.paused;
+      const orbiting = data.layout.animated && animated;
+      const beltsSpinning = layers.Orbits && data.layout.spinningBelts && animated;
+      const orbitPhase = clock.time(time);
+      if (reframe || orbitDirty || orbiting) positions = spatialPositions(data,ratio,orbitPhase,motion);
+      if (reframe || orbitDirty || orbiting || beltsSpinning) {
+        belts.update(positions,ratio,projection.world,layers.Orbits,orbitPhase,motion);
+      }
+      territories.update(data,positions,ratio,layers.Factions,reframe || orbitDirty || orbiting,orbitPhase,!reduced.matches);
+      orbitDirty = false;
       if (reframe) {
-        rig.frame([...overview(data,positions,ratio),...territories.bounds]);
+        rig.frame([...overview(data,positions,ratio),...territories.bounds,...belts.bounds(positions,ratio,projection.world)]);
         reframe = false;
       }
       const moving = rig.tick(positions.has(selected) ? projection.world(positions.get(selected)) : undefined,reduced.matches);
@@ -127,14 +155,25 @@ export function mount(root: HTMLElement, link: any, deps: any) {
         followButton.ariaPressed=String(rig.following);
       const spinning = models.update(data,positions,projection.world,rig.camera(),height,textures.get,sizes,reduced.matches ? 0 : time);
       renderer.render(scene,rig.camera());
-      const movingShip = ship?.at(performance.now());
+      const now = performance.now();
+      const movingShip = ship?.at(now);
       if (hudDirty || moving || orbiting || ship) {
         hudDirty = false;
         ctx.clearRect(0,0,width,height);
-        paintLines(ctx,data,positions,ratio,project,layers,nav.preview,accent,territories.labels,selected);
+        routeHits = paintLines(ctx,data,positions,ratio,project,layers,nav.preview,accent,territories.labels,selected);
         const encounter = data.map.currentLocation.systemId === systemId && data.map.currentLocation.encounter;
         const location = movingShip || encounter;
-        if (location) {
+        const miniature = vessel && textures.get(vessel.miniature)?.image;
+        const turned = (vessel?.miniatureRotation ?? 0) * Math.PI / 180;
+        if (location && miniature) {
+          const p = project(location);
+          const ahead = movingShip && ship!.at(now + 16);
+          if (ahead) {
+            const next = project(ahead);
+            if (Math.hypot(next.x-p.x,next.y-p.y) > .01) shipHeading = Math.atan2(next.y-p.y,next.x-p.x) + Math.PI/2;
+          }
+          if (Math.abs(p.z) <= 1) paintMiniature(ctx,miniature,p.x,p.y,turned + (movingShip ? shipHeading : HOVER_HEADING));
+        } else if (location) {
           const p = project(location);
           ctx.save();
           ctx.fillStyle = "#62ffb6";
@@ -146,11 +185,16 @@ export function mount(root: HTMLElement, link: any, deps: any) {
           ctx.restore();
         }
         hits = paintMarkers(ctx,data,positions,project,selected,layers.Labels,textures.get,sizes,accent,hologram);
+        if (miniature && !location && positions.has(data.current)) {
+          const p = project(positions.get(data.current));
+          const radius = Math.max(9,sizes.get(data.current) ?? 16);
+          if (Math.abs(p.z) <= 1) paintMiniature(ctx,miniature,p.x,p.y-radius-25,turned + HOVER_HEADING);
+        }
         updateCursor();
       }
       if (!movingShip) ship = null;
       if (moving || movingShip || (rig.following && orbiting)) invalidate();
-      else if (!frame && !reduced.matches && (spinning || orbiting)) {
+      else if (!frame && !reduced.matches && (spinning || orbiting || beltsSpinning)) {
         ambient = setTimeout(() => {
           if (canDraw() && !frame) frame = requestAnimationFrame(draw);
         }, 33);
@@ -161,13 +205,17 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     }
   }
   function choose(id: string) {
+    const changed = !!data && !!id && id !== selected;
     nav.reset();
     rig.cancel();
     selected = id;
-    controls();
+    controls(changed);
+    if (changed && !nav.preview.length) playMapSound("select");
     invalidate();
   }
   function enter(id: string) {
+    if (!data || id === systemId || (id && (!data.byId.has(id) || data.byId.get(id).obscured))) return;
+    playMapSound(id ? "enterSystem" : "returnGalaxy");
     if (id) previous = rig.snapshot();
     nav.reset();
     const old = systemId;
@@ -180,6 +228,12 @@ export function mount(root: HTMLElement, link: any, deps: any) {
   }
 
   const back = button(bar,"↑ Galaxy",()=>enter(""));
+  const orbitPause = button(bar,"Pause orbits",()=>{
+    orbitClock().toggle();
+    orbitDirty = true;
+    controls();
+    invalidate();
+  });
   const encounterControl = player ? line(bar,"Travel paused") : button(bar,"Continue travel",()=>deps.continueTravel(link.mapId));
   const scope = line(bar,"","div");
   const title = line(scope,"","small");
@@ -216,7 +270,12 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     const check = document.createElement("input");
     check.type = "checkbox";
     check.checked = layers[key];
-    check.onchange = ()=>{ layers[key]=check.checked; reframe = key==="Factions" || reframe; invalidate(); };
+    check.onchange = ()=>{
+      layers[key]=check.checked;
+      reframe = key==="Factions" || key==="Orbits" || reframe;
+      if (key==="Orbits") updateOrbitPause();
+      invalidate();
+    };
     label.append(check,key);
     options.append(label);
     layerLabels.set(key,label);
@@ -238,11 +297,20 @@ export function mount(root: HTMLElement, link: any, deps: any) {
   const unavailable = line(detail,"This chart is unavailable. Check access with your GM.");
   const relink = select(detail,"Replacement map",[],"",()=>{});
   const repair = button(detail,"Relink to galaxy",()=>deps.repair(relink.value));
-  function controls() {
+  function updateOrbitPause() {
+    const layout = data?.layout;
+    orbitPause.hidden = !systemId || reduced.matches || !(layout?.animated || (layers.Orbits && layout?.spinningBelts));
+    const orbitPaused = orbitClock().paused;
+    orbitPause.ariaPressed = String(orbitPaused);
+    orbitPause.title = orbitPause.ariaLabel = orbitPaused ? "Resume orbits" : "Pause orbits";
+    orbitPause.querySelector("span")!.textContent = orbitPause.title;
+  }
+  function controls(plotRoute = false) {
     back.hidden = !systemId;
     encounterControl.hidden = !(data?.map.currentLocation.systemId === systemId && data.map.currentLocation.encounter);
     scope.hidden = camera.hidden = appearance.hidden = menu.hidden = open2d.hidden = !data;
     layerLabels.get("Orbits")!.hidden = !systemId;
+    updateOrbitPause();
     layerLabels.get("Factions")!.hidden = !areFactionsEnabled();
     followButton.hidden = !data?.moving.has(selected) || reduced.matches;
     followButton.ariaPressed = String(rig.following);
@@ -269,7 +337,7 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     relink.hidden = repair.hidden = !maps.length;
     if (maps.length) updateSelect(relink,maps.map((map:any)=>[map.id,map.title]),relink.value || link.mapId);
     const scroll = panel.scrollTop;
-    if (data && m) nav.show(data,selected);
+    if (data && m) nav.show(data,selected,plotRoute);
     else nav.reset();
     panel.scrollTop = scroll;
   }
@@ -277,7 +345,8 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     const raw = deps.getRawMap(link.mapId);
     const disabled = !areFactionsEnabled();
     // A settings change, local store refresh and socket echo can describe the same edit.
-    const next = JSON.stringify([systemId,disabled,raw]);
+    vessel = getTravelShip();
+    const next = JSON.stringify([systemId,disabled,raw,vessel]);
     if (revision === next) return;
     revision = next;
     data = chart(raw,systemId,player,disabled);
@@ -285,11 +354,14 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     if (!data?.moving.has(selected) && rig.following) rig.cancel();
     reframe = true;
     if (ship && ship.signature !== journeySignature(ship.event)) ship = null;
-    positions = data ? spatialPositions(data,projection.aspect,orbitTime(),!reduced.matches) : new Map();
+    positions = data ? spatialPositions(data,projection.aspect,orbitClock().time(),!reduced.matches) : new Map();
+    belts.sync(data);
 
     hits = [];
+    routeHits = [];
+    routeTooltip.hidden = true;
     const paths = models.sync(data,hologram);
-    textures.sync(data ? [DEFAULT_SKY,data.environment.panorama,data.grid.enabled ? "" : data.owner.backgroundImage,...paths,...data.markers.map(m=>m.displayMarkerImage)] : []);
+    textures.sync(data ? [DEFAULT_SKY,data.environment.panorama,vessel?.miniature ?? "",data.grid.enabled ? "" : data.owner.backgroundImage,...paths,...data.markers.map(m=>m.displayMarkerImage)] : []);
     const key = data ? JSON.stringify([systemId,data.grid.enabled ? data.grid.aspect : data.owner.backgroundImage]) : "";
     if (key !== aspectKey) {
       aspectKey = key;
@@ -313,9 +385,30 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     return hits.filter(p=>Math.hypot(e.clientX-rect.left-p.x,e.clientY-rect.top-p.y)<=p.radius);
   }
   function updateCursor() {
-    canvas.classList.toggle("is-over-marker", !!pointer && !pointer.buttons && hitsAt(pointer).length > 0);
+    const hovering = pointer && !pointer.buttons ? pointer : undefined;
+    const overMarker = !!hovering && hitsAt(hovering).length > 0;
+    canvas.classList.toggle("is-over-marker", overMarker);
+    if (!hovering || hovering.pointerType === "touch" || overMarker || !layers.Routes || !routeHits.length) {
+      routeTooltip.hidden = true;
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const x = hovering.clientX - rect.left, y = hovering.clientY - rect.top;
+    const name = x >= 0 && y >= 0 && x < width && y < height ? hoveredRouteName(routeHits,x,y) : undefined;
+    routeTooltip.hidden = !name;
+    if (name) {
+      if (routeTooltip.textContent !== name) routeTooltip.textContent = name;
+      routeTooltip.style.left = `${Math.max(0,Math.min(x+12,width-routeTooltip.offsetWidth-4))}px`;
+      const tooltipHeight = routeTooltip.offsetHeight;
+      const top = y+16+tooltipHeight <= height ? y+16 : y-tooltipHeight-8;
+      routeTooltip.style.top = `${Math.max(0,top)}px`;
+    }
   }
-  canvas.addEventListener("pointerdown",e=>{ down = e.isPrimary && e.button===0 ? e : undefined; },{signal});
+  canvas.addEventListener("pointerdown",e=>{
+    down = e.isPrimary && e.button===0 ? e : undefined;
+    pointer = e;
+    updateCursor();
+  },{signal});
   canvas.addEventListener("pointermove",e=>{ pointer = e; updateCursor(); },{signal});
   canvas.addEventListener("pointerleave",()=>{ pointer = undefined; updateCursor(); },{signal});
   canvas.addEventListener("pointercancel",()=>{ down = pointer = undefined; updateCursor(); },{signal});
@@ -351,6 +444,7 @@ export function mount(root: HTMLElement, link: any, deps: any) {
     visibility.disconnect();
     rig.dispose();
     territories.dispose();
+    belts.dispose();
     models.dispose();
     textures.dispose();
     backdrop.dispose();
@@ -388,7 +482,7 @@ export function mount(root: HTMLElement, link: any, deps: any) {
         !path.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y))) return;
     const signature = journeySignature(event);
     if (!signature) return;
-    const end = event.stopping ? path.at(-1)! : spatialPositions(data,projection.aspect,orbitTime()+TRAVEL_ANIMATION_MS,true).get(to)!;
+    const end = event.stopping ? path.at(-1)! : spatialPositions(data,projection.aspect,orbitClock().time(orbitTime()+TRAVEL_ANIMATION_MS),true).get(to)!;
     ship = { event, signature,
       at: shipPath(spatialRoute(event.resuming ? path[0] : positions.get(from),path.slice(1,-1),end,projection.aspect),projection.aspect,performance.now()) };
     invalidate();
@@ -401,8 +495,10 @@ export function mount(root: HTMLElement, link: any, deps: any) {
       cancelAnimationFrame(frame);
       clearTimeout(ambient);
       frame = 0;
-      down = undefined;
+      down = pointer = undefined;
+      updateCursor();
     } else invalidate();
   }
-  return { refresh, travel, dispose, setPaused };
+  return { refresh, travel, dispose, setPaused,
+    isViewing: (id: string) => !!data && !paused && id === systemId };
 }

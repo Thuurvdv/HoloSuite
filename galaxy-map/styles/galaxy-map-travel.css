@@ -48,3 +48,47 @@
   opacity: 0;
   transition: opacity 0.25s ease;
 }
+
+/* HoloDock miniatures point up. A waiting ship lies level with its nose to the left.
+   Travel headings start at the right, hence the opposite quarter turn there. */
+.gmf-ship-miniature {
+  width: 33px;
+  height: 33px;
+  max-width: none;
+  border: 0;
+  object-fit: contain;
+  pointer-events: none;
+  transform: rotate(calc(-90deg + var(--gmf-miniature-rotation, 0deg)));
+  filter: drop-shadow(0 0 5px rgba(88, 216, 255, 0.75));
+}
+
+.gmf-travel-ship.has-miniature {
+  width: 33px;
+  height: 33px;
+}
+
+.gmf-travel-ship.has-miniature::before {
+  right: 27px;
+}
+
+.gmf-travel-ship > .gmf-ship-miniature {
+  transform: rotate(calc(90deg + var(--gmf-miniature-rotation, 0deg)));
+}
+
+.gmf-system > .gmf-parked-ship {
+  position: absolute;
+  z-index: 7;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  margin-left: -16.5px;
+}
+
+/* The moving ship replaces the parked one. */
+.gmf-map-viewport:has(.gmf-travel-ship) .gmf-parked-ship,
+.gmf-map-viewport:has(.gmf-travel-ship) .gmf-encounter .gmf-ship-miniature {
+  visibility: hidden;
+}
+
+.gmf-travel-fuel.is-short {
+  color: #ff8a9a;
+}

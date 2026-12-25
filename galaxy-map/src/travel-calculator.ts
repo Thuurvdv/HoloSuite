@@ -74,6 +74,17 @@ export function calculatePath(path: Hex[], navigation: Navigation, profile: Trav
     ? { fuel, hours, steps, distance } : null;
 }
 
+/** Fuel burned from the start of a trip up to one of its steps. A fixed price is spread evenly over the hexes. */
+export function fuelToStep(owner: any, quote: TravelQuote, course: Course, step: number) {
+  if (step <= 0) return 0;
+  if (step >= quote.steps) return quote.fuel;
+  if (quote.manual) return quote.fuel * step / quote.steps;
+  const { profiles }: Navigation = owner.navigation;
+  const route = owner.routes?.find((candidate: GalaxyRoute) => candidate.id === course.routeId);
+  const profile = profiles.find(profile => profile.id === (route?.profileId ?? course.profileId ?? "default")) ?? profiles[0];
+  return calculatePath(quote.path.slice(0, step + 1), owner.navigation, profile, route)?.fuel ?? 0;
+}
+
 export function formatEstimate(quote: TravelQuote) {
   const format = (number: number) => new Intl.NumberFormat(undefined, { maximumSignificantDigits: 7 }).format(number);
   const distance = quote.hex ? `${format(quote.steps)} ${quote.steps === 1 ? "sector" : "sectors"} · ` : "";

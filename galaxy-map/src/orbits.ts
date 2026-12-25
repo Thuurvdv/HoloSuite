@@ -11,6 +11,23 @@ export function orbitTime() {
   return Number.isFinite(serverTime) ? serverTime as number : Date.now();
 }
 
+export function createOrbitClock(now = orbitTime) {
+  let pausedAt: number | undefined;
+  let delay = 0;
+  return {
+    get paused() { return pausedAt !== undefined; },
+    time(at = now()) { return (pausedAt ?? at) - delay; },
+    toggle() {
+      const time = now();
+      if (pausedAt === undefined) pausedAt = time;
+      else {
+        delay += time - pausedAt;
+        pausedAt = undefined;
+      }
+    }
+  };
+}
+
 function bounded(value: unknown, fallback: number, min: number, max: number) {
   const number = Number(value);
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
@@ -24,7 +41,22 @@ export function normalizeOrbits(value: unknown): GalaxyOrbit[] {
   const orbits = new Map<string, GalaxyOrbit>();
   for (const entry of Array.isArray(value) ? value : []) {
     if (typeof entry?.id !== "string" || !entry.id || orbits.has(entry.id)) continue;
-    orbits.set(entry.id, { id: entry.id, radius: bounded(entry.radius ?? 15, 15, 1, 100) });
+    const orbit: GalaxyOrbit = { id: entry.id, radius: bounded(entry.radius ?? 15, 15, 1, 100) };
+    const belt = entry.belt;
+    if (belt?.kind === "asteroids" || belt?.kind === "debris") {
+      const legacySpeed = bounded(belt.rotationSpeed, 0, -360, 360);
+      const period = Number(belt.period ?? (legacySpeed ? 360 / Math.abs(legacySpeed) : 0));
+      orbit.belt = {
+        kind: belt.kind,
+        width: bounded(belt.width ?? 4, 4, 0.5, 25),
+        density: Math.round(bounded(belt.density ?? 96, 96, 12, 240)),
+        period: Number.isFinite(period) && period > 0 ? Math.max(1, period) : 0,
+        clockwise: belt.clockwise === undefined ? legacySpeed >= 0 : belt.clockwise !== false,
+        angle: wrapAngle(bounded(belt.angle, 0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)),
+        epoch: bounded(belt.epoch, 0, 0, Number.MAX_SAFE_INTEGER)
+      };
+    }
+    orbits.set(entry.id, orbit);
   }
   return [...orbits.values()];
 }
@@ -59,7 +91,8 @@ function canAttach(byId: Map<string, GalaxyLocation>, objectId: string, attachme
   return true;
 }
 
-export function orbitAngle(orbit: GalaxyOrbitAttachment, time: number, motion = true) {
+export function orbitAngle(orbit: Pick<GalaxyOrbitAttachment, "angle" | "period" | "clockwise" | "epoch">,
+  time: number, motion = true) {
   if (!motion || !orbit.period) return orbit.angle;
   const elapsed = (time - orbit.epoch) % (orbit.period * 1000);
   return wrapAngle(orbit.angle + elapsed / (orbit.period * 1000) * 360 * (orbit.clockwise ? 1 : -1));
@@ -96,10 +129,12 @@ export function createOrbitLayout(objects: GalaxyLocation[], obscuredIds = new S
   }
   objects.forEach(collect);
 
+  const rings = objects.flatMap(object => concealed.has(object.id) || obscuredIds.has(object.id) ? []
+    : (object.orbits ?? []).map(orbit => ({ centerId: object.id, ...orbit })));
   return {
     attachments,
-    rings: objects.flatMap(object => concealed.has(object.id) || obscuredIds.has(object.id) ? []
-      : (object.orbits ?? []).map(orbit => ({ centerId: object.id, ...orbit }))),
+    rings,
+    spinningBelts: rings.some(ring => Boolean(ring.belt?.period)),
     animated: [...attachments.values()].some(({ attachment }) => attachment.period > 0),
     positions(aspect: number, time: number, motion = true, drag?: OrbitDrag) {
       const positions = new Map<string, Point>();

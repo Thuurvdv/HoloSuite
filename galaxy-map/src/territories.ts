@@ -1,3 +1,4 @@
+import { boundsOf, boundsOverlap, clipPolygon, nearerTo, outlineOf, partitionPolygon } from "./territory-polygons";
 import type { GalaxyFaction } from "./galaxy-types";
 import type { Navigation } from "./navigation-model";
 
@@ -16,6 +17,16 @@ interface TerritoryMember {
 }
 
 type Point = [number, number];
+type Placement = { x: number; y: number; elevation?: number };
+
+export function territoryPositionsChanged(members: (TerritoryMember & { id: string })[],
+  previous: Map<string, Placement>, next: Map<string, Placement>) {
+  return members.some(member => {
+    if (!member.factionId || member.obscured) return false;
+    const before = previous.get(member.id), after = next.get(member.id);
+    return before?.x !== after?.x || before?.y !== after?.y || before?.elevation !== after?.elevation;
+  });
+}
 
 // Bound the span of each galaxy region even when a chain of nearby systems
 // connects opposite ends of the map. Input is sorted before grouping.
@@ -69,7 +80,7 @@ export function buildTerritories(
   const radiusX = cluster ? 5 : 7;
   const radiusY = cluster ? 7 : 9;
   const toMap = (value: number) => Math.round(Math.max(1, Math.min(99, value)) * 100) / 100;
-  return factions.filter(faction => faction.kind !== "minor").flatMap(({ id, name, color }) => {
+  const claims = factions.filter(faction => faction.kind !== "minor").flatMap(({ id, name, color }) => {
     const points = uniquePoints(members.get(id) ?? []);
     if (!points.length) return [];
     return (cluster ? clusterPoints(points) : [points]).map(region => {
@@ -78,15 +89,49 @@ export function buildTerritories(
         return [toMap(x + Math.cos(angle) * radiusX), toMap(y + Math.sin(angle) * radiusY)];
       })));
       const hull = convexHull(padding);
-      const bounds = hull.reduce(({ left, right, top }, [x, y]) => ({
-        left: Math.min(left, x), right: Math.max(right, x), top: Math.min(top, y)
-      }), { left: 100, right: 0, top: 100 });
-      return {
-        id, name, color, hull, members: region,
-        points: hull.map(point => point.join(",")).join(" "),
-        labelX: Math.max(12, Math.min(88, (bounds.left + bounds.right) / 2)),
-        labelY: Math.max(3, bounds.top + 1)
-      };
+      return { id, name, color, hull, members: region, bounds: boundsOf(hull) };
     });
+  });
+  return claims.map((claim, index) => {
+    const rivals = claims.filter(other => other !== claim && boundsOverlap(claim.bounds, other.bounds));
+    // Partition a claim into nearest-site cells only when a rival could
+    // intersect it. A rival site competes only inside its own claim.
+    const caps = rivals.length ? claim.members.flatMap(site => {
+      let cell = claim.hull;
+      for (const other of claim.members) {
+        if (other !== site) cell = clipPolygon(cell, nearerTo(site, other));
+        if (!cell.length) return [];
+      }
+      const bounds = boundsOf(cell);
+      let pieces = [cell];
+      for (const rival of rivals) {
+        if (!boundsOverlap(bounds, rival.bounds)) continue;
+        const winsTie = claim.id < rival.id || (claim.id === rival.id && index < claims.indexOf(rival));
+        pieces = pieces.flatMap(piece => {
+          if (!boundsOverlap(boundsOf(piece), rival.bounds)) return [piece];
+          const { outside, inside } = partitionPolygon(piece, rival.hull);
+          let retained = inside;
+          for (const other of rival.members) {
+            if (!retained.length) break;
+            if (comparePoints(site, other) !== 0) retained = clipPolygon(retained, nearerTo(site, other));
+            else if (!winsTie) retained = [];
+          }
+          if (retained.length) return retained === inside ? [piece] : [...outside, retained];
+          return outside;
+        });
+        if (!pieces.length) return [];
+      }
+      return pieces;
+    }) : [claim.hull];
+    const edges = outlineOf(caps);
+    const bounds = caps.length ? boundsOf(caps.flat()) : claim.bounds;
+    const { id, name, color, members } = claim;
+    return {
+      id, name, color, members, caps, edges, visible: caps.length > 0,
+      get fillPath() { return caps.map(polygon => "M" + polygon.join("L") + "Z").join(""); },
+      get edgePath() { return edges.map(([a, b]) => `M${a}L${b}`).join(""); },
+      labelX: Math.max(12, Math.min(88, (bounds.left + bounds.right) / 2)),
+      labelY: Math.max(3, bounds.top + 1)
+    };
   });
 }

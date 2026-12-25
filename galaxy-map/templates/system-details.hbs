@@ -87,6 +87,13 @@
           <template data-orbit-row-template>
             <div class="gmf-orbit-editor__row" data-orbit-row>
               <label>Radius (% of the shorter map edge)<input type="number" min="1" max="100" step="any" required data-orbit-radius /></label>
+              <label>Belt<select data-belt-kind><option value="">None</option><option value="asteroids">Asteroids</option><option value="debris">Debris</option></select></label>
+              <div class="gmf-orbit-belt-fields" data-belt-fields hidden>
+                <label>Width (% of the shorter map edge)<input type="number" min="0.5" max="25" step="any" required data-belt-width /></label>
+                <label>Density (number of pieces)<input type="number" min="12" max="240" required data-belt-density /></label>
+                <label>Motion<select data-belt-motion><option value="fixed">Fixed</option><option value="clockwise">Animate clockwise</option><option value="counterclockwise">Animate counterclockwise</option></select></label>
+                <label data-belt-speed hidden>Seconds per revolution<input type="number" value="60" min="1" step="any" required data-belt-period /></label>
+              </div>
               <button type="button" class="gmf-icon-button" data-remove-orbit title="Remove orbit" aria-label="Remove orbit"><i class="fa-solid fa-trash"></i></button>
             </div>
           </template>
@@ -136,6 +143,7 @@
         </details>
       {{/if}}
       {{#if creation.isRoute}}
+        <label>Name <input type="text" name="name" value="{{creation.name}}" maxlength="100" placeholder="Optional" /></label>
         <div class="gmf-panel-create__grid">
           <label>From<select name="fromSystemId">{{#each creation.systemOptions}}<option value="{{id}}" {{#if (gmfEq id ../creation.fromSystemId)}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
           <label>To<select name="toSystemId">{{#each creation.systemOptions}}<option value="{{id}}" {{#if (gmfEq id ../creation.toSystemId)}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
@@ -318,6 +326,8 @@
         <button type="button" class="gmf-icon-button gmf-inspect-system" data-action="open-system" title="Open System" aria-label="Open System"><span class="gmf-navigation-icon gmf-navigation-icon--system" aria-hidden="true"></span></button>
       {{/if}}
       {{/unless}}
+
+      {{#if travelFuel}}<p class="gmf-travel-fuel {{#if travelFuel.isShort}}is-short{{/if}}"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i> {{travelFuel.text}}</p>{{/if}}
 
       <section class="gmf-system-panel__section">
         <h4>Analysis</h4>

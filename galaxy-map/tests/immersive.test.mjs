@@ -75,10 +75,27 @@ test("binary, nested, rogue and starless layouts match the shared evaluator with
   }
 });
 
-import { vertices } from "../src/immersive/overlays.ts";
+import { hoveredRouteName, paintLines, vertices } from "../src/immersive/overlays.ts";
 import { shipPath } from "../src/immersive/navigation.ts";
 import { quoteTravel, travelScope } from "../src/travel-calculator.ts";
 import { TRAVEL_ANIMATION_MS } from "../src/galaxy-model.ts";
+test("immersive route hover follows projected bends and respects route visibility", () => {
+  const data = chart({ ...map, routes: [
+    { id: "named", fromSystemId: "a", toSystemId: "b", name: "Blue Run", waypoints: [{ x: 0, y: 100 }] },
+    { id: "secret", fromSystemId: "a", toSystemId: "b", name: "Back Door", visibility: "gm" }
+  ] }, "", true);
+  const positions = data.layout.positions(1, 0);
+  const ctx = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
+  const paint = (Routes, project = p => ({ ...p, z: 0 })) =>
+    paintLines(ctx, data, positions, 1, project, { Routes }, [], "#fff", [], "");
+  const routes = paint(true);
+  assert.equal(hoveredRouteName(routes, 3, 50), "Blue Run");
+  assert.equal(hoveredRouteName(routes, 50, 102), "Blue Run");
+  assert.equal(hoveredRouteName(routes, 50, 50), undefined);
+  assert.equal(hoveredRouteName(paint(false), 3, 50), undefined);
+  assert.equal(hoveredRouteName(paint(true, p => ({ ...p, z: p.x ? 0 : -2 })), 50, 102), undefined);
+});
+
 test("player charts filter contacts, ownership, sectors and routes and reuse authoritative quotes",()=>{
   const raw={...map, currentSystemId:"a", systems:[{id:"a",x:20,y:25,factionId:"hidden",objects:[
     {id:"planet",visibility:"players"},{id:"secret",visibility:"gm"}]},

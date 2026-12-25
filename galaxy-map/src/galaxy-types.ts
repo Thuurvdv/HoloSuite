@@ -7,6 +7,15 @@ export type LocationVisibility = GalaxyVisibility | "inherit";
 export interface GalaxyOrbit {
   id: string;
   radius: number;
+  belt?: {
+    kind: "asteroids" | "debris";
+    width: number;
+    density: number;
+    period: number;
+    clockwise: boolean;
+    angle: number;
+    epoch: number;
+  };
 }
 
 export interface GalaxyOrbitAttachment {
@@ -52,6 +61,7 @@ export interface GalaxyLocation extends SpatialMarker {
 
 export interface GalaxyRoute {
   id: string;
+  name?: string;
   calculation: "manual" | "calculated" | "modified";
   profileId: string;
   fuelMultiplier: number;

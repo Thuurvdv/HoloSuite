@@ -1,8 +1,10 @@
+import { playMapSound } from "../navigation-sounds";
 import type { SpatialPoint } from "./projection";
 import { hexKey, type Point } from "../hex-grid";
 import { formatEstimate, quoteTravel, routeConnects, travelScope, type Course } from "../travel-calculator";
 import { type Navigation } from "../navigation-model";
 import { TRAVEL_ANIMATION_MS } from "../galaxy-model";
+import { fuelStatus, getTravelShip } from "../holodock-integration";
 import { button,line,select,updateSelect } from "./ui";
 import type { Chart } from "./chart";
 
@@ -14,7 +16,7 @@ export function navigation(deps:any, panel:HTMLElement, invalidate:()=>void) {
   let chart: Chart | null = null, selected = "", report = "";
   const picker = select(section,"Route",[],"",id=>{
     course.routeId=id;
-    if (chart) show(chart, selected);
+    if (chart) show(chart, selected, true);
   });
   const details = line(section,"","div");
   const actions = [
@@ -36,7 +38,7 @@ export function navigation(deps:any, panel:HTMLElement, invalidate:()=>void) {
     chart = null;
     section.hidden = true;
   }
-  function show(data:Chart, destination:string) {
+  function show(data:Chart, destination:string, plotRoute = false) {
     preview=[];
     const {map,systemId}=data;
     const scope=travelScope(map,systemId,destination,map.playerMode);
@@ -60,7 +62,10 @@ export function navigation(deps:any, panel:HTMLElement, invalidate:()=>void) {
     else if (!quote) messages.push(unavailable);
     else {
       preview=quote.points;
+      if (plotRoute) playMapSound("plotRoute");
       messages.push(formatEstimate(quote));
+      const fuel=fuelStatus(getTravelShip(),quote);
+      if (fuel) messages.push(fuel);
       if (systemId && quote.hex) messages.push("Estimates use saved orbit positions.");
       if (map.playerMode && quote.hex) messages.push("Estimate uses known sectors.");
       for (const key of new Set(quote.path.slice(1).map(hexKey))) {

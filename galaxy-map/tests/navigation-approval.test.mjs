@@ -15,6 +15,7 @@ function fixture(t) {
   const messages = [];
   const effects = [];
   const animations = [];
+  const cues = [];
   const navigation = normalizeNavigation({
     mode: "hybrid", grid: { enabled: true },
     sectors: { "1,0": { encounterChance: 100, tableUuid: "RollTable.test", macroUuid: "Macro.test", macroEnabled: true } }
@@ -32,6 +33,7 @@ function fixture(t) {
   };
   const service = createTravelService({
     onAnimation: event => animations.push(event),
+    onTravelCue: (_, cue) => cues.push(cue),
     getRawMap: () => map, getOpenMapViews: () => [], getAppHtml: () => null,
     getActiveUsers: () => [player, gm], getPrimaryGM: () => gm, isPrimaryGM: () => game.user === gm,
     notifyInfo() {}, notifyError() {},
@@ -58,7 +60,7 @@ function fixture(t) {
     t.mock.timers.tick(TRAVEL_ANIMATION_MS);
     for (let i = 0; i < 12; i++) await Promise.resolve();
   };
-  return { map, service, messages, effects, animations, createRequest, approve, finishAnimation, arrivals: () => arrivals };
+  return { map, service, messages, effects, animations, cues, createRequest, approve, finishAnimation, arrivals: () => arrivals };
 }
 
 test("players preview known costs, then the GM validates and runs each effect at most once", async t => {
@@ -77,8 +79,10 @@ test("players preview known costs, then the GM validates and runs each effect at
   assert.equal(f.animations.length, 1);
   assert.deepEqual(f.animations[0].points, f.map.systems.map(({x, y}) => ({x, y})));
   assert.equal(f.arrivals(), 0);
+  assert.deepEqual(f.cues, ["depart"]);
   await f.finishAnimation();
   assert.equal(f.arrivals(), 1);
+  assert.deepEqual(f.cues, ["depart", "arrive"]);
   assert.equal(f.map.currentLocation.systemId, "b");
   assert.equal(f.effects.length, 1);
   const [[type, context]] = f.effects;
@@ -117,6 +121,15 @@ test("a player journey pauses on successive encounters and runs effects only on 
   assert.equal(f.arrivals(),1);
   assert.equal(f.map.currentLocation.systemId,"b");
   assert.equal(f.map.currentLocation.encounter,undefined);
+  assert.deepEqual(f.cues, ["depart", "encounter", "depart", "encounter", "depart", "arrive"]);
+  const animation = f.messages.find(message => message.action === "travel-animation");
+  const result = f.messages.find(message => message.action === "travel-result");
+  game.user = player;
+  f.service.handleTravelAnimation(animation);
+  f.service.handleTravelAnimation(animation);
+  f.service.handleTravelResult(result);
+  f.service.handleTravelResult(result);
+  assert.deepEqual(f.cues.slice(6), ["depart", "encounter"]);
   assert.equal(f.effects.length,1);
   assert.doesNotMatch(JSON.stringify(f.messages), /Macro.test|RollTable.test|itinerary/);
 });

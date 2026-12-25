@@ -4,14 +4,14 @@ Build a star chart for your Foundry VTT campaign. Draw routes between systems, m
 
 ![Galaxy Map Manager](https://raw.githubusercontent.com/Thuurvdv/HoloSuite/main/images/Galaxy%20Map%20Manager.png)
 
-## What's new in 3.0.0
+## What's new in 3.1.0
 
-- Explore the galaxy in 3D with inclined orbits, custom skies, and faction territories.
-- Edit waypoints directly on a route line and keep the chart clear with an attached side panel.
-- Use hex sectors to set travel costs, block passage, or pause a trip for an encounter.
-- Zoom more smoothly on large 2D charts.
+- Fly your party's own ship. With HoloDock 2.0.0 or later, the active ship's miniature travels the map and trips can burn its fuel.
+- Add your own sounds for travel, discoveries, and navigation.
+- Add asteroid and debris belts to orbits, and pause orbits in your view.
+- Name your routes.
 
-[Full release notes](https://github.com/Thuurvdv/HoloSuite/releases/tag/galaxy-map-v3.0.0)
+[Full release notes](https://github.com/Thuurvdv/HoloSuite/releases/tag/galaxy-map-v3.1.0)
 
 ## Installation
 
@@ -26,7 +26,9 @@ For manual installation, paste the [manifest URL](https://raw.githubusercontent.
 3. Select a location or system and choose **Add Route**. Choose the destination, who can see it, and how much the journey costs.
 4. Set the party's current location and reveal the places and routes players know about. Players can request travel along a visible route. Choose GM approval, majority vote, or unanimous agreement in **Edit Galaxy**.
 
-Click a saved route on the chart to edit it. Click its gold line to add a waypoint between the neighbouring stops. Drag a numbered waypoint to move it, hover over it to find its coordinates, or right-click it to remove it. Enter coordinates directly if you prefer. For example, `25,40` is 25% from the left and 40% from the top. The return trip visits the stops in reverse order. To delete the route, use the trash button inside its editor.
+Click a saved route on the chart to edit it. Give it an optional name to identify it in the inspector and travel controls. Click its gold line to add a waypoint between the neighbouring stops. Drag a numbered waypoint to move it, hover over it to find its coordinates, or right-click it to remove it. Enter coordinates directly if you prefer. For example, `25,40` is 25% from the left and 40% from the top. The return trip visits the stops in reverse order. To delete the route, use the trash button inside its editor.
+
+Galaxy Map can play your own sounds for selection, entering a system, returning to the galaxy, plotting a route, departing, arriving, travel encounters, system discoveries, and opening planet details. Use **Map Manager → Navigation Sounds** to choose an audio file for each cue. Your choices apply to every galaxy in the world. No sounds are included, so a cue without a file stays silent. Each user can mute map sounds with **Play Map Navigation Sounds** in Foundry’s module settings.
 
 The inspector attaches outside the map when there is room. When neither side fits, it opens below the chart. Drag empty chart space to pan. During route editing, you can also pan with the middle mouse button.
 
@@ -42,7 +44,7 @@ Click the cube in the map header to **Create Immersive Scene**. New scenes go in
 
 Open **3D Appearance & Positioning** in the 2D editor to change the sky, brightness, and territory thickness. A system can inherit those settings from the galaxy or set its own. Use a 2:1 panorama for a custom sky.
 
-For individual locations, adjust height, size, axial tilt, and rotation speed. An orbiting location uses **Inclination** to tilt its orbit while keeping its radius. Detaching restores the location's saved height.
+For individual locations, adjust height, size, axial tilt, and rotation speed. An orbiting location uses **Inclination** to tilt its orbit while keeping its radius. Detaching restores the location's saved height. Use **Pause orbits** in the 2D or 3D system chart to hold moving bodies in place in your view. Resume from the same positions. In a location’s **Orbits** editor, add an asteroid or debris belt to a ring and set its width and density. Under **Motion**, choose **Fixed**, **Animate clockwise**, or **Animate counterclockwise**. Animated belts use **Seconds per revolution**. **Pause orbits** also pauses belt motion. Belts are visible with the **Orbits** layer enabled.
 
 Immersive scenes need Foundry's canvas and WebGL 2. You can use the 2D editor if 3D is unavailable. Deleting a scene leaves the map in place. If a scene loses its map link, the GM can relink it from the scene.
 
@@ -56,9 +58,17 @@ Use **Edit sectors** to select a hex or drag across several. Hold Shift to add t
 
 - Saved routes can use GM-set prices or calculate time and fuel from ship rates and the sectors entered. Blocked sectors can stop either kind of route while the grid is enabled.
 - Set an **Encounter chance (%)** and choose **Pause travel on encounter** to stop the party at that hex when the roll succeeds. The party's location is saved. The primary GM can choose **Continue travel** in 2D or 3D. You can also enable a macro that runs when the party enters the hex.
-- Use **Faction territories** to show the overlay. **Faction prominence and reputation** opens the ratings panel. Choose **Painted sectors** under Navigation and assign a controlling faction in the sector editor to draw territory by hex. When a viewer has no visible painted faction sectors, the overlay uses visible faction-owned locations.
+- Use **Faction territories** to show the overlay. **Faction prominence and reputation** opens the ratings panel. Choose **Painted sectors** under Navigation and assign a controlling faction in the sector editor to draw territory by hex. When a viewer has no visible painted faction sectors, the overlay uses visible faction-owned locations. Where automatic territories would overlap, the closest visible location among the factions claiming that area determines the border.
 
 Sector macros receive `galaxyNavigation` with the map and system IDs, request ID, hex coordinates, step number, endpoints, and travel totals. Calculated duration is supplied in hours.
+
+## Use with HoloDock
+
+When HoloDock 2.0.0 or later is enabled, Galaxy Map uses its active ship:
+
+- The ship's miniature marks the party's location and flies along the route in 2D and 3D. Without a miniature, the standard markers are used.
+- If the ship uses fuel, travel burns it. A trip that costs more than the ship has can't start, for players or the GM. Refuel in HoloDock.
+- When an encounter pauses the trip, the ship pays for the distance covered. The rest is checked again when travel continues.
 
 ## Panorama credit
 

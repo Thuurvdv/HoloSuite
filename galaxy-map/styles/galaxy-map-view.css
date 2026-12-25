@@ -210,9 +210,13 @@
 
 .gmf-galaxy .gmf-territories { z-index: 0; }
 
-.gmf-territories polygon {
+.gmf-territories [data-territory-fill] {
   fill: var(--gmf-territory-color);
   fill-opacity: 0.065;
+}
+
+.gmf-territories [data-territory-edge] {
+  fill: none;
   stroke: var(--gmf-territory-color);
   stroke-opacity: 0.32;
   stroke-width: 1;
@@ -246,10 +250,8 @@
   text-shadow: 0 1px 4px #01050a;
 }
 
-.gmf-galaxy .gmf-territories polygon.is-faction-highlighted {
-  fill-opacity: 0.18;
-  stroke-opacity: 0.8;
-}
+.gmf-territories .is-faction-highlighted [data-territory-fill] { fill-opacity: 0.18; }
+.gmf-territories .is-faction-highlighted [data-territory-edge] { stroke-opacity: 0.8; }
 
 .gmf-galaxy .gmf-territory-label.is-faction-highlighted { opacity: 1; }
 .gmf-galaxy .gmf-territories .is-faction-muted { opacity: 0.25; }
@@ -503,6 +505,11 @@
   stroke-width: 1;
 }
 
+.gmf-orbits .gmf-orbit-belt {
+  stroke: none;
+  opacity: 0.85;
+}
+
 .gmf-orbit-editor summary {
   cursor: pointer;
 }
@@ -525,16 +532,16 @@
   margin-top: 8px;
 }
 
-.gmf-orbit-editor__row {
-  display: flex;
+.gmf-orbit-editor__row,
+.gmf-orbit-belt-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
-.gmf-orbit-editor__row label {
-  flex: 1;
-}
+.gmf-orbit-editor__row { margin-bottom: 12px; }
+.gmf-orbit-belt-fields { grid-column: 1 / -1; }
 
 .gmf-orbit-editor [hidden] {
   display: none;

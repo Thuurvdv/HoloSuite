@@ -1,3 +1,4 @@
+import { migrateNavigationSounds, playMapSound, registerNavigationSoundSettings } from "./navigation-sounds";
 import { createHost } from "./immersive/scene-host";
 import {
   GALAXY_SCHEMA_VERSION,
@@ -16,6 +17,7 @@ import { prepareMapForDisplay, prepareMapForManager } from "./map-presenters";
 import { activateAppearancePanelControls } from "./appearance-controls";
 import { createGalaxyStore } from "./galaxy-store";
 import { createTravelService } from "./travel-service";
+import { getTravelShip, spendTravelFuel } from "./holodock-integration";
 import { getTextureGuideMarkup } from "./texture-guide";
 
 let managerApp = null;
@@ -118,13 +120,26 @@ function getAppHtml(app) {
 }
 
 const {
-  requestTravelToSystem, requestTravelToObject, initiateGMTravel, continueTravel, promptForTravelRequest, isPrimaryGMMessage,
-  handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, handleTravelVote, handleTravelApproved, handleTravelDeclined
+  isTravelling, requestTravelToSystem, requestTravelToObject, initiateGMTravel, continueTravel, promptForTravelRequest, isPrimaryGMMessage,
+  handleTravelProgress, trackTravelRequest, handleTravelAnimation, handleTravelResult, handleTravelVote, handleTravelApproved, handleTravelDeclined
 } = createTravelService({
   onAnimation: payload => immersive.travel(payload),
+  onTravelCue: (payload, cue) => {
+    const systemId = payload.systemId || "";
+    if (payload.coordinatorId === game.user?.id || immersive.isViewing(payload.mapId, systemId) ||
+      getOpenMapViews(payload.mapId).some(app => app.rendered && (app.activeSystemId || "") === systemId)) {
+      void playMapSound(cue);
+    }
+  },
   getRawMap, setCurrentSystem, setCurrentObject, setEncounter, getOpenMapViews, getAppHtml,
-  notifyInfo, notifyError, getActiveUsers, getPrimaryGM, isPrimaryGM
+  getTravelShip, spendTravelFuel, notifyInfo, notifyError, getActiveUsers, getPrimaryGM, isPrimaryGM
 });
+
+/** The map whose party is moving or paused at an encounter. */
+function getTripInProgress() {
+  const map = getMaps().find(({ id, currentLocation }) => currentLocation?.encounter || isTravelling(id));
+  return map ? { mapId: map.id, title: map.title } : null;
+}
 
 function closeOpenMap(mapId) {
   const app = openMaps.get(mapId);
@@ -335,6 +350,7 @@ function registerWithHoloSuite() {
 }
 
 Hooks.once("init", async () => {
+  registerNavigationSoundSettings();
   game.settings.register(MODULE_ID, SETTING_ENABLE_FACTIONS, {
     name: "Enable Factions",
     hint: "Show faction controls, ratings, and territories on galaxy maps. Turning this off keeps existing faction data.",
@@ -468,15 +484,19 @@ Hooks.once("ready", async () => {
     hideFactionFromPlayers,
     requestTravelToSystem,
     requestTravelToObject,
+    getTripInProgress,
     importMapData,
     exportMap
   };
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = game.galaxyMap;
   registerWithHoloSuite();
+  Hooks.on("holodock.travelShipChanged", () => refreshOpenApps());
 
   if (isPrimaryGM()) {
     const stored = getMapStore();
+    try { await migrateNavigationSounds(Object.values(stored)); }
+    catch (error) { console.warn("Galaxy Map | Could not migrate navigation sounds", error); }
     const needsMigration = Object.values(stored).some((map: any) => Number(map?.schemaVersion || 1) < GALAXY_SCHEMA_VERSION);
     if (needsMigration) {
       const existingBackup = clone(game.settings.get(MODULE_ID, SETTING_SCHEMA_V1_BACKUP) ?? {});
@@ -541,7 +561,11 @@ Hooks.once("ready", async () => {
       return;
     }
     if (payload.action === "travel-animation") {
-      if (payload.coordinatorId !== game.user?.id) animateTravelOnOpenMaps(payload);
+      handleTravelAnimation(payload);
+      return;
+    }
+    if (payload.action === "travel-result") {
+      handleTravelResult(payload);
       return;
     }
     if (payload.action === "planet-locations") {
@@ -560,6 +584,9 @@ Hooks.once("ready", async () => {
       openMap(payload.mapId, { playerMode: true, broadcast: true });
     }
     if (payload.action === "notify") {
+      const map = payload.playCue === true ? getRawMap(payload.mapId) : null;
+      if (map?.visibility === "players" && map.systems?.some(system =>
+        system.id === payload.systemId && system.visibility === "players")) void playMapSound("revealSystem");
       ui.notifications?.info(payload.message || "New system discovered.");
       if (playerMapApp?.mapId === payload.mapId) playerMapApp.render({ force: true });
     }

@@ -21,6 +21,23 @@ const marker = (overrides = {}) => ({
   displayName: "Sol", displayType: "system", displayStatus: "known", iconSize: 28, ...overrides
 });
 
+test("straight and bent routes expose their names on hover and show endpoints in the inspector", () => {
+  const from = marker(), to = marker({ id: "far", displayName: "Far", x: 80, y: 30 });
+  const route = { id: "r", from, to, fromName: "Sol", toName: "Far", name: "Blue & Gold", type: "safe" };
+  for (const [shape, navigationPoints] of [["line", ""], ["polyline", "40,60 80,60 80,30"]]) {
+    const selectedRoute = { ...route, navigationPoints };
+    const map = { systems: [from, to], routes: [selectedRoute], selectedRoute };
+    const context = { map, showInspector: true };
+    const html = galaxyMap({ ...context, showRoutes: true });
+    const names = new RegExp(`<${shape}[^>]*><title>Blue &amp; Gold</title></${shape}>`, "g");
+    assert.equal((html.match(names) ?? []).length, 2);
+    assert.equal((html.match(/Blue &amp; Gold/g) ?? []).length, 2);
+    assert.match(html, /<h3>Sol <i[^>]*><\/i> Far<\/h3>/);
+    assert.doesNotMatch(galaxyMap(context), /Blue &amp; Gold/);
+    assert.doesNotMatch(galaxyMap({ map: { ...map, routes: [{ ...selectedRoute, name: undefined }] }, showRoutes: true }), /<title>/);
+  }
+});
+
 test("the current location gets the arrow marker and a spoken label", () => {
   const html = galaxyMap({ map: { title: "Test", systems: [marker({ isCurrent: true }), marker({ id: "far", displayName: "Far" })], routes: [] } });
   assert.equal((html.match(/gmf-current-location-marker/g) ?? []).length, 1);
@@ -62,6 +79,18 @@ test("the manager shows the selected map's systems with the expanded one open", 
   assert.match(html, /Travel: Majority vote/);
 });
 
+test("world navigation sounds are available from the manager before a map exists", () => {
+  const html = manager({
+    soundSettingsOpen: true,
+    soundFields: [{ key: "arrive", label: "Arrive", path: "audio/arrival.ogg", muted: true }]
+  });
+  assert.match(html, /data-world-sounds open/);
+  assert.match(html, /apply to all galaxies/);
+  assert.match(html, /name="sound-arrive" value="audio\/arrival\.ogg"/);
+  assert.match(html, /name="mute-arrive"[^>]+checked/);
+  assert.match(html, /<button type="submit"[^>]+>Save sounds<\/button>/);
+});
+
 test("the entity appearance panel binds its fields to the side-panel form", () => {
   const html = galaxyMap({
     map: { title: "Test", systems: [], routes: [] },
@@ -89,7 +118,7 @@ test("the political overlay shares the map viewport and works on both chart leve
   for (const systemView of [true, false]) {
     const html = galaxyMap({
       systemView, showTerritories: true, showRoutes: true, highlightedFactionId: "alliance",
-      territories: [{ id: "alliance", name: "Alliance", color: "#cc8800", points: "1,1 5,1 1,5" }],
+      territories: [{ id: "alliance", name: "Alliance", color: "#cc8800", fillPath: "M1,1L5,1L1,5Z", edgePath: "M1,1L5,1M5,1L1,5M1,5L1,1", visible: true }],
       map: {
         title: "Test", backgroundImage: "nebula.webp", factions: [{ id: "alliance", name: "Alliance" }],
         systems: [marker({ factionId: "alliance", factionColor: "#cc8800" })], routes: []
@@ -97,7 +126,7 @@ test("the political overlay shares the map viewport and works on both chart leve
     });
     assert.match(html, /data-action="toggle-territories"[^>]*aria-pressed="true"/);
     assert.match(html, /gmf-map-viewport[\s\S]*gmf-map-background[\s\S]*gmf-territories[\s\S]*gmf-routes[\s\S]*gmf-system-layer/);
-    assert.match(html, /<polygon class="is-faction-highlighted" points="1,1 5,1 1,5"/);
+    assert.match(html, /<g class="is-faction-highlighted"[^>]+>\s*<path data-territory-fill d="M1,1L5,1L1,5Z"/);
     assert.match(html, /class="gmf-system is-faction-highlighted[^"]*"[\s\S]*--gmf-faction-color: #cc8800/);
   }
 });

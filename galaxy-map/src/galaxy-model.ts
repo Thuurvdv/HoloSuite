@@ -1,6 +1,7 @@
 import { environmentSettings, locationSettings, markerSettings } from "./spatial-settings";
 import { normalizePlanetFinish, normalizePlanetPreset, normalizePlanetPresetForShape, normalizePlanetShape } from "./planet-presets.ts";
 import { normalizeTravelApprovalMode } from "./travel-approval.ts";
+import { normalizeMapSounds } from "./navigation-sounds";
 import type { GalaxyFaction, GalaxyLocation, GalaxyVisibility } from "./galaxy-types";
 import { canAttachToOrbit, normalizeOrbit, normalizeOrbits } from "./orbits";
 
@@ -148,6 +149,7 @@ export function normalizeSystem(system: any = {}) {
 
 export function normalizeRoute(route: any = {}) {
   return { id: String(route.id || randomId("route")), fromSystemId: String(route.fromSystemId || ""), toSystemId: String(route.toSystemId || ""),
+    ...(typeof route.name === "string" && route.name.trim() ? { name: route.name.trim().slice(0, 100) } : {}),
     type: ROUTE_TYPES.includes(route.type) ? route.type : "unknown", travelTime: String(route.travelTime || ""),
     fuelCost: normalizeNumber(route.fuelCost, 0), visibility: normalizeVisibility(route.visibility, "players"), notes: String(route.notes || ""),
     ...normalizeRouteNavigation(route) };
@@ -321,7 +323,7 @@ export function normalizeMap(input: any = {}) {
     currentLocation: encounter ? { systemId: String(map.currentLocation.systemId || ""), objectId: "", encounter }
       : { systemId: currentSystemId, objectId: currentObjectId },
     currentSystemId: encounter ? String(map.currentLocation.systemId || "") : currentSystemId, systems, routes, factions,
-    navigation: normalizeNavigation(map.navigation)
+    navigation: normalizeNavigation(map.navigation), sounds: normalizeMapSounds(map.sounds)
   };
 }
 

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { hexCorners, hexKey, hexNeighbours, parseHex, type Point } from "../hex-grid";
-import { buildTerritories, usesPaintedTerritories } from "../territories";
+import { buildTerritories, territoryPositionsChanged, usesPaintedTerritories } from "../territories";
 import type { Chart } from "./chart";
 import { plane, type SpatialPoint } from "./projection";
 import { bodyRadius } from "./spatial";
@@ -59,11 +59,12 @@ export function hexRegions(data: Chart): Region[] {
   return regions;
 }
 
-export function automaticRegions(data: Chart, positions: Map<string,SpatialPoint>): Region[] {
-  const members = data.markers.map(m=>({...m,...positions.get(m.id)}));
+export function automaticRegions(data: Chart, positions: Map<string,SpatialPoint>,
+  horizontal?: Map<string,Point>): Region[] {
+  const members = data.markers.map(m=>({...m,...positions.get(m.id),...horizontal?.get(m.id)}));
   const groups = buildTerritories(members,data.map.factions,{cluster:!data.systemId});
-  return groups.map(area=>{
-    const polygon = area.hull.map(([x,y])=>({x,y}));
+  const point = ([x,y]: [number,number]) => ({x,y});
+  return groups.filter(area=>area.visible).map(area=>{
     const coordinates = new Set(area.members.map(([x,y])=>x+","+y));
     let bottom = Infinity, top = -Infinity;
     for (const m of members) {
@@ -74,7 +75,8 @@ export function automaticRegions(data: Chart, positions: Map<string,SpatialPoint
       bottom = Math.min(bottom,m.elevation-pad);
       top = Math.max(top,m.elevation+pad);
     }
-    return {name:area.name,color:area.color,caps:[polygon],edges:edgesOf(polygon),bottom,top,
+    return {name:area.name,color:area.color,caps:area.caps.map(cap=>cap.map(point)),
+      edges:area.edges.map(([a,b])=>[point(a),point(b)] as Edge),bottom,top,
       label:{x:area.labelX,y:area.labelY,elevation:top}};
   });
 }
@@ -91,6 +93,7 @@ export function volumes(scene:T.Scene) {
   }));
   scene.add(fill,edges);
   let previous: Chart | null = null;
+  let previousPositions = new Map<string,SpatialPoint>();
   let previousAspect = 0;
   let regions: Region[] = [];
   let extents: {x:number;y:number;z:number}[] = [];
@@ -113,14 +116,19 @@ export function volumes(scene:T.Scene) {
       color.setXYZ(index++,tint.r,tint.g,tint.b);
     };
   }
-  function update(data:Chart,positions:Map<string,SpatialPoint>,aspect:number,enabled:boolean,animated:boolean) {
+  function update(data:Chart,positions:Map<string,SpatialPoint>,aspect:number,enabled:boolean,animated:boolean,
+    time?:number,motion=true) {
     fill.visible = edges.visible = enabled && !!data.map.factions.length;
     if (!fill.visible) return;
     const hex = usesPaintedTerritories(data.owner.navigation, data.map.factions);
-    if (data===previous && previousAspect===aspect && (hex || !animated)) return;
+    if (data===previous && previousAspect===aspect &&
+      (hex || !animated || !territoryPositionsChanged(data.markers,previousPositions,positions))) return;
     previous = data;
+    previousPositions = positions;
     previousAspect = aspect;
-    regions = hex ? hexRegions(data) : automaticRegions(data,positions);
+    const horizontal = !hex && data.systemId && time !== undefined
+      ? data.layout.positions(aspect,time,motion) : undefined;
+    regions = hex ? hexRegions(data) : automaticRegions(data,positions,horizontal);
     let faces=0, lines=0;
     for (const region of regions) {
       for (const cap of region.caps) faces += (cap.length-2)*6;

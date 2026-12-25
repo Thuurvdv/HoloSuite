@@ -1,6 +1,7 @@
 import { escapeHtml } from "./dom-utils";
 import { GRID_ASPECT, gridGeometry } from "./hex-grid";
 import { MAX_WAYPOINTS, needsSectorReset, normalizeNavigation, normalizeRouteNavigation, normalizeWaypoints, type TravelProfile } from "./navigation-model";
+import { playMapSound } from "./navigation-sounds";
 import { formatEstimate, quoteTravel } from "./travel-calculator";
 
 declare const Dialog: any;
@@ -316,6 +317,7 @@ export function bindRouteNavigation(form: HTMLFormElement, data: any, owner: any
   viewport?.addEventListener("dblclick", event => {
     if (placement(event)) event.stopImmediatePropagation();
   }, true);
+  let plottedEndpoints = "";
   function update() {
     const values = Object.fromEntries(new FormData(form));
     if (preview) {
@@ -345,6 +347,11 @@ export function bindRouteNavigation(form: HTMLFormElement, data: any, owner: any
     const quote = quoteTravel({ ...owner, routes: [candidate] }, from, to, { routeId: candidate.id }, {
       objects: systemView ? markers : undefined, onUnavailable: message => { unavailable = message; }
     });
+    if (quote) {
+      const endpoints = JSON.stringify([from.id, to.id]);
+      if (endpoints !== plottedEndpoints) playMapSound("plotRoute");
+      plottedEndpoints = endpoints;
+    } else plottedEndpoints = "";
     output.textContent = quote
       ? `${formatEstimate(quote)}${systemView && quote.hex ? " · Estimates use saved orbit positions" : ""}`
       : !from || !to || from === to ? "Choose two different locations." : unavailable;
