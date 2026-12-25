@@ -1,3 +1,4 @@
+import { playMapSound } from "./navigation-sounds";
 import { environmentSettings } from "./spatial-settings";
 import {
   OBJECT_VISIBILITIES,
@@ -154,7 +155,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
     const navigation = updateNavigation(normalizeNavigation(map.navigation), metadata);
     if (!navigation) return null;
     return updateMap(mapId, { ...map, navigation, confirmedGridGeometry: metadata.confirmedGridGeometry, title: metadata.title, subtitle: metadata.subtitle, description: metadata.description,
-      ...environmentSettings({ ...map, ...metadata }),
+      ...environmentSettings({ ...map, ...metadata }), sounds: metadata.sounds ?? map.sounds,
       backgroundImage: metadata.backgroundImage, visibility: metadata.visibility, travelApprovalMode: metadata.travelApprovalMode });
   }
 
@@ -224,8 +225,8 @@ export function createGalaxyStore(deps: StoreDependencies) {
       return null;
     }
     if (existing?.orbit || existing?.orbits?.length) {
-      const time = orbitTime();
       const geometry = getOrbitGeometry(mapId, systemId);
+      const time = geometry.time ?? orbitTime();
       const positions = createOrbitLayout(system.objects).positions(geometry.aspect, time, geometry.motion);
       if (existing.orbit && !object.orbit) detachFromOrbit(object, positions.get(object.id));
       if (existing.orbit && object.orbit && object.orbit.epoch !== existing.orbit.epoch
@@ -255,15 +256,15 @@ export function createGalaxyStore(deps: StoreDependencies) {
       const geometry = app.getOrbitGeometry?.(systemId);
       if (geometry) return geometry;
     }
-    return { aspect: DEFAULT_ORBIT_ASPECT, motion: true };
+    return { aspect: DEFAULT_ORBIT_ASPECT, motion: true, time: orbitTime() };
   }
 
   function detachLocationOrbits(mapId: string, system: any, objectId: string) {
     const detached = system.objects.filter((object: any) =>
       object.orbit && (object.id === objectId || object.orbit.centerId === objectId));
     if (!detached.length) return;
-    const { aspect, motion } = getOrbitGeometry(mapId, system.id);
-    const positions = createOrbitLayout(system.objects).positions(aspect, orbitTime(), motion);
+    const { aspect, motion, time } = getOrbitGeometry(mapId, system.id);
+    const positions = createOrbitLayout(system.objects).positions(aspect, time ?? orbitTime(), motion);
     for (const object of detached) detachFromOrbit(object, positions.get(object.id));
   }
 
@@ -371,7 +372,7 @@ export function createGalaxyStore(deps: StoreDependencies) {
     if (orbitPlacement) {
       if (object.orbit?.centerId !== orbitPlacement.centerId || object.orbit.orbitId !== orbitPlacement.orbitId) return null;
       object.orbit.angle = orbitPlacement.angle;
-      object.orbit.epoch = orbitTime();
+      object.orbit.epoch = getOrbitGeometry(mapId, systemId).time ?? orbitTime();
     } else {
       object.x = clamp(normalizeNumber(x, object.x), 0, 100);
       object.y = clamp(normalizeNumber(y, object.y), 0, 100);
@@ -539,15 +540,21 @@ export function createGalaxyStore(deps: StoreDependencies) {
     return faction;
   }
   async function revealSystemToPlayers(mapId: string, systemId: string, { notify = true } = {}) {
+    const map = getRawMap(mapId);
+    const previous = map?.systems?.find((system: any) => system.id === systemId);
+    const discovered = previous && (previous.visibility !== "players" ||
+      ["undiscovered", "locked"].includes(previous.status));
     const system = await setVisibility(mapId, "system", systemId, false);
     if (!system) return null;
-    if (notify) notifySystemDiscovered(mapId, system.id);
+    if (discovered && map.visibility === "players") void playMapSound("revealSystem");
+    if (notify) notifySystemDiscovered(mapId, system.id, Boolean(discovered && map.visibility === "players"));
     notifyInfo(`${system.name} revealed to players.`);
     return system;
   }
   async function hideSystemFromPlayers(mapId: string, systemId: string, hidden = true) {
-    const system = await setVisibility(mapId, "system", systemId, hidden);
-    if (system) notifyInfo(`${system.name} ${hidden ? "hidden from" : "visible to"} players.`);
+    if (!hidden) return revealSystemToPlayers(mapId, systemId);
+    const system = await setVisibility(mapId, "system", systemId, true);
+    if (system) notifyInfo(`${system.name} hidden from players.`);
     return system;
   }
   async function revealRouteToPlayers(mapId: string, routeId: string, systemId = "") {
@@ -574,11 +581,11 @@ export function createGalaxyStore(deps: StoreDependencies) {
     return clone(system);
   }
 
-  function notifySystemDiscovered(mapId: string, systemId: string) {
+  function notifySystemDiscovered(mapId: string, systemId: string, playCue = false) {
     if (!requireGM("notify players about discoveries")) return;
     const system = getRawMap(mapId)?.systems?.find((candidate: any) => candidate.id === systemId);
     if (!system) { notifyError(`System "${systemId}" was not found.`); return; }
-    game.socket.emit(SOCKET_NAME, { action: "notify", mapId, systemId, message: `New System Discovered: ${system.name}` });
+    game.socket.emit(SOCKET_NAME, { action: "notify", mapId, systemId, playCue, message: `New System Discovered: ${system.name}` });
     notifyInfo(`Discovery notification sent: ${system.name}.`);
   }
 

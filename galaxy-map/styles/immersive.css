@@ -13,6 +13,19 @@
 .gmf-immersive > canvas:first-child.is-over-marker { cursor: pointer; }
 .gmf-immersive > canvas:first-child:active { cursor: grabbing; }
 .gmf-immersive > canvas + canvas { pointer-events: none; }
+.gmf-immersive > .gmf-route-tooltip {
+  position: absolute;
+  z-index: 3;
+  max-width: min(240px, 100%);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  padding: 4px 8px;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius);
+  background: var(--hs-bg-deep);
+  color: var(--hs-text);
+  font: 13px/1.35 system-ui, sans-serif;
+}
 .gmf-immersive > :is(nav,aside) {
   position: absolute;
   background: var(--hs-panel);

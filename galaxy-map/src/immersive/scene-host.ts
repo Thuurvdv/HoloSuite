@@ -161,6 +161,7 @@ export function createHost(deps: any, load = () => import("./renderer")) {
         fallback(mapId,"render");
       }
     },
-    travel: (event: any) => { if (event.mapId === mapId) active?.travel(event); }
+    travel: (event: any) => { if (event.mapId === mapId) active?.travel(event); },
+    isViewing: (id: string, systemId: string) => id === mapId && active?.isViewing(systemId)
   };
 }

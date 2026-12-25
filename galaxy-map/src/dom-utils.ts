@@ -76,7 +76,7 @@ export function bindFilePickerFields(root: ParentNode) {
         return;
       }
       new FilePickerClass({
-        type: "image",
+        type: button.dataset.browseType === "audio" ? "audio" : "image",
         current: input.value,
         callback: (path: string) => {
           input.value = path;

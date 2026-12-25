@@ -44,6 +44,28 @@
     </aside>
 
     <main class="gmf-manager-preview">
+      <details class="gmf-manager-sounds" data-world-sounds {{#if soundSettingsOpen}}open{{/if}}>
+        <summary>Navigation Sounds</summary>
+        <form class="gmf-panel-create">
+          <p>Choose your own audio files. A cue without one stays silent. These settings apply to all galaxies in this world.</p>
+          {{#each soundFields}}
+            <div class="gmf-manager-sounds__cue">
+              <label>{{label}}
+                <span class="gmf-path-field">
+                  <input type="text" name="sound-{{key}}" value="{{path}}" placeholder="No sound" />
+                  <button type="button" class="gmf-icon-button" data-browse-target="sound-{{key}}" data-browse-type="audio" aria-label="Browse audio for {{label}}"><i class="fa-solid fa-folder-open"></i></button>
+                  <button type="button" class="gmf-icon-button" data-clear-target="sound-{{key}}" aria-label="Clear sound for {{label}}"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+              </label>
+              <label><span><input type="checkbox" name="mute-{{key}}" aria-label="Mute cue for {{label}}" {{#if muted}}checked{{/if}} /> Mute</span></label>
+            </div>
+          {{/each}}
+          <div class="gmf-manager-sounds__actions">
+            <button type="submit" class="gmf-button gmf-button--primary">Save sounds</button>
+            <span role="status"></span>
+          </div>
+        </form>
+      </details>
       {{#if selectedMap}}
         <header class="gmf-manager-preview__panel">
           <div class="gmf-manager-preview__identity">
@@ -162,7 +184,7 @@
                   {{#each selectedMap.routes as |route|}}
                     <article class="gmf-crud-row">
                       <div class="gmf-crud-row__identity">
-                        <strong>{{route.fromName}} <i class="fa-solid fa-arrow-right-long"></i> {{route.toName}}</strong>
+                        <strong>{{#if route.name}}{{route.name}} · {{/if}}{{route.fromName}} <i class="fa-solid fa-arrow-right-long"></i> {{route.toName}}</strong>
                         <span class="gmf-row-tags"><span>{{route.scopeLabel}}</span><span>{{route.type}}</span><span>{{gmfFallback route.travelTime "Unknown transit time"}}</span><span>Fuel {{route.fuelCost}}</span></span>
                       </div>
                       <span class="gmf-visibility-state gmf-visibility-state--{{route.visibility}}"><i class="fa-solid {{#if (gmfEq route.visibility "players")}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>{{route.visibility}}</span>

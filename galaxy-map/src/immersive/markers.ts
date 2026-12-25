@@ -27,6 +27,20 @@ function glyph(ctx: CanvasRenderingContext2D, style: string, r: number) {
   }
 }
 
+const MINIATURE_SIZE = 33;
+
+/** Draws the ship's art with its nose along the heading, where 0 points up. */
+export function paintMiniature(ctx: CanvasRenderingContext2D, image: any, x: number, y: number, heading: number) {
+  const scale = MINIATURE_SIZE / Math.max(image.width, image.height, 1);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(heading);
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = "#58d8ff";
+  ctx.drawImage(image,-image.width*scale/2,-image.height*scale/2,image.width*scale,image.height*scale);
+  ctx.restore();
+}
+
 export function paintMarkers(ctx: CanvasRenderingContext2D, data: Chart, positions: Map<string,Point>,
   project: (point: Point) => Point & { z: number; pixels:number }, selected: string, labels: boolean,
   texture: (path: string) => any, sizes: Map<string,number>, accent: string, hologram: boolean) {

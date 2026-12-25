@@ -18,14 +18,16 @@ import { createPlanetLocationCallout, type PlanetLocationItem } from "./planet-l
 import { bindFilePickerFields, escapeHtml } from "./dom-utils";
 import { activateGalaxyWindowChrome, GALAXY_DIALOG_OPTIONS } from "./window-chrome";
 import { getApplicationBase } from "./app-base";
+import { fuelShortage, fuelStatus, getTravelShip } from "./holodock-integration";
 import { animateShipTravel } from "./travel-animation";
-import { canAttachToOrbit, createOrbitLayout, orbitTime } from "./orbits";
+import { canAttachToOrbit, createOrbitClock, createOrbitLayout, orbitTime } from "./orbits";
+import { playMapSound } from "./navigation-sounds";
 import { mountOrbitLayer } from "./orbit-layer";
 import { bindOrbitEditor } from "./orbit-editor";
 import { gridGeometry, type Point } from "./hex-grid";
 import { mountHexLayer, sizeGridOverlay, type HexTool } from "./hex-layer";
 import { bindNavigationSettings, bindRouteNavigation, readWaypoints } from "./navigation-editor";
-import type { Course } from "./travel-calculator";
+import { quoteTravel, travelScope, type Course } from "./travel-calculator";
 import { prepareNavigationRoutes, presentObjects, presentRoutes } from "./map-presenters";
 
 declare const foundry: any;
@@ -120,6 +122,7 @@ export function createGalaxyMapViewClass(deps: any) {
     hexScope: string | null = null;
     hardContrast = false;
     planetSystemId: string | null = null;
+    _shownPlanetId: string | null = null;
     planetStatic = false;
     _planetStaticViewKey: string | null = null;
     _planetRenderer: any = null;
@@ -134,6 +137,12 @@ export function createGalaxyMapViewClass(deps: any) {
     _selectionTimer: any = null;
     _worldWidth = 0;
     _worldHeight = 0;
+    _orbitClocks = new Map<string, ReturnType<typeof createOrbitClock>>();
+    _orbitClock(systemId: string) {
+      let clock = this._orbitClocks.get(systemId);
+      if (!clock) this._orbitClocks.set(systemId, clock = createOrbitClock());
+      return clock;
+    }
     _orbitLayer: ReturnType<typeof mountOrbitLayer> | null = null;
     _viewportResizeObserver: ResizeObserver | null = null;
     _viewportStage: HTMLElement | null = null;
@@ -366,6 +375,7 @@ export function createGalaxyMapViewClass(deps: any) {
       if (displayMap) prepareNavigationRoutes(displayMap.routes, activeSystem ?? displayMap,
         activeSystem ? systemObjects : undefined, this.playerMode, displayMap.selectedRoute?.id);
       const showFactionPanel = this.factionPanelOpen && !planetAppearance && !creationPanel && !this.factionRegistry;
+      const showOrbits = this._layerVisible("orbits", scopeId);
       const showTerritories = !factionsDisabled && this._layerVisible("territories", scopeId);
       const paintedTerritories = usesPaintedTerritories(navigation, displayMap?.factions ?? []);
       const highlightedFactionId = !planetAppearance && !creationPanel && !this.factionRegistry && factionDossier?.kind === "major"
@@ -373,8 +383,11 @@ export function createGalaxyMapViewClass(deps: any) {
       const factionPanel = showFactionPanel && !factionDossier && displayMap
         ? this._prepareFactionPanel(displayMap, activeSystem)
         : null;
+      const ship = getTravelShip();
       return {
         ...context,
+        shipMiniature: ship?.miniature ? { src: ship.miniature, rotation: ship.miniatureRotation } : null,
+        travelFuel: this._prepareTravelFuel(rawMap, displayMap?.selectedSystem, ship),
         immersiveLabel: displayMap?.canEdit && deps.immersive?.find(this.mapId, activeSystem?.id) ? "Open Immersive Scene" : "Create Immersive Scene",
         map: displayMap,
         factionsDisabled,
@@ -410,7 +423,10 @@ export function createGalaxyMapViewClass(deps: any) {
         showRoutes: this._layerVisible("routes", scopeId),
         orbitLayout,
         hasOrbits: Boolean(orbitLayout?.rings.length),
-        showOrbits: this._layerVisible("orbits", scopeId),
+        canPauseOrbits: Boolean((orbitLayout?.animated || (showOrbits && orbitLayout?.spinningBelts))
+          && !globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches),
+        orbitsPaused: this._orbitClocks.get(scopeId)?.paused ?? false,
+        showOrbits,
         hardContrast: this.hardContrast,
         mapId: this.mapId,
         playerMode: this.playerMode,
@@ -513,6 +529,9 @@ export function createGalaxyMapViewClass(deps: any) {
       super._onRender(context, options);
       const html = this.element;
       if (html) {
+        const planet = context.planetView ? this.planetSystemId : null;
+        if (planet && planet !== this._shownPlanetId) playMapSound("planetDetails");
+        this._shownPlanetId = planet;
         this._attachPartListeners("main", html, options);
         html.querySelector("[data-action=immersive]")?.addEventListener("click", () =>
           deps.immersive.open(this.mapId, this.activeSystemId || "", this));
@@ -524,7 +543,7 @@ export function createGalaxyMapViewClass(deps: any) {
         const viewport = html.querySelector(".gmf-map-viewport");
         if (viewport && context.hasOrbits) this._orbitLayer = mountOrbitLayer(viewport, context.orbitLayout, {
           members: context.map.systems, factions: context.map.factions
-        });
+        }, this._orbitClock(context.activeSystem.id));
         // Part listeners run before Foundry has mounted the application window.
         // A cached background can already have dimensions, so size it only here.
         if (context.hexLayerSettings) {
@@ -635,6 +654,16 @@ export function createGalaxyMapViewClass(deps: any) {
         const fromSystemId = this.activeSystemId ? this.selectedObjectId : this.selectedSystemId;
         if (fromSystemId) this._openCreationPanel("route", { fromSystemId });
       });
+      html.querySelector("[data-action='pause-orbits']")?.addEventListener("click", (event: MouseEvent) => {
+        if (!this.activeSystemId || !this._orbitLayer) return;
+        const clock = this._orbitClock(this.activeSystemId);
+        clock.toggle();
+        const button = event.currentTarget as HTMLButtonElement;
+        button.title = button.ariaLabel = clock.paused ? "Resume orbits" : "Pause orbits";
+        button.ariaPressed = String(clock.paused);
+        button.querySelector("i")!.className = clock.paused ? "fa-solid fa-play" : "fa-solid fa-pause";
+        this._orbitLayer.refresh();
+      });
       html.querySelector("[data-action='edit-orbits']")?.addEventListener("click", () => {
         if (!this.playerMode && game.user?.isGM && this.selectedObjectId) this._openEditPanel("entity", this.selectedObjectId, true);
       });
@@ -670,6 +699,8 @@ export function createGalaxyMapViewClass(deps: any) {
           event.stopPropagation();
           if (this._selectionTimer) clearTimeout(this._selectionTimer);
           this._selectionTimer = globalThis.setTimeout(() => {
+            const selected = this.activeSystemId ? this.selectedObjectId : this.selectedSystemId;
+            if (node.dataset.systemId !== selected) playMapSound("select");
             this.selectedFactionId = "";
             if (this.activeSystemId) this.selectedObjectId = node.dataset.systemId;
             else this.selectedSystemId = node.dataset.systemId;
@@ -682,6 +713,7 @@ export function createGalaxyMapViewClass(deps: any) {
           event.stopPropagation();
           if (this._selectionTimer) clearTimeout(this._selectionTimer);
           this._selectionTimer = null;
+          if (node.dataset.obscured === "true") return;
           const id = node.dataset.systemId;
           this.selectedFactionId = "";
           this.selectedRouteId = null;
@@ -692,6 +724,7 @@ export function createGalaxyMapViewClass(deps: any) {
               ?.objects.find((candidate: any) => candidate.id === id);
             if (getPlanetAppearance(object)) this.planetSystemId = id;
           } else {
+            playMapSound("enterSystem");
             this.selectedSystemId = id;
             this.activeSystemId = id;
             this.selectedObjectId = null;
@@ -708,6 +741,7 @@ export function createGalaxyMapViewClass(deps: any) {
         route.addEventListener("click", (event: any) => {
           event.stopPropagation();
           this.selectedFactionId = "";
+          if (this.playerMode && this.selectedRouteId !== route.dataset.routeId) playMapSound("plotRoute");
           this.selectedRouteId = route.dataset.routeId;
           if (this.activeSystemId) this.selectedObjectId = null;
           else this.selectedSystemId = null;
@@ -730,7 +764,8 @@ export function createGalaxyMapViewClass(deps: any) {
         else if (this.selectedSystemId) this._openEditPanel("system", this.selectedSystemId);
       });
       html.querySelector("[data-action='open-system']")?.addEventListener("click", () => {
-        if (!this.selectedSystemId) return;
+        if (!this.selectedSystemId || html.querySelector(".gmf-system.is-selected[data-obscured='true']")) return;
+        playMapSound("enterSystem");
         this.activeSystemId = this.selectedSystemId;
         this.selectedObjectId = null;
         this.selectedRouteId = null;
@@ -743,6 +778,7 @@ export function createGalaxyMapViewClass(deps: any) {
           this.planetSystemId = null;
           this._planetReturnFocus = true;
         } else if (this.activeSystemId) {
+          playMapSound("returnGalaxy");
           this.activeSystemId = null;
           this.selectedObjectId = null;
           this.selectedRouteId = null;
@@ -1644,7 +1680,8 @@ export function createGalaxyMapViewClass(deps: any) {
         });
       }
       bindFilePickerFields(form);
-      const readOrbits = bindOrbitEditor(form, this.creationPanel?.data ?? {});
+      const readOrbits = bindOrbitEditor(form, this.creationPanel?.data ?? {},
+        () => this.activeSystemId ? this._orbitClock(this.activeSystemId).time() : orbitTime());
       const readNavigation = bindNavigationSettings(form, this.creationPanel?.data ?? {},
         form.dataset.createKind === "system" && !this.creationPanel?.editId);
       if (form.dataset.createKind === "route") {
@@ -1779,6 +1816,13 @@ export function createGalaxyMapViewClass(deps: any) {
       return requestTravelToSystem(this.mapId, destination, course);
     }
 
+    _prepareTravelFuel(rawMap: any, destination: any, ship: ReturnType<typeof getTravelShip>) {
+      if (!ship?.fuel || !destination?.canTravel || destination.obscured) return null;
+      const scope = travelScope(normalizeMap(rawMap), this.activeSystemId ?? "", destination.id, this.playerMode);
+      const quote = scope && quoteTravel(scope.owner, scope.from, scope.to, { routeId: destination.travelRouteId }, scope);
+      return quote ? { text: fuelStatus(ship, quote), isShort: Boolean(fuelShortage(ship, quote)) } : null;
+    }
+
     async _travelToSystem(destinationSystemId: string, _html: any) {
       return this._submitHexTravel("", destinationSystemId);
     }
@@ -1796,7 +1840,8 @@ export function createGalaxyMapViewClass(deps: any) {
 
     getOrbitGeometry(systemId: string) {
       if (this.playerMode || this.activeSystemId !== systemId || !this._orbitLayer) return null;
-      return { aspect: this._orbitLayer.aspect, motion: this._orbitLayer.motion };
+      return { aspect: this._orbitLayer.aspect, motion: this._orbitLayer.motion,
+        time: this._orbitClock(systemId).time() };
     }
 
     _openLinkedJournal() {

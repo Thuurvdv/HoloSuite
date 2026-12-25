@@ -29,7 +29,9 @@ test("faction outlines follow orbit positions during animation, resize, drag, an
   const factions = [{ id: "a", name: "Alliance", color: "#58d8ff" }];
   const layout = createOrbitLayout(members);
   const attrs = new Map();
-  const outline = { dataset: { territoryFaction: "a" }, getAttribute: key => attrs.get(key), setAttribute: (key, value) => attrs.set(key, value) };
+  const outline = { dataset: { territoryFaction: "a" }, querySelector: selector => ({
+    getAttribute: () => attrs.get(selector), setAttribute: (_key, value) => attrs.set(selector, value)
+  }) };
   const label = { dataset: { territoryLabel: "a" }, style: {} };
   const viewport = {
     isConnected: true,
@@ -41,17 +43,18 @@ test("faction outlines follow orbit positions during animation, resize, drag, an
   const check = (aspect, drag) => {
     const positions = layout.positions(aspect, now, !motion.matches, drag);
     const [expected] = buildTerritories(members.map(member => ({ ...member, ...positions.get(member.id) })), factions, { cluster: false });
-    assert.equal(attrs.get("points"), expected.points);
+    assert.equal(attrs.get("[data-territory-fill]"), expected.fillPath);
+    assert.equal(attrs.get("[data-territory-edge]"), expected.edgePath);
     assert.equal(label.style.left, `${expected.labelX}%`);
     assert.equal(label.style.top, `${expected.labelY}%`);
   };
   layer.setAspect(2);
   check(2);
-  const initial = attrs.get("points");
+  const initial = attrs.get("[data-territory-fill]");
   now = 5000;
   nextFrame();
   check(2);
-  assert.notEqual(attrs.get("points"), initial);
+  assert.notEqual(attrs.get("[data-territory-fill]"), initial);
   layer.setAspect(0.5);
   check(0.5);
   const drag = { id: "star", point: { x: 30, y: 35 } };

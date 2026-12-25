@@ -3,7 +3,8 @@ declare const Dialog: any;
 import { activateGalaxyWindowChrome, GALAXY_DIALOG_OPTIONS } from "./window-chrome";
 import { getApplicationBase } from "./app-base";
 import { areFactionsEnabled } from "./faction-ratings";
-import { escapeHtml } from "./dom-utils";
+import { bindFilePickerFields, escapeHtml } from "./dom-utils";
+import { getWorldNavigationSounds, MAP_SOUND_CUES, saveWorldNavigationSounds } from "./navigation-sounds";
 
 export function createGalaxyMapManagerClass(deps: any) {
   const {
@@ -33,6 +34,7 @@ export function createGalaxyMapManagerClass(deps: any) {
     selectedMapId: string | null;
     activeTab: "systems" | "routes" | "factions";
     expandedSystemId: string | null | undefined;
+    soundSettingsOpen = false;
 
     static DEFAULT_OPTIONS = {
       id: "galaxy-map-manager",
@@ -79,8 +81,11 @@ export function createGalaxyMapManagerClass(deps: any) {
           isExpanded: system.id === this.expandedSystemId
         }));
       }
+      const sounds = getWorldNavigationSounds();
       return {
         ...context,
+        soundSettingsOpen: this.soundSettingsOpen,
+        soundFields: MAP_SOUND_CUES.map(({ key, label }) => ({ key, label, path: sounds[key], muted: sounds[key] === null })),
         maps,
         selectedMap,
         selectedMapId: this.selectedMapId,
@@ -96,6 +101,30 @@ export function createGalaxyMapManagerClass(deps: any) {
     _attachPartListeners(partId: string, html: any, options: any) {
       super._attachPartListeners(partId, html, options);
       activateGalaxyWindowChrome(this, html);
+      const soundSettings = html.querySelector("[data-world-sounds]") as HTMLDetailsElement | null;
+      const soundForm = soundSettings?.querySelector("form");
+      if (soundSettings && soundForm) {
+        soundSettings.addEventListener("toggle", () => { this.soundSettingsOpen = soundSettings.open; });
+        bindFilePickerFields(soundForm);
+        soundForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const fields = new FormData(soundForm);
+          const submit = soundForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+          const status = soundForm.querySelector("[role=status]")!;
+          submit.disabled = true;
+          status.textContent = "";
+          try {
+            const saved = await saveWorldNavigationSounds(Object.fromEntries(MAP_SOUND_CUES.map(({ key }) =>
+              [key, fields.has(`mute-${key}`) ? null : fields.get(`sound-${key}`)])));
+            if (saved) status.textContent = "Saved for all galaxies.";
+          } catch (error) {
+            notifyError("Could not save navigation sounds.");
+            console.error("Galaxy Map | Could not save navigation sounds", error);
+          } finally {
+            submit.disabled = false;
+          }
+        });
+      }
       html.querySelector("[data-action='create-map']")?.addEventListener("click", () => this._onCreateMap());
       html.querySelector("[data-action='edit-map-metadata']")?.addEventListener("click", () => {
         this._openViewportEditor("map");

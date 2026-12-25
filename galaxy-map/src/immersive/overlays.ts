@@ -7,6 +7,25 @@ import type { Chart } from "./chart";
 
 export type Layers = Record<"Factions"|"Orbits"|"Routes"|"Labels",boolean>;
 type Project = (point:Point)=>Point & {z:number};
+export type RouteHit = { name?: string; segments: [Point, Point][] };
+
+export function hoveredRouteName(routes: RouteHit[], x: number, y: number) {
+  let closest = 5 ** 2;
+  let name: string | undefined;
+  for (const route of routes) {
+    for (const [a, b] of route.segments) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const length = dx * dx + dy * dy;
+      const t = length ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length)) : 0;
+      const distance = (x - a.x - t * dx) ** 2 + (y - a.y - t * dy) ** 2;
+      if (distance <= closest) {
+        closest = distance;
+        name = route.name;
+      }
+    }
+  }
+  return name;
+}
 
 export function vertices(text: string) {
   return text.trim().split(/\s+/).map(pair=>{
@@ -17,15 +36,18 @@ export function vertices(text: string) {
 
 export function paintLines(ctx:CanvasRenderingContext2D, data:Chart, positions:Map<string,SpatialPoint>, aspect:number,
   project:Project, layers:Layers, preview:Point[], accent:string, regions:Region[], selected:string) {
-  function stroke(points:SpatialPoint[],color:string,alpha:number,width=1) {
+  const routes: RouteHit[] = [];
+  function stroke(points:SpatialPoint[],color:string,alpha:number,width=1,segments?: RouteHit["segments"]) {
     ctx.beginPath();
-    let pen = false;
+    let previous: Point | undefined;
     for (const point of points) {
       const p=project(point);
-      if (p.z>1 || p.z< -1) { pen=false; continue; }
-      if (pen) ctx.lineTo(p.x,p.y);
-      else ctx.moveTo(p.x,p.y);
-      pen=true;
+      if (p.z>1 || p.z< -1) { previous=undefined; continue; }
+      if (previous) {
+        ctx.lineTo(p.x,p.y);
+        segments?.push([previous,p]);
+      } else ctx.moveTo(p.x,p.y);
+      previous=p;
     }
     ctx.lineWidth=width;
     ctx.strokeStyle=color;
@@ -56,10 +78,13 @@ export function paintLines(ctx:CanvasRenderingContext2D, data:Chart, positions:M
       const a=positions.get(route.from.id)!, b=positions.get(route.to.id)!;
       const bends=route.bends;
       const color=({dangerous:"#ff667d",restricted:"#ffd166",smuggler:"#bb8aff",safe:"#62ffb6"})[route.type] || accent;
-      stroke(spatialRoute(a,bends,b,aspect),color,.62,1.5);
+      const segments: RouteHit["segments"] = [];
+      stroke(spatialRoute(a,bends,b,aspect),color,.62,1.5,segments);
+      routes.push({ name: route.name, segments });
     }
     const start = positions.get(data.current), end = positions.get(selected);
     if (preview.length && start && end) stroke(spatialRoute(start,preview.slice(1,-1),end,aspect),"#ffd166",.95,2.4);
   }
   ctx.restore();
+  return routes;
 }

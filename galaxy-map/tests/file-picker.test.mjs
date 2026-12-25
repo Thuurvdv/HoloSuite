@@ -17,10 +17,10 @@ globalThis.foundry = {
 
 const { bindFilePickerFields, getFilePickerClass } = await import("../src/dom-utils.ts");
 
-function fakeField(value) {
+function fakeField(value, browseType) {
   const input = { value, events: [], dispatchEvent(event) { this.events.push(event.type); } };
   const button = dataset => ({ dataset, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } });
-  const browse = button({ browseTarget: "markerImage" });
+  const browse = button({ browseTarget: "markerImage", browseType });
   const clear = button({ clearTarget: "markerImage" });
   const root = {
     querySelectorAll: selector => selector === "[data-browse-target]" ? [browse] : selector === "[data-clear-target]" ? [clear] : [],
@@ -40,6 +40,12 @@ test("Browse opens an image picker on the current value and writes the chosen pa
   picker.options.callback("icons/new.webp");
   assert.equal(input.value, "icons/new.webp");
   assert.deepEqual(input.events, ["input", "change"]);
+});
+
+test("An audio field opens the audio picker", () => {
+  const { browse, click } = fakeField("audio/cue.ogg", "audio");
+  click(browse);
+  assert.equal(opened.at(-1).options.type, "audio");
 });
 
 test("Clear empties the field and tells listeners it changed", () => {

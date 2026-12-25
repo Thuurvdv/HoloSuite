@@ -1,5 +1,7 @@
 import { TRAVEL_ANIMATION_MS } from "./galaxy-model";
 import type { Point } from "./hex-grid";
+import { escapeHtml } from "./dom-utils";
+import { getTravelShip } from "./holodock-integration";
 
 export function animateShipTravel(from: any, to: any, html: HTMLElement, path?: Point[]) {
   const layer = html.querySelector("[data-ship-layer]");
@@ -11,8 +13,12 @@ export function animateShipTravel(from: any, to: any, html: HTMLElement, path?: 
   const dy = (to.y - from.y) * rect.height / 100;
   const angle = Math.atan2(dy, dx) * 180 / Math.PI;
   const ship = document.createElement("div");
-  ship.className = "gmf-travel-ship";
-  ship.innerHTML = '<i class="fa-solid fa-rocket"></i>';
+  const active = getTravelShip();
+  ship.className = active?.miniature ? "gmf-travel-ship has-miniature" : "gmf-travel-ship";
+  ship.innerHTML = active?.miniature
+    ? `<img class="gmf-ship-miniature" src="${escapeHtml(active.miniature)}" alt="" draggable="false">`
+    : '<i class="fa-solid fa-rocket"></i>';
+  ship.style.setProperty("--gmf-miniature-rotation", `${active?.miniatureRotation ?? 0}deg`);
   ship.style.left = `${from.x}%`;
   ship.style.top = `${from.y}%`;
   ship.style.setProperty("--gmf-ship-angle", `${angle}deg`);

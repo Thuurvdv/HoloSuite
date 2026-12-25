@@ -293,6 +293,24 @@
   overflow: auto;
 }
 
+.gmf-manager-sounds {
+  padding: 11px 12px;
+  border: 1px solid rgba(88, 216, 255, 0.22);
+  border-radius: var(--hs-radius);
+  background: rgba(4, 13, 22, 0.78);
+}
+
+.gmf-manager-sounds summary { cursor: pointer; }
+.gmf-manager-sounds__cue,
+.gmf-manager-sounds__actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+
+.gmf-manager-sounds__cue > label:first-child { flex: 1; min-width: 0; }
+.gmf-manager-sounds__cue > label:last-child { padding-bottom: 5px; }
+
 .gmf-manager-preview__panel {
   display: flex;
   align-items: center;

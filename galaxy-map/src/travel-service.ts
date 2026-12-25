@@ -7,9 +7,10 @@ import {
 } from "./galaxy-model";
 import { SOCKET_NAME } from "./constants";
 import { escapeHtml, getHtmlElement } from "./dom-utils";
-import { formatEstimate, quoteSignature, quoteTravel, routeConnects, travelScope, type Course } from "./travel-calculator";
+import { formatEstimate, fuelToStep, quoteSignature, quoteTravel, routeConnects, travelScope, type Course } from "./travel-calculator";
 import { journeyEffects, nextEncounter, runJourneyEffects, travelLeg } from "./travel-effects";
 import { gridGeometry, hexCenter, hexKey } from "./hex-grid";
+import { fuelShortage, fuelStatus, lacksFuel, type TravelShip } from "./holodock-integration";
 import { evaluateTravelApproval, getTravelElectorate, TRAVEL_APPROVAL_OPTIONS } from "./travel-approval";
 
 declare const Dialog: any;
@@ -18,12 +19,15 @@ declare const ui: any;
 
 interface TravelDependencies {
   onAnimation?: (payload: any) => void;
+  onTravelCue?: (payload: any, cue: "depart" | "arrive" | "encounter") => void;
   getRawMap: (mapId: string) => any;
   setEncounter: (mapId: string, systemId: string, encounter: any) => Promise<any>;
   setCurrentSystem: (mapId: string, systemId: string) => Promise<any>;
   setCurrentObject: (mapId: string, systemId: string, objectId: string) => Promise<any>;
   getOpenMapViews: (mapId: string) => any[];
   getAppHtml: (app: any) => HTMLElement | null;
+  getTravelShip?: () => TravelShip | null;
+  spendTravelFuel?: (amount: number) => Promise<boolean>;
   notifyInfo: (message: string) => void;
   notifyError: (message: string) => void;
   getActiveUsers: () => any[];
@@ -36,6 +40,7 @@ export function createTravelService(deps: TravelDependencies) {
     getRawMap, setCurrentSystem, setCurrentObject, getOpenMapViews, getAppHtml,
     notifyInfo, notifyError, getActiveUsers, getPrimaryGM, isPrimaryGM
   } = deps;
+  const getShip = () => deps.getTravelShip?.() ?? null;
   const pendingTravelRequests = new Map<string, any>();
   const promptedTravelRequests = new Set<string>();
   const travelRequestPrompts = new Map<string, any>();
@@ -43,6 +48,7 @@ export function createTravelService(deps: TravelDependencies) {
 
   const completedRequests = new Set<string>();
   const activeJourneys = new Set<string>();
+  const remoteLegs = new Map<string, string>();
 
   function getScope(mapId: string, systemId: string, destination: string, player: boolean, resume?: any) {
     const raw = getRawMap(mapId);
@@ -86,6 +92,8 @@ export function createTravelService(deps: TravelDependencies) {
       ...scope, onUnavailable: message => { unavailable = message; }
     });
     if (!quote) { notifyError(unavailable); return null; }
+    const shortage = fuelShortage(getShip(), quote);
+    if (shortage) { notifyError(shortage); return null; }
     const request = {
       action: "travel-request", requestId: randomId("travel"), mapId, ...locationPayload(scope, systemId, true),
       requesterId: game.user.id, course: selected, quote: quoteSignature(quote)
@@ -131,6 +139,9 @@ export function createTravelService(deps: TravelDependencies) {
       game.socket.emit(SOCKET_NAME, vote);
       handleTravelVote(vote);
     };
+    const shipFuel = fuelStatus(getShip(), {
+      fuel: (isPrimaryGM() ? pendingTravelRequests.get(payload.requestId)?.fullFuel : null) ?? payload.fuel, fuelLabel: payload.fuelLabel
+    });
     const modeLabel = TRAVEL_APPROVAL_OPTIONS.find(option => option.value === payload.approvalMode)?.label ?? "Unanimous agreement";
     dialog = new Dialog({
       title: "Travel Request",
@@ -140,6 +151,7 @@ export function createTravelService(deps: TravelDependencies) {
         <p class="gmf-travel-request__meta">${escapeHtml((isPrimaryGM() ? pendingTravelRequests.get(payload.requestId)?.fullEstimate : null) ?? payload.estimate)}
           ${payload.systemId && payload.hex ? " · Uses saved orbit positions" : ""}
           ${payload.hex ? (isPrimaryGM() ? " · GM calculation" : " · Known sectors") : ""}</p>
+        ${shipFuel ? `<p class="gmf-travel-request__meta">${escapeHtml(shipFuel)}</p>` : ""}
         <p class="gmf-travel-request__mode"><i class="fa-solid fa-users"></i> ${escapeHtml(modeLabel)}</p>
         <div class="gmf-travel-progress" data-travel-progress aria-live="polite">
           <div class="gmf-travel-progress__bar"><span data-travel-progress-bar></span></div>
@@ -221,6 +233,20 @@ export function createTravelService(deps: TravelDependencies) {
     return { scope, publicQuote, actual, navigation, snapshot, itinerary };
   }
 
+  function remainingFuel(validation: NonNullable<ReturnType<typeof validateJourney>>, course: Course, after: number) {
+    return validation.actual.fuel - fuelToStep(validation.scope.owner, validation.actual, course, after);
+  }
+
+  /** The full price can include sectors players do not know about, so they only get numbers they could work out. */
+  function fuelRejection(validation: NonNullable<ReturnType<typeof validateJourney>>, course: Course, after: number, player: boolean) {
+    const ship = getShip();
+    const fuel = remainingFuel(validation, course, after);
+    if (!lacksFuel(ship, fuel)) return null;
+    const gmReason = fuelShortage(ship, { fuel, fuelLabel: validation.actual.fuelLabel });
+    const isPrivate = player && (after || validation.publicQuote.fuel !== validation.actual.fuel);
+    return { gmReason, reason: isPrivate ? `${ship!.name} does not have enough fuel for this trip.` : gmReason };
+  }
+
   function trackTravelRequest(payload: any) {
     if (!isPrimaryGM() || typeof payload?.requestId !== "string" || !payload.requestId || payload.requestId.length > 80
       || pendingTravelRequests.has(payload.requestId) || completedRequests.has(payload.requestId)) return null;
@@ -241,12 +267,18 @@ export function createTravelService(deps: TravelDependencies) {
           : "That route is no longer available. Choose a route and try again." });
       return null;
     }
+    const shortage = fuelRejection(validation, course, 0, true);
+    if (shortage) {
+      rejectTravelRequest({ requestId: payload.requestId, mapId: payload.mapId }, shortage);
+      return null;
+    }
     const { scope, publicQuote, actual, snapshot } = validation;
     const electorate = getTravelElectorate(getActiveUsers(), requester.id, getPrimaryGM(), scope.map.travelApprovalMode);
     const pending = {
       action: "travel-ballot", requestId: payload.requestId, mapId: scope.map.id, mapTitle: scope.map.title,
       ...locationPayload(scope, systemId, true), requesterId: requester.id, requesterName: requester.name, coordinatorId: game.user.id,
       estimate: formatEstimate(publicQuote), fullEstimate: formatEstimate(actual), hex: actual.hex,
+      fuel: publicQuote.fuel, fullFuel: actual.fuel, fuelLabel: publicQuote.fuelLabel,
       ...electorate, accepted: new Set(), declined: new Set(), course, snapshot, player: true,
       timeoutId: globalThis.setTimeout(() => {
         const current = pendingTravelRequests.get(payload.requestId);
@@ -255,7 +287,7 @@ export function createTravelService(deps: TravelDependencies) {
     };
     pendingTravelRequests.set(pending.requestId, pending);
     broadcastTravelProgress(pending);
-    const { fullEstimate, snapshot: privateSnapshot, timeoutId, accepted, declined, course: privateCourse, ...ballot } = pending;
+    const { fullEstimate, fullFuel, snapshot: privateSnapshot, timeoutId, accepted, declined, course: privateCourse, ...ballot } = pending;
     return ballot;
   }
 
@@ -290,6 +322,22 @@ export function createTravelService(deps: TravelDependencies) {
     });
   }
 
+  function handleTravelAnimation(payload: any) {
+    if (!isPrimaryGMMessage(payload) || payload.coordinatorId === game.user?.id ||
+      typeof payload.mapId !== "string" || typeof payload.requestId !== "string" ||
+      remoteLegs.get(payload.mapId) === payload.requestId) return;
+    remoteLegs.set(payload.mapId, payload.requestId);
+    animateTravelOnOpenMaps(payload);
+    deps.onTravelCue?.(payload, "depart");
+  }
+
+  function handleTravelResult(payload: any) {
+    if (!isPrimaryGMMessage(payload) || payload.coordinatorId === game.user?.id ||
+      !remoteLegs.has(payload.mapId) || remoteLegs.get(payload.mapId) !== payload.requestId) return;
+    remoteLegs.delete(payload.mapId);
+    deps.onTravelCue?.(payload, payload.stopping ? "encounter" : "arrive");
+  }
+
   function clearRequest(pending: any) {
     pendingTravelRequests.delete(pending.requestId);
     if (pending.timeoutId) globalThis.clearTimeout(pending.timeoutId);
@@ -309,11 +357,16 @@ export function createTravelService(deps: TravelDependencies) {
       rejectTravelRequest(pending, { reason: "That route changed or is no longer available. Choose a route and try again." });
       return;
     }
+    const after = pending.resume?.step ?? 0;
+    const shortage = fuelRejection(initial, pending.course, after, pending.player);
+    if (shortage) {
+      rejectTravelRequest(pending, shortage);
+      return;
+    }
     activeJourneys.add(pending.mapId);
     completedRequests.add(pending.requestId);
     clearRequest(pending);
     try {
-      const after = pending.resume?.step ?? 0;
       const stop = nextEncounter(initial.navigation, initial.actual, after);
       const payload = {
         resuming: !!after, stopping: !!stop,
@@ -325,18 +378,25 @@ export function createTravelService(deps: TravelDependencies) {
       // Only a player-visible course is broadcast. Everyone else sees the
       // resulting shared location through the normal store refresh.
       const publicCourse = pending.player ? initial.publicQuote : validateJourney(pending.mapId, systemId, destination, pending.course, true, pending.resume)?.publicQuote;
-      if (publicCourse && publicCourse.path.length === initial.actual.path.length &&
-        publicCourse.path.every((cell, i) => hexKey(cell) === hexKey(initial.actual.path[i]))) {
+      const publicLeg = publicCourse && publicCourse.path.length === initial.actual.path.length &&
+        publicCourse.path.every((cell, i) => hexKey(cell) === hexKey(initial.actual.path[i]));
+      if (publicLeg) {
         game.socket.emit(SOCKET_NAME, { ...payload, ...locationPayload(initial.scope, systemId, true),
           points: travelLeg(initial.navigation, publicCourse, after, stop) });
       }
       animateTravelOnOpenMaps(payload);
+      deps.onTravelCue?.(payload, "depart");
       await new Promise(resolve => globalThis.setTimeout(resolve, TRAVEL_ANIMATION_MS));
       const current = read();
       if (!current || current.snapshot !== pending.snapshot || !isPrimaryGM()) {
         const staleQuote = current && quoteSignature(initial.publicQuote) !== quoteSignature(current.publicQuote);
         rejectTravelRequest(pending, { reason: staleQuote ? "The travel estimate changed. Review it and try again."
           : "That route is no longer available. Choose a route and try again." });
+        return;
+      }
+      const lateShortage = fuelRejection(current, pending.course, after, pending.player);
+      if (lateShortage) {
+        rejectTravelRequest(pending, lateShortage);
         return;
       }
       const requestId = pending.resume?.requestId ?? pending.requestId;
@@ -350,6 +410,12 @@ export function createTravelService(deps: TravelDependencies) {
         : pending.travelScope === "object" ? await setCurrentObject(pending.mapId, systemId, destination)
           : await setCurrentSystem(pending.mapId, destination);
       if (!saved) throw new Error("Could not save the party location");
+      await payForLeg(current, pending.course, after, stop);
+      deps.onTravelCue?.(payload, stop ? "encounter" : "arrive");
+      if (publicLeg) game.socket.emit(SOCKET_NAME, {
+        action: "travel-result", mapId: payload.mapId, requestId: payload.requestId,
+        systemId, coordinatorId: game.user.id, stopping: !!stop
+      });
       if (pending.player) game.socket.emit(SOCKET_NAME, { ...payload, points: undefined, action: "travel-approved" });
       notifyInfo(stop ? "Encounter! Travel paused. Choose Continue travel when ready." : `Arrived at ${pending.toName}.`);
       await runJourneyEffects(current.navigation, current.actual, {
@@ -360,6 +426,17 @@ export function createTravelService(deps: TravelDependencies) {
       rejectTravelRequest(pending, { reason: "Travel could not be completed." });
     } finally {
       activeJourneys.delete(pending.mapId);
+    }
+  }
+
+  async function payForLeg(validation: NonNullable<ReturnType<typeof validateJourney>>, course: Course, after: number, stop: number) {
+    const { scope, actual } = validation;
+    const burned = (stop ? fuelToStep(scope.owner, actual, course, stop) : actual.fuel) - fuelToStep(scope.owner, actual, course, after);
+    // The party has already moved, so a failed payment must not cancel the trip.
+    try { await deps.spendTravelFuel?.(burned); }
+    catch (error) {
+      console.error("Galaxy Map | Fuel could not be deducted", error);
+      notifyError("The party arrived, but the ship's fuel could not be updated. Adjust it in HoloDock.");
     }
   }
 
@@ -395,13 +472,13 @@ export function createTravelService(deps: TravelDependencies) {
     });
   }
 
-  function rejectTravelRequest(pending: any, { voterName = "", reason = "" } = {}) {
+  function rejectTravelRequest(pending: any, { voterName = "", reason = "", gmReason = "" } = {}) {
     clearRequest(pending);
     const message = reason || `${voterName || "A participant"} declined the request.`;
     const payload = { action: "travel-declined", requestId: pending.requestId, mapId: pending.mapId,
       fromName: pending.fromName, toName: pending.toName, voterName, reason: message, coordinatorId: game.user.id };
     if (pending.player !== false) game.socket.emit(SOCKET_NAME, payload);
-    notifyInfo(`Travel cancelled: ${message}`);
+    notifyInfo(`Travel cancelled: ${gmReason || message}`);
   }
 
   function handleTravelVote(payload: any) {
@@ -422,6 +499,7 @@ export function createTravelService(deps: TravelDependencies) {
   }
 
   function finishRemoteRequest(payload: any) {
+    if (remoteLegs.get(payload.mapId) === payload.requestId) remoteLegs.delete(payload.mapId);
     if (payload.requestId) promptedTravelRequests.delete(payload.requestId);
     travelRequestPrompts.get(payload.requestId)?.resolve();
     travelRequestPrompts.delete(payload.requestId);
@@ -439,7 +517,8 @@ export function createTravelService(deps: TravelDependencies) {
   }
 
   return {
+    isTravelling: (mapId: string) => activeJourneys.has(mapId),
     requestTravelToSystem, requestTravelToObject, initiateGMTravel, continueTravel, promptForTravelRequest, isPrimaryGMMessage,
-    handleTravelProgress, trackTravelRequest, animateTravelOnOpenMaps, handleTravelVote, handleTravelApproved, handleTravelDeclined
+    handleTravelProgress, trackTravelRequest, handleTravelAnimation, handleTravelResult, handleTravelVote, handleTravelApproved, handleTravelDeclined
   };
 }
