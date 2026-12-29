@@ -38,7 +38,7 @@ export function getSheetRollCandidates(message: any, actor: any): SheetRollCandi
   return rolls.flatMap((roll, index) => {
     if (roll?._evaluated === false || roll?.evaluated === false || typeof roll?.total !== "number" || !Number.isFinite(roll.total)) return [];
     return [{ id: `${message.id}:${index}`, messageId: message.id, rollIndex: index, total: roll.total,
-      label: `${flavor} — ${String(roll.formula ?? "Roll").slice(0, 80)} = ${roll.total}${speaker.actor ? "" : " (actor not specified)"}` }];
+      label: `${flavor} - ${String(roll.formula ?? "Roll").slice(0, 80)} = ${roll.total}${speaker.actor ? "" : " (actor not specified)"}` }];
   });
 }
 

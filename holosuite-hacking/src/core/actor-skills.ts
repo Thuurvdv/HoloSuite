@@ -11,7 +11,8 @@ export function escapeHtml(value: any) {
 
 export function getPlayerUsers() {
   const users = getWorldUsers();
-  return users.filter((user) => !user.isGM);
+  return users.filter((user) => !user.isGM)
+    .sort((left, right) => Number(right.active !== false) - Number(left.active !== false));
 }
 
 export function getWorldUsers() {

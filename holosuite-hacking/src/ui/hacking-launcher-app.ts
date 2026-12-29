@@ -4,8 +4,9 @@ import { getRollOptions } from "../core/check-roll";
 import { supportsSystemSkillRoll } from "../core/system-roll";
 import { getDieOptions } from "../../../shared/src/dice-checks";
 import { bindPersistentTooltip } from "../../../shared/src/persistent-tooltip";
-import { DIFFICULTY_PROFILES, normalizeQuickOutcome } from "../core/difficulty";
+import { DIFFICULTY_PROFILES, normalizePredeterminedOutcome, normalizeQuickOutcome } from "../core/difficulty";
 import { createHackConfiguration, getConfigurationSkills } from "../core/hack-configuration";
+import { getDefaultTarget, getTargetOptions } from "../core/targets";
 
 declare const foundry: any;
 declare const game: any;
@@ -14,6 +15,12 @@ declare const ui: any;
 const MODULE_ID = "holosuite-hacking";
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/hacking-launcher.html`;
 const LegacyApplication = getLegacyApplicationBase();
+const MINIGAME_CARDS = {
+  "node-intrusion": { icon: "fa-diagram-project", description: "Breach a network of relays." },
+  "signal-alignment": { icon: "fa-wave-square", description: "Tune channels to decrypt a signal." },
+  "packet-switchboard": { icon: "fa-shuffle", description: "Route packets to matching ports." },
+  "prism-lock": { icon: "fa-circle-nodes", description: "Align the rings of an optical lock." }
+};
 const LABEL_HELP: Record<string, string> = {
   minigameType: "Choose the puzzle the player will attempt.",
   userId: "Choose who receives the hacking challenge.",
@@ -25,6 +32,8 @@ const LABEL_HELP: Record<string, string> = {
   staticModifier: "Add this number to custom rolls. Negative numbers subtract.",
   rollDirection: "Choose whether high or low rolls are positive. System rolls may use their own rules.",
   dc: "Target number for the check. System rolls may use their own difficulty.",
+  target: "Choose the colors, messages and sounds the player sees. The puzzle stays the same.",
+  targetName: "What is being hacked. Shown to the player at the top of the puzzle.",
   liveAudience: "Choose who can watch the minigame live.",
   testRollTotal: "Use this pretend roll total when clicking Test Yourself. No dice are rolled."
 };
@@ -33,15 +42,6 @@ const ROLL_SOURCE_HELP: Record<string, string> = {
   sheet: "Opens the character sheet. Roll normally, then click Use for hacking on the chat result.",
   custom: "Uses your dice settings, the detected skill modifier, and your static modifier."
 };
-
-function getModuleAssetPath(path: string) {
-  const modulePath = `modules/${MODULE_ID}/${path.replace(/^\/+/, "")}`;
-  const getRoute = foundry?.utils?.getRoute;
-  if (typeof getRoute === "function") return getRoute(modulePath);
-
-  const routePrefix = String((globalThis as any).ROUTE_PREFIX ?? game?.data?.options?.routePrefix ?? "").replace(/^\/?/, "/").replace(/\/$/, "");
-  return `${routePrefix}/${modulePath}`;
-}
 
 export class HackingLauncherApp extends LegacyApplication {
   api: any;
@@ -55,6 +55,7 @@ export class HackingLauncherApp extends LegacyApplication {
   selectedOutcome: string | null = null;
   editingConfiguration: boolean;
   fieldIdPrefix: string;
+  showTarget: boolean;
 
   constructor(options: any = {}) {
     super(options);
@@ -63,6 +64,7 @@ export class HackingLauncherApp extends LegacyApplication {
     this.fieldIdPrefix = this.configurationMode ? `hh-config-${foundry.utils.randomID()}` : "hh";
     this.configuration = this.configurationMode ? createHackConfiguration(options.configuration ?? {}) : null;
     this.configurationResult = options.onConfigured ?? null;
+    this.showTarget = options.showTarget !== false;
     this.editingConfiguration = options.editingConfiguration === true;
     this.selectedOutcome = this.configuration?.quickOutcome ?? null;
     this.quickHack = this.configurationMode ? !!this.selectedOutcome : Boolean(game.settings.get(MODULE_ID, "quickHackMode"));
@@ -82,16 +84,24 @@ export class HackingLauncherApp extends LegacyApplication {
   }
 
   getData() {
+    if (!game.user?.isGM) return { playerMode: true };
     const defaultDc = this.configuration?.dc ?? Number(game.settings.get(MODULE_ID, "defaultDc") ?? 15);
+    const predeterminedOutcome = this.configuration?.predeterminedOutcome;
     const defaultLiveAudience = this.configuration?.liveAudience ?? String(game.settings.get(MODULE_ID, "defaultLiveAudience") ?? "everyone");
     const users = getPlayerUsers();
     const firstUser = users[0] ?? null;
     const actorOptions = getPlayerActorOptions(firstUser?.id);
     const firstActor = actorOptions.length ? getActorById(actorOptions[0].id) : null;
     const rules = getRollOptions(this.configuration ?? {});
-    const minigames = this.api.getMinigames().map(minigame => ({ ...minigame, selected: minigame.id === this.configuration?.minigameType }));
-    if (this.configuration && !minigames.some(minigame => minigame.selected)) {
-      minigames.push({ id: this.configuration.minigameType, title: `${this.configuration.minigameType} (unavailable)`, selected: true });
+    const registered = this.api.getMinigames();
+    const selectedGame = this.configuration?.minigameType ?? registered[0]?.id;
+    const minigames = registered.map((minigame) => ({
+      ...minigame,
+      ...(MINIGAME_CARDS[minigame.id] ?? {}),
+      selected: minigame.id === selectedGame
+    }));
+    if (this.configuration && !minigames.some((minigame) => minigame.selected)) {
+      minigames.push({ id: selectedGame, title: selectedGame, icon: "fa-lock", description: "Unavailable", selected: true });
     }
     return {
       ...rules,
@@ -99,7 +109,14 @@ export class HackingLauncherApp extends LegacyApplication {
       fieldIdPrefix: this.fieldIdPrefix,
       configurationAction: this.editingConfiguration ? "Save" : "Add",
       quickHack: this.quickHack,
-      quickOutcomes: Object.entries(DIFFICULTY_PROFILES).map(([id, profile]) => ({ id, label: id === "failure_but_playable" ? "Failure" : profile.label })),
+      predetermined: Boolean(predeterminedOutcome),
+      showTarget: this.showTarget,
+      targets: getTargetOptions(this.configuration?.target ?? getDefaultTarget()),
+      targetName: this.configuration?.targetName ?? "",
+      quickOutcomes: Object.entries(DIFFICULTY_PROFILES).map(([id, profile]) => ({
+        id, label: id === "failure_but_playable" ? "Failure" : profile.label,
+        selected: id === (predeterminedOutcome ?? "success")
+      })),
       missingSkillsWarning: getMissingSkillsWarning(),
       systemRollSupported: supportsSystemSkillRoll(),
       systemRoll: rules.rollSource === "system",
@@ -109,7 +126,6 @@ export class HackingLauncherApp extends LegacyApplication {
       diceCounts: Array.from({ length: 10 }, (_, index) => ({ value: index + 1, selected: rules.diceCount === index + 1 })),
       dice: getDieOptions(rules.dieSides),
       lowRollsGood: rules.rollDirection === "low",
-      frameAssetBase: getModuleAssetPath("assets/frame"),
       defaultDc,
       liveAudiences: [
         { value: "everyone", label: "GM and players", selected: defaultLiveAudience === "everyone" },
@@ -125,7 +141,7 @@ export class HackingLauncherApp extends LegacyApplication {
       })),
       users: users.map((user) => ({
         id: user.id,
-        name: user.name
+        name: user.active === false ? `${user.name} (offline)` : user.name
       })),
       skills: this.configurationMode ? getConfigurationSkills() : getActorSkillOptions(firstActor)
     };
@@ -133,10 +149,14 @@ export class HackingLauncherApp extends LegacyApplication {
 
   activateListeners(html: any) {
     super.activateListeners(html);
+    html.find("[data-action='network-map']").on("click", () => this.api.openNetworkMap());
+    if (!game.user?.isGM) return;
     const form = (html.is("form") ? html[0] : html.find("form")[0]) as HTMLFormElement | null;
     this.quickSending = false;
-    html.find("[data-action='quick-toggle']").on("click", () => {
-      this.quickHack = !this.quickHack;
+    html.find("[data-action='quick-toggle']").on("click", (event) => {
+      const quick = event.currentTarget.dataset.mode === "quick";
+      if (quick === this.quickHack) return;
+      this.quickHack = quick;
       this.syncQuickControls(form);
       if (this.configurationMode) return;
       const mode = this.quickHack;
@@ -167,6 +187,11 @@ export class HackingLauncherApp extends LegacyApplication {
       }
     });
     html.find("[data-action='cancel-configuration']").on("click", () => this.close());
+    html.find("[name='predetermined']").on("change", (event) => {
+      const enabled = event.currentTarget.checked;
+      html.find("[data-predetermined-result]").prop("hidden", !enabled);
+      html.find("[name='predeterminedOutcome']").prop("disabled", !enabled);
+    });
     formElement.on("submit", (event) => {
       event.preventDefault();
       this.submit(event.currentTarget);
@@ -191,20 +216,15 @@ export class HackingLauncherApp extends LegacyApplication {
     if (quick) quick.hidden = !this.quickHack;
     const fullActions = form.querySelector<HTMLElement>("[data-full-configuration-actions]");
     if (fullActions) fullActions.hidden = this.quickHack;
-    const toggle = form.querySelector<HTMLButtonElement>("[data-action='quick-toggle']");
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", String(this.quickHack));
-      toggle.textContent = this.quickHack ? "Full setup" : "Quick Hack";
+    for (const button of form.querySelectorAll<HTMLButtonElement>("[data-action='quick-toggle']")) {
+      button.setAttribute("aria-pressed", String((button.dataset.mode === "quick") === this.quickHack));
     }
-    const heading = form.querySelector("[data-launcher-heading]");
-    if (heading) heading.textContent = this.configurationMode ? "Configure Hack" : this.quickHack ? "Quick Hack" : "Launch Minigame";
     if (this.configurationMode) {
       for (const button of form.querySelectorAll<HTMLButtonElement>("[data-quick-outcome]")) {
         button.setAttribute("aria-pressed", String(button.dataset.quickOutcome === this.selectedOutcome));
       }
     }
     document.dispatchEvent(new Event("holosuite-close-skill-help"));
-    form.scrollTop = 0;
   }
 
   async submitQuick(form: HTMLFormElement | null, value: string) {
@@ -226,10 +246,11 @@ export class HackingLauncherApp extends LegacyApplication {
     buttons.forEach(button => { button.disabled = true; });
     try {
       const sent = this.api.sendHackToPlayer({
-        minigameType: String(form.querySelector<HTMLSelectElement>("[name='minigameType']")?.value || "node-intrusion"),
+        minigameType: String(form.querySelector<HTMLInputElement>("[name='minigameType']:checked")?.value || "node-intrusion"),
         actorId: String(form.querySelector<HTMLSelectElement>("[name='actorId']")?.value || ""),
         userId: user.value,
         quickOutcome,
+        ...this.readTarget(form),
         liveAudience: String(game.settings.get(MODULE_ID, "defaultLiveAudience") ?? "everyone")
       });
       if (sent) { await this.close(); return; }
@@ -256,7 +277,7 @@ export class HackingLauncherApp extends LegacyApplication {
       return;
     }
 
-    const minigameSelect = form.querySelector<HTMLSelectElement>("[name='minigameType']");
+    const selectedMinigame = form.querySelector<HTMLInputElement>("[name='minigameType']:checked");
     const actorSelect = form.querySelector<HTMLSelectElement>("[name='actorId']");
     const userSelect = form.querySelector<HTMLSelectElement>("[name='userId']");
     const skillSelect = form.querySelector<HTMLSelectElement>("[name='skillId']");
@@ -264,7 +285,7 @@ export class HackingLauncherApp extends LegacyApplication {
     const liveAudienceSelect = form.querySelector<HTMLSelectElement>("[name='liveAudience']");
     const selectedSkill = skillSelect?.selectedOptions?.[0] ?? null;
 
-    const minigameType = String(minigameSelect?.value || "node-intrusion");
+    const minigameType = String(selectedMinigame?.value || "node-intrusion");
     const actorId = String(actorSelect?.value || "");
     const userId = String(userSelect?.value || "");
     const skillId = String(skillSelect?.value || "");
@@ -292,6 +313,8 @@ export class HackingLauncherApp extends LegacyApplication {
       skillLabel,
       skillModifier,
       dc,
+      predeterminedOutcome: this.readPredeterminedOutcome(form),
+      ...this.readTarget(form),
       liveAudience,
       onSuccess: () => {},
       onFailure: () => {}
@@ -309,7 +332,7 @@ export class HackingLauncherApp extends LegacyApplication {
       return;
     }
 
-    const minigameType = String(form.querySelector<HTMLSelectElement>("[name='minigameType']")?.value || "node-intrusion");
+    const minigameType = String(form.querySelector<HTMLInputElement>("[name='minigameType']:checked")?.value || "node-intrusion");
     const actorId = String(form.querySelector<HTMLSelectElement>("[name='actorId']")?.value || "");
     const dc = Number(form.querySelector<HTMLInputElement>("[name='dc']")?.value ?? game.settings.get(MODULE_ID, "defaultDc") ?? 15);
     const rollTotal = Number(form.querySelector<HTMLInputElement>("[name='testRollTotal']")?.value ?? dc);
@@ -326,14 +349,28 @@ export class HackingLauncherApp extends LegacyApplication {
     this.api.startHack({
       ...rules,
       type: minigameType,
+      ...this.readTarget(form),
       dc,
       rollTotal,
+      predeterminedOutcome: this.readPredeterminedOutcome(form),
       actorName: actor?.name ?? game.user?.name ?? "GM",
       userId: game.user?.id ?? "",
       onSuccess: () => {},
       onFailure: () => {}
     });
     this.close();
+  }
+
+  readTarget(form: HTMLFormElement) {
+    return {
+      target: form.querySelector<HTMLSelectElement>("[name='target']")?.value,
+      targetName: form.querySelector<HTMLInputElement>("[name='targetName']")?.value
+    };
+  }
+
+  private readPredeterminedOutcome(form: HTMLFormElement) {
+    if (!form.querySelector<HTMLInputElement>("[name='predetermined']")?.checked) return null;
+    return normalizePredeterminedOutcome(form.querySelector<HTMLSelectElement>("[name='predeterminedOutcome']")?.value);
   }
 
   saveRollPreferences(form: HTMLFormElement) {
@@ -423,7 +460,7 @@ export class HackingLauncherApp extends LegacyApplication {
 
   async saveConfiguration(form: HTMLFormElement) {
     if (!game.user?.isGM) return;
-    const minigameType = form.querySelector<HTMLSelectElement>("[name='minigameType']")?.value;
+    const minigameType = form.querySelector<HTMLInputElement>("[name='minigameType']:checked")?.value;
     if (!this.api.getMinigames().some(game => game.id === minigameType)) {
       ui.notifications?.warn?.("Choose an available minigame.");
       return;
@@ -443,9 +480,11 @@ export class HackingLauncherApp extends LegacyApplication {
       const configuration = createHackConfiguration({
         ...(this.quickHack ? this.configuration : await this.saveRollPreferences(form)), minigameType,
         skillId: skill?.value ?? "", skillLabel: skill?.selectedOptions[0]?.dataset.skillLabel ?? "",
+        ...(this.showTarget ? this.readTarget(form) : {}),
         dc: this.quickHack ? this.configuration?.dc : form.querySelector<HTMLInputElement>("[name='dc']")?.value,
         liveAudience: form.querySelector<HTMLSelectElement>("[name='liveAudience']")?.value,
-        quickOutcome: this.quickHack ? this.selectedOutcome : null
+        quickOutcome: this.quickHack ? this.selectedOutcome : null,
+        predeterminedOutcome: this.quickHack ? null : this.readPredeterminedOutcome(form)
       });
       const resolve = this.configurationResult;
       this.configurationResult = null;
@@ -467,7 +506,7 @@ export function openHackConfiguration(api: any, configuration: any = null, optio
   return new Promise((resolve, reject) => {
     try {
       const app = new HackingLauncherApp({ api, configurationMode: true, configuration,
-        editingConfiguration: !!configuration, onConfigured: resolve,
+        editingConfiguration: !!configuration, onConfigured: resolve, showTarget: options.showTarget,
         id: `holosuite-hack-config-${foundry.utils.randomID()}`,
         title: options.title ? `Configure Hack: ${String(options.title)}` : "Configure Hack" });
       app.render(true);

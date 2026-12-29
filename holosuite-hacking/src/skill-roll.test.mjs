@@ -280,8 +280,9 @@ test("GM dispatch and player acceptance preserve native rules, actor and final t
   game.settings.registerMenu = () => {};
   game.socket = { on: (_name, callback) => { receive = callback; }, emit: (_name, message) => messages.push(message) };
   t.mock.method(console, "log", () => {});
+  globalThis.Handlebars = { registerPartial() {} };
   const initSource = buildSync({ entryPoints: [fileURLToPath(new URL("./init.ts", import.meta.url))],
-    bundle: true, write: false, format: "esm", platform: "node" }).outputFiles[0].text;
+    bundle: true, write: false, format: "esm", platform: "node", loader: { ".html": "text" } }).outputFiles[0].text;
   await import(`data:text/javascript;base64,${Buffer.from(initSource).toString("base64")}`);
   hooks.get("init")();
   assert.equal(registered.get("defaultRollSource").default, "system");
@@ -303,7 +304,7 @@ test("GM dispatch and player acceptance preserve native rules, actor and final t
   preferences.defaultDieSides = 6;
   game.user = player;
   receive(request);
-  assert.match(prompt.content, /<div>Difficulty: 18<\/div>/);
+  assert.match(prompt.content, /<dt>DC<\/dt><dd>18<\/dd>/);
   assert.doesNotMatch(prompt.content, /System skill roll|Check:|rolls are positive/);
   assert.equal(prompt.buttons.start.label, "Accept and roll");
   await prompt.buttons.start.callback();
@@ -329,7 +330,7 @@ test("GM dispatch and player acceptance preserve native rules, actor and final t
   api.sendHackToPlayer({ actorId: actor.id, userId: player.id, skillId: "Computer Use", rollSource: "system", dc: 15, liveAudience: "none" });
   game.user = player;
   receive(messages.at(-1));
-  assert.match(prompt.content, /<div>Difficulty: Set when rolling<\/div>/);
+  assert.match(prompt.content, /<dt>Difficulty<\/dt><dd>Set when rolling<\/dd>/);
   assert.doesNotMatch(prompt.content, /CoC7|vs DC|Difficulty: 15/);
   await prompt.buttons.start.callback();
   assert.equal(launches[1].rollTotal, 55);
@@ -349,10 +350,10 @@ test("GM dispatch and player acceptance preserve native rules, actor and final t
     assert.equal(quickRequest.payload.quickOutcome, quickOutcome);
     game.user = player;
     receive(quickRequest);
-    assert.equal(prompt.buttons.start.label, "HACK");
+    assert.equal(prompt.buttons.start.label, "Accept hack");
     const label = { critical_success: "Critical Success", strong_success: "Strong Success", success: "Success", failure_but_playable: "Failure", critical_failure: "Critical Failure" }[quickOutcome];
-    assert.ok(prompt.content.includes(`<div>Result: ${label}</div>`));
-    assert.doesNotMatch(prompt.content, /Difficulty:|roll|GM-selected|No roll needed/);
+    assert.ok(prompt.content.includes(`<dt>Difficulty</dt><dd>${label}</dd>`));
+    assert.doesNotMatch(prompt.content, /<dt>DC<\/dt>|roll|GM-selected|No roll needed/);
     await prompt.buttons.start.callback();
     assert.equal(launches.at(-1).quickOutcome, quickOutcome);
     assert.equal(launches.at(-1).rollTotal, null);

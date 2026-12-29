@@ -1,6 +1,7 @@
 import { getRollOptions } from "./check-roll";
 import { getActorSkillOptions, getSkillData, getWorldActors } from "./actor-skills";
-import { normalizeQuickOutcome } from "./difficulty";
+import { normalizePredeterminedOutcome, normalizeQuickOutcome } from "./difficulty";
+import { getDefaultTarget, normalizeTarget, normalizeTargetName } from "./targets";
 
 declare const game: any;
 
@@ -14,6 +15,7 @@ export function createHackConfiguration(value: any = {}) {
     }
   }
   const quickOutcome = normalizeQuickOutcome(value.quickOutcome);
+  const predeterminedOutcome = quickOutcome ? null : normalizePredeterminedOutcome(value.predeterminedOutcome);
   const dc = Number(value.dc ?? game.settings.get("holosuite-hacking", "defaultDc") ?? 15);
   if (!Number.isFinite(dc)) throw new Error("Enter a valid difficulty.");
   const liveAudience = value.liveAudience ?? game.settings.get("holosuite-hacking", "defaultLiveAudience") ?? "everyone";
@@ -26,6 +28,10 @@ export function createHackConfiguration(value: any = {}) {
     dc,
     ...rules,
     quickOutcome,
+    ...(predeterminedOutcome ? { predeterminedOutcome } : {}),
+    // Configurations saved before targets existed keep the standard look.
+    target: value.target === undefined && value.version !== 1 ? getDefaultTarget() : normalizeTarget(value.target),
+    targetName: normalizeTargetName(value.targetName),
     liveAudience: ["everyone", "gm", "none"].includes(liveAudience) ? liveAudience : "everyone"
   };
 }

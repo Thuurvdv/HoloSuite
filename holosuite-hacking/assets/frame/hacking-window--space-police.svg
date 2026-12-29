@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#3d3823"/>
+      <stop offset=".54" stop-color="#19170f"/>
+      <stop offset="1" stop-color="#3d3823"/>
+    </linearGradient>
+    <path id="corner-cap" d="M25 3h43l-5 5H30L8 30v33l-5 5V25Z"/>
+    <path id="corner-joint" d="M30 14h25l-5 5H34L19 34v16l-5 5V30Z"/>
+    <path id="corner-mark" d="M34 22h12l-3 3h-8l-10 10v8l-3 3V34Z"/>
+  </defs>
+  <path fill="url(#frame)" fill-rule="evenodd" d="M25 1h142l24 24v142l-24 24H25L1 167V25Zm7 14L15 32v128l17 17h128l17-17V32l-17-17Z"/>
+  <g fill="none" stroke-linejoin="round">
+    <path d="M25 1.5h142l23.5 23.5v142L167 190.5H25L1.5 167V25Z" stroke="#756539" stroke-width="2.5"/>
+    <path d="M29 9h134l20 20v134l-20 20H29L9 163V29Z" stroke="#fff15a" stroke-opacity=".58" stroke-width="2"/>
+    <path d="M32 15h128l17 17v128l-17 17H32l-17-17V32Z" stroke="#756539" stroke-width="2.5"/>
+    <path d="M73 5h46M187 73v46M119 187H73M5 119V73" stroke="#756539" stroke-width="1.5"/>
+  </g>
+  <g fill="#3d3823" stroke="#fff15a" stroke-width="1.4" stroke-linejoin="round">
+    <use href="#corner-cap"/>
+    <use href="#corner-cap" transform="rotate(90 96 96)" opacity=".68"/>
+    <use href="#corner-cap" transform="rotate(180 96 96)"/>
+    <use href="#corner-cap" transform="rotate(270 96 96)" opacity=".68"/>
+  </g>
+  <g fill="#fff15a">
+    <use href="#corner-joint"/>
+    <use href="#corner-joint" transform="rotate(90 96 96)" opacity=".58"/>
+    <use href="#corner-joint" transform="rotate(180 96 96)"/>
+    <use href="#corner-joint" transform="rotate(270 96 96)" opacity=".58"/>
+  </g>
+  <g fill="#fff6ae">
+    <use href="#corner-mark"/>
+    <use href="#corner-mark" transform="rotate(180 96 96)"/>
+    <path d="M48 22h5l-3 3h-5ZM22 48l3-3v5l-3 3Z"/>
+    <path d="M48 22h5l-3 3h-5ZM22 48l3-3v5l-3 3Z" transform="rotate(180 96 96)"/>
+  </g>
+</svg>

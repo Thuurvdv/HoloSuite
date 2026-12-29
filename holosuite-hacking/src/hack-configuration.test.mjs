@@ -48,7 +48,9 @@ test("shared skill choices merge real portable skills without showing any charac
 
 test("attached custom checks preserve saved dice, read the current actor bonus, and require actual puzzle success", async () => {
   const { preferences, actor, api, app, live } = setup();
-  const config = api.createHackConfiguration({ minigameType: "test-config", skillId: "tec" });
+  const config = api.createHackConfiguration({ minigameType: "test-config", skillId: "tec", predeterminedOutcome: "critical_failure" });
+  assert.equal(api.createHackConfiguration(structuredClone(config)).predeterminedOutcome, "critical_failure");
+  assert.throws(() => api.createHackConfiguration({ ...config, predeterminedOutcome: "bogus" }), /predetermined result/);
   actor.system.skills.tec.total = 9;
   Object.assign(preferences, { defaultDieSides: 6, defaultStaticModifier: 70, defaultRollSource: "system" });
   globalThis.Roll = class {
@@ -61,6 +63,8 @@ test("attached custom checks preserve saved dice, read the current actor bonus, 
   assert.equal(app().options.actorId, actor.id);
   assert.equal(app().options.dieSides, 100);
   assert.equal(app().options.rollDirection, "low");
+  assert.equal(app().options.profile.profileId, "critical_failure");
+  assert.equal(app().options.profile.rollOutcomeLabel, "Critical Success");
   assert.equal(live.starts, 1);
   app().options.onSuccess();
   await app().close();

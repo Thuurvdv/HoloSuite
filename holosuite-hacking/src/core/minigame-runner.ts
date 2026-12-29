@@ -1,3 +1,5 @@
+import { HackPresentation } from "../ui/hack-presentation";
+
 declare const ui: any;
 
 const minigames = new Map<string, any>();
@@ -38,9 +40,12 @@ export function startMinigame(type: string, options: any = {}) {
     : definition.id;
   activeApps.get(instanceKey)?.close?.();
   const app = definition.create(options);
+  app.presentation = new HackPresentation(app, options);
+  if (app.feedback) app.feedback.listener = app.presentation;
   const originalClose = app.close.bind(app);
   app.close = async (...args) => {
-    activeApps.delete(instanceKey);
+    if (activeApps.get(instanceKey) === app) activeApps.delete(instanceKey);
+    app.presentation.dispose();
     return originalClose(...args);
   };
   activeApps.set(instanceKey, app);

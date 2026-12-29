@@ -1,663 +1,120 @@
-.node-intrusion-window .window-content {
-  background: var(--hs-surface-bg, #05070d);
-  box-sizing: border-box;
-  color: var(--hs-text, #d9fbff);
-  flex: 1 1 auto;
-  height: auto;
+.node-intrusion-map {
+  --node-size: clamp(29px, 5cqw, 47px);
+  display: grid;
+  min-height: 270px;
+  padding: clamp(18px, 3cqw, 29px);
+  --hs-surface-card:
+    radial-gradient(ellipse at 42% 48%, color-mix(in srgb, var(--hh-route) 6%, transparent), transparent 68%),
+    linear-gradient(var(--hh-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--hh-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--hh-bg);
+  background: var(--hs-surface-card);
+}
+.node-intrusion-canvas { position: relative; min-width: 0; min-height: 0; }
+.node-intrusion-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.node-intrusion-links line, .node-intrusion-move-track { stroke: #425955; stroke-width: 1.05; fill: none; vector-effect: non-scaling-stroke; }
+.node-intrusion-links .is-available { stroke: var(--hh-route); stroke-width: 1.8; }
+.node-intrusion-links .is-visited-path { stroke: var(--hh-success); stroke-width: 2; opacity: .9; }
+.node-intrusion-links .is-firewall-path { stroke: var(--hh-amber); stroke-dasharray: 4 5; }
+.node-intrusion-links .is-decoy-path { stroke: var(--hh-threat); stroke-dasharray: 2 5; }
+.node-intrusion-links .node-intrusion-move-track {
+  stroke: var(--hh-route);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 20 80;
+  stroke-dashoffset: 20;
+  animation: hh-node-route calc(.27s + .25s * var(--hh-effects, 0)) ease-out both;
+}
+@keyframes hh-node-route { to { stroke-dashoffset: -80; } }
+.hh-intrusion.has-reduced-effects .node-intrusion-move-track { animation: none; stroke-dasharray: none; opacity: .5; }
+
+.hh-shell .node-intrusion-node {
+  --node-ink: #849a96;
+  --hs-surface-control: transparent;
+  --hs-surface-control-hover: transparent;
+  --hs-border-subtle: transparent;
+  --hs-border-strong: transparent;
+  --hs-text-primary: var(--node-ink);
+  --node-shape: polygon(20% 5%, 80% 5%, 99% 50%, 80% 95%, 20% 95%, 1% 50%);
+  position: absolute;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: var(--node-size);
+  height: var(--node-size);
   min-height: 0;
-  overflow: hidden;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--node-ink);
+  line-height: 1;
+  opacity: 1;
+  transform: translate(-50%, -50%);
 }
-
-.node-intrusion-shell {
-  position: relative;
-  box-sizing: border-box;
-  min-height: max(700px, 100%);
-  overflow: hidden;
-  background:
-    var(--hs-grid-bg, linear-gradient(rgba(83, 235, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(83, 235, 255, 0.05) 1px, transparent 1px)),
-    radial-gradient(circle at 22% 18%, rgba(98, 255, 182, 0.15), transparent 30%),
-    radial-gradient(circle at 78% 72%, rgba(255, 77, 125, 0.14), transparent 34%),
-    var(--hs-bg-deep, #05070d);
-  background-size: 28px 28px, 28px 28px, auto, auto, auto;
-  font-family: var(--hs-font-ui, "Rajdhani", "Orbitron", "Segoe UI", sans-serif);
-}
-
-.node-intrusion-shell::before {
+.hh-shell .node-intrusion-node:disabled { filter: none; }
+.hh-shell .node-intrusion-node.is-current { cursor: default; }
+.node-intrusion-node::before, .node-intrusion-glyph { grid-area: 1 / 1; clip-path: var(--node-shape); }
+.node-intrusion-node::before { content: ""; width: 82%; height: 82%; background: var(--node-ink); opacity: .78; }
+.node-intrusion-glyph { display: grid; place-items: center; width: calc(82% - 3px); height: calc(82% - 3px); background: var(--hh-bg); font-size: clamp(11px, 2cqw, 16px); }
+.hh-shell .node-intrusion-node:is(.can-move, .is-current) { --node-ink: var(--hh-route); z-index: 1; }
+.hh-shell .node-intrusion-node.can-move:enabled:hover { background: transparent; color: var(--hh-route); }
+.node-intrusion-node.can-move:enabled:hover .node-intrusion-glyph { background: color-mix(in srgb, var(--hh-route) 23%, var(--hh-bg)); }
+.node-intrusion-node.is-visited .node-intrusion-glyph { background: color-mix(in srgb, var(--hh-success) 20%, var(--hh-bg)); }
+.hh-shell .node-intrusion-node.is-visited:not(.type-firewall, .type-decoy) { --node-ink: var(--hh-success); }
+.hh-shell .node-intrusion-node.type-start { --node-shape: polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%); }
+.hh-shell .node-intrusion-node.type-target { --node-ink: var(--hh-success); --node-shape: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+.hh-shell .node-intrusion-node.type-firewall { --node-ink: var(--hh-amber); --node-shape: polygon(13% 8%, 87% 8%, 92% 52%, 77% 78%, 50% 97%, 23% 78%, 8% 52%); }
+.hh-shell .node-intrusion-node.type-decoy { --node-ink: var(--hh-threat); --node-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.node-intrusion-node:is(.is-current, .is-claiming, .is-captured, .is-hazard)::after {
   content: "";
   position: absolute;
-  inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.04) 1px, transparent 1px, transparent 5px);
-  opacity: calc(0.18 + var(--glitch-intensity) * 0.18);
-  mix-blend-mode: screen;
-}
-
-.node-intrusion-header {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-  padding: 22px 26px 16px;
-  border-bottom: 1px solid var(--hs-line, rgba(93, 245, 255, 0.22));
-}
-
-.node-intrusion-kicker {
-  margin: 0 0 4px;
-  color: var(--hs-cyan, #64f7ff);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.node-intrusion-header h2 {
-  margin: 0;
-  color: var(--hs-text, #f5feff);
-  font-size: 30px;
-  font-weight: 700;
-  text-shadow: 0 0 16px rgba(74, 230, 255, 0.75);
-}
-
-.node-intrusion-status {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  color: var(--hs-muted, #9ffcff);
-  font-size: 13px;
-}
-
-.node-intrusion-status span {
-  border: 1px solid var(--hs-line, rgba(100, 247, 255, 0.28));
-  background: var(--hs-card-bg, rgba(5, 20, 29, 0.72));
-  padding: 6px 9px;
-}
-
-.node-intrusion-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 18px;
-  padding: 18px;
-}
-
-.node-intrusion-panel {
-  position: relative;
-  z-index: 2;
-  border-right: 1px solid var(--hs-line, rgba(93, 245, 255, 0.2));
-  padding: 8px 16px 8px 8px;
-}
-
-.node-intrusion-readout {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 12px 0 8px;
-  color: var(--hs-muted, #a8f7ff);
-  text-transform: uppercase;
-  font-size: 12px;
-}
-
-.node-intrusion-readout strong {
-  color: var(--hs-text, #ffffff);
-  font-size: 21px;
-  text-shadow: 0 0 12px rgba(255, 64, 128, 0.72);
-}
-
-.node-intrusion-standby {
-  display: grid;
-  gap: 8px;
-  margin: 4px 0 16px;
-  border: 1px solid rgba(77, 255, 155, 0.28);
-  background: rgba(77, 255, 155, 0.08);
-  padding: 10px;
-}
-
-.node-intrusion-standby span {
-  color: var(--hs-muted, #a8f7ff);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.node-intrusion-standby strong {
-  color: #f5feff;
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-.node-intrusion-standby button {
-  border: 1px solid rgba(77, 255, 155, 0.55);
-  background: rgba(13, 59, 42, 0.86);
-  color: #d9fbff;
-  padding: 8px 10px;
-}
-
-.node-intrusion-trace {
-  height: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 70, 132, 0.55);
-  background: rgba(255, 70, 132, 0.08);
-  box-shadow: inset 0 0 14px rgba(255, 70, 132, 0.18);
-}
-
-.node-intrusion-trace div {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, #28f7ff, #ff3f7f);
-  box-shadow: 0 0 18px rgba(255, 63, 127, 0.8);
-  transition: width 120ms linear;
-}
-
-.node-intrusion-objective {
-  display: grid;
-  gap: 4px;
-  margin: 18px 0 0;
-  border: 1px solid rgba(255, 230, 111, 0.25);
-  background: rgba(255, 230, 111, 0.07);
-  padding: 10px;
-}
-
-.node-intrusion-objective span,
-.node-intrusion-objective small {
-  color: var(--hs-muted, #a8f7ff);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.node-intrusion-objective strong {
-  color: #ffe66f;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.node-intrusion-specs {
-  display: grid;
-  gap: 8px;
-  margin: 18px 0;
-}
-
-.node-intrusion-specs div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid rgba(93, 245, 255, 0.16);
-  padding-bottom: 6px;
-}
-
-.node-intrusion-specs dt {
-  color: var(--hs-muted, #72c8d6);
-  font-size: 12px;
-  text-transform: uppercase;
-}
-
-.node-intrusion-specs dd {
-  margin: 0;
-  color: var(--hs-text, #f2feff);
-  font-weight: 700;
-}
-
-.node-intrusion-legend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 10px;
-  margin: 0 0 18px;
-  color: var(--hs-muted, #a8f7ff);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.node-intrusion-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.legend-node,
-.legend-line {
-  display: inline-block;
-  flex: 0 0 auto;
-}
-
-.legend-node {
-  width: 12px;
-  height: 12px;
-  border: 1px solid rgba(117, 244, 255, 0.75);
-  border-radius: 50%;
-  background: #7df9ff;
-  box-shadow: 0 0 10px rgba(125, 249, 255, 0.8);
-}
-
-.legend-node.is-current {
-  border-color: #ffffff;
-  background: #4dff9b;
-}
-
-.legend-node.is-target {
-  border-radius: 2px;
-  border-color: #ffe66f;
-  background: #ffe66f;
-}
-
-.legend-node.is-firewall {
-  border-color: #ff477e;
-  background: #ff477e;
-}
-
-.legend-node.is-decoy {
-  border-color: #a987ff;
-  background: #a987ff;
-}
-
-.legend-node.is-radar {
-  border-color: #ffe66f;
-  background: #111b26;
-  box-shadow: 0 0 0 4px rgba(255, 230, 111, 0.2), 0 0 14px rgba(255, 230, 111, 0.8);
-}
-
-.legend-line {
-  width: 18px;
-  border-top: 2px dashed #ffe66f;
-  filter: drop-shadow(0 0 4px rgba(255, 230, 111, 0.8));
-}
-
-.node-intrusion-actions {
-  display: grid;
-  gap: 8px;
-}
-
-.node-intrusion-actions button {
-  width: 100%;
-  border: 1px solid var(--hs-line, rgba(100, 247, 255, 0.35));
-  background: var(--hs-control-bg, rgba(10, 34, 45, 0.85));
-  color: var(--hs-text, #d9fbff);
-  padding: 8px 10px;
-}
-
-.node-intrusion-map {
-  position: relative;
-  min-height: 590px;
-  border: 1px solid var(--hs-line, rgba(93, 245, 255, 0.18));
-  background: var(--hs-card-bg, rgba(1, 10, 17, 0.62));
-  box-shadow: var(--hs-shadow-panel, inset 0 0 44px rgba(26, 234, 255, 0.08));
-}
-
-.node-intrusion-map.is-standby .node-intrusion-node:not(.is-current),
-.node-intrusion-map.is-standby .node-intrusion-links line {
-  opacity: 0.76;
-}
-
-.node-intrusion-links {
-  position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.node-intrusion-links line {
-  stroke: rgba(80, 226, 255, 0.32);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px rgba(80, 226, 255, 0.65));
-}
-
-.node-intrusion-links line.is-available {
-  stroke: rgba(255, 230, 111, 0.8);
-  stroke-width: 2.4;
-  stroke-dasharray: 4 3;
-}
-
-.node-intrusion-links line.is-visited-path {
-  stroke: rgba(77, 255, 155, 0.95);
-  stroke-width: 4.2;
-  stroke-dasharray: none;
-}
-
-.node-intrusion-links line.is-firewall-path {
-  stroke: rgba(255, 71, 126, 0.98);
-  stroke-width: 4.6;
-  stroke-dasharray: 2 2;
-  filter: drop-shadow(0 0 9px rgba(255, 71, 126, 0.9));
-}
-
-.node-intrusion-links line.is-decoy-path {
-  stroke: rgba(169, 135, 255, 0.98);
-  stroke-width: 4.6;
-  stroke-dasharray: 5 3;
-  filter: drop-shadow(0 0 9px rgba(169, 135, 255, 0.9));
-}
-
-.node-intrusion-move-track {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 18 82;
-  stroke-dashoffset: 100;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.95));
-  pointer-events: none;
-  animation: node-intrusion-move-track 720ms ease-out forwards;
-}
-
-.node-intrusion-node {
-  position: absolute;
-  z-index: 2;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border: 1px solid rgba(117, 244, 255, 0.75);
+  border: 1px solid var(--node-ink);
   border-radius: 50%;
-  background: rgba(6, 23, 33, 0.95);
-  box-shadow: 0 0 16px rgba(91, 236, 255, 0.46);
-  cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-ink) 18%, transparent);
 }
-
-.node-intrusion-node span {
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: #7df9ff;
-  box-shadow: 0 0 14px #7df9ff;
-}
-
-.node-intrusion-node:not(:disabled):hover,
-.node-intrusion-node.can-move {
-  transform: scale(1.18);
-  border-color: #ffffff;
-}
-
-.node-intrusion-node:disabled {
-  cursor: default;
-  opacity: 0.58;
-}
-
-.node-intrusion-node:disabled .node-intrusion-neighbor-icon {
-  display: none;
-}
-
-.node-intrusion-node.is-current {
-  z-index: 4;
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
-  border-color: #fff;
-  box-shadow: 0 0 28px rgba(100, 247, 255, 1), 0 0 0 7px rgba(100, 247, 255, 0.08);
-}
-
-.node-intrusion-current-icon,
-.node-intrusion-neighbor-icon,
-.node-intrusion-target-icon,
-.node-intrusion-claim-icon,
+.node-intrusion-node.is-claiming::after { border-style: dashed; animation: hh-node-claim calc(1s + .5s * (1 - var(--hh-effects, 0))) linear infinite; }
+.node-intrusion-node.is-captured::after { animation: hh-node-feedback calc(.44s * var(--hh-effects, 0)) ease-out both; }
+.node-intrusion-node.is-hazard::after { border-color: var(--hh-threat); animation: hh-node-feedback calc(.44s * var(--hh-effects, 0)) ease-out both; }
+.node-intrusion-node.is-captured:not(.is-current)::after, .node-intrusion-node.is-hazard:not(.is-current)::after { opacity: 0; }
+@keyframes hh-node-claim { to { transform: rotate(1turn); } }
+@keyframes hh-node-feedback { from { opacity: 1; transform: scale(1.16); } }
 .node-intrusion-radar-count {
   position: absolute;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.node-intrusion-current-icon {
-  inset: -18px auto auto 50%;
-  transform: translateX(-50%);
-  color: #ffffff;
-  font-size: 14px;
-}
-
-.node-intrusion-neighbor-icon {
-  inset: auto -14px -10px auto;
-  color: #ffe66f;
-  font-size: 13px;
-  animation: node-intrusion-neighbor-nudge 900ms infinite ease-in-out;
-}
-
-.node-intrusion-target-icon {
-  inset: -17px auto auto 50%;
-  transform: translateX(-50%);
-  color: #ffe66f;
-  font-size: 14px;
-  filter: drop-shadow(0 0 6px rgba(255, 230, 111, 0.9));
-}
-
-.node-intrusion-claim-icon {
-  inset: auto auto -19px 50%;
-  transform: translateX(-50%);
-  color: #ffffff;
-  font-size: 13px;
-  animation: node-intrusion-spin 850ms linear infinite;
-}
-
-.node-intrusion-radar-count {
-  inset: auto -8px -8px auto;
+  right: -3px;
+  top: -3px;
   min-width: 16px;
-  height: 16px;
-  border: 1px solid rgba(255, 230, 111, 0.75);
-  border-radius: 50%;
-  background: rgba(8, 17, 25, 0.94);
-  color: #ffe66f;
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 14px;
-  text-align: center;
-  box-shadow: 0 0 8px rgba(255, 230, 111, 0.65);
+  padding: 1px 3px;
+  border: 1px solid var(--hh-amber);
+  border-radius: 3px;
+  background: var(--hh-bg);
+  color: var(--hh-amber);
+  font: 700 10px/1.05 var(--hh-tabular);
 }
 
-.node-intrusion-node.is-current::after {
-  content: "ACTIVE";
+.hh-intrusion.has-reduced-effects .node-intrusion-node::after { animation: none; }
+
+.node-map-origin, .node-map-extent { position: absolute; z-index: 1; }
+.node-map-origin { inset: 7px auto auto 9px; }
+.node-map-extent { inset: auto 9px 7px auto; }
+.node-intrusion-links .is-inspected { stroke: var(--hh-focus); stroke-width: 2.4; filter: drop-shadow(0 0 3px var(--hh-route)); }
+.node-intrusion-code { position: absolute; inset: auto 0 -7px; color: var(--hh-success); font: 650 9px/1 var(--hh-tabular); text-align: center; text-shadow: 0 1px 3px var(--hh-bg); }
+.node-intrusion-reticle {
   position: absolute;
-  inset: auto auto -22px 50%;
-  transform: translateX(-50%);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 800;
+  inset: -4px;
+  pointer-events: none;
+  border: 1px dashed color-mix(in srgb, var(--hh-route) 65%, transparent);
+  border-radius: 50%;
+  outline: 1px solid color-mix(in srgb, var(--hh-route) 25%, transparent);
+  outline-offset: 3px;
+  mask-image: conic-gradient(from 25deg, #000 0 72deg, transparent 72deg 90deg, #000 90deg 162deg, transparent 162deg 180deg, #000 180deg 252deg, transparent 252deg 270deg, #000 270deg 342deg, transparent 342deg);
 }
-
-.node-intrusion-node.type-start span {
-  background: #4dff9b;
-  box-shadow: 0 0 14px #4dff9b;
-}
-
-.node-intrusion-node.type-target {
-  border-radius: 4px;
-  border-color: #ffe66f;
-}
-
-.node-intrusion-node.type-target span {
-  border-radius: 2px;
-  background: #ffe66f;
-  box-shadow: 0 0 16px #ffe66f;
-}
-
-.node-intrusion-node.radar-1:not(.is-revealed):not(.type-target) {
-  box-shadow: 0 0 16px rgba(91, 236, 255, 0.46), 0 0 0 4px rgba(255, 230, 111, 0.08);
-}
-
-.node-intrusion-node.radar-2:not(.is-revealed):not(.type-target) {
-  border-color: rgba(255, 230, 111, 0.75);
-  box-shadow: 0 0 18px rgba(91, 236, 255, 0.46), 0 0 0 6px rgba(255, 230, 111, 0.13), 0 0 20px rgba(255, 230, 111, 0.28);
-}
-
-.node-intrusion-node.radar-3:not(.is-revealed):not(.type-target) {
-  border-color: rgba(255, 181, 95, 0.88);
-  box-shadow: 0 0 20px rgba(91, 236, 255, 0.46), 0 0 0 8px rgba(255, 181, 95, 0.18), 0 0 28px rgba(255, 181, 95, 0.42);
-}
-
-.node-intrusion-node.is-claiming {
-  transform: scale(1.24);
-  border-color: #ffffff;
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.82), 0 0 0 8px rgba(255, 255, 255, 0.08);
-}
-
-.node-intrusion-node.type-decoy.is-visited span,
-.node-intrusion-node.type-decoy.is-revealed.is-neighbor span {
-  background: #a987ff;
-  box-shadow: 0 0 14px #a987ff;
-}
-
-.node-intrusion-node.type-firewall.is-revealed,
-.node-intrusion-node.type-firewall.is-visited {
-  border-color: #ff477e;
-  box-shadow: 0 0 24px rgba(255, 71, 126, 0.8);
-}
-
-.node-intrusion-node.type-firewall.is-revealed span,
-.node-intrusion-node.type-firewall.is-visited span {
-  background: #ff477e;
-  box-shadow: 0 0 16px #ff477e;
-}
-
-.node-intrusion-result-screen {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  min-height: 520px;
-  margin: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 71, 126, 0.14), transparent 34%),
-    rgba(3, 9, 16, 0.92);
-  padding: 28px;
-  text-align: center;
-  box-shadow: 0 0 44px rgba(100, 247, 255, 0.24);
-}
-
-.node-intrusion-result-screen strong {
-  display: block;
-  color: #fff;
-  font-size: 34px;
-}
-
-.node-intrusion-result-screen span {
-  display: block;
-  color: #bdeff6;
-  font-size: 15px;
-}
-
-.node-intrusion-result-screen button {
-  border: 1px solid rgba(100, 247, 255, 0.35);
-  background: rgba(10, 34, 45, 0.85);
-  color: #d9fbff;
-  padding: 8px 12px;
-}
-
-.node-intrusion-result-screen.is-success {
-  border-color: rgba(77, 255, 155, 0.8);
-}
-
-.node-intrusion-result-screen.is-failure {
-  border-color: rgba(255, 71, 126, 0.8);
-}
-
-.invalid-pulse {
-  animation: node-intrusion-invalid 280ms ease;
-}
-
-.glitch-medium .node-intrusion-map,
-.glitch-high .node-intrusion-map {
-  animation: node-intrusion-glitch 3.8s infinite steps(2, end);
-}
-
-@keyframes node-intrusion-invalid {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  50% { transform: translateX(4px); }
-  75% { transform: translateX(-2px); }
-}
-
-@keyframes node-intrusion-glitch {
-  0%, 92%, 100% { filter: none; }
-  94% { filter: hue-rotate(24deg) saturate(1.5); }
-  96% { filter: hue-rotate(-18deg) contrast(1.2); }
-}
-
-@keyframes node-intrusion-neighbor-nudge {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(3px); }
-}
-
-@keyframes node-intrusion-move-track {
-  0% {
-    stroke-dashoffset: 100;
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  86% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-@keyframes node-intrusion-spin {
-  to { transform: translateX(-50%) rotate(360deg); }
-}
-
-@media (max-width: 760px) {
-  .node-intrusion-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .node-intrusion-panel {
-    border-right: 0;
-    border-bottom: 1px solid var(--hs-line, rgba(93, 245, 255, 0.2));
-    padding: 0 0 14px;
-  }
-}
-
-.node-intrusion-shell.hh-shell {
-  min-height: 100%;
-  height: 100%;
-  background:
-    var(--hs-grid-bg, linear-gradient(rgba(83, 235, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(83, 235, 255, 0.05) 1px, transparent 1px)),
-    radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--hs-color-success, #62ffb6) 15%, transparent), transparent 30%),
-    radial-gradient(circle at 78% 72%, rgba(255, 77, 125, 0.14), transparent 34%),
-    var(--hs-bg-deep, #05070d);
-  background-size: 28px 28px, 28px 28px, auto, auto, auto;
-}
-
-.node-intrusion-shell.hh-shell .hs-content {
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-header {
-  padding: 0 4px 10px;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-grid {
-  min-height: 0;
-  height: 100%;
-  gap: 14px;
-  padding: 0 4px 2px;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-panel {
-  padding: 0 14px 0 0;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-standby,
-.node-intrusion-shell.hh-shell .node-intrusion-objective,
-.node-intrusion-shell.hh-shell .node-intrusion-specs,
-.node-intrusion-shell.hh-shell .node-intrusion-legend {
-  margin-block: 10px;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-map {
-  min-height: 0;
-  height: 100%;
-  border-radius: 6px;
-}
-
-.node-intrusion-shell.hh-shell .node-intrusion-result-screen {
-  min-height: 0;
-  height: 100%;
-  margin: 0 4px 4px;
-  border-radius: 8px;
-}
+.hh-intrusion[data-intrusion-phase="active"]:not(.has-reduced-effects) .node-intrusion-reticle { animation: hh-node-claim 12s linear infinite; }
+.node-intrusion-node.has-danger .node-intrusion-glyph { box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--hh-amber) 11%, transparent); }
+.node-intrusion-node.is-captured .node-intrusion-glyph { animation: hh-core-capture calc(.58s * var(--hh-effects, 0)) ease-out; }
+.node-intrusion-node.type-firewall.is-hazard .node-intrusion-glyph { animation: hh-firewall-hit calc(.48s * var(--hh-effects, 0)) ease-out; }
+.node-intrusion-node.type-decoy.is-hazard .node-intrusion-glyph { animation: hh-decoy-hit calc(.48s * var(--hh-effects, 0)) ease-out; }
+@keyframes hh-core-capture { from { background: color-mix(in srgb, var(--hh-success) 65%, var(--hh-bg)); } }
+@keyframes hh-firewall-hit { from { box-shadow: inset 0 0 0 15px color-mix(in srgb, var(--hh-amber) 42%, var(--hh-bg)); } }
+@keyframes hh-decoy-hit { from { transform: scale(.71); opacity: .48; } }

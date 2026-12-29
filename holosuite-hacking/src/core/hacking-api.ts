@@ -1,8 +1,9 @@
-import { getDifficultyProfile, DIFFICULTY_PROFILES, normalizeQuickOutcome } from "./difficulty";
+import { getDifficultyProfile, DIFFICULTY_PROFILES, normalizePredeterminedOutcome, normalizeQuickOutcome } from "./difficulty";
 import { getActiveApp, getMinigames, startMinigame } from "./minigame-runner";
 import { getRollOptions, rollSkillCheck } from "./check-roll";
 import { actorIsOwnedByUser, escapeHtml, getActorById, getActorSkillOptions, getMissingSkillsWarning, getSkillData, getSkillModifier, getUserCharacter, resolveSkillId } from "./actor-skills";
 import { supportsSystemSkillRoll } from "./system-roll";
+import { TARGETS } from "./targets";
 import { createHackConfiguration, getConfigurationSkills } from "./hack-configuration";
 
 declare const game: any;
@@ -94,7 +95,12 @@ export function createHackingApi({ moduleId, openLauncher, openConfiguration, cr
       ? null
       : Number(options.naturalRoll);
     const rules = getRollOptions(options);
-    const profile = applyVisualGlitchSetting(applyProfileSettings(options.profile ?? getDifficultyProfile(rollTotal, dc, naturalRoll, { ...rules, systemOutcome: options.systemOutcome })));
+    const predeterminedOutcome = normalizePredeterminedOutcome(options.predeterminedOutcome);
+    const check = { ...rules, systemOutcome: options.systemOutcome };
+    const preset = predeterminedOutcome ? null : options.profile;
+    const difficulty = preset ?? getDifficultyProfile(rollTotal, dc, naturalRoll, { ...check, predeterminedOutcome });
+    const profile = applyVisualGlitchSetting(applyProfileSettings(difficulty));
+    if (predeterminedOutcome) profile.rollOutcomeLabel = getDifficultyProfile(rollTotal, dc, naturalRoll, check).label;
     return { ...options, ...rules, dc, rollTotal, profile };
   }
 
@@ -156,6 +162,7 @@ export function createHackingApi({ moduleId, openLauncher, openConfiguration, cr
     startSignalAlignment: (options = {}) => startHack({ ...options, type: "signal-alignment" }),
     startPacketSwitchboard: (options = {}) => startHack({ ...options, type: "packet-switchboard" }),
     startPrismLock: (options = {}) => startHack({ ...options, type: "prism-lock" }),
+    startHandshakeSpoof: (options = {}) => startHack({ ...options, type: "handshake-spoof" }),
     openLauncher,
     createHackConfiguration,
     getConfigurationSkills,
@@ -169,9 +176,12 @@ export function createHackingApi({ moduleId, openLauncher, openConfiguration, cr
     getSkillData,
     getSkillModifier,
     resolveSkillId,
-    getDifficultyProfile: (rollTotal = 0, dc = 10, naturalRoll = null, options: any = {}) => applyVisualGlitchSetting(applyProfileSettings(getDifficultyProfile(rollTotal, dc, naturalRoll, { ...getRollOptions(options), systemOutcome: options.systemOutcome }))),
+    getDifficultyProfile: (rollTotal = 0, dc = 10, naturalRoll = null, options: any = {}) => applyVisualGlitchSetting(applyProfileSettings(getDifficultyProfile(rollTotal, dc, naturalRoll, {
+      ...getRollOptions(options), systemOutcome: options.systemOutcome, predeterminedOutcome: options.predeterminedOutcome
+    }))),
     difficultyProfiles: DIFFICULTY_PROFILES,
     getMinigames,
+    getTargets: () => Object.entries(TARGETS).map(([id, { label }]) => ({ id, label })),
     getActiveApp,
     testNodeIntrusion: () => api.startNodeIntrusion({
       rollTotal: 17,
@@ -192,6 +202,12 @@ export function createHackingApi({ moduleId, openLauncher, openConfiguration, cr
       onFailure: () => {}
     }),
     testPrismLock: () => api.startPrismLock({
+      rollTotal: 17,
+      dc: 15,
+      onSuccess: () => {},
+      onFailure: () => {}
+    }),
+    testHandshakeSpoof: () => api.startHandshakeSpoof({
       rollTotal: 17,
       dc: 15,
       onSuccess: () => {},

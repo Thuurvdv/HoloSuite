@@ -1,104 +1,44 @@
-<section class="hs-application hs-application--hacking hh-shell signal-alignment-shell {{glitchClass}} {{#if isReadOnly}}is-read-only{{/if}}" style="--glitch-intensity: {{profile.visualGlitchIntensity}}">
-  {{#if isReadOnly}}<div class="hh-live-view-badge"><i class="fa-solid fa-eye"></i> {{#if isLiveEnded}}Live view ended{{else}}Watching live{{/if}}</div>{{/if}}
-  <div class="hs-background" aria-hidden="true"></div>
-  <div class="hs-frame" aria-hidden="true">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--left" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--right" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-header" src="modules/holosuite-hacking/assets/frame/hs-frame-header.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--left" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--right" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-header" src="modules/holosuite-hacking/assets/frame/hs-frame-header--space-police.svg?v=1" alt="">
-  </div>
-  <div class="hs-content">
-  <header class="signal-alignment-header">
-    <div>
-      <p class="signal-alignment-kicker">HoloSuite / carrier layer</p>
-      <h2>Signal Alignment</h2>
-    </div>
-    <div class="signal-alignment-status">
-      <span>{{profile.label}}</span>
-      <span>{{#if quickOutcome}}GM-selected difficulty{{else}}Roll {{rollTotal}} / DC {{dc}}{{/if}}</span>
-    </div>
-  </header>
-
-  <div class="signal-alignment-grid">
-    <aside class="signal-alignment-panel">
-      {{#unless state.hasStarted}}
-        <div class="signal-alignment-standby">
-          <span>Ready</span>
-          <strong>Review the channels, then start the trace.</strong>
-          <button type="button" data-action="start"><i class="fa-solid fa-play"></i> Start</button>
+{{#> holosuite-hacking-hud shell="signal-alignment-shell" title="Signal Alignment" protocol="HS://CARRIER_02" icon="fa-wave-square" instruction="Tune each channel to its lock range, then hold all channels aligned to decrypt the transmission."}}
+  <main class="hh-board signal-alignment-board" style="--signal-noise: {{profile.noiseLevel}}" aria-label="Signal channels">
+    {{#each channels}}
+      <section class="signal-channel {{#if aligned}}is-aligned{{/if}} {{#if targetVisible}}is-target-visible{{/if}}" data-channel-row="{{id}}">
+        <div class="signal-channel-id">
+          <strong>{{label}}</strong>
+          <span><b data-channel-value>{{valueLabel}}</b> <small>/ 100</small></span>
         </div>
-      {{/unless}}
-
-      <div class="signal-alignment-readout">
-        <span>Trace</span>
-        <strong data-trace-text>{{state.traceProgress}}%</strong>
-      </div>
-      <div class="signal-alignment-meter trace">
-        <div data-trace-fill style="width: {{state.traceProgress}}%"></div>
-      </div>
-
-      <div class="signal-alignment-readout">
-        <span>Signal lock</span>
-        <strong data-lock-text>{{lockPercent}}%</strong>
-      </div>
-      <div class="signal-alignment-meter lock">
-        <div data-lock-fill style="width: {{lockPercent}}%"></div>
-      </div>
-
-      <div class="signal-alignment-readout">
-        <span>Trace spikes</span>
-        <strong data-mistake-text>{{state.tracePenaltySeconds}}s</strong>
-      </div>
-
-      <dl class="signal-alignment-specs">
-        <div><dt>Channels</dt><dd>{{profile.channelCount}}</dd></div>
-        <div><dt>Tolerance</dt><dd>&plusmn;{{profile.tolerance}}</dd></div>
-        <div><dt>Hold</dt><dd>{{profile.lockHoldSeconds}}s</dd></div>
-      </dl>
-
-      <div class="signal-alignment-actions">
-        <button type="button" data-action="abort"><i class="fa-solid fa-power-off"></i> Abort</button>
-      </div>
-    </aside>
-
-    <main class="signal-alignment-board {{#unless state.hasStarted}}is-standby{{/unless}}" aria-label="Signal channels">
-      {{#each channels}}
-        <section class="signal-channel {{#if aligned}}is-aligned{{/if}} {{#if targetVisible}}is-target-visible{{/if}}" data-channel-row="{{id}}">
-          <header>
-            <strong>{{label}}</strong>
-            <span><b data-channel-state>{{targetStateLabel}}</b> / target <b data-channel-target>{{targetLabel}}</b> / current <b data-channel-value>{{valueLabel}}</b> / delta <b data-channel-delta>{{deltaRevealLabel}}</b></span>
-          </header>
-          <div class="signal-waveform">
-            <div class="signal-tolerance" style="left: {{toleranceLeft}}%; width: {{toleranceWidth}}%;"></div>
-            <div class="signal-target" style="left: {{targetLeft}}%;"></div>
-            <div class="signal-wave-fill" data-wave-fill style="width: {{value}}%; --wave-duration: {{waveDurationSeconds}}s;"></div>
+        <div class="signal-instrument">
+          <div class="signal-waveform" aria-hidden="true">
+            <div class="signal-tolerance" data-channel-band style="left: {{toleranceLeft}}%; width: {{toleranceWidth}}%;"></div>
+            <div class="signal-target" data-channel-marker style="left: {{targetLeft}}%;"></div>
+            <span class="signal-sync-sweep"></span>
+            <div class="signal-current" data-wave-fill style="left: {{value}}%;"></div>
+            <svg viewBox="0 0 240 32" preserveAspectRatio="none">
+              <path class="signal-wave-unstable" d="M0 16 Q8 2 16 16 T32 16 Q39 27 48 16 T64 16 Q74 2 82 16 T104 16 Q110 27 120 16 T138 16 Q146 3 154 16 T170 16 Q179 30 190 16 T210 16 Q220 2 230 16 L240 21"></path>
+              <path class="signal-wave-steady" d="M0 16 Q10 2 20 16 T40 16 T60 16 T80 16 T100 16 T120 16 T140 16 T160 16 T180 16 T200 16 T220 16 T240 16"></path>
+            </svg>
+            <div class="signal-reference"><span>+1</span><span>0</span><span>−1</span></div>
           </div>
-          <input type="range" min="0" max="100" step="0.1" value="{{value}}" data-channel-slider="{{id}}" {{#unless ../state.hasStarted}}disabled{{/unless}} />
-          {{#if ../profile.hintsEnabled}}
-            <p class="signal-channel-hint">Tune inside the highlighted lock band.</p>
-          {{/if}}
-        </section>
-      {{/each}}
-
-      {{#if state.result}}
-        <div class="signal-alignment-result is-{{state.result}}">
-          <strong>{{resultTitle}}</strong>
-          <span>{{resultDetail}}</span>
-          <button class="hh-result-close" type="button" data-action="close"><i class="fa-solid fa-xmark"></i> Close</button>
+          <input type="range" min="0" max="100" step="0.1" value="{{value}}" data-channel-slider="{{id}}" aria-label="Tune {{label}}"
+            {{#if @root.isReadOnly}}disabled{{else}}{{#unless @root.state.hasStarted}}disabled{{/unless}}{{/if}} />
+          <div class="signal-scale" aria-hidden="true"><span>00</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
         </div>
-      {{/if}}
-    </main>
-  </div>
-  </div>
-  <div class="hs-effects" aria-hidden="true"></div>
-</section>
+        <div class="signal-channel-status">
+          <strong><i class="fa-solid fa-circle" aria-hidden="true"></i> <span data-channel-state>{{targetStateLabel}}</span></strong>
+          <small data-channel-details {{#unless targetVisible}}hidden{{/unless}}>Target <b data-channel-target>{{targetLabel}}</b> · Δ <b data-channel-delta>{{deltaRevealLabel}}</b></small>
+        </div>
+      </section>
+    {{/each}}
+  </main>
+  <footer class="hh-game-footer">
+    <div class="hh-objective">
+      <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
+      <div><strong>Hold every channel in lock</strong><small>{{profile.channelCount}} channels · &plusmn;{{profile.tolerance}} tolerance · {{profile.lockHoldSeconds}}s hold</small></div>
+    </div>
+    <dl class="hh-stats">
+      <div class="hh-stat-progress"><dt>Decryption</dt><dd><strong data-lock-text>{{lockPercent}}%</strong><span class="hh-mini-meter"><span data-lock-fill style="width: {{lockPercent}}%"></span></span></dd></div>
+      <div><dt>Trace spikes</dt><dd data-mistake-text>{{state.tracePenaltySeconds}}s</dd></div>
+    </dl>
+    {{#unless isReadOnly}}<button type="button" class="hh-abort" data-action="abort"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Abort</button>{{/unless}}
+    {{#if profile.hintsEnabled}}<div class="hh-legend">Tune inside the highlighted lock band.</div>{{/if}}
+  </footer>
+{{/holosuite-hacking-hud}}
