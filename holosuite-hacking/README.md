@@ -1,10 +1,52 @@
 # HoloSuite Hacking
 
-HoloSuite Hacking brings interactive hacking minigames to your Foundry VTT sessions. Instead of resolving a hack with a single dice roll, this module puts the player in a timed puzzle where their roll determines the difficulty. It currently includes four minigames, with more planned.
+HoloSuite Hacking brings five interactive hacking minigames to Foundry VTT. A skill check sets the puzzle difficulty, then the player resolves the hack by playing.
 
-![Node Intrusion](../images/NodeIntrustion_hacking.jpg)
+Each puzzle opens in standby so you can read the objective before starting. The HUD shows the difficulty and game-specific progress. Other clients can follow an authorized live view.
 
-![Signal Alignment](../images/SignalAlignment_hacking.jpg)
+The GM launcher has Quick Hack and Full Setup modes and a card for each minigame. In Quick Hack, the selected outcome determines puzzle difficulty and sends the challenge immediately. In the attached-hack editor, the same selection is saved with Add or Save.
+
+In Full Setup, enable **Predetermined puzzle difficulty** and choose a result to set the difficulty for a sent or attached hack. The player still makes the configured roll and sees the actual check outcome. Winning or losing the minigame determines whether the hack succeeds.
+
+Use the X in the game HUD to close a puzzle, or drag the HUD’s title area to move the window. Closing a puzzle after the trace has started counts as a failed hack.
+
+The fonts used by the target looks are in `assets/fonts`, with their open licenses in `LICENSES.txt`. The minigame frame artwork lives in `assets/frame/hacking-window.svg` and `assets/frame/hacking-window--space-police.svg`. Replacement SVGs use a 192 × 192 viewBox with 72-unit corner slices so the corner art stays in proportion during resizing.
+
+## Target Looks
+
+Every hack can have a target look: its own colors, lettering, logo, messages and sound. The puzzle stays the same. Choose **HoloSuite (standard)**, **Street door**, **Corporation**, **Cassette Futurism** or **Old ship** under **Target look** in the launcher or the attached-hack editor, and type a **Target name** if you want one, such as "Back door". **Default Target Look** in the module settings is used for new hacks.
+
+Each hack opens with a short connecting screen, which a click skips, and ends with an unlock or alarm screen. The default sounds are synthesized by the browser.
+
+GMs can upload or choose audio under **Configure Settings → Module Settings → HoloSuite Hacking**. The **Hacking Sound** fields cover connection, button presses, correct actions, mistakes and warnings, success, failure, and the active trace loop. Save the settings to use the chosen files for everyone in the world. Clear a field to restore that built-in sound. Each player controls their own **Hacking Sound Volume**; 0 turns the sounds off.
+
+## Network Map
+
+Open **HoloSuite Hacking** in the HoloSuite app deck, then select **Network Map**. The map runs independently of the minigames.
+
+1. Open a scene and start editing its map. Edits and crew positions save automatically in the world, in a compendium only GMs can open. Every GM sees the same maps.
+2. Add nodes, drag them into place, and pick nodes under **Add a route to** to connect the selected node. A node can have as many routes as you like, each with its own visibility and lock. Reveal each approved node and set its routes to **Open to players**. Existing hinted routes become **GM only**. **Player Preview** shows the revealed map.
+3. Select a revealed node to set the crew position. **Move Crew Here** works along public, unlocked routes between revealed nodes. Moving the crew marks the link as traveled.
+4. Choose a character and player under **Network operator**. That player controls the crew using the selected character. Everyone else can view the map. Choose **No operator** for a view-only share.
+5. Use **Share with Players** on the active scene. Players viewing that scene open the map automatically and can reopen it from HoloSuite Hacking. Use **Stop Sharing** to end it. Activating a different scene stops the previous share. Returning to the original scene requires an explicit new share.
+
+Sharing works over plain HTTP as well as HTTPS. Players only ever receive the revealed part of the map; hidden nodes and private routes stay in the GM compendium. A Gamemaster has to save the first map in a world, because Assistant GMs cannot create compendiums.
+
+Maps saved in a GM's browser by an earlier development build are imported the first time that GM logs in from the same browser. Share the imported maps again.
+
+### Breaking In
+
+Add a hack to a node to turn the map into a break-in that players run themselves.
+
+1. Select a node and click **Add Hack**. Pick a minigame and its difficulty, the same way as for a locked file. Choose the **Target look** for the whole map in the toolbar.
+2. Make the first node an **entry** node and reveal it, or set the crew there. The operator can enter nodes next to the crew over public, unlocked routes. New ones glow.
+3. The operator selects a node and confirms the move. If a hack guards the node, winning its minigame moves the crew in. An unguarded node opens immediately after confirmation.
+4. Set **Alarm chances** for the map. Losing, aborting, or closing a running puzzle uses one chance. At the limit the operator is locked out until the GM resets the alarm or increases the limit. The default is three chances.
+5. One player hacks at a time. If somebody gets stuck, **Cancel Hack** frees the map for the others. **Restart Break-in** locks every node again and puts everything back to where the players started.
+
+A GM must be connected, because the GM's client checks every step. On maps without hacks, the operator can still move along unlocked, public routes.
+
+For a disposable test, make a scene named Kestrel Station. Connect Entry Jack → Service Relay → Security Hub with two public links. Add a public, locked branch to Firewall and a private branch to an unrevealed Archive. Set the crew at Entry Jack, choose an operator, and share the scene.
 
 ## What Does It Do?
 
@@ -13,6 +55,7 @@ HoloSuite Hacking brings interactive hacking minigames to your Foundry VTT sessi
 - **Signal Alignment**: The player hunts for unstable signal targets, tunes channels into their target range, and holds them steady until a transmission decrypts.
 - **Packet Switchboard**: The player directly sets routing junctions while colored packets cross the board, guiding each packet into its matching output before the trace completes.
 - **Prism Lock**: The player rotates concentric optical rings to illuminate authorization receptors while avoiding blockers, dangerous ICE receptors, and decoy rings.
+- **Handshake Spoof**: The player works out a badge reader’s secret symbol code. The reader answers every try with what is right, what is in the wrong spot, and what is not in the code. There is no clock.
 - Difficulty scales with the player's skill check. A good roll gives more time and clearer assists; a bad roll makes routes riskier or Signal Alignment targets harder to find and hold.
 - The GM picks the minigame, selects a player and their character's hacking skill, sets a DC, and sends the challenge. The player's client rolls the skill check and launches the minigame based on the result.
 
@@ -53,21 +96,21 @@ The five profiles below describe the default d20/high configuration. For low rol
 
 ### Launching a Hack
 
-For the fastest setup, click **Quick Hack** at the top of the launcher. Only **Minigame**, **Player**, and **Hacker character** remain. Resolve the check outside the module however your table prefers, then click **Critical Success**, **Strong Success**, **Success**, **Failure**, or **Critical Failure** to send the minigame at that difficulty. The incoming prompt shows the chosen result and a **HACK** button; no skill detection, dice roll, chat-roll selection, or DC setup is required.
+For the fastest setup, click **Quick Hack** at the top of the launcher. Only **Minigame**, **Player**, and **Hacker character** remain. Resolve the check outside the module however your table prefers, then click **Critical Success**, **Strong Success**, **Success**, **Failure**, or **Critical Failure** to send the minigame at that difficulty. The incoming prompt shows the chosen result and an **Accept hack** button; no skill detection, dice roll, chat-roll selection, or DC setup is required.
 
 The outcome determines puzzle difficulty, not whether the puzzle is automatically completed. Players still play the minigame, and the final success/failure comes from their play. Quick Hack uses the configured live audience and difficulty tuning. Its game headers, spectator views, and result cards show a GM-selected difficulty without a fabricated roll total. **Full setup** restores the normal controls without changing their values. The launcher remembers its mode on the GM's client; normal roll preferences, including Terminal checks, stay unchanged.
 
 1. Enable **HoloSuite Hacking** & **Holosuite-core** in your Foundry world.
 2. Open the hacking launcher from the HoloSuite launcher.
 3. In the launcher, choose:
-   - The **minigame** (Node Intrusion, Signal Alignment, Packet Switchboard, or Prism Lock).
+   - The **minigame** (Node Intrusion, Signal Alignment, Packet Switchboard, Prism Lock, or Handshake Spoof).
    - The **actor** who is doing the hacking.
    - The **player** who owns that actor.
    - The **skill** to roll (this comes from the actor's sheet).
    - The **roll source** and whether **high or low rolls are positive**. For Custom dice roll, also choose the die, dice count, result to keep, and static modifier. These choices are remembered, including when testing yourself (Test Yourself still uses the entered final fake total, without adding modifiers again).
    - The **DC** for the check.
    - The **live audience**: GM and players, GM only, or nobody.
-4. Click **Send Challenge**. The selected player receives a prompt asking them to accept.
+4. Click **Send to Player**. The selected player receives a prompt asking them to accept. Challenges are only sent to connected players.
 5. When the player accepts, native rolls open the system's dialog and then launch the minigame. With Roll from character sheet, the sheet opens and the player clicks **Use for hacking** on their new chat roll.
 
 ### Watching Live
@@ -75,7 +118,8 @@ The outcome determines puzzle difficulty, not whether the puzzle is automaticall
 - When the player accepts, the selected audience automatically receives the same minigame in a read-only window.
 - The hacking player's browser remains authoritative. Spectators see board changes, movement, timers, penalties, and the final outcome in real time, but cannot interact with the puzzle.
 - A client that connects or refreshes during an active hack requests the latest state and rejoins the live view automatically.
-- When the player succeeds or fails, the result is reported so you can narrate the outcome.
+- A live window closes a few seconds after the hack ends.
+- When the player succeeds or fails, the result is reported so you can narrate the outcome. You also get a notification when a player declines the challenge, cancels the roll, or closes the puzzle before starting it.
 
 ### Adjusting Settings
 
@@ -83,14 +127,14 @@ The outcome determines puzzle difficulty, not whether the puzzle is automaticall
 - **Hacking Roll Source**, **Hacking Check Die**, **Hacking Custom Dice Count**, **Hacking Custom Result**, **Hacking Custom Static Modifier**, and **Hacking Positive Rolls**: The saved launcher preferences, also used initially for new attached hacks. Existing attachments keep their saved roll settings.
 - **Default Trace Duration Multiplier**: Scales all trace timers up or down. Increase this to give players more breathing room, or decrease it for a faster pace.
 - **Node Takeover Duration Override**: Optionally forces one global node takeover time for Node Intrusion. Set it to 0 to use each difficulty profile's own timing.
-- **Difficulty Profiles**: Opens a profile editor for all four minigames. Prism Lock profiles control ring and receptor counts, angular positions, blockers, ICE hazards, switchable rings, scrambling, and trace penalties.
+- **Difficulty Profiles**: Opens the profile editor. Handshake Spoof has no timer; its settings are the code length, the number of symbols to choose from, the number of tries, and how many symbols are filled in for free.
 - **Default Live Hacking Audience**: Sets the initial live-audience choice in the launcher. The GM can override it for each challenge.
 - **Watch Other Players' Hacks**: A per-client setting available to GMs and players. Disable it to suppress all spectator windows on your own screen without changing what anyone else sees.
 - **Visual Glitch Intensity**: A client-side setting (low, medium, or high) that controls how much visual noise the minigame displays. Players can set this to their own preference.
 
 The difficulty profile editor applies logical limits while you edit. Decoys are capped by node count, firewalls are capped by available non-protected nodes unless protected-route firewalls are enabled, and route counts are capped by what the generated map can support. Each profile also has its own reset button to return only that profile to the module default.
 
-API callers may pass `rollSource: "system" | "custom"`, `dieSides`, `diceCount`, `keepResult: "best" | "worst"`, `staticModifier` (a finite number), and `rollDirection: "high" | "low"` to `sendHackToPlayer` or `rollSkillCheck`. Omitted values use saved preferences. Call `rollSkillCheck({ actor, skillId, dc, flavor, ...rules })` to perform a check; it returns `total`, `naturalRoll`, `roll`, and the rules used, or `null` on cancellation/failure. Native adapters use the system's d20 regardless of the stored custom die and ignore the custom static modifier. In custom mode, `skillModifier` is used only when the actor's skill data is unavailable; `staticModifier` is always an additional adjustment. `flavor` is chat HTML and should be escaped by the caller. `supportsSystemSkillRoll()` reports native support; `getActorSkillOptions(actor)`, `resolveSkillId(actor, idOrName)`, and `getSkillData(actor, skillId)` help integrations resolve skills consistently.
+API callers may pass `rollSource: "system" | "custom"`, `dieSides`, `diceCount`, `keepResult: "best" | "worst"`, `staticModifier` (a finite number), and `rollDirection: "high" | "low"` to `sendHackToPlayer` or `rollSkillCheck`. Omitted values use saved preferences. `sendHackToPlayer` also accepts `onSuccess`, `onFailure`, and `onCancel` callbacks; `onCancel` runs when the player declines or never starts the puzzle. `target` (an ID from `getTargets()`) and `targetName` set the look; `startHack` and saved configurations accept them too. Call `rollSkillCheck({ actor, skillId, dc, flavor, ...rules })` to perform a check; it returns `total`, `naturalRoll`, `roll`, and the rules used, or `null` on cancellation/failure. Native adapters use the system's d20 regardless of the stored custom die and ignore the custom static modifier. In custom mode, `skillModifier` is used only when the actor's skill data is unavailable; `staticModifier` is always an additional adjustment. `flavor` is chat HTML and should be escaped by the caller. `supportsSystemSkillRoll()` reports native support; `getActorSkillOptions(actor)`, `resolveSkillId(actor, idOrName)`, and `getSkillData(actor, skillId)` help integrations resolve skills consistently.
 
 Pass the returned total, natural result, and rules to `startHack` or a dedicated minigame starter to launch the puzzle without rolling again. These starters accept an existing `rollTotal`; they do not open a system roll dialog themselves. `getDifficultyProfile(total, dc, naturalRoll, options)` accepts `dieSides` and `rollDirection` as its fourth argument.
 
@@ -125,8 +169,8 @@ if (success) { /* Unlock your target. */ }
 ### Accepting a Challenge
 
 1. When the GM sends you a hacking challenge, a prompt appears on your screen asking you to accept.
-2. Click **Accept**. Your client rolls the selected skill against the DC.
-3. The minigame opens, and the difficulty depends on how well you rolled.
+2. Click **Accept and roll** to use the configured check, or **Accept hack** for a Quick Hack with a GM-selected difficulty.
+3. Review the objective and puzzle, then click **Start trace** to begin.
 
 ### Playing Node Intrusion
 
@@ -146,23 +190,31 @@ if (success) { /* Unlock your target. */ }
 
 ### Playing Packet Switchboard
 
-1. Each colored packet must travel from its listed input to the matching output port.
-2. Click anywhere on a junction cell to cycle its arrow direction. Alternatively, hover a junction and press Up, Right, or Down to directly select that direction without clicking it first.
-3. Every junction draws a connection line toward the node or output it currently targets. The highlighted line previews the oldest active packet's complete route: green reaches the correct output, while red currently ends at the wrong output.
+1. Each packet must travel from its listed input to the matching numbered and shaped output port.
+2. Click anywhere on a junction cell to cycle its arrow direction. Alternatively, hover or focus a junction and press Up, Right, or Down to select that direction.
+3. Every junction draws a connection line toward the node or output it currently targets. The highlighted line previews the oldest active packet’s route. A solid highlight reaches the matching output, and a dashed highlight ends at another output.
 4. Watch the full `IN → OUT` queue and prepare routes during the packet's staging pause. Difficulty profiles cap how many packets can be active simultaneously.
 5. Correct deliveries fill the payload meter. A packet sent to the wrong output is corrupted and adds trace pressure.
 
 ### Playing Prism Lock
 
 1. Rotate each optical ring one position at a time and watch how its emitters and blockers redirect the laser lattice.
-2. Illuminate every white authorization receptor around the outside of the lock at the same time.
-3. Avoid illuminating red ICE receptors. Newly energized ICE adds trace pressure.
+2. Illuminate every round authorization receptor around the outside of the lock at the same time.
+3. Avoid illuminating square ICE receptors. Newly energized ICE adds trace pressure.
 4. Harder locks include switchable decoy rings. Phase those rings out when their emitters interfere with a valid solution.
+
+### Playing Handshake Spoof
+
+1. The reader has a secret code of 4 symbols, or 5 on a critical failure. No symbol is used twice.
+2. Click symbols to fill your badge, then click **Present badge**. Click a symbol on the badge to take it off again. With the window focused, the number keys pick symbols and Backspace removes the last one.
+3. The reader marks each symbol: a check means right symbol and right spot, arrows mean right symbol but wrong spot, and a cross means it is not in the code.
+4. Symbols in the right spot stay on your badge for the next try. The symbol buttons also remember what you have learned.
+5. Match the whole code to get in. Every wrong badge raises the trace, and the hack fails when you run out of tries. Take your time: the trace never moves on its own.
 
 ### Things to Know
 
 - A better skill check gives you an easier puzzle. A worse check makes it harder, but you still get to play.
 - Critical successes reveal the Node Intrusion target marker by default. Signal Alignment targets reveal based on proximity, controlled by each profile's reveal radius.
 - Even on a critical failure, you can attempt the puzzle. It will be very difficult, but the generator keeps at least one protected route unless the GM deliberately enables harsher protected-route firewall behavior.
-- The trace timer is always running. Work quickly but carefully.
-- You can adjust the **Visual Glitch Intensity** in module settings if the visual effects are too distracting or not intense enough for your taste.
+- The trace advances once you select **Start trace**. The meter and its warnings show how close it is to completion.
+- **Visual Glitch Intensity** in module settings adjusts feedback motion. The interface also follows the browser’s reduced-motion preference.

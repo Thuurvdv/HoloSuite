@@ -5,6 +5,7 @@ export const DIFFICULTY_PROFILES = {
     profileId: "critical_success",
     id: "critical_success",
     label: "Critical Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 6, tries: 7, freeSymbols: 1 },
     traceDurationSeconds: 95,
     hintsEnabled: true,
     visualGlitchIntensity: 0.15,
@@ -60,8 +61,9 @@ export const DIFFICULTY_PROFILES = {
     profileId: "strong_success",
     id: "strong_success",
     label: "Strong Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 6, tries: 6, freeSymbols: 0 },
     traceDurationSeconds: 75,
-    hintsEnabled: true,
+    hintsEnabled: false,
     visualGlitchIntensity: 0.25,
     nodeIntrusion: {
       traceDurationSeconds: 75,
@@ -115,6 +117,7 @@ export const DIFFICULTY_PROFILES = {
     profileId: "success",
     id: "success",
     label: "Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 7, tries: 6, freeSymbols: 0 },
     traceDurationSeconds: 60,
     hintsEnabled: false,
     visualGlitchIntensity: 0.4,
@@ -168,6 +171,7 @@ export const DIFFICULTY_PROFILES = {
   },
   failure_but_playable: {
     profileId: "failure_but_playable",
+    handshakeSpoof: { codeLength: 4, symbolCount: 8, tries: 5, freeSymbols: 0 },
     id: "failure_but_playable",
     label: "Failure, But Playable",
     traceDurationSeconds: 45,
@@ -225,6 +229,7 @@ export const DIFFICULTY_PROFILES = {
     profileId: "critical_failure",
     id: "critical_failure",
     label: "Critical Failure",
+    handshakeSpoof: { codeLength: 5, symbolCount: 9, tries: 5, freeSymbols: 0 },
     traceDurationSeconds: 24,
     hintsEnabled: false,
     visualGlitchIntensity: 0.9,
@@ -244,13 +249,13 @@ export const DIFFICULTY_PROFILES = {
     },
     signalAlignment: {
       traceDurationSeconds: 24,
-      channelCount: 5,
-      tolerance: 2,
+      channelCount: 4,
+      tolerance: 3,
       signalDriftSpeed: 0.6,
       noiseLevel: 0.5,
-      lockHoldSeconds: 6.5,
-      targetRevealRadius: 0,
-      destabilizationPenaltySeconds: 8
+      lockHoldSeconds: 5,
+      targetRevealRadius: 6,
+      destabilizationPenaltySeconds: 6
     },
     packetSwitchboard: {
       traceDurationSeconds: 24,
@@ -289,15 +294,23 @@ function flattenProfile(profile: any) {
   };
 }
 
-export function normalizeQuickOutcome(value: unknown): string | null {
+function normalizeOutcome(value: unknown, label: string): string | null {
   if (value === undefined || value === null || value === "") return null;
-  if (typeof value !== "string" || !Object.hasOwn(DIFFICULTY_PROFILES, value)) throw new Error("Choose a valid Quick Hack outcome.");
+  if (typeof value !== "string" || !Object.hasOwn(DIFFICULTY_PROFILES, value)) throw new Error(`Choose a valid ${label}.`);
   return value;
 }
 
+export function normalizeQuickOutcome(value: unknown) {
+  return normalizeOutcome(value, "Quick Hack outcome");
+}
+
+export function normalizePredeterminedOutcome(value: unknown) {
+  return normalizeOutcome(value, "predetermined result");
+}
+
 export function getDifficultyProfile(rollTotal = 0, dc = 10, naturalRoll: number | null = null, options: any = {}) {
-  const quickOutcome = normalizeQuickOutcome(options.quickOutcome);
-  if (quickOutcome) return flattenProfile(DIFFICULTY_PROFILES[quickOutcome]);
+  const selectedOutcome = normalizeQuickOutcome(options.quickOutcome) ?? normalizePredeterminedOutcome(options.predeterminedOutcome);
+  if (selectedOutcome) return flattenProfile(DIFFICULTY_PROFILES[selectedOutcome]);
   if (["system", "sheet"].includes(options.rollSource) && Object.hasOwn(DIFFICULTY_PROFILES, options.systemOutcome ?? "")) {
     return flattenProfile(DIFFICULTY_PROFILES[options.systemOutcome]);
   }

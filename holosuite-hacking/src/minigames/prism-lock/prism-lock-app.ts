@@ -1,5 +1,7 @@
 import { getDifficultyProfile } from "../../core/difficulty";
-import { postHackResultMessage } from "../../core/chat";
+import { reportHackResult } from "../../core/hack-result";
+import type { HackPresentation } from "../../ui/hack-presentation";
+import { bindIntrusionWindow, IntrusionFeedback, intrusionHud } from "../../ui/intrusion-hud";
 import { evaluatePrismBoard, generatePrismLock, rotateRingState } from "./prism-lock-generator";
 import { getLegacyApplicationBase } from "../../../../shared/src/application-base";
 
@@ -44,6 +46,11 @@ export class PrismLockApp extends LegacyApplication {
   onLiveState: any;
   onLiveEnd: any;
   liveEnded: boolean;
+  feedback = new IntrusionFeedback();
+  presentation?: HackPresentation;
+  ringMotion: { id: string; direction: number } | null = null;
+  private receptorFeedback = { ids: new Set<string>(), at: 0 };
+  focusedRingAction: { id: string; action: string; direction: string } | null = null;
 
   constructor(options: any = {}) {
     super(options);
@@ -92,11 +99,16 @@ export class PrismLockApp extends LegacyApplication {
 
   getData() {
     const evaluation = evaluatePrismBoard(this.board, this.state.rings);
+    const animateReceptors = performance.now() - this.receptorFeedback.at < 500;
+    for (const receiver of [...evaluation.receivers, ...evaluation.iceReceivers]) {
+      receiver.justLit = animateReceptors && this.receptorFeedback.ids.has(receiver.id);
+    }
     const rings = this.board.rings.map((ring) => {
       const state = this.state.rings.find((candidate) => candidate.id === ring.id) ?? {};
       return {
         ...ring,
-        rotation: state.rotation ?? 0,
+        angle: (state.rotation ?? 0) * 360 / this.board.slotCount,
+        motion: this.ringMotion?.id === ring.id ? this.ringMotion.direction : 0,
         enabled: state.enabled !== false,
         statusLabel: state.enabled === false ? "phased out" : "active"
       };
@@ -115,10 +127,12 @@ export class PrismLockApp extends LegacyApplication {
       rings,
       evaluation,
       state: this.state,
+      canOperate: !this.readOnly && this.state.isRunning,
+      resultSummary: this.state.moves + " ring operations · " + evaluation.litReceiverCount + " receptors illuminated",
       receiverPercent: Math.round((evaluation.litReceiverCount / this.board.receiverCount) * 100),
-      resultTitle: this.state.result === "success" ? "Lattice Resolved" : "Prism Lock Rejected",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All authorization receptors illuminated." : "Trace completed before alignment."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: intrusionHud(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All authorization receptors illuminated." : "Trace completed before alignment.")
     };
   }
 
@@ -126,14 +140,34 @@ export class PrismLockApp extends LegacyApplication {
     super.activateListeners(html);
     if (!this.readOnly) {
       html.find("[data-action='rotate-ring']").on("click", (event) => {
+        this.rememberRingFocus(event.currentTarget);
         this.rotateRing(event.currentTarget.dataset.ringId, Number(event.currentTarget.dataset.direction));
       });
-      html.find("[data-action='toggle-ring']").on("click", (event) => this.toggleRing(event.currentTarget.dataset.ringId));
+      html.find("[data-action='toggle-ring']").on("click", (event) => {
+        this.rememberRingFocus(event.currentTarget);
+        this.toggleRing(event.currentTarget.dataset.ringId);
+      });
       html.find("[data-action='start']").on("click", () => this.startRun());
       html.find("[data-action='abort']").on("click", () => this.abort());
     }
-    html.find("[data-action='close']").on("click", () => this.close());
+    const root = html.find(".hh-intrusion")[0] ?? html[0];
+    bindIntrusionWindow(root, this);
+    this.presentation?.attach(root);
     this.syncDom();
+    this.ringMotion = null;
+    const focus = this.focusedRingAction;
+    this.focusedRingAction = null;
+    const active = document.activeElement;
+    if (focus && (active === document.body || this.element?.[0]?.contains(active))) {
+      const matched = [...html.find("[data-ring-id]")].find((button: HTMLButtonElement) =>
+        button.dataset.ringId === focus.id && button.dataset.action === focus.action && button.dataset.direction === focus.direction);
+      (matched ?? html.find(".hh-result-close")[0])?.focus({ preventScroll: true });
+    }
+  }
+
+  rememberRingFocus(button: HTMLButtonElement) {
+    if (document.activeElement !== button) return;
+    this.focusedRingAction = { id: button.dataset.ringId, action: button.dataset.action, direction: button.dataset.direction };
   }
 
   async render(force?: any, options?: any) {
@@ -143,6 +177,7 @@ export class PrismLockApp extends LegacyApplication {
   }
 
   async close(options: any = {}) {
+    if (!this.readOnly && this.state.isRunning) this.finish("failure", "Connection dropped", { render: false });
     const finalState = this.serializeLiveState();
     this.stopTimer();
     if (!this.readOnly && !this.liveEnded) {
@@ -170,24 +205,28 @@ export class PrismLockApp extends LegacyApplication {
 
   rotateRing(ringId: string, direction: number) {
     if (!this.state.isRunning || !direction) return;
+    this.ringMotion = { id: ringId, direction: Math.sign(direction) };
+    const previousRings = this.state.rings;
     this.state.rings = rotateRingState(this.state.rings, ringId, direction, this.board.slotCount);
     this.state.moves += 1;
-    this.evaluateMove();
+    this.evaluateMove(previousRings);
   }
 
   toggleRing(ringId: string) {
     if (!this.state.isRunning) return;
     const ring = this.board.rings.find((candidate) => candidate.id === ringId);
     if (!ring?.switchable) return;
+    const previousRings = this.state.rings;
     this.state.rings = this.state.rings.map((state) => state.id === ringId
       ? { ...state, enabled: !state.enabled }
       : { ...state });
     this.state.moves += 1;
-    this.evaluateMove();
+    this.evaluateMove(previousRings);
   }
 
-  evaluateMove() {
+  evaluateMove(previousRings: any[]) {
     const evaluation = evaluatePrismBoard(this.board, this.state.rings);
+    this.reportReceptorChanges(previousRings, evaluation);
     const newIceContacts = evaluation.activeIceSlots.filter((slot) => !this.previousIceSlots.has(slot));
     this.previousIceSlots = new Set(evaluation.activeIceSlots);
     if (newIceContacts.length) {
@@ -201,6 +240,16 @@ export class PrismLockApp extends LegacyApplication {
     }
     this.render(false);
     this.publishLiveState(true);
+  }
+
+  reportReceptorChanges(previousRings: any[], evaluation: ReturnType<typeof evaluatePrismBoard>) {
+    const before = evaluatePrismBoard(this.board, previousRings);
+    const previouslyLit = new Set([...before.receivers, ...before.iceReceivers].filter((receiver) => receiver.lit).map((receiver) => receiver.id));
+    const newIce = evaluation.iceReceivers.filter((receiver) => receiver.lit && !previouslyLit.has(receiver.id));
+    const newAuthorizations = evaluation.receivers.filter((receiver) => receiver.lit && !previouslyLit.has(receiver.id));
+    this.receptorFeedback = { ids: new Set([...newIce, ...newAuthorizations].map((receiver) => receiver.id)), at: performance.now() };
+    if (newIce.length) this.feedback.report("Hostile ICE receptor energized", "threat");
+    else if (newAuthorizations.length) this.feedback.report("Authorization receptor energized", "success");
   }
 
   startTimer() {
@@ -223,24 +272,22 @@ export class PrismLockApp extends LegacyApplication {
   syncDom() {
     const element = this.element?.[0] as HTMLElement | undefined;
     if (!element) return;
-    const trace = element.querySelector<HTMLElement>("[data-trace-fill]");
-    const traceText = element.querySelector("[data-trace-text]");
-    if (trace) trace.style.width = `${this.state.traceProgress}%`;
-    if (traceText) traceText.textContent = `${Math.round(this.state.traceProgress)}%`;
+    this.feedback.sync(element, this.state, this.state.tracePenaltySeconds, this.resultMessage);
     this.publishLiveState();
   }
 
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: true });
+    if (this.state.result) return;
+    this.finish("failure", "Manual disconnect", { render: false });
+    await this.close();
   }
 
-  async finish(result: "success" | "failure", message: string, { close = false } = {}) {
+  finish(result: "success" | "failure", message: string, { render = true } = {}) {
     if (this.state.result) return;
     this.state.isRunning = false;
     this.state.result = result;
     this.stopTimer();
     this.resultMessage = message;
-    await this.render(false);
     this.publishLiveState(true);
     const evaluation = evaluatePrismBoard(this.board, this.state.rings);
     const payload = {
@@ -258,22 +305,9 @@ export class PrismLockApp extends LegacyApplication {
       tracePenaltySeconds: this.state.tracePenaltySeconds,
       traceProgress: this.state.traceProgress
     };
-
-    if (this.chatOnResult) {
-      await postHackResultMessage({
-        title: "Prism Lock",
-        result,
-        actorName: this.actorName,
-        message,
-        quickOutcome: this.quickOutcome,
-
-        rollTotal: this.rollTotal,
-        dc: this.dc
-      });
-    }
-    if (result === "success") this.onSuccess?.(payload);
-    else this.onFailure?.(payload);
-    if (close) await this.close();
+    reportHackResult(this, "Prism Lock", payload);
+    // A window that is closing must not render again.
+    if (render) void this.render(false);
   }
 
   serializeLiveState() {
@@ -305,14 +339,17 @@ export class PrismLockApp extends LegacyApplication {
 
   applyLiveState(snapshot: any) {
     if (!this.readOnly || !snapshot?.state) return;
-    const previousSignature = JSON.stringify({ rings: this.state.rings, result: this.state.result });
+    const previousSignature = JSON.stringify({ rings: this.state.rings, hasStarted: this.state.hasStarted, result: this.state.result });
+    const previousRings = this.state.rings;
+    const observedMove = this.state.hasStarted && snapshot.state.moves > this.state.moves;
     this.state = {
       ...snapshot.state,
       rings: (snapshot.state.rings ?? []).map((ring) => ({ ...ring }))
     };
+    if (observedMove) this.reportReceptorChanges(previousRings, evaluatePrismBoard(this.board, this.state.rings));
     this.previousIceSlots = new Set(snapshot.previousIceSlots ?? []);
     this.resultMessage = snapshot.resultMessage || undefined;
-    const nextSignature = JSON.stringify({ rings: this.state.rings, result: this.state.result });
+    const nextSignature = JSON.stringify({ rings: this.state.rings, hasStarted: this.state.hasStarted, result: this.state.result });
     if (previousSignature !== nextSignature) this.render(false);
     else this.syncDom();
   }

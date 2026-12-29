@@ -1,121 +1,50 @@
-<section class="hs-application hs-application--hacking hh-shell node-intrusion-shell {{glitchClass}} {{#if isReadOnly}}is-read-only{{/if}}" style="--glitch-intensity: {{profile.visualGlitchIntensity}}">
-  {{#if isReadOnly}}<div class="hh-live-view-badge"><i class="fa-solid fa-eye"></i> {{#if isLiveEnded}}Live view ended{{else}}Watching live{{/if}}</div>{{/if}}
-  <div class="hs-background" aria-hidden="true"></div>
-  <div class="hs-frame" aria-hidden="true">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--left" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--left.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--right" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--right.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-header" src="modules/holosuite-hacking/assets/frame/hs-frame-header.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--top-right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-left" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-right" src="modules/holosuite-hacking/assets/frame/hs-frame-corner--bottom-right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--left" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--left--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--right" src="modules/holosuite-hacking/assets/frame/hs-frame-edge--right--space-police.svg?v=1" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-header" src="modules/holosuite-hacking/assets/frame/hs-frame-header--space-police.svg?v=1" alt="">
-  </div>
-  <div class="hs-content">
-  <header class="node-intrusion-header">
-    <div>
-      <p class="node-intrusion-kicker">HoloSuite / intrusion layer</p>
-      <h2>Node Intrusion</h2>
-    </div>
-    <div class="node-intrusion-status">
-      <span>{{profile.label}}</span>
-      <span>{{#if quickOutcome}}GM-selected difficulty{{else}}Roll {{rollTotal}} / DC {{dc}}{{/if}}</span>
-    </div>
-  </header>
-
-  {{#if state.result}}
-    <main class="node-intrusion-result-screen is-{{state.result}}">
-      <strong>{{resultTitle}}</strong>
-      <span>{{resultDetail}}</span>
-      <button class="hh-result-close" type="button" data-action="close"><i class="fa-solid fa-xmark"></i> Close</button>
-    </main>
-  {{else}}
-    <div class="node-intrusion-grid">
-      <aside class="node-intrusion-panel">
-        {{#unless state.hasStarted}}
-          <div class="node-intrusion-standby">
-            <span>Ready</span>
-            <strong>Review the network, then start the trace.</strong>
-            <button type="button" data-action="start"><i class="fa-solid fa-play"></i> Start</button>
-          </div>
-        {{/unless}}
-
-        <div class="node-intrusion-readout">
-          <span>Trace</span>
-          <strong data-trace-text>{{state.traceProgress}}%</strong>
-        </div>
-        <div class="node-intrusion-trace">
-          <div data-trace-fill style="width: {{state.traceProgress}}%"></div>
-        </div>
-
-        <div class="node-intrusion-readout">
-          <span>Trace penalty</span>
-          <strong data-penalty-text>{{state.tracePenaltyProgress}}%</strong>
-        </div>
-
-        <div class="node-intrusion-objective">
-          <span>Objective</span>
-          <strong>Reach target before trace lock</strong>
-          <small>Current: {{currentNode.label}} / {{currentNode.availableRoutes}} open route(s)</small>
-        </div>
-
-        <dl class="node-intrusion-specs">
-          <div><dt>Nodes</dt><dd>{{profile.nodeCount}}</dd></div>
-          <div><dt>Firewalls</dt><dd>{{profile.firewallCount}}</dd></div>
-          <div><dt>Decoys</dt><dd>{{profile.decoyCount}}</dd></div>
-          <div><dt>Radar</dt><dd>{{#if profile.radarEnabled}}online{{else}}offline{{/if}}</dd></div>
-        </dl>
-
-        <div class="node-intrusion-legend" aria-label="Node legend">
-          <span><i class="legend-node is-current"></i> active</span>
-          <span><i class="legend-line is-open"></i> open route</span>
-          <span><i class="legend-node is-target"></i> target</span>
-          <span><i class="legend-node is-radar"></i> adjacent danger</span>
-          <span><i class="legend-node is-firewall"></i> firewall</span>
-          <span><i class="legend-node is-decoy"></i> decoy</span>
-        </div>
-
-        <div class="node-intrusion-actions">
-          <button type="button" data-action="abort"><i class="fa-solid fa-power-off"></i> Abort</button>
-        </div>
-      </aside>
-
-      <main class="node-intrusion-map {{#unless state.hasStarted}}is-standby{{/unless}}" aria-label="Network graph">
-        <svg class="node-intrusion-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {{#each edges}}
-            <line class="{{#if isAvailable}}is-available{{/if}}{{#if isVisitedPath}} is-visited-path{{/if}}{{#if isFirewallPath}} is-firewall-path{{/if}}{{#if isDecoyPath}} is-decoy-path{{/if}}" x1="{{from.x}}" y1="{{from.y}}" x2="{{to.x}}" y2="{{to.y}}" />
-          {{/each}}
-          {{#if movement}}
-            <path class="node-intrusion-move-track" pathLength="100" d="{{movement.path}}" />
-          {{/if}}
-        </svg>
-
-        {{#each nodes}}
-          <button
-            type="button"
-            class="node-intrusion-node type-{{visualType}} radar-{{dangerSignal}}{{#if isCurrent}} is-current{{/if}}{{#if isVisited}} is-visited{{/if}}{{#if isNeighbor}} is-neighbor{{/if}}{{#if canMove}} can-move{{/if}}{{#if isDangerVisible}} is-revealed{{/if}}{{#if isClaiming}} is-claiming{{/if}}"
-            data-node-id="{{id}}"
-            style="left: {{x}}%; top: {{y}}%;"
-            aria-label="Node {{displayNumber}} {{displayType}}"
-            {{#unless ../state.hasStarted}}disabled{{else}}{{#unless canMove}}{{#unless isCurrent}}disabled{{/unless}}{{/unless}}{{/unless}}
-          >
-            {{#if isCurrent}}<i class="fa-solid fa-location-crosshairs node-intrusion-current-icon"></i>{{/if}}
-            {{#if isTargetVisible}}<i class="fa-solid fa-bullseye node-intrusion-target-icon"></i>{{/if}}
-            {{#if isClaiming}}<i class="fa-solid fa-spinner node-intrusion-claim-icon"></i>{{/if}}
-            {{#if isNeighbor}}<i class="fa-solid fa-chevron-right node-intrusion-neighbor-icon"></i>{{/if}}
-            {{#if isVisited}}{{#if dangerSignal}}<i class="node-intrusion-radar-count">{{dangerSignal}}</i>{{/if}}{{/if}}
-            <span></span>
-          </button>
+{{#> holosuite-hacking-hud shell="node-intrusion-shell" title="Node Intrusion" protocol="HS://EXPLOIT_01" icon="fa-diagram-project" instruction="Inspect the network. After starting, select connected nodes to reach the target before the trace locks."}}
+  <main class="hh-board node-intrusion-map" aria-label="Network topology">
+    <span class="node-map-origin hh-workspace-tag" aria-hidden="true">XY / 00</span>
+    <span class="node-map-extent hh-workspace-tag" aria-hidden="true">XY / 100</span>
+    <div class="node-intrusion-canvas">
+      <svg class="node-intrusion-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {{#each edges}}
+          <line {{#if openEndpointId}}data-open-endpoint="{{openEndpointId}}"{{/if}} class="{{#if isAvailable}}is-available{{/if}}{{#if isVisitedPath}} is-visited-path{{/if}}{{#if isFirewallPath}} is-firewall-path{{/if}}{{#if isDecoyPath}} is-decoy-path{{/if}}" x1="{{from.x}}" y1="{{from.y}}" x2="{{to.x}}" y2="{{to.y}}" />
         {{/each}}
-      </main>
+        {{#if movement}}
+          <path class="node-intrusion-move-track" pathLength="100" d="{{movement.path}}" />
+        {{/if}}
+      </svg>
+
+      {{#each nodes}}
+        <button type="button"
+          class="node-intrusion-node type-{{visualType}}{{#if dangerSignal}} has-danger{{/if}}{{#if isCurrent}} is-current{{/if}}{{#if isVisited}} is-visited{{/if}}{{#if canMove}} can-move{{/if}}{{#if isClaiming}} is-claiming{{/if}}{{#if feedback}} is-{{feedback}}{{/if}}"
+          data-node-id="{{id}}" style="left: {{x}}%; top: {{y}}%;"
+          aria-label="Node {{displayNumber}}, {{displayType}}{{#if isCurrent}}, active node{{/if}}{{#if canMove}}, open route{{/if}}{{#if dangerSignal}}, adjacent danger {{dangerSignal}}{{/if}}"
+          {{#if isCurrent}}aria-current="true" aria-disabled="true"{{/if}}
+          {{#if @root.isReadOnly}}disabled{{else}}{{#unless @root.state.hasStarted}}disabled{{else}}{{#unless canMove}}{{#unless isCurrent}}disabled{{/unless}}{{/unless}}{{/unless}}{{/if}}>
+          {{#if isCurrent}}<span class="node-intrusion-reticle" aria-hidden="true"></span>{{/if}}
+          <span class="node-intrusion-glyph"><i class="fa-solid {{icon}}" aria-hidden="true"></i></span>
+          {{#if isVisited}}<span class="node-intrusion-code" aria-hidden="true">0x{{displayCode}}</span>{{/if}}
+          {{#if dangerSignal}}<span class="node-intrusion-radar-count" aria-hidden="true">{{dangerSignal}}</span>{{/if}}
+        </button>
+      {{/each}}
     </div>
-  {{/if}}
-  </div>
-  <div class="hs-effects" aria-hidden="true"></div>
-</section>
+  </main>
+  <footer class="hh-game-footer">
+    <div class="hh-objective">
+      <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+      <div><strong>Reach the target</strong><small>Active node {{currentNode.label}} · {{currentNode.availableRoutes}} open routes</small></div>
+    </div>
+    <dl class="hh-stats">
+      <div><dt>Radar</dt><dd>{{#if radarEnabled}}Online{{else}}Offline{{/if}}</dd></div>
+      <div><dt>Trace penalty</dt><dd data-penalty-text>{{state.tracePenaltyProgress}}%</dd></div>
+    </dl>
+    {{#unless isReadOnly}}<button type="button" class="hh-abort" data-action="abort"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Abort</button>{{/unless}}
+    <div class="hh-legend" aria-label="Node legend">
+      <span><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Active</span>
+      <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Open route</span>
+      <span><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Target</span>
+      {{#if radarEnabled}}<span><i class="fa-solid fa-triangle-exclamation hh-threat" aria-hidden="true"></i> Adjacent danger</span>{{/if}}
+      <span><i class="fa-solid fa-shield-halved hh-amber" aria-hidden="true"></i> Firewall</span>
+      <span><i class="fa-solid fa-diamond hh-threat" aria-hidden="true"></i> Decoy</span>
+      <span>{{profile.nodeCount}} nodes · {{profile.firewallCount}} firewalls · {{profile.decoyCount}} decoys</span>
+    </div>
+  </footer>
+{{/holosuite-hacking-hud}}

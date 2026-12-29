@@ -1,40 +1,103 @@
-var oi = Object.defineProperty;
-var ai = (t, n, e) => n in t ? oi(t, n, { enumerable: !0, configurable: !0, writable: !0, value: e }) : t[n] = e;
-var p = (t, n, e) => ai(t, typeof n != "symbol" ? n + "" : n, e);
-const ci = [4, 6, 8, 10, 12, 20, 100];
-function Et(t = 20) {
+var es = Object.defineProperty;
+var ts = (t, i, e) => i in t ? es(t, i, { enumerable: !0, configurable: !0, writable: !0, value: e }) : t[i] = e;
+var g = (t, i, e) => ts(t, typeof i != "symbol" ? i + "" : i, e);
+const ns = `<section class="hh-shell hh-intrusion {{shell}} {{#if isReadOnly}}is-read-only{{/if}} {{#unless profile.visualGlitchIntensity}}has-reduced-effects{{/unless}}" data-holosuite-branding="holosuite-hacking" data-intrusion-phase="{{#if state.result}}{{state.result}}{{else}}{{#if state.hasStarted}}active{{else}}standby{{/if}}{{/if}}" style="--hh-effects: {{profile.visualGlitchIntensity}}">\r
+  <div class="hh-game">\r
+    <header class="hh-hud-header" data-window-drag>\r
+      <div class="hh-hud-identity">\r
+        <p class="hh-brand"><span data-holosuite-brand-name>HoloSuite</span><span class="hh-protocol" aria-hidden="true">{{protocol}}</span></p>\r
+        <h2><span data-holosuite-brand-icon><span class="hh-module-icon" aria-hidden="true"></span></span> {{title}}</h2>\r
+      </div>\r
+      <div class="hh-hud-controls">\r
+        <div class="hh-hud-context">\r
+          {{#if isReadOnly}}\r
+            <span class="hh-live-view-badge {{#if isLiveEnded}}is-ended{{/if}}"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{#if isLiveEnded}}Live View Ended{{else}}Watching Live{{/if}}</span>\r
+          {{/if}}\r
+          <strong>{{#if profile.rollOutcomeLabel}}{{profile.rollOutcomeLabel}}{{else}}{{profile.label}}{{/if}}</strong>\r
+          <span>{{#if quickOutcome}}GM-selected difficulty{{else}}Roll {{rollTotal}} / DC {{dc}}{{/if}}</span>\r
+        </div>\r
+        <button type="button" class="hh-window-close" data-action="close" aria-label="Close {{title}}" title="Close {{title}}">\r
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>\r
+        </button>\r
+      </div>\r
+    </header>\r
+\r
+    <div class="hh-trace" data-trace data-level="{{hud.level}}">\r
+      <div class="hh-trace-readout">\r
+        <span>Trace progress</span>\r
+        <span class="hh-trace-warning" data-trace-warning>{{hud.warning}}</span>\r
+        <strong data-trace-text>{{hud.percent}}%</strong>\r
+      </div>\r
+      <div class="hh-trace-meter" data-trace-meter role="progressbar" aria-label="Trace progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{hud.percent}}" style="--trace-position: {{hud.percent}}%">\r
+        <div data-trace-fill style="transform: scaleX({{hud.fraction}})"></div>\r
+      </div>\r
+      <span class="hh-trace-sweep" aria-hidden="true"></span>\r
+    </div>\r
+\r
+    {{#if state.result}}\r
+      <main class="hh-result is-{{state.result}}" aria-label="Intrusion result">\r
+        <div class="hh-result-content">\r
+          {{#if hud.success}}\r
+            <svg class="hh-result-art" viewBox="0 0 150 140" aria-hidden="true"><circle class="hh-result-ring" cx="75" cy="92" r="30"></circle><path class="hh-result-shackle" d="M48 74V48a27 27 0 0 1 54 0V74"></path><rect class="hh-result-solid" x="32" y="68" width="86" height="66" rx="6"></rect><path class="hh-result-cut" d="M75 90v22"></path></svg>\r
+          {{else}}\r
+            <svg class="hh-result-art" viewBox="0 0 150 140" aria-hidden="true"><path class="hh-result-solid" d="M75 12L146 132H4Z"></path><path class="hh-result-cut" d="M75 54v38M75 111v2"></path></svg>\r
+          {{/if}}\r
+          <h3>{{hud.resultTitle}}</h3>\r
+          <p>{{resultDetail}}</p>\r
+          {{#if resultSummary}}<small>{{resultSummary}}</small>{{/if}}\r
+          <button type="button" class="hh-result-close" data-action="close"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Close</button>\r
+        </div>\r
+      </main>\r
+    {{else}}\r
+      {{#unless state.hasStarted}}\r
+        <div class="hh-standby">\r
+          <i class="fa-solid fa-terminal" aria-hidden="true"></i>\r
+          <div><strong>Standby</strong><p>{{instruction}}</p></div>\r
+          {{#unless isReadOnly}}\r
+            <button type="button" class="hh-primary" data-action="start"><i class="fa-solid fa-play" aria-hidden="true"></i> Start trace</button>\r
+          {{/unless}}\r
+        </div>\r
+      {{/unless}}\r
+      {{> @partial-block}}\r
+    {{/if}}\r
+    <div class="hh-diagnostics" aria-label="Intrusion diagnostics"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span data-diagnostic data-tone="{{diagnostic.tone}}" role="status">{{diagnostic.message}}</span></div>\r
+  </div>\r
+</section>\r
+`, is = [4, 6, 8, 10, 12, 20, 100];
+function ni(t = 20) {
   var s, r, o;
-  const n = Ze(t), e = /* @__PURE__ */ new Set([...ci, n]), i = ((o = (r = (s = globalThis.CONFIG) == null ? void 0 : s.Dice) == null ? void 0 : r.fulfillment) == null ? void 0 : o.dice) ?? {};
-  for (const a of Object.keys(i)) {
+  const i = Yt(t), e = /* @__PURE__ */ new Set([...is, i]), n = ((o = (r = (s = globalThis.CONFIG) == null ? void 0 : s.Dice) == null ? void 0 : r.fulfillment) == null ? void 0 : o.dice) ?? {};
+  for (const a of Object.keys(n)) {
     const c = /^d([1-9]\d*)$/i.exec(a);
     if (!c) continue;
     const u = Number(c[1]);
     u >= 2 && u <= 1e4 && e.add(u);
   }
-  return [...e].sort((a, c) => a - c).map((a) => ({ value: a, label: `d${a}`, selected: a === n }));
+  return [...e].sort((a, c) => a - c).map((a) => ({ value: a, label: `d${a}`, selected: a === i }));
 }
-function Ze(t) {
-  const n = Number(t);
-  return Number.isInteger(n) && n >= 2 && n <= 1e4 ? n : 20;
+function Yt(t) {
+  const i = Number(t);
+  return Number.isInteger(i) && i >= 2 && i <= 1e4 ? i : 20;
 }
-function qt(t) {
+function ii(t) {
   return t === "low" ? "low" : "high";
 }
-function wt(t, n = 20) {
-  var i;
+function kn(t, i = 20) {
+  var n;
   const e = (t == null ? void 0 : t.dice) ?? (t == null ? void 0 : t.terms) ?? [];
   for (const s of e) {
-    if (Number((s == null ? void 0 : s.faces) ?? (s == null ? void 0 : s._faces)) !== n) continue;
-    const r = (i = s.results) == null ? void 0 : i.find((a) => a.active !== !1 && !a.discarded && !a.rerolled), o = Number((r == null ? void 0 : r.result) ?? (r == null ? void 0 : r.value));
-    if (Number.isInteger(o) && o >= 1 && o <= n) return o;
+    if (Number((s == null ? void 0 : s.faces) ?? (s == null ? void 0 : s._faces)) !== i) continue;
+    const r = (n = s.results) == null ? void 0 : n.find((a) => a.active !== !1 && !a.discarded && !a.rerolled), o = Number((r == null ? void 0 : r.result) ?? (r == null ? void 0 : r.value));
+    if (Number.isInteger(o) && o >= 1 && o <= i) return o;
   }
   return null;
 }
-const D = {
+const H = {
   critical_success: {
     profileId: "critical_success",
     id: "critical_success",
     label: "Critical Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 6, tries: 7, freeSymbols: 1 },
     traceDurationSeconds: 95,
     hintsEnabled: !0,
     visualGlitchIntensity: 0.15,
@@ -90,8 +153,9 @@ const D = {
     profileId: "strong_success",
     id: "strong_success",
     label: "Strong Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 6, tries: 6, freeSymbols: 0 },
     traceDurationSeconds: 75,
-    hintsEnabled: !0,
+    hintsEnabled: !1,
     visualGlitchIntensity: 0.25,
     nodeIntrusion: {
       traceDurationSeconds: 75,
@@ -145,6 +209,7 @@ const D = {
     profileId: "success",
     id: "success",
     label: "Success",
+    handshakeSpoof: { codeLength: 4, symbolCount: 7, tries: 6, freeSymbols: 0 },
     traceDurationSeconds: 60,
     hintsEnabled: !1,
     visualGlitchIntensity: 0.4,
@@ -198,6 +263,7 @@ const D = {
   },
   failure_but_playable: {
     profileId: "failure_but_playable",
+    handshakeSpoof: { codeLength: 4, symbolCount: 8, tries: 5, freeSymbols: 0 },
     id: "failure_but_playable",
     label: "Failure, But Playable",
     traceDurationSeconds: 45,
@@ -255,6 +321,7 @@ const D = {
     profileId: "critical_failure",
     id: "critical_failure",
     label: "Critical Failure",
+    handshakeSpoof: { codeLength: 5, symbolCount: 9, tries: 5, freeSymbols: 0 },
     traceDurationSeconds: 24,
     hintsEnabled: !1,
     visualGlitchIntensity: 0.9,
@@ -274,13 +341,13 @@ const D = {
     },
     signalAlignment: {
       traceDurationSeconds: 24,
-      channelCount: 5,
-      tolerance: 2,
+      channelCount: 4,
+      tolerance: 3,
       signalDriftSpeed: 0.6,
       noiseLevel: 0.5,
-      lockHoldSeconds: 6.5,
-      targetRevealRadius: 0,
-      destabilizationPenaltySeconds: 8
+      lockHoldSeconds: 5,
+      targetRevealRadius: 6,
+      destabilizationPenaltySeconds: 6
     },
     packetSwitchboard: {
       traceDurationSeconds: 24,
@@ -307,7 +374,7 @@ const D = {
     }
   }
 };
-function J(t) {
+function ne(t) {
   return {
     ...t,
     ...t.nodeIntrusion,
@@ -317,122 +384,425 @@ function J(t) {
     allowMainPathFirewalls: t.nodeIntrusion.allowFirewallOnMainPath
   };
 }
-function we(t) {
+function si(t, i) {
   if (t == null || t === "") return null;
-  if (typeof t != "string" || !Object.hasOwn(D, t)) throw new Error("Choose a valid Quick Hack outcome.");
+  if (typeof t != "string" || !Object.hasOwn(H, t)) throw new Error(`Choose a valid ${i}.`);
   return t;
 }
-function Y(t = 0, n = 10, e = null, i = {}) {
-  const s = we(i.quickOutcome);
-  if (s) return J(D[s]);
-  if (["system", "sheet"].includes(i.rollSource) && Object.hasOwn(D, i.systemOutcome ?? ""))
-    return J(D[i.systemOutcome]);
-  const r = Number(t) || 0, o = Number.isFinite(Number(n)) ? Number(n) : 10, a = Number(e), c = Ze(i.dieSides), u = qt(i.rollDirection) === "low", l = u ? o - r : r - o;
-  return a === (u ? c : 1) ? J(D.critical_failure) : a === (u ? 1 : c) ? J(D.critical_success) : l <= -10 ? J(D.critical_failure) : l >= 10 ? J(D.critical_success) : l >= 5 ? J(D.strong_success) : l >= 0 ? J(D.success) : J(D.failure_but_playable);
+function Be(t) {
+  return si(t, "Quick Hack outcome");
 }
-const et = /* @__PURE__ */ new Map(), pe = /* @__PURE__ */ new Map();
-function Me(t) {
-  const n = String((t == null ? void 0 : t.id) ?? "").trim();
-  if (!n || typeof (t == null ? void 0 : t.create) != "function")
+function Ve(t) {
+  return si(t, "predetermined result");
+}
+function Y(t = 0, i = 10, e = null, n = {}) {
+  const s = Be(n.quickOutcome) ?? Ve(n.predeterminedOutcome);
+  if (s) return ne(H[s]);
+  if (["system", "sheet"].includes(n.rollSource) && Object.hasOwn(H, n.systemOutcome ?? ""))
+    return ne(H[n.systemOutcome]);
+  const r = Number(t) || 0, o = Number.isFinite(Number(i)) ? Number(i) : 10, a = Number(e), c = Yt(n.dieSides), u = ii(n.rollDirection) === "low", l = u ? o - r : r - o;
+  return a === (u ? c : 1) ? ne(H.critical_failure) : a === (u ? 1 : c) ? ne(H.critical_success) : l <= -10 ? ne(H.critical_failure) : l >= 10 ? ne(H.critical_success) : l >= 5 ? ne(H.strong_success) : l >= 0 ? ne(H.success) : ne(H.failure_but_playable);
+}
+const Qt = "holosuite-hacking", ri = {
+  connect: { key: "soundConnect", label: "Connection" },
+  tap: { key: "soundTap", label: "Button Press" },
+  good: { key: "soundGood", label: "Correct Action" },
+  bad: { key: "soundBad", label: "Mistake or Warning" },
+  win: { key: "soundWin", label: "Access Granted" },
+  lose: { key: "soundLose", label: "Access Denied" },
+  trace: { key: "soundTrace", label: "Trace Loop" }
+};
+let et = null;
+function ss() {
+  for (const [t, { key: i, label: e }] of Object.entries(ri))
+    game.settings.register(Qt, i, {
+      name: `Hacking Sound (${e})`,
+      hint: t === "trace" ? "Loops during the active trace. Clear the path to use the built-in hum." : "Upload or choose an audio file. Clear the path to use the built-in effect.",
+      scope: "world",
+      config: !0,
+      type: String,
+      filePicker: "audio",
+      default: ""
+    });
+}
+function Cn(t, i, e) {
+  try {
+    const n = Number(game.settings.get(t, i));
+    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : e;
+  } catch {
+    return e;
+  }
+}
+function At() {
+  return Cn(Qt, "soundVolume", 0) * Cn("core", "globalInterfaceVolume", 1);
+}
+function Mn() {
+  try {
+    return et ?? (et = new AudioContext()), et.state === "suspended" && et.resume().catch(() => {
+    }), et;
+  } catch {
+    return null;
+  }
+}
+class rs {
+  constructor(i) {
+    g(this, "hum", null);
+    g(this, "clips", /* @__PURE__ */ new Map());
+    g(this, "traceClip", null);
+    g(this, "disposed", !1);
+    this.voice = i;
+  }
+  clip(i) {
+    if (!this.clips.has(i)) {
+      const n = game.settings.get(Qt, ri[i].key);
+      this.clips.set(i, typeof n == "string" && n.trim() ? new Audio(n.trim()) : null);
+    }
+    const e = this.clips.get(i);
+    return e != null && e.error ? null : e;
+  }
+  playCue(i, e) {
+    const n = At();
+    if (this.disposed || !n) return;
+    const s = this.clip(i);
+    if (!s) {
+      e();
+      return;
+    }
+    s.volume = n, s.currentTime = 0, s.play().catch((r) => {
+      !this.disposed && r.name !== "AbortError" && e();
+    });
+  }
+  tone(i, e, n, s = 0, r = i) {
+    const o = At(), a = o > 0 ? Mn() : null;
+    if (!a) return;
+    const { wave: c, pitch: u } = this.voice, l = n * o * (c === "square" || c === "sawtooth" ? 0.45 : 1), d = a.currentTime + s, h = d + e, f = a.createOscillator(), m = a.createGain();
+    f.type = c, f.frequency.setValueAtTime(i * u, d), f.frequency.exponentialRampToValueAtTime(r * u, h), m.gain.setValueAtTime(0, d), m.gain.linearRampToValueAtTime(l, d + 0.01), m.gain.exponentialRampToValueAtTime(5e-4, h), f.connect(m).connect(a.destination), f.onended = () => m.disconnect(), f.start(d), f.stop(h + 0.02);
+  }
+  connect() {
+    this.playCue("connect", () => {
+      this.tone(90, 1.5, 0.2, 0, 420);
+      for (let i = 0; i < 5; i += 1) this.tone(400 + i * 70, 0.05, 0.1, 0.25 + i * 0.25);
+    });
+  }
+  tap() {
+    this.playCue("tap", () => this.tone(520, 0.05, 0.1));
+  }
+  good() {
+    this.playCue("good", () => {
+      this.tone(560, 0.09, 0.15), this.tone(840, 0.12, 0.15, 0.08);
+    });
+  }
+  bad() {
+    this.playCue("bad", () => this.tone(210, 0.22, 0.24, 0, 120));
+  }
+  win() {
+    this.playCue("win", () => {
+      [392, 523, 659, 784].forEach((i, e) => this.tone(i, 0.4, 0.22, e * 0.12));
+    });
+  }
+  lose() {
+    this.playCue("lose", () => {
+      for (let i = 0; i < 3; i += 1)
+        this.tone(640, 0.34, 0.22, i * 0.72, 430), this.tone(430, 0.34, 0.22, 0.36 + i * 0.72, 640);
+    });
+  }
+  setTrace(i) {
+    const e = At();
+    if (this.disposed || !e) {
+      this.stopTrace();
+      return;
+    }
+    const n = Math.max(0, Math.min(1, i / 100)), s = this.clip("trace");
+    if (s) {
+      if (s.volume = (0.3 + n * 0.7) * e, this.traceClip === s) return;
+      this.traceClip = s, s.loop = !0, s.play().catch((o) => {
+        this.traceClip !== s || o.name === "AbortError" || (this.clips.set("trace", null), this.stopTrace(), this.setTrace(i));
+      });
+      return;
+    }
+    this.traceClip && this.stopTrace();
+    const r = Mn();
+    if (r) {
+      if (!this.hum) {
+        const o = r.createOscillator(), a = r.createGain();
+        o.type = "triangle", o.frequency.value = 70, a.gain.value = 0, o.connect(a).connect(r.destination), o.start(), this.hum = { oscillator: o, gain: a };
+      }
+      this.hum.oscillator.frequency.setTargetAtTime(70 + n * 85, r.currentTime, 0.3), this.hum.gain.gain.setTargetAtTime((0.03 + n * 0.07) * e, r.currentTime, 0.3);
+    }
+  }
+  stopTrace() {
+    if (this.traceClip && (this.traceClip.pause(), this.traceClip.currentTime = 0, this.traceClip = null), !this.hum) return;
+    const { oscillator: i, gain: e } = this.hum;
+    this.hum = null, i.stop(), e.disconnect();
+  }
+  dispose() {
+    this.disposed = !0, this.stopTrace();
+    for (const i of this.clips.values()) i == null || i.pause();
+    this.clips.clear();
+  }
+}
+const os = "holosuite-hacking", It = "holosuite", Te = {
+  holosuite: {
+    label: "HoloSuite (standard)",
+    name: "",
+    logo: '<path d="M24 4L42 14V34L24 44L6 34V14Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 17V31M33 17V31M15 24H33" fill="none" stroke="currentColor" stroke-width="4"/>',
+    connecting: "Opening a hidden connection",
+    greeting: "Stay quiet and work fast.",
+    winTitle: "",
+    winText: "",
+    loseTitle: "",
+    loseText: "",
+    sound: { wave: "sine", pitch: 1 }
+  },
+  street: {
+    label: "Street door",
+    name: "Street lock",
+    logo: '<path d="M6 41V15L24 5L42 15V41Z" fill="currentColor"/><path d="M16 41V22H32V41Z" fill="var(--hh-bg)"/><circle cx="28" cy="32" r="2.5" fill="currentColor"/>',
+    connecting: "Clipping onto the wires",
+    greeting: "Dodgy wiring. This should be easy.",
+    winTitle: "You're in",
+    winText: "It's open. Quick, inside.",
+    loseTitle: "Someone heard that",
+    loseText: "Upstairs light just came on.",
+    sound: { wave: "square", pitch: 1 }
+  },
+  corporation: {
+    label: "Corporation",
+    name: "Corporate network",
+    logo: '<circle cx="24" cy="24" r="20" fill="currentColor"/><path d="M24 8L29 24L24 40L19 24Z" fill="var(--hh-bg)"/><path d="M8 24L24 20L40 24L24 28Z" fill="var(--hh-bg)" opacity=".7"/>',
+    connecting: "Verifying your visit",
+    greeting: "Welcome. Your visit may be recorded.",
+    winTitle: "Access approved",
+    winText: "Thank you. Have a productive day.",
+    loseTitle: "Security is on its way",
+    loseText: "We noticed something unusual.",
+    sound: { wave: "sine", pitch: 1.6 }
+  },
+  cassette: {
+    label: "Cassette Futurism",
+    name: "Mainframe",
+    logo: '<path d="M7 9H41L45 13V37L41 40H7L3 37V13Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 40L14 33H34L37 40" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 16H34" stroke="currentColor" stroke-width="2.5"/><g class="hh-reel"><circle cx="16" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 20V25L20 28M16 25L12 28" stroke="currentColor" stroke-width="1.6"/></g><g class="hh-reel"><circle cx="32" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M32 20V25L36 28M32 25L28 28" stroke="currentColor" stroke-width="1.6"/></g>',
+    connecting: "Loading tape, side A",
+    greeting: "Please stand by, operator.",
+    winTitle: "System unlocked",
+    winText: "Good evening, operator.",
+    loseTitle: "Tape rejected",
+    loseText: "Your supervisor has been notified.",
+    sound: { wave: "square", pitch: 1.35 }
+  },
+  ship: {
+    label: "Old ship",
+    name: "Ship computer",
+    logo: '<path d="M4 25L16 17H34L45 25L34 33H16Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 17L10 7M16 33L10 43M27 17V33" fill="none" stroke="currentColor" stroke-width="3"/>',
+    connecting: "Waking the computer",
+    greeting: "Hello? Is someone there?",
+    winTitle: "Welcome aboard",
+    winText: "It is nice to have a crew again.",
+    loseTitle: "Sealing the doors",
+    loseText: "You are not my crew.",
+    sound: { wave: "triangle", pitch: 1.3 }
+  }
+};
+function Se(t) {
+  return typeof t == "string" && Object.hasOwn(Te, t) ? t : It;
+}
+function Xt(t) {
+  return String(t ?? "").trim().slice(0, 48);
+}
+function Zt() {
+  return Se(game.settings.get(os, "defaultTarget"));
+}
+function oi(t) {
+  return Object.entries(Te).map(([i, { label: e }]) => ({ id: i, label: e, selected: i === t }));
+}
+const In = 1900;
+function Ln(t) {
+  const i = document.createElement("template");
+  return i.innerHTML = `<svg class="hh-target-logo" viewBox="0 0 48 48" aria-hidden="true">${t.logo}</svg>`, i.content.firstElementChild;
+}
+function ai(t, i) {
+  const e = t.closest(":is(.window-app, .application, .app).holosuite-hacking-window"), n = t.closest(".window-content");
+  for (const s of [e, n, t])
+    s && (i === It ? delete s.dataset.hackTarget : s.dataset.hackTarget = i);
+}
+function me(t, i, e = "") {
+  const n = document.createElement(t);
+  return n.className = i, n.textContent = e, n;
+}
+class as {
+  constructor(i, e = {}) {
+    g(this, "targetId");
+    g(this, "targetName");
+    g(this, "target");
+    g(this, "sound");
+    g(this, "introStartedAt", null);
+    g(this, "introDone", !1);
+    g(this, "endingShown", !1);
+    g(this, "boundRoot", null);
+    this.app = i, this.targetId = Se(e.target), this.target = Te[this.targetId], this.targetName = Xt(e.targetName) || this.target.name, this.sound = new rs(this.target.sound);
+  }
+  /** Runs after every render, because Foundry replaces the window's content each time. */
+  attach(i) {
+    ai(i, this.targetId), this.targetName && this.showTargetName(i), i !== this.boundRoot && (this.boundRoot = i, i.addEventListener("click", (r) => {
+      const o = r.target.closest("button");
+      o && !o.matches("[data-action=close], [data-action=abort]") && this.sound.tap();
+    }, { capture: !0 }));
+    const { hasStarted: e, result: n } = this.app.state ?? {}, s = i.querySelector(".hh-result");
+    s ? this.showEnding(s, n === "success") : !e && !n ? this.showIntro(i) : this.introDone = !0;
+  }
+  report(i) {
+    var e;
+    (e = this.app.state) != null && e.result || (i === "success" ? this.sound.good() : i !== "neutral" && this.sound.bad());
+  }
+  sync({ hasStarted: i, result: e, traceProgress: n }) {
+    i && !e && !this.app.readOnly && !this.app.liveEnded ? this.sound.setTrace(n) : this.sound.stopTrace();
+  }
+  dispose() {
+    this.introDone = !0, this.sound.dispose();
+  }
+  showTargetName(i) {
+    const e = i.querySelector(".hh-brand .hh-protocol");
+    if (!e) return;
+    const n = me("span", "hh-target-name", this.targetName);
+    n.prepend(Ln(this.target)), e.replaceWith(n);
+  }
+  showIntro(i) {
+    if (this.introDone) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || i.classList.contains("has-reduced-effects")) {
+      this.introDone = !0;
+      return;
+    }
+    this.introStartedAt === null && (this.introStartedAt = performance.now(), this.sound.connect());
+    const n = performance.now() - this.introStartedAt;
+    if (n >= In) {
+      this.introDone = !0;
+      return;
+    }
+    const s = me("div", "hh-intro");
+    s.title = "Click to skip", s.style.setProperty("--intro-elapsed", `${-Math.round(n)}ms`);
+    const r = me("div", "hh-intro-bar");
+    r.append(document.createElement("span")), s.append(
+      Ln(this.target),
+      me("strong", "hh-intro-title", this.targetName || String(this.app.title ?? "Connecting")),
+      me("p", "hh-intro-status", `${this.target.connecting}…`),
+      r,
+      me("p", "hh-intro-greeting", this.target.greeting)
+    );
+    const o = () => {
+      this.introDone = !0, s.remove();
+    };
+    s.addEventListener("click", o), window.setTimeout(o, In - n), i.append(s);
+  }
+  showEnding(i, e) {
+    const n = e ? this.target.winTitle : this.target.loseTitle, s = e ? this.target.winText : this.target.loseText, r = i.querySelector("h3");
+    n && r && (r.textContent = n), s && r && r.after(me("p", "hh-result-quote", s)), !this.endingShown && (this.endingShown = !0, this.introDone = !0, i.classList.add("is-fresh"), this.sound.stopTrace(), e ? this.sound.win() : this.sound.lose());
+  }
+}
+const en = /* @__PURE__ */ new Map(), ke = /* @__PURE__ */ new Map();
+function Re(t) {
+  const i = String((t == null ? void 0 : t.id) ?? "").trim();
+  if (!i || typeof (t == null ? void 0 : t.create) != "function")
     throw new Error("HoloSuite Hacking minigames require an id and create(options) function.");
-  et.set(n, {
-    title: String(t.title ?? n),
+  en.set(i, {
+    title: String(t.title ?? i),
     icon: String(t.icon ?? "fa-solid fa-terminal"),
     ...t,
-    id: n
+    id: i
   });
 }
-function li(t) {
-  return et.get(String(t ?? ""));
+function Ft(t) {
+  return en.get(String(t ?? ""));
 }
-function kt() {
-  return [...et.values()];
+function Tn() {
+  return [...en.values()];
 }
-function di(t, n = {}) {
+function cs(t, i = {}) {
   var a, c, u, l;
-  const e = li(t);
+  const e = Ft(t);
   if (!e)
     return (c = (a = ui.notifications) == null ? void 0 : a.warn) == null || c.call(a, `Unknown HoloSuite hacking minigame: ${t}`), null;
-  const i = String(n.liveSessionId ?? ""), s = n.readOnly && i ? `${e.id}:spectator:${i}` : e.id;
-  (l = (u = pe.get(s)) == null ? void 0 : u.close) == null || l.call(u);
-  const r = e.create(n), o = r.close.bind(r);
-  return r.close = async (...d) => (pe.delete(s), o(...d)), pe.set(s, r), r.render(!0), r;
+  const n = String(i.liveSessionId ?? ""), s = i.readOnly && n ? `${e.id}:spectator:${n}` : e.id;
+  (l = (u = ke.get(s)) == null ? void 0 : u.close) == null || l.call(u);
+  const r = e.create(i);
+  r.presentation = new as(r, i), r.feedback && (r.feedback.listener = r.presentation);
+  const o = r.close.bind(r);
+  return r.close = async (...d) => (ke.get(s) === r && ke.delete(s), r.presentation.dispose(), o(...d)), ke.set(s, r), r.render(!0), r;
 }
-function hi(t) {
-  return t ? pe.get(String(t)) ?? null : [...pe.values()].at(-1) ?? null;
+function ls(t) {
+  return t ? ke.get(String(t)) ?? null : [...ke.values()].at(-1) ?? null;
 }
-function fi() {
+function us() {
   var o, a, c, u;
-  const t = globalThis.game, n = t == null ? void 0 : t.system, e = (o = t == null ? void 0 : t.world) == null ? void 0 : o.system, i = (a = t == null ? void 0 : t.data) == null ? void 0 : a.system, r = [
-    n == null ? void 0 : n.id,
-    (c = n == null ? void 0 : n._source) == null ? void 0 : c.id,
-    (u = n == null ? void 0 : n.data) == null ? void 0 : u.id,
-    typeof n == "string" ? n : null,
+  const t = globalThis.game, i = t == null ? void 0 : t.system, e = (o = t == null ? void 0 : t.world) == null ? void 0 : o.system, n = (a = t == null ? void 0 : t.data) == null ? void 0 : a.system, r = [
+    i == null ? void 0 : i.id,
+    (c = i == null ? void 0 : i._source) == null ? void 0 : c.id,
+    (u = i == null ? void 0 : i.data) == null ? void 0 : u.id,
+    typeof i == "string" ? i : null,
     typeof e == "string" ? e : e == null ? void 0 : e.id,
-    typeof i == "string" ? i : i == null ? void 0 : i.id
+    typeof n == "string" ? n : n == null ? void 0 : n.id
   ].find((l) => typeof l == "string" && l.trim());
   return String(r ?? "").trim().toLocaleLowerCase();
 }
-function Z(...t) {
-  const n = fi();
-  return !!n && t.some((e) => String(e).trim().toLocaleLowerCase() === n);
+function ue(...t) {
+  const i = us();
+  return !!i && t.some((e) => String(e).trim().toLocaleLowerCase() === i);
 }
-function V() {
-  return Z("CoC7");
+function te() {
+  return ue("CoC7");
 }
-function $(t) {
-  const n = document.createElement("div");
-  return n.textContent = String(t ?? ""), n.innerHTML.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+function j(t) {
+  const i = document.createElement("div");
+  return i.textContent = String(t ?? ""), i.innerHTML.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
-function Je() {
-  return tt().filter((n) => !n.isGM);
+function gt() {
+  return tn().filter((i) => !i.isGM).sort((i, e) => +(e.active !== !1) - +(i.active !== !1));
 }
-function tt() {
+function tn() {
   var t;
   return Array.isArray(game.users) ? game.users : ((t = game.users) == null ? void 0 : t.contents) ?? [...game.users ?? []];
 }
-function it(t) {
-  var e, i;
-  const n = String(t ?? "");
-  return ((i = (e = game.users) == null ? void 0 : e.get) == null ? void 0 : i.call(e, n)) ?? tt().find((s) => s.id === n) ?? null;
+function Ne(t) {
+  var e, n;
+  const i = String(t ?? "");
+  return ((n = (e = game.users) == null ? void 0 : e.get) == null ? void 0 : n.call(e, i)) ?? tn().find((s) => s.id === i) ?? null;
 }
-function je() {
+function Lt() {
   var t;
   return Array.isArray(game.actors) ? game.actors : ((t = game.actors) == null ? void 0 : t.contents) ?? [...game.actors ?? []];
 }
-function K(t) {
-  var e, i;
-  const n = String(t ?? "");
-  return ((i = (e = game.actors) == null ? void 0 : e.get) == null ? void 0 : i.call(e, n)) ?? je().find((s) => s.id === n || s.uuid === n) ?? null;
+function se(t) {
+  var e, n;
+  const i = String(t ?? "");
+  return ((n = (e = game.actors) == null ? void 0 : e.get) == null ? void 0 : n.call(e, i)) ?? Lt().find((s) => s.id === i || s.uuid === i) ?? null;
 }
-function ce(t) {
-  const n = t == null ? void 0 : t.character;
-  return n ? typeof n == "string" ? K(n) : n : null;
+function Ie(t) {
+  const i = t == null ? void 0 : t.character;
+  return i ? typeof i == "string" ? se(i) : i : null;
 }
-function ee(t, n) {
+function re(t, i) {
   var s, r, o, a;
-  if (!t || !n) return !1;
-  if (t === ce(n) || (s = t.testUserPermission) != null && s.call(t, n, "OWNER")) return !0;
-  const e = ((o = (r = globalThis.CONST) == null ? void 0 : r.DOCUMENT_OWNERSHIP_LEVELS) == null ? void 0 : o.OWNER) ?? 3, i = t.ownership ?? ((a = t.data) == null ? void 0 : a.permission) ?? {};
-  return Number(i[n.id] ?? i.default ?? 0) >= e;
+  if (!t || !i) return !1;
+  if (t === Ie(i) || (s = t.testUserPermission) != null && s.call(t, i, "OWNER")) return !0;
+  const e = ((o = (r = globalThis.CONST) == null ? void 0 : r.DOCUMENT_OWNERSHIP_LEVELS) == null ? void 0 : o.OWNER) ?? 3, n = t.ownership ?? ((a = t.data) == null ? void 0 : a.permission) ?? {};
+  return Number(n[i.id] ?? n.default ?? 0) >= e;
 }
-function mi() {
-  var t, n, e;
-  return ((e = (n = (t = canvas == null ? void 0 : canvas.tokens) == null ? void 0 : t.controlled) == null ? void 0 : n[0]) == null ? void 0 : e.actor) ?? null;
+function ds() {
+  var t, i, e;
+  return ((e = (i = (t = canvas == null ? void 0 : canvas.tokens) == null ? void 0 : t.controlled) == null ? void 0 : i[0]) == null ? void 0 : e.actor) ?? null;
 }
-function nt(t) {
-  const n = ce(t) ? [ce(t)] : [], e = je().filter((s) => ee(s, t));
-  return [...new Map([...n, ...e].filter(Boolean).map((s) => [s.id, s])).values()].sort((s, r) => s.name.localeCompare(r.name));
+function Tt(t) {
+  const i = Ie(t) ? [Ie(t)] : [], e = Lt().filter((s) => re(s, t));
+  return [...new Map([...i, ...e].filter(Boolean).map((s) => [s.id, s])).values()].sort((s, r) => s.name.localeCompare(r.name));
 }
-function Ct(t = "") {
-  const n = Je(), e = n.find((s) => s.id === t);
-  return (e ? nt(e) : je()).filter((s) => !e || ee(s, e)).map((s) => ({
+function Nn(t = "") {
+  const i = gt(), e = i.find((s) => s.id === t);
+  return (e ? Tt(e) : Lt()).filter((s) => !e || re(s, e)).map((s) => ({
     id: s.id,
     name: s.name,
-    owners: n.filter((r) => ee(s, r))
+    owners: i.filter((r) => re(s, r))
   })).sort((s, r) => s.name.localeCompare(r.name));
 }
-const gi = {
+const hs = {
   acr: "Acrobatics",
   ani: "Animal Handling",
   arc: "Arcana",
@@ -469,68 +839,68 @@ const gi = {
   tec: "Technology",
   technology: "Technology"
 };
-function Ee(t) {
-  const n = st(t);
-  if (n && typeof n == "object") {
-    const e = Object.entries(n).map(([i, s]) => ({
-      id: le(s) ? pi(s, Object.values(n)) : i,
-      name: ke(i, s),
-      label: Si(i, s),
-      modifier: Ce(s)
+function pt(t) {
+  const i = nn(t);
+  if (i && typeof i == "object") {
+    const e = Object.entries(i).map(([n, s]) => ({
+      id: Pe(s) ? fs(s, Object.values(i)) : n,
+      name: Ke(n, s),
+      label: gs(n, s),
+      modifier: We(s)
     }));
-    if (e.length) return e.sort((i, s) => i.label.localeCompare(s.label));
+    if (e.length) return e.sort((n, s) => n.label.localeCompare(s.label));
   }
   return [];
 }
-function Oe() {
+function ot() {
   return "HoloSuite couldn't find skills for the selected character in this system. Choose Roll from character sheet, roll normally, and click Use for hacking on the chat result. Or choose Custom dice roll under Roll source and enter modifiers in Static modifier. If the character has skills, report this to magetowerfoundry@gmail.com so support can be added in an update. Include the system name/version, Foundry and HoloSuite module versions.";
 }
-function te(t, n) {
+function de(t, i) {
   var e;
-  return ((e = st(t)) == null ? void 0 : e[qe(t, n)]) ?? null;
+  return ((e = nn(t)) == null ? void 0 : e[Fe(t, i)]) ?? null;
 }
-function st(t) {
+function nn(t) {
   var s, r;
-  const n = Z("pf2e", "sf2e") ? (t == null ? void 0 : t.skills) ?? ((s = t == null ? void 0 : t.system) == null ? void 0 : s.skills) : (r = t == null ? void 0 : t.system) == null ? void 0 : r.skills;
-  if (!Z("CoC7", "cyberpunk-red-core") && n && Object.keys(n).length) return n;
-  const e = t == null ? void 0 : t.items, i = Array.isArray(e) ? e : (e == null ? void 0 : e.contents) ?? (e != null && e.values ? [...e.values()] : []);
-  return Object.fromEntries(i.filter((o) => le(o) && o.id && o.name).map((o) => [o.id, o]));
+  const i = ue("pf2e", "sf2e") ? (t == null ? void 0 : t.skills) ?? ((s = t == null ? void 0 : t.system) == null ? void 0 : s.skills) : (r = t == null ? void 0 : t.system) == null ? void 0 : r.skills;
+  if (!ue("CoC7", "cyberpunk-red-core") && i && Object.keys(i).length) return i;
+  const e = t == null ? void 0 : t.items, n = Array.isArray(e) ? e : (e == null ? void 0 : e.contents) ?? (e != null && e.values ? [...e.values()] : []);
+  return Object.fromEntries(n.filter((o) => Pe(o) && o.id && o.name).map((o) => [o.id, o]));
 }
-function le(t) {
+function Pe(t) {
   return (t == null ? void 0 : t.type) === "skill" && t.system && typeof t.system == "object";
 }
-function pi(t, n) {
-  var i, s, r;
-  const e = V() ? (r = (s = (i = t.flags) == null ? void 0 : i.CoC7) == null ? void 0 : s.cocidFlag) == null ? void 0 : r.id : null;
-  return typeof e == "string" && e && n.filter((o) => {
+function fs(t, i) {
+  var n, s, r;
+  const e = te() ? (r = (s = (n = t.flags) == null ? void 0 : n.CoC7) == null ? void 0 : s.cocidFlag) == null ? void 0 : r.id : null;
+  return typeof e == "string" && e && i.filter((o) => {
     var a, c, u;
     return ((u = (c = (a = o.flags) == null ? void 0 : a.CoC7) == null ? void 0 : c.cocidFlag) == null ? void 0 : u.id) === e;
-  }).length === 1 ? e : n.filter((o) => o.name === t.name).length === 1 ? t.name : t.id;
+  }).length === 1 ? e : i.filter((o) => o.name === t.name).length === 1 ? t.name : t.id;
 }
-function yi(t) {
-  if (!V() || !le(t)) return null;
-  const i = (Number.parseInt(String(game.system.version ?? "0"), 10) >= 8 ? [t.system.value] : [t.value, t.system.value]).find(rt);
-  return i === void 0 ? null : Number(i);
+function ms(t) {
+  if (!te() || !Pe(t)) return null;
+  const n = (Number.parseInt(String(game.system.version ?? "0"), 10) >= 8 ? [t.system.value] : [t.value, t.system.value]).find(sn);
+  return n === void 0 ? null : Number(n);
 }
-function qe(t, n) {
+function Fe(t, i) {
   var u, l;
-  const e = String(n ?? "").trim(), i = st(t) ?? {};
-  if (Object.hasOwn(i, e)) return e;
-  const s = e.toLocaleLowerCase(), r = Z("cyberpunk-red-core") ? (l = (u = t == null ? void 0 : t.system) == null ? void 0 : u.skills) == null ? void 0 : l[e] : null, o = (r == null ? void 0 : r.id) ?? (r == null ? void 0 : r._id), a = String((r == null ? void 0 : r.name) ?? (r == null ? void 0 : r.label) ?? "").trim().toLocaleLowerCase(), c = Object.entries(i).filter(([d, h]) => {
-    var f, m, S;
-    return d.toLocaleLowerCase() === s || (h == null ? void 0 : h.uuid) === e || o && (h == null ? void 0 : h.id) === o || a && String((h == null ? void 0 : h.name) ?? "").trim().toLocaleLowerCase() === a || V() && ((S = (m = (f = h == null ? void 0 : h.flags) == null ? void 0 : f.CoC7) == null ? void 0 : m.cocidFlag) == null ? void 0 : S.id) === e || ke(d, h).toLocaleLowerCase() === s;
+  const e = String(i ?? "").trim(), n = nn(t) ?? {};
+  if (Object.hasOwn(n, e)) return e;
+  const s = e.toLocaleLowerCase(), r = ue("cyberpunk-red-core") ? (l = (u = t == null ? void 0 : t.system) == null ? void 0 : u.skills) == null ? void 0 : l[e] : null, o = (r == null ? void 0 : r.id) ?? (r == null ? void 0 : r._id), a = String((r == null ? void 0 : r.name) ?? (r == null ? void 0 : r.label) ?? "").trim().toLocaleLowerCase(), c = Object.entries(n).filter(([d, h]) => {
+    var f, m, p;
+    return d.toLocaleLowerCase() === s || (h == null ? void 0 : h.uuid) === e || o && (h == null ? void 0 : h.id) === o || a && String((h == null ? void 0 : h.name) ?? "").trim().toLocaleLowerCase() === a || te() && ((p = (m = (f = h == null ? void 0 : h.flags) == null ? void 0 : f.CoC7) == null ? void 0 : m.cocidFlag) == null ? void 0 : p.id) === e || Ke(d, h).toLocaleLowerCase() === s;
   });
   return c.length === 1 ? c[0][0] : e;
 }
-function ke(t, n) {
+function Ke(t, i) {
   var a, c, u, l, d, h;
-  if (le(n)) return String(n.name ?? t);
-  const e = (l = (u = (c = globalThis.CONFIG) == null ? void 0 : c[String(((a = game.system) == null ? void 0 : a.id) ?? "").toUpperCase()]) == null ? void 0 : u.skills) == null ? void 0 : l[t], i = typeof e == "string" ? e : (e == null ? void 0 : e.label) ?? (e == null ? void 0 : e.name), s = (n == null ? void 0 : n.label) ?? (n == null ? void 0 : n.name) ?? (n == null ? void 0 : n.localizedName) ?? i ?? t ?? "Skill", r = String(((h = (d = game.i18n) == null ? void 0 : d.localize) == null ? void 0 : h.call(d, s)) ?? s).trim(), o = r.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return String(gi[o] ?? r).replace(/[_-]/g, " ").replace(/\b\w/g, (f) => f.toUpperCase());
+  if (Pe(i)) return String(i.name ?? t);
+  const e = (l = (u = (c = globalThis.CONFIG) == null ? void 0 : c[String(((a = game.system) == null ? void 0 : a.id) ?? "").toUpperCase()]) == null ? void 0 : u.skills) == null ? void 0 : l[t], n = typeof e == "string" ? e : (e == null ? void 0 : e.label) ?? (e == null ? void 0 : e.name), s = (i == null ? void 0 : i.label) ?? (i == null ? void 0 : i.name) ?? (i == null ? void 0 : i.localizedName) ?? n ?? t ?? "Skill", r = String(((h = (d = game.i18n) == null ? void 0 : d.localize) == null ? void 0 : h.call(d, s)) ?? s).trim(), o = r.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return String(hs[o] ?? r).replace(/[_-]/g, " ").replace(/\b\w/g, (f) => f.toUpperCase());
 }
-function Ce(t) {
+function We(t) {
   var s, r, o, a, c, u, l, d, h, f;
-  if (le(t)) return 0;
+  if (Pe(t)) return 0;
   if (typeof t == "number") return t;
   if (!t || typeof t != "object") return 0;
   const e = [
@@ -553,49 +923,49 @@ function Ce(t) {
     (h = t == null ? void 0 : t.roll) == null ? void 0 : h.mod,
     t == null ? void 0 : t.rank,
     t == null ? void 0 : t.ranks
-  ].find(rt);
+  ].find(sn);
   if (e !== void 0) return Number(e);
-  const i = [];
-  return Ht(t, i, 0), i.sort((m, S) => S.score - m.score), Number(((f = i[0]) == null ? void 0 : f.value) ?? 0);
+  const n = [];
+  return ci(t, n, 0), n.sort((m, p) => p.score - m.score), Number(((f = n[0]) == null ? void 0 : f.value) ?? 0);
 }
-function Si(t, n) {
+function gs(t, i) {
   var r, o;
-  const e = ke(t, n);
+  const e = Ke(t, i);
   if (((o = (r = game.settings) == null ? void 0 : r.get) == null ? void 0 : o.call(r, "holosuite-hacking", "showSkillModifiers")) !== !0) return e;
-  if (le(n)) {
-    const a = yi(n);
+  if (Pe(i)) {
+    const a = ms(i);
     return a === null ? e : `${e} (${a}%)`;
   }
-  const i = Ce(n), s = i >= 0 ? "+" : "-";
-  return `${e} (${s}${Math.abs(i)})`;
+  const n = We(i), s = n >= 0 ? "+" : "-";
+  return `${e} (${s}${Math.abs(n)})`;
 }
-function rt(t) {
+function sn(t) {
   return (typeof t == "number" || typeof t == "string" && t.trim() !== "") && Number.isFinite(Number(t));
 }
-function Ht(t, n, e, i = "") {
+function ci(t, i, e, n = "") {
   if (!(!t || typeof t != "object" || e > 4))
     for (const [s, r] of Object.entries(t)) {
-      const o = i ? `${i}.${s}` : s, a = Number(r);
-      if (rt(r)) {
+      const o = n ? `${n}.${s}` : s, a = Number(r);
+      if (sn(r)) {
         const c = o.toLowerCase();
         let u = 1;
-        /(total|mod|modifier|bonus|check|roll|value)$/.test(c) && (u += 6), /(dc|rank|ranks|proficient|prof|trained|ability|base|label|name)/.test(c) && (u -= 4), Math.abs(a) > 30 && (u -= 5), n.push({ value: a, score: u, path: o });
-      } else r && typeof r == "object" && Ht(r, n, e + 1, o);
+        /(total|mod|modifier|bonus|check|roll|value)$/.test(c) && (u += 6), /(dc|rank|ranks|proficient|prof|trained|ability|base|label|name)/.test(c) && (u -= 4), Math.abs(a) > 30 && (u -= 5), i.push({ value: a, score: u, path: o });
+      } else r && typeof r == "object" && ci(r, i, e + 1, o);
     }
 }
-async function bi() {
-  var e, i, s;
+async function ps() {
+  var e, n, s;
   const t = "systems/cyberpunk-red-core/modules/chat/cpr-chat.js";
-  return (await import(((s = (i = (e = globalThis.foundry) == null ? void 0 : e.utils) == null ? void 0 : i.getRoute) == null ? void 0 : s.call(i, t)) ?? `/${t}`)).default;
+  return (await import(((s = (n = (e = globalThis.foundry) == null ? void 0 : e.utils) == null ? void 0 : n.getRoute) == null ? void 0 : s.call(n, t)) ?? `/${t}`)).default;
 }
-async function vi(t, n, e, i = bi) {
+async function ys(t, i, e, n = ps) {
   var u, l, d, h;
-  if (!((u = game.user) != null && u.isGM) && !ee(t, game.user)) throw new Error("You must own the hacker character to roll its skills.");
-  const s = te(t, n), r = ((d = (l = t.items) == null ? void 0 : l.get) == null ? void 0 : d.call(l, s == null ? void 0 : s.id)) ?? s;
+  if (!((u = game.user) != null && u.isGM) && !re(t, game.user)) throw new Error("You must own the hacker character to roll its skills.");
+  const s = de(t, i), r = ((d = (l = t.items) == null ? void 0 : l.get) == null ? void 0 : d.call(l, s == null ? void 0 : s.id)) ?? s;
   if ((r == null ? void 0 : r.type) !== "skill") throw new Error("The selected Cyberpunk RED skill is missing from this character. Choose one of the character's skill items.");
   if (typeof r.createRoll != "function" || typeof r.confirmRoll != "function")
     throw new Error("This Cyberpunk RED version does not provide the expected skill-roll methods. Use Roll from character sheet and report the system version to magetowerfoundry@gmail.com.");
-  const o = await i();
+  const o = await n();
   if (typeof (o == null ? void 0 : o.RenderRollCard) != "function") throw new Error("Cyberpunk RED's roll-card renderer is unavailable.");
   let a = r.createRoll("skill", t);
   if (typeof (a == null ? void 0 : a.handleRollDialog) != "function" || typeof (a == null ? void 0 : a.roll) != "function") throw new Error("Cyberpunk RED could not prepare this skill check.");
@@ -609,32 +979,32 @@ async function vi(t, n, e, i = bi) {
   const c = Y(a.resultTotal, e + 1, null, { dieSides: 10, rollDirection: "high" });
   return { total: a.resultTotal, systemOutcome: c.profileId, systemResult: a };
 }
-function ye() {
-  return Z("dnd5e", "pf2e", "sf2e", "CoC7", "cyberpunk-red-core");
+function _e() {
+  return ue("dnd5e", "pf2e", "sf2e", "CoC7", "cyberpunk-red-core");
 }
-async function wi(t, n, e = {}) {
+async function Ss(t, i, e = {}) {
   var o, a, c, u;
-  if (!ye())
+  if (!_e())
     throw new Error("System skill rolls are not supported by this system. Choose Roll from character sheet or Custom dice roll in the Hacking launcher.");
-  if (!t || !n) throw new Error("Choose a hacker character and one of its skills before using System skill roll.");
-  if (V()) return ki(t, n);
-  const i = Number(e.dc ?? game.settings.get("holosuite-hacking", "defaultDc") ?? 15);
-  if (!Number.isFinite(i)) throw new Error("The hacking DC must be a finite number.");
-  if (Z("cyberpunk-red-core")) return vi(t, n, i);
+  if (!t || !i) throw new Error("Choose a hacker character and one of its skills before using System skill roll.");
+  if (te()) return bs(t, i);
+  const n = Number(e.dc ?? game.settings.get("holosuite-hacking", "defaultDc") ?? 15);
+  if (!Number.isFinite(n)) throw new Error("The hacking DC must be a finite number.");
+  if (ue("cyberpunk-red-core")) return ys(t, i, n);
   let s;
-  if (Z("pf2e", "sf2e")) {
-    const l = ((o = t.getStatistic) == null ? void 0 : o.call(t, n)) ?? ((a = t.skills) == null ? void 0 : a[n]);
+  if (ue("pf2e", "sf2e")) {
+    const l = ((o = t.getStatistic) == null ? void 0 : o.call(t, i)) ?? ((a = t.skills) == null ? void 0 : a[i]);
     if (typeof ((c = l == null ? void 0 : l.check) == null ? void 0 : c.roll) != "function") throw new Error("This character does not have the selected system skill.");
-    s = await l.check.roll({ dc: { value: i }, skipDialog: !1, createMessage: !0 });
+    s = await l.check.roll({ dc: { value: n }, skipDialog: !1, createMessage: !0 });
   } else {
-    if (typeof t.rollSkill != "function" || !Object.hasOwn(((u = t.system) == null ? void 0 : u.skills) ?? {}, n))
+    if (typeof t.rollSkill != "function" || !Object.hasOwn(((u = t.system) == null ? void 0 : u.skills) ?? {}, i))
       throw new Error("This character does not have the selected system skill.");
     const [l, d] = String(game.system.version ?? "").split(".").map((h) => Number.parseInt(h, 10));
     if (!Number.isFinite(l)) throw new Error("Cannot determine the system skill-roll API version. Choose Custom dice roll.");
-    l > 4 || l === 4 && d >= 1 ? s = await t.rollSkill({ skill: n, target: i }, { configure: !0 }, {
+    l > 4 || l === 4 && d >= 1 ? s = await t.rollSkill({ skill: i, target: n }, { configure: !0 }, {
       create: !0,
       data: { flavor: e.flavor ?? "HoloSuite Hacking" }
-    }) : s = await t.rollSkill(n, { targetValue: i, fastForward: !1, chatMessage: !0, flavor: e.flavor });
+    }) : s = await t.rollSkill(i, { targetValue: n, fastForward: !1, chatMessage: !0, flavor: e.flavor });
   }
   if (s == null || s === !1 || Array.isArray(s) && !s.length) return null;
   const r = Array.isArray(s) ? s[0] : s;
@@ -642,11 +1012,11 @@ async function wi(t, n, e = {}) {
     throw new Error("The system did not return an evaluated skill roll.");
   return r;
 }
-async function ki(t, n) {
-  const e = te(t, n);
+async function bs(t, i) {
+  const e = de(t, i);
   if ((e == null ? void 0 : e.type) !== "skill") throw new Error("This character does not have the selected CoC7 skill.");
   if (typeof t.runRoll != "function") throw new Error("This CoC7 version does not expose native skill checks. Update CoC7 or choose Custom dice roll.");
-  const i = await t.runRoll({
+  const n = await t.runRoll({
     skillId: e.id,
     fastForward: !1,
     chatMessage: !0,
@@ -654,17 +1024,17 @@ async function ki(t, n) {
     forcedCardType: !0,
     cardTypeFixed: !0
   });
-  if (i == null || i === !1) return null;
-  const s = i.result, r = i.successLevel;
-  if (typeof s != "number" || !Number.isFinite(s) || ![-99, -1, 0, 1, 2, 3, 4].includes(r) || typeof i.passed != "boolean") throw new Error("CoC7 did not return an evaluated skill check.");
-  const o = i.isFumble || r < 0 ? "critical_failure" : i.isCritical || r === 4 ? "critical_success" : i.passed ? r >= 3 ? "critical_success" : r === 2 ? "strong_success" : "success" : "failure_but_playable";
-  return { total: s, systemOutcome: o, systemResult: i };
+  if (n == null || n === !1) return null;
+  const s = n.result, r = n.successLevel;
+  if (typeof s != "number" || !Number.isFinite(s) || ![-99, -1, 0, 1, 2, 3, 4].includes(r) || typeof n.passed != "boolean") throw new Error("CoC7 did not return an evaluated skill check.");
+  const o = n.isFumble || r < 0 ? "critical_failure" : n.isCritical || r === 4 ? "critical_success" : n.passed ? r >= 3 ? "critical_success" : r === 2 ? "strong_success" : "success" : "failure_but_playable";
+  return { total: s, systemOutcome: o, systemResult: n };
 }
-function Ci(t) {
-  var i;
-  const n = Array.isArray(t.rolls) ? t.rolls : [];
-  if (n.length) return n;
-  if (((i = game.system) == null ? void 0 : i.id) !== "cyberpunk-red-core" || typeof t.content != "string") return [];
+function vs(t) {
+  var n;
+  const i = Array.isArray(t.rolls) ? t.rolls : [];
+  if (i.length) return i;
+  if (((n = game.system) == null ? void 0 : n.id) !== "cyberpunk-red-core" || typeof t.content != "string") return [];
   const e = document.createElement("template");
   return e.innerHTML = t.content, [...e.content.querySelectorAll('.rollcard .d10-rollcard-data .d10-number-div [data-action="toggleVisibility"][data-visible-element="d10-data-details"]')].flatMap((s) => {
     var a;
@@ -674,34 +1044,34 @@ function Ci(t) {
     return Number.isFinite(o) ? [{ total: o, formula: "Final result" }] : [];
   });
 }
-function Ii(t, n) {
+function ws(t, i) {
   var a, c, u, l, d, h, f;
   const e = ((a = t == null ? void 0 : t.author) == null ? void 0 : a.id) ?? ((c = t == null ? void 0 : t.user) == null ? void 0 : c.id) ?? (t == null ? void 0 : t.user);
   if (!((u = game.user) != null && u.id) || e !== game.user.id || !(t != null && t.id)) return [];
   if (t.visible === !1 || t.isContentVisible === !1 || t.blind && !game.user.isGM) return [];
-  const i = t.speaker ?? {}, s = ((l = i.actor) == null ? void 0 : l.id) ?? i.actor;
-  if (n && s && s !== n.id) return [];
-  if (n != null && n.isToken && i.token && i.token !== ((d = n.token) == null ? void 0 : d.id)) return [];
-  if (n != null && n.isToken && i.scene && ((f = (h = n.token) == null ? void 0 : h.parent) != null && f.id) && i.scene !== n.token.parent.id) return [];
-  const r = Ci(t), o = String(t.flavor || "Sheet roll").replace(/<[^>]*>/g, "").slice(0, 100);
-  return r.flatMap((m, S) => (m == null ? void 0 : m._evaluated) === !1 || (m == null ? void 0 : m.evaluated) === !1 || typeof (m == null ? void 0 : m.total) != "number" || !Number.isFinite(m.total) ? [] : [{
-    id: `${t.id}:${S}`,
+  const n = t.speaker ?? {}, s = ((l = n.actor) == null ? void 0 : l.id) ?? n.actor;
+  if (i && s && s !== i.id) return [];
+  if (i != null && i.isToken && n.token && n.token !== ((d = i.token) == null ? void 0 : d.id)) return [];
+  if (i != null && i.isToken && n.scene && ((f = (h = i.token) == null ? void 0 : h.parent) != null && f.id) && n.scene !== i.token.parent.id) return [];
+  const r = vs(t), o = String(t.flavor || "Sheet roll").replace(/<[^>]*>/g, "").slice(0, 100);
+  return r.flatMap((m, p) => (m == null ? void 0 : m._evaluated) === !1 || (m == null ? void 0 : m.evaluated) === !1 || typeof (m == null ? void 0 : m.total) != "number" || !Number.isFinite(m.total) ? [] : [{
+    id: `${t.id}:${p}`,
     messageId: t.id,
-    rollIndex: S,
+    rollIndex: p,
     total: m.total,
-    label: `${o} — ${String(m.formula ?? "Roll").slice(0, 80)} = ${m.total}${i.actor ? "" : " (actor not specified)"}`
+    label: `${o} - ${String(m.formula ?? "Roll").slice(0, 80)} = ${m.total}${n.actor ? "" : " (actor not specified)"}`
   }]);
 }
-function Mi(t, n) {
+function ks(t, i) {
   const e = /* @__PURE__ */ new Map();
-  let i = !1;
-  const s = () => [...e.values()].flatMap((l) => Ii(l, t)), r = () => {
-    i || n(s());
+  let n = !1;
+  const s = () => [...e.values()].flatMap((l) => ws(l, t)), r = () => {
+    n || i(s());
   }, u = [["createChatMessage", (l) => {
     var h, f, m;
-    i || (((h = l == null ? void 0 : l.author) == null ? void 0 : h.id) ?? ((f = l == null ? void 0 : l.user) == null ? void 0 : f.id) ?? (l == null ? void 0 : l.user)) !== ((m = game.user) == null ? void 0 : m.id) || !(l != null && l.id) || (e.set(l.id, l), e.size > 50 && e.delete(e.keys().next().value), r());
+    n || (((h = l == null ? void 0 : l.author) == null ? void 0 : h.id) ?? ((f = l == null ? void 0 : l.user) == null ? void 0 : f.id) ?? (l == null ? void 0 : l.user)) !== ((m = game.user) == null ? void 0 : m.id) || !(l != null && l.id) || (e.set(l.id, l), e.size > 50 && e.delete(e.keys().next().value), r());
   }], ["updateChatMessage", (l) => {
-    !i && e.has(l.id) && (e.set(l.id, l), r());
+    !n && e.has(l.id) && (e.set(l.id, l), r());
   }], ["deleteChatMessage", (l) => {
     e.delete(l.id) && r();
   }]];
@@ -709,250 +1079,254 @@ function Mi(t, n) {
   return {
     candidates: s,
     dispose() {
-      i = !0;
+      n = !0;
       for (const [l, d] of u) Hooks.off(l, d);
       e.clear();
     }
   };
 }
-function It(t, n) {
-  const e = (n == null ? void 0 : n.total) ?? (typeof t == "string" && t.trim() ? Number(t) : typeof t == "number" ? t : NaN);
+function Pn(t, i) {
+  const e = (i == null ? void 0 : i.total) ?? (typeof t == "string" && t.trim() ? Number(t) : typeof t == "number" ? t : NaN);
   if (!Number.isFinite(e)) throw new Error("Enter the final total shown by your system.");
   return {
     total: e,
     naturalRoll: null,
     systemOutcome: void 0,
-    sheetMessageId: n == null ? void 0 : n.messageId,
-    sheetRollIndex: n == null ? void 0 : n.rollIndex,
+    sheetMessageId: i == null ? void 0 : i.messageId,
+    sheetRollIndex: i == null ? void 0 : i.rollIndex,
     roll: null
   };
 }
-let ze = !1;
-function Pi(t, n = {}) {
+let Rt = !1;
+function Cs(t, i = {}) {
   if (!t) throw new Error("Choose a hacker character before using Roll from character sheet.");
   const e = () => {
-    var i;
-    return ((i = game.user) == null ? void 0 : i.isGM) || ee(t, game.user);
+    var n;
+    return ((n = game.user) == null ? void 0 : n.isGM) || re(t, game.user);
   };
   if (!e()) throw new Error("You must own the hacker character to use its sheet roll.");
-  if (ze) throw new Error("Finish or cancel the pending character-sheet roll first.");
-  return ze = !0, new Promise((i) => {
-    var w, v, I, P, T;
+  if (Rt) throw new Error("Finish or cancel the pending character-sheet roll first.");
+  return Rt = !0, new Promise((n) => {
+    var w, k, L, I, v;
     let s = !1, r, o;
-    const a = /* @__PURE__ */ new Map(), u = Number(((w = game.release) == null ? void 0 : w.generation) ?? String(game.version ?? "12").split(".")[0]) >= 13 ? "renderChatMessageHTML" : "renderChatMessage", l = (g) => g.querySelectorAll(".hh-chat-roll-actions").forEach((y) => y.remove()), d = (g) => {
+    const a = /* @__PURE__ */ new Map(), u = Number(((w = game.release) == null ? void 0 : w.generation) ?? String(game.version ?? "12").split(".")[0]) >= 13 ? "renderChatMessageHTML" : "renderChatMessage", l = (y) => y.querySelectorAll(".hh-chat-roll-actions").forEach((b) => b.remove()), d = (y) => {
       if (!s) {
-        s = !0, o == null || o.dispose(), Hooks.off(u, S);
-        for (const y of a.values()) for (const k of y) l(k);
-        a.clear(), r == null || r.remove(), ze = !1, i(g);
+        s = !0, o == null || o.dispose(), Hooks.off(u, p);
+        for (const b of a.values()) for (const M of b) l(M);
+        a.clear(), r == null || r.remove(), Rt = !1, n(y);
       }
-    }, h = (g) => {
-      var k, N;
+    }, h = (y) => {
+      var M, P;
       if (s) return;
       if (!e()) {
         d(null);
         return;
       }
-      const y = o.candidates().find((M) => M.id === g);
-      if (!y) {
-        m(), (N = (k = ui.notifications) == null ? void 0 : k.warn) == null || N.call(k, "That roll is no longer available. Use a new, visible roll.");
+      const b = o.candidates().find((N) => N.id === y);
+      if (!b) {
+        m(), (P = (M = ui.notifications) == null ? void 0 : M.warn) == null || P.call(M, "That roll is no longer available. Use a new, visible roll.");
         return;
       }
-      d(It(void 0, y));
-    }, f = (g, y) => {
-      if (l(g), s || !y.length) return;
-      const k = document.createElement("div");
-      k.className = "hh-chat-roll-actions";
-      for (const N of y) {
-        const M = document.createElement("button");
-        M.type = "button", M.textContent = `Use for hacking · ${N.total}${y.length > 1 ? ` (roll ${N.rollIndex + 1})` : ""}`, M.setAttribute("aria-label", `Use for hacking: ${N.label}`), M.addEventListener("click", (O) => {
-          O.preventDefault(), O.stopPropagation(), h(N.id);
-        }), k.appendChild(M);
+      d(Pn(void 0, b));
+    }, f = (y, b) => {
+      if (l(y), s || !b.length) return;
+      const M = document.createElement("div");
+      M.className = "hh-chat-roll-actions";
+      for (const P of b) {
+        const N = document.createElement("button");
+        N.type = "button", N.textContent = `Use for hacking · ${P.total}${b.length > 1 ? ` (roll ${P.rollIndex + 1})` : ""}`, N.setAttribute("aria-label", `Use for hacking: ${P.label}`), N.addEventListener("click", (x) => {
+          x.preventDefault(), x.stopPropagation(), h(P.id);
+        }), M.appendChild(N);
       }
-      (g.querySelector(".message-content") ?? g).appendChild(k);
+      (y.querySelector(".message-content") ?? y).appendChild(M);
     }, m = () => {
       if (s || !o) return;
-      const g = o.candidates();
-      for (const [y, k] of a) for (const N of k) f(N, g.filter((M) => M.messageId === y));
-    }, S = (g, y) => {
-      if (s || !(g != null && g.id)) return;
-      const k = (y == null ? void 0 : y[0]) ?? y;
-      if (!(k != null && k.querySelectorAll)) return;
-      a.has(g.id) || a.set(g.id, /* @__PURE__ */ new Set());
-      const N = a.get(g.id);
-      for (const M of N) M.isConnected || (l(M), N.delete(M));
-      if (N.add(k), a.size > 100) {
-        const M = a.keys().next().value;
-        for (const O of a.get(M)) l(O);
-        a.delete(M);
+      const y = o.candidates();
+      for (const [b, M] of a) for (const P of M) f(P, y.filter((N) => N.messageId === b));
+    }, p = (y, b) => {
+      if (s || !(y != null && y.id)) return;
+      const M = (b == null ? void 0 : b[0]) ?? b;
+      if (!(M != null && M.querySelectorAll)) return;
+      a.has(y.id) || a.set(y.id, /* @__PURE__ */ new Set());
+      const P = a.get(y.id);
+      for (const N of P) N.isConnected || (l(N), P.delete(N));
+      if (P.add(M), a.size > 100) {
+        const N = a.keys().next().value;
+        for (const x of a.get(N)) l(x);
+        a.delete(N);
       }
-      f(k, (o == null ? void 0 : o.candidates().filter((M) => M.messageId === g.id)) ?? []);
-    }, b = async () => {
-      var g, y, k;
+      f(M, (o == null ? void 0 : o.candidates().filter((N) => N.messageId === y.id)) ?? []);
+    }, S = async () => {
+      var y, b, M;
       try {
-        if (typeof ((g = t.sheet) == null ? void 0 : g.render) != "function") throw new Error();
+        if (typeof ((y = t.sheet) == null ? void 0 : y.render) != "function") throw new Error();
         await t.sheet.render(!0);
       } catch {
-        (k = (y = ui.notifications) == null ? void 0 : y.warn) == null || k.call(y, "Open your character sheet manually, then roll and click Use for hacking in chat.");
+        (M = (b = ui.notifications) == null ? void 0 : b.warn) == null || M.call(b, "Open your character sheet manually, then roll and click Use for hacking in chat.");
       }
     };
     try {
-      o = Mi(t, m), Hooks.on(u, S);
-      const g = te(t, n.skillId), y = n.skillLabel || (g ? ke(n.skillId, g) : "the requested skill");
-      r = document.createElement("section"), r.className = "hh-sheet-waiting", r.setAttribute("aria-label", "Pending hacking check"), r.innerHTML = `<p role="status"><strong>${$(t.name)} · Hacking check</strong><br>Roll ${$(y)} on your sheet, then click <strong>Use for hacking</strong> on your new chat roll.</p>
-        <p class="hh-sheet-hint">DC ${Number(n.dc ?? 15)} · ${n.rollDirection === "low" ? "Low" : "High"} rolls are positive. Use the final skill-check total.</p>
+      o = ks(t, m), Hooks.on(u, p);
+      const y = de(t, i.skillId), b = i.skillLabel || (y ? Ke(i.skillId, y) : "the requested skill");
+      r = document.createElement("section"), r.className = "hh-sheet-waiting", r.setAttribute("aria-label", "Pending hacking check"), r.innerHTML = `<p role="status"><strong>${j(t.name)} · Hacking check</strong><br>Roll ${j(b)} on your sheet, then click <strong>Use for hacking</strong> on your new chat roll.</p>
+        <p class="hh-sheet-hint">DC ${Number(i.dc ?? 15)} · ${i.rollDirection === "low" ? "Low" : "High"} rolls are positive. Use the final skill-check total.</p>
         <div class="hh-sheet-waiting-actions"><button type="button" data-open-sheet>Open sheet</button><button type="button" data-cancel-sheet>Cancel hack</button></div>
         <details><summary>Can't use your chat roll?</summary><p>For cards without a readable result, enter the final total or number of successes. No modifiers are added.</p>
           <form><label>Final total<input type="number" name="sheetTotal" step="any" required></label><button type="submit">Use for hacking</button></form>
-        </details>`, r.querySelector("[data-open-sheet]").addEventListener("click", b), r.querySelector("[data-cancel-sheet]").addEventListener("click", () => d(null)), r.querySelector("form").addEventListener("submit", (k) => {
-        if (k.preventDefault(), s) return;
+        </details>`, r.querySelector("[data-open-sheet]").addEventListener("click", S), r.querySelector("[data-cancel-sheet]").addEventListener("click", () => d(null)), r.querySelector("form").addEventListener("submit", (M) => {
+        if (M.preventDefault(), s) return;
         if (!e()) {
           d(null);
           return;
         }
-        const N = r.querySelector("[name='sheetTotal']");
-        N.reportValidity() && d(It(N.value));
-      }), document.body.appendChild(r), (I = (v = ui.sidebar) == null ? void 0 : v.activateTab) == null || I.call(v, "chat"), b();
-    } catch (g) {
-      d(null), (T = (P = ui.notifications) == null ? void 0 : P.warn) == null || T.call(P, `Could not start the sheet-roll check: ${g.message}`);
+        const P = r.querySelector("[name='sheetTotal']");
+        P.reportValidity() && d(Pn(P.value));
+      }), document.body.appendChild(r), (L = (k = ui.sidebar) == null ? void 0 : k.activateTab) == null || L.call(k, "chat"), S();
+    } catch (y) {
+      d(null), (v = (I = ui.notifications) == null ? void 0 : I.warn) == null || v.call(I, `Could not start the sheet-roll check: ${y.message}`);
     }
   });
 }
-const ne = "holosuite-hacking";
-function Ft() {
-  return ye() ? "system" : "sheet";
+const pe = "holosuite-hacking";
+function li() {
+  return _e() ? "system" : "sheet";
 }
-function B(t = {}) {
-  const n = t.rollSource ?? game.settings.get(ne, "defaultRollSource");
+function ee(t = {}) {
+  const i = t.rollSource ?? game.settings.get(pe, "defaultRollSource");
   return {
-    rollSource: n === "system" || n === "custom" || n === "sheet" ? n : Ft(),
-    staticModifier: Ni(t.staticModifier ?? game.settings.get(ne, "defaultStaticModifier")),
-    diceCount: Li(t.diceCount ?? game.settings.get(ne, "defaultDiceCount")),
-    keepResult: (t.keepResult ?? game.settings.get(ne, "defaultKeepResult")) === "worst" ? "worst" : "best",
-    dieSides: Ze(t.dieSides ?? game.settings.get(ne, "defaultDieSides") ?? (V() ? 100 : 20)),
-    rollDirection: qt(t.rollDirection ?? game.settings.get(ne, "defaultRollDirection") ?? (V() ? "low" : "high"))
+    rollSource: i === "system" || i === "custom" || i === "sheet" ? i : li(),
+    staticModifier: Ms(t.staticModifier ?? game.settings.get(pe, "defaultStaticModifier")),
+    diceCount: Is(t.diceCount ?? game.settings.get(pe, "defaultDiceCount")),
+    keepResult: (t.keepResult ?? game.settings.get(pe, "defaultKeepResult")) === "worst" ? "worst" : "best",
+    dieSides: Yt(t.dieSides ?? game.settings.get(pe, "defaultDieSides") ?? (te() ? 100 : 20)),
+    rollDirection: ii(t.rollDirection ?? game.settings.get(pe, "defaultRollDirection") ?? (te() ? "low" : "high"))
   };
 }
-function Ni(t) {
-  const n = Number(t ?? 0);
-  if (!Number.isFinite(n)) throw new Error("The static modifier must be a finite number.");
-  return n;
+function Ms(t) {
+  const i = Number(t ?? 0);
+  if (!Number.isFinite(i)) throw new Error("The static modifier must be a finite number.");
+  return i;
 }
-function Li(t) {
-  const n = Number(t);
-  return Number.isInteger(n) && n >= 1 && n <= 10 ? n : 1;
+function Is(t) {
+  const i = Number(t);
+  return Number.isInteger(i) && i >= 1 && i <= 10 ? i : 1;
 }
-function Ti(t, n = 0) {
-  const e = B(t), i = e.rollDirection === "high" == (e.keepResult === "best"), s = e.diceCount > 1 ? i ? "kh1" : "kl1" : "";
-  return `${e.diceCount}d${e.dieSides}${s} ${n >= 0 ? "+" : "-"} ${Math.abs(n)}`;
+function Ls(t, i = 0) {
+  const e = ee(t), n = e.rollDirection === "high" == (e.keepResult === "best"), s = e.diceCount > 1 ? n ? "kh1" : "kl1" : "";
+  return `${e.diceCount}d${e.dieSides}${s} ${i >= 0 ? "+" : "-"} ${Math.abs(i)}`;
 }
-async function Ke(t = {}) {
-  var n, e;
+async function _t(t = {}) {
+  var i, e;
   try {
-    const i = B(t), s = t.actor ?? K(t.actorId), r = qe(s, t.skillId ?? t.skill);
-    if (i.rollSource === "sheet") {
-      const d = await Pi(s, { ...t, ...i, skillId: r });
-      return d ? { ...i, ...d } : null;
+    const n = ee(t), s = t.actor ?? se(t.actorId), r = Fe(s, t.skillId ?? t.skill);
+    if (n.rollSource === "sheet") {
+      const d = await Cs(s, { ...t, ...n, skillId: r });
+      return d ? { ...n, ...d } : null;
     }
-    if (i.rollSource === "system") {
-      const d = await wi(s, r, t);
-      return d ? V() ? {
-        ...i,
+    if (n.rollSource === "system") {
+      const d = await Ss(s, r, t);
+      return d ? te() ? {
+        ...n,
         dieSides: 100,
         rollDirection: "low",
         total: d.total,
         naturalRoll: null,
         systemOutcome: d.systemOutcome,
         roll: d
-      } : Z("cyberpunk-red-core") ? {
-        ...i,
+      } : ue("cyberpunk-red-core") ? {
+        ...n,
         dieSides: 10,
         rollDirection: "high",
         total: d.total,
         naturalRoll: null,
         systemOutcome: d.systemOutcome,
         roll: d
-      } : { ...i, dieSides: 20, total: d.total, naturalRoll: wt(d, 20), systemOutcome: void 0, roll: d } : null;
+      } : { ...n, dieSides: 20, total: d.total, naturalRoll: kn(d, 20), systemOutcome: void 0, roll: d } : null;
     }
-    const o = te(s, r), c = (o != null ? Ce(o) : Number(t.skillModifier ?? 0)) + i.staticModifier;
+    const o = de(s, r), c = (o != null ? We(o) : Number(t.skillModifier ?? 0)) + n.staticModifier;
     if (!Number.isFinite(c)) throw new Error("The skill modifier must be a finite number.");
-    const u = Ti(i, c), l = await new Roll(u).evaluate({ async: !0 });
+    const u = Ls(n, c), l = await new Roll(u).evaluate({ async: !0 });
     return await l.toMessage({
       speaker: ChatMessage.getSpeaker(s ? { actor: s } : void 0),
       flavor: t.flavor ?? "HoloSuite Hacking"
-    }), { total: Number(l.total), naturalRoll: wt(l, i.dieSides), systemOutcome: void 0, roll: l, ...i };
-  } catch (i) {
-    return console.error(`${ne} | Skill check failed.`, i), (e = (n = ui.notifications) == null ? void 0 : n.warn) == null || e.call(n, `HoloSuite Hacking: ${i instanceof Error ? i.message : "Skill check failed."}`), null;
+    }), { total: Number(l.total), naturalRoll: kn(l, n.dieSides), systemOutcome: void 0, roll: l, ...n };
+  } catch (n) {
+    return console.error(`${pe} | Skill check failed.`, n), (e = (i = ui.notifications) == null ? void 0 : i.warn) == null || e.call(i, `HoloSuite Hacking: ${n instanceof Error ? n.message : "Skill check failed."}`), null;
   }
 }
-function He(t = {}) {
+function yt(t = {}) {
   if (t.version != null && t.version !== 1) throw new Error("Update HoloSuite Hacking to use this hack configuration.");
-  if (t.version === 1 && (["minigameType", "skillId", "dc", "rollSource", "dieSides", "diceCount", "keepResult", "staticModifier", "rollDirection", "liveAudience", "quickOutcome"].some((o) => t[o] === void 0) || !["system", "sheet", "custom"].includes(t.rollSource)))
+  if (t.version === 1 && (["minigameType", "skillId", "dc", "rollSource", "dieSides", "diceCount", "keepResult", "staticModifier", "rollDirection", "liveAudience", "quickOutcome"].some((a) => t[a] === void 0) || !["system", "sheet", "custom"].includes(t.rollSource)))
     throw new Error("This hack configuration is incomplete. Ask the GM to edit and save it again.");
-  const n = we(t.quickOutcome), e = Number(t.dc ?? game.settings.get("holosuite-hacking", "defaultDc") ?? 15);
-  if (!Number.isFinite(e)) throw new Error("Enter a valid difficulty.");
-  const i = t.liveAudience ?? game.settings.get("holosuite-hacking", "defaultLiveAudience") ?? "everyone", s = B(t);
+  const i = Be(t.quickOutcome), e = i ? null : Ve(t.predeterminedOutcome), n = Number(t.dc ?? game.settings.get("holosuite-hacking", "defaultDc") ?? 15);
+  if (!Number.isFinite(n)) throw new Error("Enter a valid difficulty.");
+  const s = t.liveAudience ?? game.settings.get("holosuite-hacking", "defaultLiveAudience") ?? "everyone", r = ee(t);
   return {
     version: 1,
     minigameType: String(t.minigameType ?? t.minigame ?? t.type ?? "node-intrusion"),
     skillId: String(t.skillId ?? t.skill ?? ""),
     skillLabel: String(t.skillLabel ?? t.skillId ?? t.skill ?? ""),
-    dc: e,
-    ...s,
-    quickOutcome: n,
-    liveAudience: ["everyone", "gm", "none"].includes(i) ? i : "everyone"
+    dc: n,
+    ...r,
+    quickOutcome: i,
+    ...e ? { predeterminedOutcome: e } : {},
+    // Configurations saved before targets existed keep the standard look.
+    target: t.target === void 0 && t.version !== 1 ? Zt() : Se(t.target),
+    targetName: Xt(t.targetName),
+    liveAudience: ["everyone", "gm", "none"].includes(s) ? s : "everyone"
   };
 }
-function We() {
+function jt() {
   const t = /* @__PURE__ */ new Map();
-  for (const n of je())
-    for (const e of Ee(n)) {
-      const i = te(n, e.id);
-      (i == null ? void 0 : i.type) === "skill" && e.id === i.id || t.has(e.id) || t.set(e.id, { ...e, label: e.name, modifier: 0 });
+  for (const i of Lt())
+    for (const e of pt(i)) {
+      const n = de(i, e.id);
+      (n == null ? void 0 : n.type) === "skill" && e.id === n.id || t.has(e.id) || t.set(e.id, { ...e, label: e.name, modifier: 0 });
     }
-  return [...t.values()].sort((n, e) => n.name.localeCompare(e.name));
+  return [...t.values()].sort((i, e) => i.name.localeCompare(e.name));
 }
-function Ae(t) {
+function at(t) {
   return !!t && typeof t == "object" && !Array.isArray(t);
 }
-function _t(t, n) {
-  if (!Ae(n)) return t;
+function di(t, i) {
+  if (!at(i)) return t;
   const e = { ...t };
-  for (const [i, s] of Object.entries(n))
-    e[i] = Ae(s) && Ae(e[i]) ? _t(e[i], s) : s;
+  for (const [n, s] of Object.entries(i))
+    e[n] = at(s) && at(e[n]) ? di(e[n], s) : s;
   return e;
 }
-function Ri(t) {
-  var n;
+function Ts(t) {
+  var i;
   return {
     ...t,
     ...t.nodeIntrusion ?? {},
     ...t.signalAlignment ?? {},
     ...t.packetSwitchboard ?? {},
     ...t.prismLock ?? {},
-    allowMainPathFirewalls: ((n = t.nodeIntrusion) == null ? void 0 : n.allowFirewallOnMainPath) ?? t.allowMainPathFirewalls
+    allowMainPathFirewalls: ((i = t.nodeIntrusion) == null ? void 0 : i.allowFirewallOnMainPath) ?? t.allowMainPathFirewalls
   };
 }
-function Oi(t) {
-  var e, i;
-  const n = String(game.settings.get(t, "difficultyProfileOverrides") ?? "").trim();
-  if (!n) return {};
+function Ns(t) {
+  var e, n;
+  const i = String(game.settings.get(t, "difficultyProfileOverrides") ?? "").trim();
+  if (!i) return {};
   try {
-    const s = JSON.parse(n);
-    return Ae(s) ? s : {};
+    const s = JSON.parse(i);
+    return at(s) ? s : {};
   } catch (s) {
-    return console.warn(`${t} | Difficulty profile overrides must be valid JSON.`, s), (i = (e = ui.notifications) == null ? void 0 : e.warn) == null || i.call(e, "HoloSuite Hacking difficulty profile overrides contain invalid JSON."), {};
+    return console.warn(`${t} | Difficulty profile overrides must be valid JSON.`, s), (n = (e = ui.notifications) == null ? void 0 : e.warn) == null || n.call(e, "HoloSuite Hacking difficulty profile overrides contain invalid JSON."), {};
   }
 }
-function Ai({ moduleId: t, openLauncher: n, openConfiguration: e, createLiveController: i }) {
+function Ps({ moduleId: t, openLauncher: i, openConfiguration: e, createLiveController: n }) {
   function s(l) {
-    const d = String(l.profileId ?? l.id ?? ""), f = Oi(t)[d], m = Ri(_t(l, f)), S = Number(game.settings.get(t, "nodeTakeoverDurationSeconds") ?? 0);
-    return Number.isFinite(S) && S > 0 ? {
+    const d = String(l.profileId ?? l.id ?? ""), f = Ns(t)[d], m = Ts(di(l, f)), p = Number(game.settings.get(t, "nodeTakeoverDurationSeconds") ?? 0);
+    return Number.isFinite(p) && p > 0 ? {
       ...m,
       nodeIntrusion: {
         ...m.nodeIntrusion ?? {},
-        claimDurationSeconds: S
+        claimDurationSeconds: p
       },
-      claimDurationSeconds: S
+      claimDurationSeconds: p
     } : m;
   }
   function r(l) {
@@ -960,75 +1334,75 @@ function Ai({ moduleId: t, openLauncher: n, openConfiguration: e, createLiveCont
     return { ...l, visualGlitchIntensity: f };
   }
   function o(l = {}) {
-    var v;
-    const d = we(l.quickOutcome);
+    var y;
+    const d = Be(l.quickOutcome);
     if (d) {
-      const I = l.readOnly && ((v = l.profile) == null ? void 0 : v.profileId) === d ? l.profile : r(s(Y(null, null, null, { quickOutcome: d })));
-      return { ...l, quickOutcome: d, rollSource: "gm", dc: null, rollTotal: null, naturalRoll: null, profile: I };
+      const b = l.readOnly && ((y = l.profile) == null ? void 0 : y.profileId) === d ? l.profile : r(s(Y(null, null, null, { quickOutcome: d })));
+      return { ...l, quickOutcome: d, rollSource: "gm", dc: null, rollTotal: null, naturalRoll: null, profile: b };
     }
-    const h = Number(game.settings.get(t, "defaultDc") ?? 15), f = Number(l.dc ?? h), m = Number(l.rollTotal ?? f), S = l.naturalRoll === null || l.naturalRoll === void 0 ? null : Number(l.naturalRoll), b = B(l), w = r(s(l.profile ?? Y(m, f, S, { ...b, systemOutcome: l.systemOutcome })));
-    return { ...l, ...b, dc: f, rollTotal: m, profile: w };
+    const h = Number(game.settings.get(t, "defaultDc") ?? 15), f = Number(l.dc ?? h), m = Number(l.rollTotal ?? f), p = l.naturalRoll === null || l.naturalRoll === void 0 ? null : Number(l.naturalRoll), S = ee(l), w = Ve(l.predeterminedOutcome), k = { ...S, systemOutcome: l.systemOutcome }, I = (w ? null : l.profile) ?? Y(m, f, p, { ...k, predeterminedOutcome: w }), v = r(s(I));
+    return w && (v.rollOutcomeLabel = Y(m, f, p, k).label), { ...l, ...S, dc: f, rollTotal: m, profile: v };
   }
   function a(l = {}) {
     const d = String(l.type ?? "node-intrusion");
-    return di(d, o(l));
+    return cs(d, o(l));
   }
   async function c(l, d = {}) {
-    var v, I, P, T, g, y, k, N;
+    var k, L, I, v, y, b, M, P;
     let h;
     try {
-      h = He(l);
-    } catch (M) {
-      return (I = (v = ui.notifications) == null ? void 0 : v.warn) == null || I.call(v, M.message), !1;
+      h = yt(l);
+    } catch (N) {
+      return (L = (k = ui.notifications) == null ? void 0 : k.warn) == null || L.call(k, N.message), !1;
     }
-    if (!kt().some((M) => M.id === h.minigameType))
-      return (T = (P = ui.notifications) == null ? void 0 : P.warn) == null || T.call(P, "The configured hacking minigame is unavailable."), !1;
-    const f = d.actor ?? K(d.actorId) ?? ce(game.user);
-    if (!h.quickOutcome && (!f || !ee(f, game.user)))
-      return (y = (g = ui.notifications) == null ? void 0 : g.warn) == null || y.call(g, "Choose a character you own before attempting this hack."), !1;
-    const m = qe(f, h.skillId);
-    if (!h.quickOutcome && h.rollSource !== "sheet" && h.skillId && !te(f, m))
-      return (N = (k = ui.notifications) == null ? void 0 : k.warn) == null || N.call(k, `This character does not have the configured skill: ${h.skillLabel || h.skillId}.`), !1;
-    const S = String(d.label ?? "Hacking challenge"), b = h.quickOutcome ? { total: null, naturalRoll: null, rollSource: "gm" } : await Ke({ ...h, actor: f, skillId: m, flavor: $(S) });
-    if (!h.quickOutcome && !Number.isFinite(b == null ? void 0 : b.total)) return !1;
-    const w = i == null ? void 0 : i(h);
-    return new Promise((M) => {
-      var j, F, A, E, G, de;
-      let O = !1;
-      const x = (_) => {
-        O || (O = !0, M(_));
+    if (!Tn().some((N) => N.id === h.minigameType))
+      return (v = (I = ui.notifications) == null ? void 0 : I.warn) == null || v.call(I, "The configured hacking minigame is unavailable."), !1;
+    const f = d.actor ?? se(d.actorId) ?? Ie(game.user);
+    if (!h.quickOutcome && (!f || !re(f, game.user)))
+      return (b = (y = ui.notifications) == null ? void 0 : y.warn) == null || b.call(y, "Choose a character you own before attempting this hack."), !1;
+    const m = Fe(f, h.skillId);
+    if (!h.quickOutcome && h.rollSource !== "sheet" && h.skillId && !de(f, m))
+      return (P = (M = ui.notifications) == null ? void 0 : M.warn) == null || P.call(M, `This character does not have the configured skill: ${h.skillLabel || h.skillId}.`), !1;
+    const p = String(d.label ?? "Hacking challenge"), S = h.quickOutcome ? { total: null, naturalRoll: null, rollSource: "gm" } : await _t({ ...h, actor: f, skillId: m, flavor: j(p) });
+    if (!h.quickOutcome && !Number.isFinite(S == null ? void 0 : S.total)) return !1;
+    const w = n == null ? void 0 : n(h);
+    return new Promise((N) => {
+      var z, U, C, R, q, fe;
+      let x = !1;
+      const _ = (B) => {
+        x || (x = !0, N(B));
       };
       try {
-        const _ = a({
+        const B = a({
           ...h,
-          ...b,
+          ...S,
           type: h.minigameType,
-          rollTotal: b.total,
+          rollTotal: S.total,
           skillId: m,
           actorId: (f == null ? void 0 : f.id) ?? "",
-          actorName: (f == null ? void 0 : f.name) ?? ((j = game.user) == null ? void 0 : j.name) ?? "Hacker",
-          userId: ((F = game.user) == null ? void 0 : F.id) ?? "",
-          challengeName: S,
-          targetName: S,
+          actorName: (f == null ? void 0 : f.name) ?? ((z = game.user) == null ? void 0 : z.name) ?? "Hacker",
+          userId: ((U = game.user) == null ? void 0 : U.id) ?? "",
+          challengeName: p,
+          targetName: p,
           onLiveState: w == null ? void 0 : w.publish,
           onLiveEnd: w == null ? void 0 : w.end,
-          onSuccess: () => x(!0),
-          onFailure: () => x(!1)
+          onSuccess: () => _(!0),
+          onFailure: () => _(!1)
         });
-        if (!_) {
-          w == null || w.cancel(), x(!1);
+        if (!B) {
+          w == null || w.cancel(), _(!1);
           return;
         }
-        const he = (A = _.close) == null ? void 0 : A.bind(_);
-        he && (_.close = async (...Ie) => {
+        const Ae = (C = B.close) == null ? void 0 : C.bind(B);
+        Ae && (B.close = async (...Ze) => {
           try {
-            return await he(...Ie);
+            return await Ae(...Ze);
           } finally {
-            w == null || w.end(), x(!1);
+            w == null || w.end(), _(!1);
           }
-        }), w == null || w.start((E = _.getLiveSessionData) == null ? void 0 : E.call(_));
-      } catch (_) {
-        w == null || w.cancel(), (de = (G = ui.notifications) == null ? void 0 : G.warn) == null || de.call(G, `Could not start hacking: ${_.message}`), x(!1);
+        }), w == null || w.start((R = B.getLiveSessionData) == null ? void 0 : R.call(B));
+      } catch (B) {
+        w == null || w.cancel(), (fe = (q = ui.notifications) == null ? void 0 : q.warn) == null || fe.call(q, `Could not start hacking: ${B.message}`), _(!1);
       }
     });
   }
@@ -1038,23 +1412,29 @@ function Ai({ moduleId: t, openLauncher: n, openConfiguration: e, createLiveCont
     startSignalAlignment: (l = {}) => a({ ...l, type: "signal-alignment" }),
     startPacketSwitchboard: (l = {}) => a({ ...l, type: "packet-switchboard" }),
     startPrismLock: (l = {}) => a({ ...l, type: "prism-lock" }),
-    openLauncher: n,
-    createHackConfiguration: He,
-    getConfigurationSkills: We,
+    startHandshakeSpoof: (l = {}) => a({ ...l, type: "handshake-spoof" }),
+    openLauncher: i,
+    createHackConfiguration: yt,
+    getConfigurationSkills: jt,
     configureHack: (l = null, d = {}) => e(u, l, d),
     runConfiguredHack: c,
-    getRollOptions: B,
-    rollSkillCheck: Ke,
-    supportsSystemSkillRoll: ye,
-    getActorSkillOptions: Ee,
-    getMissingSkillsWarning: Oe,
-    getSkillData: te,
-    getSkillModifier: Ce,
-    resolveSkillId: qe,
-    getDifficultyProfile: (l = 0, d = 10, h = null, f = {}) => r(s(Y(l, d, h, { ...B(f), systemOutcome: f.systemOutcome }))),
-    difficultyProfiles: D,
-    getMinigames: kt,
-    getActiveApp: hi,
+    getRollOptions: ee,
+    rollSkillCheck: _t,
+    supportsSystemSkillRoll: _e,
+    getActorSkillOptions: pt,
+    getMissingSkillsWarning: ot,
+    getSkillData: de,
+    getSkillModifier: We,
+    resolveSkillId: Fe,
+    getDifficultyProfile: (l = 0, d = 10, h = null, f = {}) => r(s(Y(l, d, h, {
+      ...ee(f),
+      systemOutcome: f.systemOutcome,
+      predeterminedOutcome: f.predeterminedOutcome
+    }))),
+    difficultyProfiles: H,
+    getMinigames: Tn,
+    getTargets: () => Object.entries(Te).map(([l, { label: d }]) => ({ id: l, label: d })),
+    getActiveApp: ls,
     testNodeIntrusion: () => u.startNodeIntrusion({
       rollTotal: 17,
       dc: 15,
@@ -1086,30 +1466,235 @@ function Ai({ moduleId: t, openLauncher: n, openConfiguration: e, createLiveCont
       },
       onFailure: () => {
       }
+    }),
+    testHandshakeSpoof: () => u.startHandshakeSpoof({
+      rollTotal: 17,
+      dc: 15,
+      onSuccess: () => {
+      },
+      onFailure: () => {
+      }
     })
   };
   return u;
 }
-function Ut() {
-  var t, n, e;
-  return ((n = (t = globalThis.foundry) == null ? void 0 : t.applications) == null ? void 0 : n.api) ?? ((e = foundry == null ? void 0 : foundry.applications) == null ? void 0 : e.api) ?? null;
-}
-function jt() {
-  var t, n, e;
-  return ((n = (t = globalThis.foundry) == null ? void 0 : t.appv1) == null ? void 0 : n.api) ?? ((e = foundry == null ? void 0 : foundry.appv1) == null ? void 0 : e.api) ?? null;
-}
-function Di(t = {}, n = {}) {
-  var i, s, r;
-  const e = ((s = (i = globalThis.foundry) == null ? void 0 : i.utils) == null ? void 0 : s.mergeObject) ?? ((r = foundry == null ? void 0 : foundry.utils) == null ? void 0 : r.mergeObject);
-  return typeof e == "function" ? e(t, n, { inplace: !1 }) : { ...t, ...n };
-}
-function $i() {
-  var t, n, e, i, s;
-  return ((e = (n = (t = globalThis.foundry) == null ? void 0 : t.utils) == null ? void 0 : n.randomID) == null ? void 0 : e.call(n, 8)) ?? ((s = (i = foundry == null ? void 0 : foundry.utils) == null ? void 0 : i.randomID) == null ? void 0 : s.call(i, 8)) ?? Math.random().toString(36).slice(2, 10);
-}
-function Mt(t = {}) {
+const On = ["entry", "relay", "firewall", "generic"], Nt = 3, ct = 1e3, lt = 600;
+function Os() {
   return {
-    id: String(t.id ?? `legacy-application-${$i()}`),
+    version: 1,
+    name: "Untitled Network",
+    nodes: [],
+    routes: [],
+    crew: null,
+    operator: null,
+    target: It,
+    alarm: 0,
+    alarmLimit: Nt,
+    start: null
+  };
+}
+function hi(t, i = Nt) {
+  const e = Number(t);
+  return Number.isSafeInteger(e) && e >= 1 ? e : i;
+}
+function An(t) {
+  return t === "public" ? "public" : "private";
+}
+function fi(t) {
+  if ((t == null ? void 0 : t.version) !== 1 || typeof t.name != "string" || !Array.isArray(t.nodes) || !Array.isArray(t.routes))
+    throw new Error("Unrecognized Network Map data.");
+  const i = new Set(t.nodes.map((r) => r.id)), e = t.operator, n = hi(t.alarmLimit), s = t.start && { ...t.start, routes: Object.fromEntries(
+    Object.entries(t.start.routes).map(([r, o]) => [r, { ...o, visibility: An(o.visibility) }])
+  ) };
+  return {
+    ...t,
+    nodes: t.nodes.map((r) => ({ ...r, hack: r.hack ?? null, breached: r.breached === !0 })),
+    operator: typeof (e == null ? void 0 : e.actorId) == "string" && typeof e.userId == "string" ? { actorId: e.actorId, userId: e.userId } : null,
+    target: Se(t.target),
+    alarm: Math.max(0, Math.min(n, Math.trunc(Number(t.alarm)) || 0)),
+    alarmLimit: n,
+    start: s ?? null,
+    routes: t.routes.filter((r) => i.has(r.from) && i.has(r.to)).map((r) => ({ ...r, visibility: An(r.visibility) })),
+    crew: i.has(t.crew) ? t.crew : null
+  };
+}
+function As(t, i, e, n) {
+  t.nodes.push({ id: i, name: "New node", type: "generic", ...mi(e, n), revealed: !1, hack: null, breached: !1 });
+}
+function mi(t, i) {
+  return {
+    x: Math.round(Math.max(75, Math.min(ct - 75, t))),
+    y: Math.round(Math.max(55, Math.min(lt - 65, i)))
+  };
+}
+function Rs(t, i) {
+  t.nodes = t.nodes.filter((e) => e.id !== i), t.routes = t.routes.filter((e) => e.from !== i && e.to !== i), t.crew === i && (t.crew = null);
+}
+function je(t, i, e) {
+  return t.routes.find((n) => n.from === i && n.to === e || n.from === e && n.to === i);
+}
+function Es(t, i, e, n) {
+  return e === n || je(t, e, n) || ![e, n].every((s) => t.nodes.some((r) => r.id === s)) ? !1 : (t.routes.push({ id: i, from: e, to: n, visibility: "private", traveled: !1, locked: !1 }), !0);
+}
+function gi(t, i) {
+  if (!t.nodes.some((e) => e.id === i && e.revealed) || i === t.crew) return !1;
+  if (t.crew !== null) {
+    const e = je(t, t.crew, i);
+    if (!e || e.locked || e.visibility !== "public") return !1;
+    e.traveled = !0;
+  }
+  return t.crew = i, !0;
+}
+function pi(t) {
+  return t.nodes.some((i) => i.hack);
+}
+function yi(t, i) {
+  const e = t.nodes.find((s) => s.id === i);
+  if (!(e != null && e.revealed) || i === t.crew) return !1;
+  if (t.crew === null) return e.type === "entry";
+  const n = je(t, t.crew, i);
+  return !!n && !n.locked && n.visibility === "public";
+}
+function Ut(t, i) {
+  return (!pi(t) || t.alarm < t.alarmLimit) && yi(t, i);
+}
+function rn(t) {
+  t.start ?? (t.start = {
+    crew: t.crew,
+    known: t.nodes.map((i) => i.id),
+    revealed: t.nodes.filter((i) => i.revealed).map((i) => i.id),
+    routes: Object.fromEntries(t.routes.map(({ id: i, visibility: e, traveled: n }) => [i, { visibility: e, traveled: n }]))
+  });
+}
+function Si(t, i) {
+  if (!yi(t, i)) return !1;
+  rn(t);
+  const e = t.nodes.find((n) => n.id === i);
+  e.hack && (e.breached = !0), gi(t, i);
+  for (const n of t.routes) {
+    if (n.visibility !== "public" || n.from !== i && n.to !== i) continue;
+    const s = n.from === i ? n.to : n.from;
+    t.nodes.find((r) => r.id === s).revealed = !0;
+  }
+  return !0;
+}
+function xs(t, i) {
+  const e = t.nodes.find((n) => n.id === i);
+  !e || Si(t, i) || (rn(t), e.breached = !0);
+}
+function Ds(t) {
+  rn(t), t.alarm = Math.min(t.alarmLimit, t.alarm + 1);
+}
+function $s(t) {
+  t.alarm = 0;
+  for (const e of t.nodes) e.breached = !1;
+  const { start: i } = t;
+  if (i) {
+    for (const e of t.nodes) i.known.includes(e.id) && (e.revealed = i.revealed.includes(e.id));
+    for (const e of t.routes) Object.assign(e, i.routes[e.id] ?? {});
+    t.crew = t.nodes.some((e) => e.id === i.crew) ? i.crew : null, t.start = null;
+  }
+}
+function bi(t, i = null) {
+  const e = t.nodes.filter((r) => r.revealed).map(({ id: r, name: o, type: a, x: c, y: u, hack: l, breached: d }) => {
+    const h = { id: r, name: o, type: a, x: c, y: u }, f = Ut(t, r);
+    return l && (h.lock = d ? "open" : "closed"), f && (h.canEnter = !0), f && l && !d && (h.game = l.minigameType), h;
+  }), n = new Map(e.map((r) => [r.id, r])), s = [];
+  for (const r of t.routes) {
+    const o = n.get(r.from), a = n.get(r.to);
+    r.visibility === "public" && o && a && s.push({ id: r.id, from: o.id, to: a.id, locked: r.locked, traveled: r.traveled });
+  }
+  return {
+    name: t.name,
+    nodes: e,
+    routes: s,
+    crew: n.has(t.crew) ? t.crew : null,
+    target: t.target,
+    alarm: pi(t) ? t.alarm : null,
+    alarmLimit: t.alarmLimit,
+    active: i && n.has(i.node) ? i : null
+  };
+}
+const Ue = "holosuite-hacking", vi = "holosuite-hacking-network-maps", wi = `world.${vi}`, Rn = "HoloSuite Network Maps (GM only)", En = { GAMEMASTER: "OWNER", ASSISTANT: "OWNER", TRUSTED: "NONE", PLAYER: "NONE" }, qs = 4, xn = () => {
+  var t;
+  return Number(((t = game.user) == null ? void 0 : t.role) ?? 0) >= qs;
+}, Et = () => [Ue, "maps", game.world.id, game.user.id].join(":");
+let Pt = /* @__PURE__ */ new Map(), ki = /* @__PURE__ */ new Map();
+function Je(t) {
+  const i = Pt.get(t);
+  return i ? structuredClone(i) : Os();
+}
+function Ci(t) {
+  return Pt.has(t);
+}
+function Hs(t) {
+  return t.getFlag(Ue, "networkMapScene");
+}
+async function Ot() {
+  var n;
+  const t = await ((n = game.packs.get(wi)) == null ? void 0 : n.getDocuments()) ?? [], i = /* @__PURE__ */ new Map(), e = /* @__PURE__ */ new Map();
+  for (const s of t) {
+    const r = Hs(s);
+    if (r) {
+      e.set(r, s);
+      try {
+        i.set(r, fi(s.getFlag(Ue, "networkMap")));
+      } catch (o) {
+        console.error(`${Ue} | Skipped an unreadable Network Map: ${s.name}`, o);
+      }
+    }
+  }
+  Pt = i, ki = e;
+}
+async function Fs() {
+  var e, n, s, r;
+  let t = game.packs.get(wi);
+  if (!t) {
+    if (!xn()) throw new Error("A Gamemaster needs to save the first Network Map in this world.");
+    t = await (((n = (e = foundry.documents) == null ? void 0 : e.collections) == null ? void 0 : n.CompendiumCollection) ?? CompendiumCollection).createCompendium({ name: vi, label: Rn, type: "JournalEntry", ownership: En });
+  }
+  if ((!(((s = t.ownership) == null ? void 0 : s.PLAYER) === "NONE" && ((r = t.ownership) == null ? void 0 : r.TRUSTED) === "NONE") || t.locked) && xn() && await t.configure({ ownership: En, locked: !1 }), t.locked) throw new Error(`Unlock the “${Rn}” compendium to save Network Maps.`);
+  return t;
+}
+async function Mi(t, i) {
+  var a, c;
+  const e = await Fs(), n = ki.get(t), s = ((c = (a = game.scenes) == null ? void 0 : a.get(t)) == null ? void 0 : c.name) ?? i.name, r = { [Ue]: { networkMapScene: t, networkMap: i } }, o = { broadcast: !1 };
+  n ? await n.update({ name: s, flags: r }, o) : await e.documentClass.create({ name: s, flags: r }, { ...o, pack: e.collection });
+}
+function Ii(t, i) {
+  Pt.set(t, structuredClone(i));
+}
+async function _s() {
+  const t = localStorage.getItem(Et());
+  if (!t || localStorage.getItem(`${Et()}:imported`)) return 0;
+  let i = 0;
+  for (const [e, n] of Object.entries(JSON.parse(t).maps ?? {})) {
+    if (Ci(e) || !game.scenes.get(e)) continue;
+    const s = fi(n);
+    await Mi(e, s), Ii(e, s), i += 1;
+  }
+  return localStorage.setItem(`${Et()}:imported`, "true"), i;
+}
+function Li() {
+  var t, i, e;
+  return ((i = (t = globalThis.foundry) == null ? void 0 : t.applications) == null ? void 0 : i.api) ?? ((e = foundry == null ? void 0 : foundry.applications) == null ? void 0 : e.api) ?? null;
+}
+function Ti() {
+  var t, i, e;
+  return ((i = (t = globalThis.foundry) == null ? void 0 : t.appv1) == null ? void 0 : i.api) ?? ((e = foundry == null ? void 0 : foundry.appv1) == null ? void 0 : e.api) ?? null;
+}
+function js(t = {}, i = {}) {
+  var n, s, r;
+  const e = ((s = (n = globalThis.foundry) == null ? void 0 : n.utils) == null ? void 0 : s.mergeObject) ?? ((r = foundry == null ? void 0 : foundry.utils) == null ? void 0 : r.mergeObject);
+  return typeof e == "function" ? e(t, i, { inplace: !1 }) : { ...t, ...i };
+}
+function Us() {
+  var t, i, e, n, s;
+  return ((e = (i = (t = globalThis.foundry) == null ? void 0 : t.utils) == null ? void 0 : i.randomID) == null ? void 0 : e.call(i, 8)) ?? ((s = (n = foundry == null ? void 0 : foundry.utils) == null ? void 0 : n.randomID) == null ? void 0 : s.call(n, 8)) ?? Math.random().toString(36).slice(2, 10);
+}
+function Dn(t = {}) {
+  return {
+    id: String(t.id ?? `legacy-application-${Us()}`),
     tag: t.tag ?? "section",
     classes: Array.isArray(t.classes) ? t.classes : [],
     window: {
@@ -1123,33 +1708,33 @@ function Mt(t = {}) {
     }
   };
 }
-function Gt(t) {
+function Ni(t) {
   return class extends t {
-    constructor(i = {}) {
-      const s = Di(new.target.defaultOptions ?? {}, i);
-      super(Mt(s));
-      p(this, "_v1Options");
+    constructor(n = {}) {
+      const s = js(new.target.defaultOptions ?? {}, n);
+      super(Dn(s));
+      g(this, "_v1Options");
       this._v1Options = s;
     }
     static get defaultOptions() {
       return {};
     }
     static get DEFAULT_OPTIONS() {
-      return Mt(this.defaultOptions ?? {});
+      return Dn(this.defaultOptions ?? {});
     }
-    activateListeners(i) {
+    activateListeners(n) {
     }
-    async _renderHTML(i, s) {
+    async _renderHTML(n, s) {
       var u, l, d;
       const r = typeof this.getData == "function" ? await this.getData() : {}, o = ((u = this._v1Options) == null ? void 0 : u.template) ?? ((l = this.options) == null ? void 0 : l.template) ?? ((d = this.constructor.defaultOptions) == null ? void 0 : d.template);
       if (!o) return document.createDocumentFragment();
       const a = await globalThis.renderTemplate(o, r), c = document.createElement("template");
       return c.innerHTML = a.trim(), c.content;
     }
-    _activateV1Form(i) {
+    _activateV1Form(n) {
       var r, o;
       if (typeof this._updateObject != "function") return;
-      const s = (r = i.matches) != null && r.call(i, "form") ? i : (o = i.querySelector) == null ? void 0 : o.call(i, "form");
+      const s = (r = n.matches) != null && r.call(n, "form") ? n : (o = n.querySelector) == null ? void 0 : o.call(n, "form");
       s instanceof HTMLFormElement && s.addEventListener("submit", async (a) => {
         var u;
         a.preventDefault(), a.stopPropagation();
@@ -1157,9 +1742,9 @@ function Gt(t) {
         await this._updateObject(a, c), ((u = this._v1Options) == null ? void 0 : u.closeOnSubmit) === !0 && await this.close();
       });
     }
-    _replaceHTML(i, s, r) {
+    _replaceHTML(n, s, r) {
       var l, d, h, f;
-      s.replaceChildren(i);
+      s.replaceChildren(n);
       const o = globalThis.jQuery ?? globalThis.$, a = ((l = s.closest) == null ? void 0 : l.call(s, ".window-app, .app, .application")) ?? s, c = o ? o(a) : a;
       try {
         Object.defineProperty(this, "element", {
@@ -1178,26 +1763,820 @@ function Gt(t) {
     }
   };
 }
-function ue() {
-  const t = Ut(), n = jt(), e = globalThis.Application ?? (n == null ? void 0 : n.Application) ?? (t == null ? void 0 : t.ApplicationV1) ?? globalThis.FormApplication ?? (n == null ? void 0 : n.FormApplication) ?? (t == null ? void 0 : t.FormApplication);
+function he() {
+  const t = Li(), i = Ti(), e = globalThis.Application ?? (i == null ? void 0 : i.Application) ?? (t == null ? void 0 : t.ApplicationV1) ?? globalThis.FormApplication ?? (i == null ? void 0 : i.FormApplication) ?? (t == null ? void 0 : t.FormApplication);
   if (e) return e;
-  const i = t == null ? void 0 : t.ApplicationV2;
-  return i ? Gt(i) : null;
+  const n = t == null ? void 0 : t.ApplicationV2;
+  return n ? Ni(n) : null;
+}
+function Gs() {
+  const t = Li(), i = Ti(), e = globalThis.FormApplication ?? (i == null ? void 0 : i.FormApplication) ?? (t == null ? void 0 : t.FormApplication) ?? globalThis.Application ?? (i == null ? void 0 : i.Application) ?? (t == null ? void 0 : t.ApplicationV1);
+  if (e) return e;
+  const n = t == null ? void 0 : t.ApplicationV2;
+  return n ? Ni(n) : he();
+}
+function Pi(t) {
+  const i = Math.max(0, Math.min(100, t)), e = i >= 100 ? 100 : Math.min(99, Math.round(i));
+  return i >= 90 ? { percent: e, fraction: i / 100, level: "critical", warning: "Critical trace" } : i >= 75 ? { percent: e, fraction: i / 100, level: "high", warning: "Trace rising" } : { percent: e, fraction: i / 100, level: i >= 50 ? "elevated" : "stable", warning: "" };
+}
+function Oe(t, i) {
+  const e = Pi(t.traceProgress), n = t.result === "success", s = t.result === "failure" && /^trace complete$/i.test(i ?? "");
+  return {
+    ...e,
+    success: n,
+    resultTitle: n ? "Access Granted" : s ? "Trace Complete" : "Access Denied"
+  };
+}
+function zs(t, i) {
+  const e = t.querySelector("[data-trace]");
+  if (!e) return;
+  const { level: n, warning: s, percent: r, fraction: o } = Pi(i), a = e.querySelector("[data-trace-meter]"), c = e.querySelector("[data-trace-fill]");
+  c && (c.style.transform = `scaleX(${o})`), a && a.getAttribute("aria-valuenow") !== String(r) && (a.style.setProperty("--trace-position", r + "%"), a.setAttribute("aria-valuenow", String(r)), e.querySelector("[data-trace-text]").textContent = `${r}%`), e.dataset.level !== n && (e.dataset.level = n, e.querySelector("[data-trace-warning]").textContent = s);
+}
+function ve(t, i) {
+  t.querySelectorAll("[data-action=close]").forEach((r) => {
+    r.addEventListener("click", () => i.close()), r.addEventListener("keydown", (o) => {
+      o.key !== "Enter" && o.key !== " " || (o.preventDefault(), o.stopPropagation(), o.repeat || r.click());
+    });
+  });
+  const e = t.querySelector("[data-window-drag]"), n = t.closest(":is(.app, .application, .window-app).holosuite-hacking-window");
+  if (!e || !n || typeof i.setPosition != "function") return;
+  let s = null;
+  e.addEventListener("pointerdown", (r) => {
+    if (s || !r.isPrimary || r.button !== 0 || r.target.closest("button")) return;
+    const { left: o, top: a } = n.getBoundingClientRect();
+    s = { pointerId: r.pointerId, x: r.clientX, y: r.clientY, left: o, top: a }, e.setPointerCapture(r.pointerId);
+  }), e.addEventListener("pointermove", (r) => {
+    (s == null ? void 0 : s.pointerId) === r.pointerId && i.setPosition({ left: s.left + r.clientX - s.x, top: s.top + r.clientY - s.y });
+  }), e.addEventListener("lostpointercapture", () => {
+    s = null;
+  });
+}
+class Ye {
+  constructor() {
+    g(this, "entry", null);
+    g(this, "penalty", null);
+    g(this, "listener", null);
+  }
+  /** Lets the next report through even if one was shown a moment ago. */
+  clear() {
+    this.entry = null;
+  }
+  report(i, e = "neutral", n = performance.now()) {
+    var s;
+    if (this.entry && n - this.entry.time < 650) {
+      const r = e === "threat" || e === "warning", o = this.entry.tone === "threat" || this.entry.tone === "warning";
+      if (!r || o) return;
+    }
+    this.entry = { message: i, tone: e, time: n }, (s = this.listener) == null || s.report(e);
+  }
+  readout(i, e) {
+    return i.result ? { message: Oe({ ...i, traceProgress: 0 }, e).resultTitle, tone: i.result === "success" ? "success" : "threat" } : i.hasStarted ? this.entry ?? { message: "Unauthorized session established", tone: "neutral" } : { message: "Awaiting connection", tone: "neutral" };
+  }
+  sync(i, e, n, s) {
+    var c;
+    zs(i, e.traceProgress), (c = this.listener) == null || c.sync(e), this.penalty !== null && n > this.penalty && ((!this.entry || performance.now() - this.entry.time > 650) && this.report("Trace penalty applied", "warning"), He(i.querySelector(".hh-trace-sweep"), [
+      { opacity: 0, transform: "translateX(-105%)" },
+      { opacity: 0.8, offset: 0.24 },
+      { opacity: 0, transform: "translateX(105%)" }
+    ], 460)), this.penalty = n;
+    const r = i.querySelector("[data-diagnostic]"), { message: o, tone: a } = this.readout(e, s);
+    r && r.textContent !== o && (r.dataset.tone = a, r.textContent = o);
+  }
+}
+function He(t, i, e) {
+  !t || t.closest(".has-reduced-effects") || window.matchMedia("(prefers-reduced-motion: reduce)").matches || (t.getAnimations().forEach((n) => n.cancel()), t.animate(i, { duration: e, easing: "ease-out" }));
+}
+const Bs = he(), Vs = {
+  entry: "fa-terminal",
+  relay: "fa-grip",
+  firewall: "fa-shield-halved",
+  generic: "fa-circle-dot"
+}, $n = [
+  { value: "private", label: "GM only" },
+  { value: "public", label: "Open to players" }
+], St = Math.sqrt(3) / 2, bt = 0.5, Ks = `matrix(${St}, ${bt}, ${-St}, ${bt}, 0, 0)`;
+function $e({ x: t, y: i }) {
+  return { x: (t - i) * St, y: (t + i) * bt };
+}
+function qn(t, i) {
+  return $e({ x: (t.x + i.x) / 2, y: (t.y + i.y) / 2 });
+}
+function Hn(t, i) {
+  const e = (t.x + i.x) / 2;
+  return `M ${t.x} ${t.y} H ${e} V ${i.y} H ${i.x}`;
+}
+class on extends Bs {
+  constructor(e) {
+    super({
+      id: e.id,
+      width: Math.min(e.mode === "edit" ? 1080 : 930, innerWidth - 24),
+      height: Math.min(650, innerHeight - 24)
+    });
+    g(this, "scene");
+    g(this, "config");
+    g(this, "selected", null);
+    g(this, "camera", null);
+    g(this, "dragging", !1);
+    /** A pointer is down on the board. Redrawing now would pull the node out from under it. */
+    g(this, "holding", !1);
+    /** What the window showed at its last redraw, so that unchanged data does not redraw it. */
+    g(this, "drawn", "");
+    g(this, "renderedCrew", null);
+    g(this, "crewTravel", null);
+    g(this, "crewFrame", null);
+    g(this, "inspectorScroll", 0);
+    g(this, "focusedControl", null);
+    g(this, "clampWindow", () => {
+      var o;
+      const e = (o = this.element) == null ? void 0 : o[0];
+      if (!(e != null && e.isConnected)) return;
+      const n = e.getBoundingClientRect(), s = Math.max(0, Math.min(n.left, innerWidth - n.width)), r = Math.max(0, Math.min(n.top, innerHeight - n.height));
+      (s !== n.left || r !== n.top) && this.setPosition({ left: s, top: r });
+    });
+    this.config = e, this.scene = e.scene;
+  }
+  static get defaultOptions() {
+    return foundry.utils.mergeObject(super.defaultOptions, {
+      title: "Network Map",
+      classes: ["holosuite-hacking-window", "network-map-window"],
+      popOut: !0,
+      resizable: !0,
+      template: "modules/holosuite-hacking/templates/network-map.html"
+    });
+  }
+  refresh() {
+    this.rendered && !this.holding && JSON.stringify(this.describe()) !== this.drawn && this.render(!1);
+  }
+  model() {
+    var s, r, o, a;
+    const e = (r = (s = this.config).graph) == null ? void 0 : r.call(s), n = (a = (o = this.config).view) == null ? void 0 : a.call(o);
+    return e ?? n ?? null;
+  }
+  getData() {
+    const e = this.describe();
+    return this.drawn = JSON.stringify(e), {
+      ...e,
+      cameraTransform: this.cameraTransform(),
+      floorTransform: Ks,
+      boardWidth: ct,
+      boardHeight: lt
+    };
+  }
+  describe() {
+    var m, p, S, w, k, L, I, v, y, b, M, P, N, x, _, z, U;
+    const e = this.config.mode === "edit", n = this.config.mode === "live", s = (p = (m = this.config).graph) == null ? void 0 : p.call(m), r = s ?? ((w = (S = this.config).view) == null ? void 0 : w.call(S)), o = new Map(((r == null ? void 0 : r.nodes) ?? []).map((C) => [C.id, C])), a = s == null ? void 0 : s.nodes.find((C) => C.id === this.selected), c = s ? s.nodes.some((C) => C.hack) ? s.alarm : null : (r == null ? void 0 : r.alarm) ?? null, u = (r == null ? void 0 : r.alarmLimit) ?? Nt, l = s ? (L = (k = this.config).active) == null ? void 0 : L.call(k) : r == null ? void 0 : r.active, d = (C) => {
+      var R;
+      return ((R = Ft(C)) == null ? void 0 : R.title) ?? "Hack";
+    }, h = a && (s == null ? void 0 : s.crew) && je(s, s.crew, a.id), f = n && ((v = (I = this.config).canInteract) == null ? void 0 : v.call(I));
+    return {
+      isGM: e,
+      live: n && !!r,
+      canInteract: f,
+      preview: this.config.mode === "preview",
+      subtitle: r == null ? void 0 : r.name,
+      editing: !!s,
+      hasMap: !!r,
+      hasAlarm: c !== null,
+      alarmCount: c ?? 0,
+      alarmLimit: u,
+      isLockedOut: c !== null && c >= u,
+      canRestart: !!(s && (s.start || s.alarm)),
+      activeHack: l && { user: l.user, node: ((y = o.get(l.node)) == null ? void 0 : y.name) ?? "a node" },
+      targets: s && oi(s.target),
+      operators: s && ((M = (b = this.config).operatorOptions) == null ? void 0 : M.call(b).map((C) => {
+        var R, q;
+        return {
+          ...C,
+          selected: C.userId === ((R = s.operator) == null ? void 0 : R.userId) && C.actorId === ((q = s.operator) == null ? void 0 : q.actorId)
+        };
+      })),
+      selectedHack: (a == null ? void 0 : a.hack) && { title: d(a.hack.minigameType), breached: a.breached },
+      isEmpty: !(r != null && r.nodes.length),
+      status: (N = (P = this.config).status) == null ? void 0 : N.call(P),
+      shared: (_ = (x = this.config).shared) == null ? void 0 : _.call(x),
+      canShare: (U = (z = this.config).canShare) == null ? void 0 : U.call(z),
+      selected: a,
+      canMove: (a == null ? void 0 : a.revealed) && a.id !== s.crew && (s.crew === null || (h == null ? void 0 : h.visibility) === "public" && !h.locked),
+      canSetCrew: (s == null ? void 0 : s.crew) === null,
+      links: a && s.routes.filter((C) => [C.from, C.to].includes(a.id)).map((C) => ({
+        id: C.id,
+        locked: C.locked,
+        name: o.get(C.from === a.id ? C.to : C.from).name,
+        visibilityOptions: $n.map(({ value: R, label: q }) => ({ value: R, label: q, selected: C.visibility === R }))
+      })),
+      candidates: a && s.nodes.filter((C) => C.id !== a.id && !je(s, a.id, C.id)).map(({ id: C, name: R }) => ({ id: C, name: R })),
+      types: On.map((C) => ({ type: C, selected: (a == null ? void 0 : a.type) === C })),
+      nodes: ((r == null ? void 0 : r.nodes) ?? []).map((C) => ({
+        ...C,
+        ...$e(C),
+        icon: Vs[C.type],
+        isCrew: r.crew === C.id,
+        canEnter: f && "canEnter" in C && C.canEnter && !l,
+        // Nodes the crew already came through can be entered, but do not ask for attention.
+        isNew: !(r.crew && r.routes.some((R) => R.traveled && [R.from, R.to].includes(r.crew) && [R.from, R.to].includes(C.id))),
+        isActive: (l == null ? void 0 : l.node) === C.id,
+        ...this.describeLock(C),
+        chosen: s && C.id === (a == null ? void 0 : a.id),
+        hiddenFromPlayers: s && "revealed" in C && !C.revealed
+      })),
+      routes: ((r == null ? void 0 : r.routes) ?? []).flatMap((C) => {
+        const R = o.get(C.from), q = o.get(C.to);
+        if (!R || !q) return [];
+        const fe = "visibility" in C ? C.visibility : null;
+        return [{
+          ...C,
+          d: Hn(R, q),
+          hiddenFromPlayers: fe === "private",
+          ...qn(R, q)
+        }];
+      })
+    };
+  }
+  describeLock(e) {
+    const n = "hack" in e ? e.hack : null, s = n ? "breached" in e && e.breached ? "open" : "closed" : "lock" in e ? e.lock : null;
+    if (!s) return {};
+    const r = Ft((n == null ? void 0 : n.minigameType) ?? ("game" in e ? e.game : ""));
+    return s === "open" ? { lockState: s, lockIcon: "fa-lock-open", lockLabel: "Open" } : { lockState: s, lockIcon: "fa-lock", lockLabel: (r == null ? void 0 : r.title) ?? "Locked" };
+  }
+  activateListeners(e) {
+    var o;
+    super.activateListeners(e);
+    const n = e.find(".nm-shell")[0] ?? e[0];
+    ai(n, Se((o = this.model()) == null ? void 0 : o.target)), this.holding = this.dragging = !1, this.keepPlace(n), requestAnimationFrame(() => {
+      n.isConnected && (this.animateCrewMarker(n), this.refresh());
+    }), window.addEventListener("resize", this.clampWindow), ve(n, { close: () => this.close(), setPosition: (a) => this.setPosition(a) }), n.addEventListener("click", (a) => {
+      const c = a.target.closest("button[data-map-action]");
+      c && !c.disabled && this.action(c.dataset.mapAction, c.dataset.mapId, n);
+    }), this.config.mode === "edit" && n.addEventListener("change", (a) => {
+      const c = a.target;
+      c.dataset.mapField && this.change(c.dataset.mapField, c);
+    });
+    const s = n.querySelector(".nm-viewport"), r = n.querySelector(".nm-stage");
+    s && r && this.bindBoard(s, r);
+  }
+  animateCrewMarker(e) {
+    this.crewFrame !== null && cancelAnimationFrame(this.crewFrame), this.crewFrame = null;
+    const n = e.querySelector(".nm-node.is-crew"), s = (n == null ? void 0 : n.dataset.mapId) ?? null;
+    s !== this.renderedCrew && (this.crewTravel = this.renderedCrew && s ? { from: this.renderedCrew, to: s, started: performance.now() } : null, this.renderedCrew = s);
+    const r = this.crewTravel, o = n == null ? void 0 : n.querySelector(".nm-crew-marker"), a = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!r || !n || !o || a.matches) {
+      this.crewTravel = null;
+      return;
+    }
+    const c = Array.from(e.querySelectorAll(".nm-route.is-traveled:not(.is-private, .is-locked)")).find(({ dataset: { mapFrom: f, mapTo: m } }) => f === r.from && m === r.to || f === r.to && m === r.from), u = (c == null ? void 0 : c.getTotalLength()) ?? 0;
+    if (!u) {
+      this.crewTravel = null;
+      return;
+    }
+    const l = c.dataset.mapFrom === r.to, d = Math.max(450, Math.min(1100, u / 0.7)), h = (f) => {
+      if (this.crewFrame = null, !o.isConnected) return;
+      const m = Math.max(0, (f - r.started) / d);
+      if (a.matches || m >= 1) {
+        o.classList.remove("is-traveling"), o.style.removeProperty("transform"), this.crewTravel = null;
+        return;
+      }
+      const p = m * m * (3 - 2 * m), S = c.getTotalLength(), { x: w, y: k } = $e(c.getPointAtLength(S * (l ? 1 - p : p)));
+      o.style.transform = `translate(${w - parseFloat(n.style.left)}px, ${k - parseFloat(n.style.top)}px)`, this.crewFrame = requestAnimationFrame(h);
+    };
+    o.classList.add("is-traveling"), h(performance.now());
+  }
+  /** Foundry replaces the whole window on every redraw. Puts the side panel and the keyboard focus back. */
+  keepPlace(e) {
+    const n = e.querySelector(".nm-inspector");
+    n && (n.scrollTop = this.inspectorScroll, n.addEventListener("scroll", () => {
+      n.isConnected && (this.inspectorScroll = n.scrollTop);
+    }));
+    const s = this.focusedControl && e.querySelector(this.focusedControl);
+    s && (!document.activeElement || document.activeElement === document.body) && s.focus({ preventScroll: !0 }), e.addEventListener("focusin", (r) => {
+      const { mapField: o, mapAction: a, mapId: c } = r.target.dataset, u = o ? `[data-map-field="${o}"]` : a ? `[data-map-action="${a}"]` : null;
+      this.focusedControl = u && u + (c ? `[data-map-id="${c}"]` : "");
+    }), e.addEventListener("focusout", () => setTimeout(() => {
+      e.isConnected && !e.contains(document.activeElement) && (this.focusedControl = null);
+    }));
+  }
+  select(e) {
+    e !== this.selected && (this.inspectorScroll = 0), this.selected = e;
+  }
+  async close(e = {}) {
+    return this.crewFrame !== null && cancelAnimationFrame(this.crewFrame), this.crewFrame = null, this.crewTravel = null, this.renderedCrew = null, window.removeEventListener("resize", this.clampWindow), super.close(e);
+  }
+  async run(e) {
+    var n, s;
+    if (this.config.mode === "edit")
+      try {
+        await e(), this.refresh();
+      } catch (r) {
+        (s = (n = ui.notifications) == null ? void 0 : n.warn) == null || s.call(n, r instanceof Error ? r.message : String(r));
+      }
+  }
+  async action(e, n, s) {
+    var a, c;
+    if (this.dragging) return;
+    if (e === "fit") {
+      const u = s.querySelector(".nm-viewport"), l = s.querySelector(".nm-stage");
+      u && l && this.fit(u, l);
+      return;
+    }
+    if (e === "enter") {
+      (c = (a = this.config).enter) == null || c.call(a, n);
+      return;
+    }
+    if (this.config.mode !== "edit") return;
+    if (e === "select") {
+      this.select(n), this.refresh();
+      return;
+    }
+    if (e === "preview") {
+      this.config.preview();
+      return;
+    }
+    if (e === "share") {
+      await this.run(this.config.share);
+      return;
+    }
+    if (e === "stop") {
+      await this.run(this.config.stop);
+      return;
+    }
+    if (e === "release") {
+      await this.run(this.config.release);
+      return;
+    }
+    if (e === "hack") {
+      await this.editHack();
+      return;
+    }
+    const r = this.selected, o = foundry.utils.randomID();
+    e === "add" && this.select(o), e === "delete" && this.select(null), await this.run(() => this.config.edit((u) => {
+      switch (e) {
+        case "add": {
+          const l = u.nodes.length % 8;
+          As(u, o, 210 + l % 4 * 168, 235 + Math.floor(l / 4) * 114);
+          break;
+        }
+        case "delete":
+          r && Rs(u, r);
+          break;
+        case "disconnect":
+          u.routes = u.routes.filter((l) => l.id !== n);
+          break;
+        case "move":
+          r && gi(u, r);
+          break;
+        case "remove-hack":
+        case "relock": {
+          const l = u.nodes.find((d) => d.id === r);
+          l && (l.breached = !1), l && e === "remove-hack" && (l.hack = null);
+          break;
+        }
+        case "reset-alarm":
+          u.alarm = 0;
+          break;
+        case "restart":
+          $s(u);
+          break;
+        case "clear-crew":
+          u.crew = null;
+          break;
+      }
+    }));
+  }
+  async editHack() {
+    var r, o;
+    const e = this.selected, n = (o = (r = this.config).graph) == null ? void 0 : o.call(r).nodes.find((a) => a.id === e);
+    if (!n) return;
+    const s = await this.config.configureHack(n.hack, n.name);
+    s && await this.run(() => this.config.edit((a) => {
+      const c = a.nodes.find((u) => u.id === e);
+      c && Object.assign(c, { hack: s, breached: !1 });
+    }));
+  }
+  async change(e, n) {
+    this.drawn = "";
+    const s = n.value, r = n instanceof HTMLInputElement && n.checked, o = this.selected, a = n.dataset.mapId, c = foundry.utils.randomID();
+    await this.run(() => this.config.edit((u) => {
+      var h, f;
+      const l = u.nodes.find((m) => m.id === o), d = u.routes.find((m) => m.id === a);
+      switch (e) {
+        case "name":
+          u.name = s.trim().slice(0, 64) || "Untitled Network";
+          break;
+        case "target":
+          u.target = Se(s);
+          break;
+        case "alarm-limit":
+          u.alarmLimit = hi(s, u.alarmLimit), u.alarm = Math.min(u.alarm, u.alarmLimit);
+          break;
+        case "operator": {
+          const m = (f = (h = this.config).operatorOptions) == null ? void 0 : f.call(h).find((p) => p.value === s);
+          u.operator = m ? { actorId: m.actorId, userId: m.userId } : null;
+          break;
+        }
+        case "node-name":
+          l && (l.name = s.trim().slice(0, 48) || "Unnamed node");
+          break;
+        case "type":
+          l && On.includes(s) && (l.type = s);
+          break;
+        case "reveal":
+          l && (l.revealed = r, !r && u.crew === l.id && (u.crew = null));
+          break;
+        case "connect":
+          l && Es(u, c, l.id, s);
+          break;
+        case "visibility":
+          d && $n.some((m) => m.value === s) && (d.visibility = s);
+          break;
+        case "lock":
+          d && (d.locked = r);
+          break;
+      }
+    }));
+  }
+  fit(e, n) {
+    var d;
+    const s = ((d = this.model()) == null ? void 0 : d.nodes) ?? [], r = (s.length ? s : [
+      { x: 0, y: 0 },
+      { x: ct, y: 0 },
+      { x: 0, y: lt },
+      { x: ct, y: lt }
+    ]).map($e), o = Math.min(...r.map((h) => h.x)) - 107, a = Math.min(...r.map((h) => h.y)) - 79, c = Math.max(...r.map((h) => h.x)) + 107, u = Math.max(...r.map((h) => h.y)) + 88, l = Math.min(1, e.clientWidth / (c - o), e.clientHeight / (u - a));
+    l && (this.camera = {
+      x: (e.clientWidth - (c + o) * l) / 2,
+      y: (e.clientHeight - (u + a) * l) / 2,
+      zoom: l
+    }, this.drawCamera(n));
+  }
+  cameraTransform() {
+    if (!this.camera) return "";
+    const { x: e, y: n, zoom: s } = this.camera;
+    return `translate(${e}px,${n}px) scale(${s})`;
+  }
+  drawCamera(e) {
+    e.style.transform = this.cameraTransform();
+  }
+  /** Looks up everything attached to a node once, so that dragging only has to move it. */
+  followNode(e, n, s) {
+    const r = e.querySelector(`.nm-node[data-map-id="${s.id}"]`), o = n.routes.filter((u) => [u.from, u.to].includes(s.id)).map((u) => ({
+      from: n.nodes.find((l) => l.id === u.from),
+      to: n.nodes.find((l) => l.id === u.to),
+      path: e.querySelector(`[data-map-route="${u.id}"]`),
+      lock: e.querySelector(`[data-map-lock="${u.id}"]`)
+    }));
+    let a = !1;
+    const c = () => {
+      if (a = !1, r) {
+        const { x: u, y: l } = $e(s);
+        r.style.left = `${u}px`, r.style.top = `${l}px`;
+      }
+      for (const { from: u, to: l, path: d, lock: h } of o)
+        if (d == null || d.setAttribute("d", Hn(u, l)), h) {
+          const { x: f, y: m } = qn(u, l);
+          h.style.left = `${f}px`, h.style.top = `${m}px`;
+        }
+    };
+    return () => {
+      a || (a = !0, requestAnimationFrame(c));
+    };
+  }
+  bindBoard(e, n) {
+    requestAnimationFrame(() => {
+      e.isConnected && (this.camera ? this.drawCamera(n) : this.fit(e, n));
+    });
+    let s = null;
+    e.addEventListener("pointerdown", (o) => {
+      var l, d;
+      if (o.button !== 0 || !this.camera || s) return;
+      const a = o.target.closest("[data-map-action=select], [data-map-action=enter]"), c = (d = (l = this.config).graph) == null ? void 0 : d.call(l), u = c == null ? void 0 : c.nodes.find((h) => h.id === (a == null ? void 0 : a.dataset.mapId));
+      this.holding = !0, s = {
+        pointer: o.pointerId,
+        x: o.clientX,
+        y: o.clientY,
+        baseX: (u == null ? void 0 : u.x) ?? this.camera.x,
+        baseY: (u == null ? void 0 : u.y) ?? this.camera.y,
+        node: u,
+        moved: !1,
+        follow: u && this.followNode(n, c, u)
+      }, (a ?? e).setPointerCapture(o.pointerId);
+    }), e.addEventListener("pointermove", (o) => {
+      if ((s == null ? void 0 : s.pointer) !== o.pointerId || !this.camera) return;
+      const a = o.clientX - s.x, c = o.clientY - s.y;
+      if (!(!s.moved && Math.hypot(a, c) < 4))
+        if (s.moved = this.dragging = !0, s.node) {
+          const u = s.node, l = a / (this.camera.zoom * St), d = c / (this.camera.zoom * bt), h = mi(s.baseX + (d + l) / 2, s.baseY + (d - l) / 2);
+          Object.assign(u, h), s.follow();
+        } else
+          this.camera.x = s.baseX + a, this.camera.y = s.baseY + c, this.drawCamera(n);
+    });
+    const r = (o) => {
+      if ((s == null ? void 0 : s.pointer) !== o.pointerId) return;
+      const { moved: a, node: c } = s;
+      s = null, requestAnimationFrame(() => {
+        if (this.holding = this.dragging = !1, !a || !c) {
+          this.refresh();
+          return;
+        }
+        if (this.drawn = "", o.type !== "pointerup") {
+          this.refresh();
+          return;
+        }
+        const { x: u, y: l } = c;
+        this.select(c.id), this.run(() => this.config.edit((d) => {
+          const h = d.nodes.find((f) => f.id === c.id);
+          h && Object.assign(h, { x: u, y: l });
+        }));
+      });
+    };
+    e.addEventListener("pointerup", r), e.addEventListener("pointercancel", r), e.addEventListener("wheel", (o) => {
+      if (!this.camera || o.ctrlKey) return;
+      o.preventDefault();
+      const a = e.getBoundingClientRect(), c = Math.min(1.7, Math.max(0.25, this.camera.zoom * Math.exp(-o.deltaY * 2e-3))), u = c / this.camera.zoom, l = o.clientX - a.left, d = o.clientY - a.top;
+      this.camera = { x: l - (l - this.camera.x) * u, y: d - (d - this.camera.y) * u, zoom: c }, this.drawCamera(n);
+    }, { passive: !1 }), e.addEventListener("keydown", (o) => {
+      if (o.target !== e || !this.camera) return;
+      const a = { ArrowLeft: [35, 0], ArrowRight: [-35, 0], ArrowUp: [0, 35], ArrowDown: [0, -35] }[o.key];
+      a && (o.preventDefault(), o.stopPropagation(), this.camera.x += a[0], this.camera.y += a[1], this.drawCamera(n));
+    });
+  }
+}
+const oe = "holosuite-hacking", Oi = `module.${oe}`, Qe = "networkMapPublication", Gt = "networkMapMoveRequest", be = () => {
+  var t, i;
+  return ((i = (t = game.scenes) == null ? void 0 : t.active) == null ? void 0 : i.id) ?? null;
+}, vt = () => {
+  var t, i, e, n;
+  return ((i = (t = game.scenes) == null ? void 0 : t.viewed) == null ? void 0 : i.id) ?? ((e = game.user) == null ? void 0 : e.viewedScene) ?? ((n = canvas == null ? void 0 : canvas.scene) == null ? void 0 : n.id) ?? null;
+}, Q = (t) => {
+  var i, e;
+  return (e = (i = ui.notifications) == null ? void 0 : i.warn) == null ? void 0 : e.call(i, t instanceof Error ? t.message : String(t));
+};
+function J() {
+  const t = game.settings.get(oe, Qe);
+  return t != null && t.view ? "operator" in t ? t : { ...t, operator: null, view: {
+    ...t.view,
+    alarmLimit: Nt,
+    nodes: t.view.nodes.filter((i) => i.type !== "unknown"),
+    routes: t.view.routes.filter((i) => !i.hint)
+  } } : null;
+}
+function Me(t, i) {
+  if (!i || i.isGM || (t == null ? void 0 : t.userId) !== i.id) return null;
+  const e = se(t.actorId);
+  return re(e, i) ? e : null;
+}
+function Ws() {
+  return gt().flatMap((t) => Tt(t).map((i) => ({
+    value: `${t.id}:${i.id}`,
+    userId: t.id,
+    actorId: i.id,
+    label: `${i.name} (${t.name})`
+  })));
+}
+let O = null, F = null, W = null, $ = null, xt = !1, Fn = Promise.resolve(), ut = [], D = null;
+function Js() {
+  game.settings.register(oe, Qe, {
+    scope: "world",
+    config: !1,
+    type: Object,
+    default: null,
+    onChange: () => {
+      var t;
+      (t = game.user) != null && t.isGM ? O == null || O.refresh() : Ei();
+    }
+  });
+}
+function X(t) {
+  const i = Fn.then(t);
+  return Fn = i.catch(() => {
+  }), i;
+}
+function Dt(t) {
+  var i, e;
+  if (!((i = game.user) != null && i.isGM)) throw new Error("Only a GM can edit a Network Map.");
+  if (t && !((e = game.scenes) != null && e.get(t))) throw new Error("This scene is unavailable.");
+}
+function Ai(t) {
+  const i = Je(t);
+  for (const e of ut) e.scene === t && e.change(i);
+  return i;
+}
+async function Ri(t, i, e) {
+  var n, s;
+  await Mi(t, i), Ii(t, i), e == null || e(), (s = (n = game.socket) == null ? void 0 : n.emit) == null || s.call(n, Oi, { type: "network-map-saved" });
+}
+async function Le(t) {
+  const i = Je(t);
+  await game.settings.set(oe, Qe, {
+    scene: t,
+    operator: i.operator,
+    view: bi(i, (D == null ? void 0 : D.scene) === t ? { node: D.node, user: D.user } : null)
+  });
+}
+function Ys() {
+  var i;
+  const t = J();
+  !t || t.scene === be() || (i = game.users) != null && i.activeGM && game.users.activeGM.id !== game.user.id || X(() => game.settings.set(oe, Qe, null)).catch(Q);
+}
+function Ei() {
+  const t = J(), i = t && t.scene === be() && t.scene === vt() ? t.view : null, e = i && !$;
+  $ = i, e ? $i() : i ? W == null || W.refresh() : xi();
 }
 function xi() {
-  const t = Ut(), n = jt(), e = globalThis.FormApplication ?? (n == null ? void 0 : n.FormApplication) ?? (t == null ? void 0 : t.FormApplication) ?? globalThis.Application ?? (n == null ? void 0 : n.Application) ?? (t == null ? void 0 : t.ApplicationV1);
-  if (e) return e;
-  const i = t == null ? void 0 : t.ApplicationV2;
-  return i ? Gt(i) : ue();
+  const t = W;
+  W = null, t == null || t.close();
 }
-function Pt(t, n) {
+async function zt(t, i, e) {
+  var s, r, o;
+  await Ot();
+  const n = Je(t);
+  i(n), await Ri(t, n, e), (D == null ? void 0 : D.scene) === t && (((s = n.operator) == null ? void 0 : s.actorId) !== D.actorId || ((r = n.operator) == null ? void 0 : r.userId) !== D.userId) && (D = null), ((o = J()) == null ? void 0 : o.scene) === t && await Le(t), O == null || O.refresh(), F == null || F.refresh();
+}
+async function Qs(t) {
+  var u, l, d, h, f;
+  const i = J(), e = Me(i == null ? void 0 : i.operator, game.user), n = $ == null ? void 0 : $.nodes.find((m) => m.id === t && m.canEnter);
+  if (xt || !e || !n || i.scene !== vt()) return;
+  if (!((u = game.users) != null && u.activeGM)) {
+    Q("A GM has to be connected to hack this network.");
+    return;
+  }
+  if ($ != null && $.active) {
+    Q(`${$.active.user} is already hacking.`);
+    return;
+  }
+  const s = $.crew, r = j(n.name), o = n.lock === "closed", a = o ? "Confirm Hack" : "Confirm Move", c = o ? `<p>Attempt the hack to enter <strong>${r}</strong>?</p>` : `<p>Move the crew to <strong>${r}</strong>?</p>`;
+  xt = !0;
+  try {
+    const m = (d = (l = foundry.applications) == null ? void 0 : l.api) == null ? void 0 : d.DialogV2, p = m ? await m.confirm({
+      window: { title: a },
+      content: c,
+      modal: !0,
+      rejectClose: !1,
+      yes: { label: o ? "Start Hack" : "Move Here" },
+      no: { label: "Cancel", default: !0 }
+    }) : await Dialog.confirm({ title: a, content: c, defaultYes: !1, rejectClose: !1 }), S = J();
+    if (p !== !0 || (S == null ? void 0 : S.scene) !== i.scene || S.scene !== vt() || ($ == null ? void 0 : $.crew) !== s || $ != null && $.active || !($ != null && $.nodes.some((k) => k.id === t && k.canEnter)) || ((h = Me(S.operator, game.user)) == null ? void 0 : h.id) !== e.id || !((f = game.users) != null && f.activeGM)) return;
+    const w = { id: foundry.utils.randomID(), scene: i.scene, from: s, node: t, actorId: e.id };
+    await game.user.setFlag(oe, Gt, w);
+  } catch (m) {
+    Q(m);
+  } finally {
+    xt = !1;
+  }
+}
+async function Xs({ scene: t, from: i, node: e, actorId: n }, s) {
+  var f, m, p;
+  if (((m = (f = game.users) == null ? void 0 : f.activeGM) == null ? void 0 : m.id) !== game.user.id || ((p = J()) == null ? void 0 : p.scene) !== t || be() !== t || D || s.active === !1) return;
+  await Ot();
+  const r = Je(t), o = Me(r.operator, s);
+  if (!o || o.id !== n || r.crew !== i || !Ut(r, e)) return;
+  const { hack: a, breached: c, name: u } = r.nodes.find((S) => S.id === e);
+  if (!a || c) {
+    await zt(t, (S) => {
+      var w;
+      S.crew === i && ((w = Me(S.operator, s)) == null ? void 0 : w.id) === n && Ut(S, e) && Si(S, e);
+    });
+    return;
+  }
+  const l = { scene: t, node: e, user: s.name, userId: s.id, actorId: n }, d = (S) => void X(async () => {
+    D === l && (D = null, S ? await zt(t, (w) => {
+      var k;
+      ((k = Me(w.operator, Ne(l.userId))) == null ? void 0 : k.id) === l.actorId && S(w);
+    }) : await Le(t), O == null || O.refresh());
+  }).catch(Q);
+  game.holosuiteHacking.sendHackToPlayer({
+    ...a,
+    skillId: Fe(o, a.skillId),
+    actorId: n,
+    userId: s.id,
+    target: r.target,
+    targetName: u,
+    skipPrompt: !0,
+    onSuccess: () => d((S) => xs(S, e)),
+    onFailure: () => d(Ds),
+    onCancel: () => d()
+  }) && (D = l, await Le(t), O == null || O.refresh());
+}
+async function Di() {
+  var i;
+  const t = D == null ? void 0 : D.scene;
+  D = null, t && ((i = J()) == null ? void 0 : i.scene) === t && await Le(t), O == null || O.refresh();
+}
+function Zs() {
+  return W ?? (W = new on({
+    id: "hacking-network-map-live",
+    mode: "live",
+    view: () => $,
+    enter: Qs,
+    canInteract: () => {
+      var t;
+      return !!($ && Me((t = J()) == null ? void 0 : t.operator, game.user));
+    },
+    status: () => "No Network Map is shared for this scene."
+  })), W.render(!0), W;
+}
+function er(t) {
+  (F == null ? void 0 : F.scene) !== t && (F == null || F.close(), F = new on({
+    id: "hacking-network-map-preview",
+    mode: "preview",
+    scene: t,
+    view: () => bi(Ai(t))
+  })), F.render(!0);
+}
+function tr(t) {
+  return new on({
+    id: "hacking-network-map-editor",
+    mode: "edit",
+    scene: t,
+    graph: () => Ai(t),
+    operatorOptions: Ws,
+    shared: () => {
+      var i;
+      return ((i = J()) == null ? void 0 : i.scene) === t;
+    },
+    canShare: () => be() === t,
+    edit: async (i) => {
+      Dt(t);
+      const e = { scene: t, change: i }, n = () => {
+        ut = ut.filter((s) => s !== e);
+      };
+      ut.push(e), O == null || O.refresh(), F == null || F.refresh();
+      try {
+        await X(() => zt(t, i, n));
+      } finally {
+        n(), O == null || O.refresh(), F == null || F.refresh();
+      }
+    },
+    active: () => (D == null ? void 0 : D.scene) === t ? D : null,
+    release: () => X(Di),
+    configureHack: (i, e) => game.holosuiteHacking.configureHack(i, { title: e, showTarget: !1 }),
+    share: () => X(async () => {
+      if (Dt(t), be() !== t) throw new Error("Activate this scene before sharing its Network Map.");
+      await Ot(), Ci(t) || await Ri(t, Je(t)), await Le(t);
+    }),
+    stop: () => X(async () => {
+      var i;
+      Dt(), ((i = J()) == null ? void 0 : i.scene) === t && await game.settings.set(oe, Qe, null);
+    }),
+    preview: () => er(t)
+  });
+}
+function $i() {
+  var i;
+  if (!((i = game.user) != null && i.isGM)) return Zs();
+  const t = vt() ?? be();
+  return t ? ((O == null ? void 0 : O.scene) !== t && (O == null || O.close(), O = tr(t)), O.render(!0), O) : (Q("Open a scene to prepare its Network Map."), null);
+}
+async function _n() {
+  await Ot(), O == null || O.refresh(), F == null || F.refresh();
+}
+function tt() {
+  var t;
+  if (!((t = game.user) != null && t.isGM)) {
+    Ei();
+    return;
+  }
+  Ys(), O == null || O.refresh();
+}
+function nr() {
+  var i, e, n, s, r, o, a, c, u, l;
+  if (!game.scenes) return;
+  (i = Hooks.on) == null || i.call(Hooks, "canvasReady", tt), (e = Hooks.on) == null || e.call(Hooks, "canvasTearDown", () => {
+    var d;
+    (d = game.user) != null && d.isGM || ($ = null, xi());
+  }), (n = Hooks.on) == null || n.call(Hooks, "updateScene", (d, h) => {
+    "active" in h && tt();
+  }), (s = Hooks.on) == null || s.call(Hooks, "deleteScene", tt);
+  const t = () => {
+    var d;
+    return (d = game.user) != null && d.isGM ? O == null ? void 0 : O.refresh() : W == null ? void 0 : W.refresh();
+  };
+  for (const d of ["updateActor", "deleteActor", "updateUser", "deleteUser"]) (r = Hooks.on) == null || r.call(Hooks, d, t);
+  (o = game.user) != null && o.isGM && ((c = (a = game.socket) == null ? void 0 : a.on) == null || c.call(a, Oi, (d) => {
+    (d == null ? void 0 : d.type) === "network-map-saved" && X(_n).catch(Q);
+  }), (u = Hooks.on) == null || u.call(Hooks, "updateUser", (d, h, f, m) => {
+    var S, w, k;
+    if (m !== d.id || !((k = (w = (S = h.flags) == null ? void 0 : S[oe]) == null ? void 0 : w[Gt]) != null && k.id)) return;
+    const p = { ...d.getFlag(oe, Gt) };
+    typeof p.scene != "string" || typeof p.node != "string" || X(() => Xs(p, d)).catch(Q);
+  }), (l = Hooks.on) == null || l.call(Hooks, "userConnected", (d, h) => {
+    !h && (d == null ? void 0 : d.id) === (D == null ? void 0 : D.userId) && X(Di).catch(Q);
+  }), X(async () => {
+    var f, m, p, S;
+    await _n();
+    const d = J();
+    d && d.scene === be() && ((m = (f = game.users) == null ? void 0 : f.activeGM) == null ? void 0 : m.id) === game.user.id && await Le(d.scene);
+    const h = await _s();
+    h && (O == null || O.refresh(), (S = (p = ui.notifications) == null ? void 0 : p.info) == null || S.call(p, `Moved ${h} Network Map${h === 1 ? "" : "s"} from this browser into the world.`));
+  }).catch(Q)), tt();
+}
+function jn(t, i) {
   if (!t || t.dataset.persistentTooltipBound) return;
   t.dataset.persistentTooltipBound = "true";
   let e = null;
-  const i = () => {
+  const n = () => {
     var u;
     if (e || !t.isConnected || !t.getClientRects().length) return;
-    document.dispatchEvent(new Event("holosuite-close-skill-help")), e = document.createElement("aside"), e.className = "holosuite-skill-help", e.id = `holosuite-skill-help-${crypto.randomUUID()}`, e.setAttribute("role", "note"), e.setAttribute("popover", "manual"), e.tabIndex = 0, e.textContent = n(), Object.assign(e.style, {
+    document.dispatchEvent(new Event("holosuite-close-skill-help")), e = document.createElement("aside"), e.className = "holosuite-skill-help", e.id = `holosuite-skill-help-${crypto.randomUUID()}`, e.setAttribute("role", "note"), e.setAttribute("popover", "manual"), e.tabIndex = 0, e.textContent = i(), Object.assign(e.style, {
       position: "fixed",
       inset: "auto",
       margin: "0",
@@ -1235,13 +2614,18 @@ function Pt(t, n) {
     });
     c.observe(document.body, { childList: !0, subtree: !0, attributes: !0, attributeFilter: ["hidden"] }), document.addEventListener("click", o, !0), document.addEventListener("keydown", a, !0), document.addEventListener("holosuite-close-skill-help", r), window.addEventListener("resize", s), document.addEventListener("scroll", s, !0), s();
   };
-  t.addEventListener("pointerenter", i), t.addEventListener("focus", i), t.addEventListener("click", (s) => {
-    s.preventDefault(), i();
+  t.addEventListener("pointerenter", n), t.addEventListener("focus", n), t.addEventListener("click", (s) => {
+    s.preventDefault(), n();
   }), t.addEventListener("keydown", (s) => {
-    (s.key === "Enter" || s.key === " ") && (s.preventDefault(), i());
+    (s.key === "Enter" || s.key === " ") && (s.preventDefault(), n());
   });
 }
-const q = "holosuite-hacking", Ei = `modules/${q}/templates/hacking-launcher.html`, qi = ue(), Hi = {
+const V = "holosuite-hacking", ir = `modules/${V}/templates/hacking-launcher.html`, sr = he(), rr = {
+  "node-intrusion": { icon: "fa-diagram-project", description: "Breach a network of relays." },
+  "signal-alignment": { icon: "fa-wave-square", description: "Tune channels to decrypt a signal." },
+  "packet-switchboard": { icon: "fa-shuffle", description: "Route packets to matching ports." },
+  "prism-lock": { icon: "fa-circle-nodes", description: "Align the rings of an optical lock." }
+}, or = {
   minigameType: "Choose the puzzle the player will attempt.",
   userId: "Choose who receives the hacking challenge.",
   actorId: "Choose the character attempting the hack.",
@@ -1252,34 +2636,32 @@ const q = "holosuite-hacking", Ei = `modules/${q}/templates/hacking-launcher.htm
   staticModifier: "Add this number to custom rolls. Negative numbers subtract.",
   rollDirection: "Choose whether high or low rolls are positive. System rolls may use their own rules.",
   dc: "Target number for the check. System rolls may use their own difficulty.",
+  target: "Choose the colors, messages and sounds the player sees. The puzzle stays the same.",
+  targetName: "What is being hacked. Shown to the player at the top of the puzzle.",
   liveAudience: "Choose who can watch the minigame live.",
   testRollTotal: "Use this pretend roll total when clicking Test Yourself. No dice are rolled."
-}, Fi = {
+}, ar = {
   system: "Uses the character's skill check and roll dialog, including system modifiers and dice rules.",
   sheet: "Opens the character sheet. Roll normally, then click Use for hacking on the chat result.",
   custom: "Uses your dice settings, the detected skill modifier, and your static modifier."
 };
-function _i(t) {
-  var s, r, o;
-  const n = `modules/${q}/${t.replace(/^\/+/, "")}`, e = (s = foundry == null ? void 0 : foundry.utils) == null ? void 0 : s.getRoute;
-  return typeof e == "function" ? e(n) : `${String(globalThis.ROUTE_PREFIX ?? ((o = (r = game == null ? void 0 : game.data) == null ? void 0 : r.options) == null ? void 0 : o.routePrefix) ?? "").replace(/^\/?/, "/").replace(/\/$/, "")}/${n}`;
-}
-class zt extends qi {
+class qi extends sr {
   constructor(e = {}) {
-    var i;
+    var n;
     super(e);
-    p(this, "api");
-    p(this, "preferenceSave", Promise.resolve());
-    p(this, "quickHack");
-    p(this, "quickSending", !1);
-    p(this, "modeSave", Promise.resolve());
-    p(this, "configurationMode");
-    p(this, "configuration");
-    p(this, "configurationResult");
-    p(this, "selectedOutcome", null);
-    p(this, "editingConfiguration");
-    p(this, "fieldIdPrefix");
-    this.api = e.api, this.configurationMode = e.configurationMode === !0, this.fieldIdPrefix = this.configurationMode ? `hh-config-${foundry.utils.randomID()}` : "hh", this.configuration = this.configurationMode ? He(e.configuration ?? {}) : null, this.configurationResult = e.onConfigured ?? null, this.editingConfiguration = e.editingConfiguration === !0, this.selectedOutcome = ((i = this.configuration) == null ? void 0 : i.quickOutcome) ?? null, this.quickHack = this.configurationMode ? !!this.selectedOutcome : !!game.settings.get(q, "quickHackMode");
+    g(this, "api");
+    g(this, "preferenceSave", Promise.resolve());
+    g(this, "quickHack");
+    g(this, "quickSending", !1);
+    g(this, "modeSave", Promise.resolve());
+    g(this, "configurationMode");
+    g(this, "configuration");
+    g(this, "configurationResult");
+    g(this, "selectedOutcome", null);
+    g(this, "editingConfiguration");
+    g(this, "fieldIdPrefix");
+    g(this, "showTarget");
+    this.api = e.api, this.configurationMode = e.configurationMode === !0, this.fieldIdPrefix = this.configurationMode ? `hh-config-${foundry.utils.randomID()}` : "hh", this.configuration = this.configurationMode ? yt(e.configuration ?? {}) : null, this.configurationResult = e.onConfigured ?? null, this.showTarget = e.showTarget !== !1, this.editingConfiguration = e.editingConfiguration === !0, this.selectedOutcome = ((n = this.configuration) == null ? void 0 : n.quickOutcome) ?? null, this.quickHack = this.configurationMode ? !!this.selectedOutcome : !!game.settings.get(V, "quickHackMode");
   }
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
@@ -1290,107 +2672,120 @@ class zt extends qi {
       resizable: !0,
       width: 560,
       height: 680,
-      template: Ei
+      template: ir
     });
   }
   getData() {
-    var l, d;
-    const e = ((l = this.configuration) == null ? void 0 : l.dc) ?? Number(game.settings.get(q, "defaultDc") ?? 15), i = ((d = this.configuration) == null ? void 0 : d.liveAudience) ?? String(game.settings.get(q, "defaultLiveAudience") ?? "everyone"), s = Je(), r = s[0] ?? null, o = Ct(r == null ? void 0 : r.id), a = o.length ? K(o[0].id) : null, c = B(this.configuration ?? {}), u = this.api.getMinigames().map((h) => {
-      var f;
-      return { ...h, selected: h.id === ((f = this.configuration) == null ? void 0 : f.minigameType) };
-    });
-    return this.configuration && !u.some((h) => h.selected) && u.push({ id: this.configuration.minigameType, title: `${this.configuration.minigameType} (unavailable)`, selected: !0 }), {
-      ...c,
+    var f, m, p, S, w, k, L, I;
+    if (!((f = game.user) != null && f.isGM)) return { playerMode: !0 };
+    const e = ((m = this.configuration) == null ? void 0 : m.dc) ?? Number(game.settings.get(V, "defaultDc") ?? 15), n = (p = this.configuration) == null ? void 0 : p.predeterminedOutcome, s = ((S = this.configuration) == null ? void 0 : S.liveAudience) ?? String(game.settings.get(V, "defaultLiveAudience") ?? "everyone"), r = gt(), o = r[0] ?? null, a = Nn(o == null ? void 0 : o.id), c = a.length ? se(a[0].id) : null, u = ee(this.configuration ?? {}), l = this.api.getMinigames(), d = ((w = this.configuration) == null ? void 0 : w.minigameType) ?? ((k = l[0]) == null ? void 0 : k.id), h = l.map((v) => ({
+      ...v,
+      ...rr[v.id] ?? {},
+      selected: v.id === d
+    }));
+    return this.configuration && !h.some((v) => v.selected) && h.push({ id: d, title: d, icon: "fa-lock", description: "Unavailable", selected: !0 }), {
+      ...u,
       configurationMode: this.configurationMode,
       fieldIdPrefix: this.fieldIdPrefix,
       configurationAction: this.editingConfiguration ? "Save" : "Add",
       quickHack: this.quickHack,
-      quickOutcomes: Object.entries(D).map(([h, f]) => ({ id: h, label: h === "failure_but_playable" ? "Failure" : f.label })),
-      missingSkillsWarning: Oe(),
-      systemRollSupported: ye(),
-      systemRoll: c.rollSource === "system",
-      customRoll: c.rollSource === "custom",
-      sheetRoll: c.rollSource === "sheet",
-      keepWorst: c.keepResult === "worst",
-      diceCounts: Array.from({ length: 10 }, (h, f) => ({ value: f + 1, selected: c.diceCount === f + 1 })),
-      dice: Et(c.dieSides),
-      lowRollsGood: c.rollDirection === "low",
-      frameAssetBase: _i("assets/frame"),
+      predetermined: !!n,
+      showTarget: this.showTarget,
+      targets: oi(((L = this.configuration) == null ? void 0 : L.target) ?? Zt()),
+      targetName: ((I = this.configuration) == null ? void 0 : I.targetName) ?? "",
+      quickOutcomes: Object.entries(H).map(([v, y]) => ({
+        id: v,
+        label: v === "failure_but_playable" ? "Failure" : y.label,
+        selected: v === (n ?? "success")
+      })),
+      missingSkillsWarning: ot(),
+      systemRollSupported: _e(),
+      systemRoll: u.rollSource === "system",
+      customRoll: u.rollSource === "custom",
+      sheetRoll: u.rollSource === "sheet",
+      keepWorst: u.keepResult === "worst",
+      diceCounts: Array.from({ length: 10 }, (v, y) => ({ value: y + 1, selected: u.diceCount === y + 1 })),
+      dice: ni(u.dieSides),
+      lowRollsGood: u.rollDirection === "low",
       defaultDc: e,
       liveAudiences: [
-        { value: "everyone", label: "GM and players", selected: i === "everyone" },
-        { value: "gm", label: "GM only", selected: i === "gm" },
-        { value: "none", label: "Nobody", selected: i === "none" }
+        { value: "everyone", label: "GM and players", selected: s === "everyone" },
+        { value: "gm", label: "GM only", selected: s === "gm" },
+        { value: "none", label: "Nobody", selected: s === "none" }
       ],
       defaultTestRoll: e,
-      minigames: u,
-      actors: o.map((h) => ({
-        id: h.id,
-        name: h.name,
-        ownerNames: h.owners.map((f) => f.name).join(", ") || "No active owner"
+      minigames: h,
+      actors: a.map((v) => ({
+        id: v.id,
+        name: v.name,
+        ownerNames: v.owners.map((y) => y.name).join(", ") || "No active owner"
       })),
-      users: s.map((h) => ({
-        id: h.id,
-        name: h.name
+      users: r.map((v) => ({
+        id: v.id,
+        name: v.active === !1 ? `${v.name} (offline)` : v.name
       })),
-      skills: this.configurationMode ? We() : Ee(a)
+      skills: this.configurationMode ? jt() : pt(c)
     };
   }
   activateListeners(e) {
-    super.activateListeners(e);
-    const i = e.is("form") ? e[0] : e.find("form")[0];
-    this.quickSending = !1, e.find("[data-action='quick-toggle']").on("click", () => {
-      if (this.quickHack = !this.quickHack, this.syncQuickControls(i), this.configurationMode) return;
-      const r = this.quickHack;
+    var r;
+    if (super.activateListeners(e), e.find("[data-action='network-map']").on("click", () => this.api.openNetworkMap()), !((r = game.user) != null && r.isGM)) return;
+    const n = e.is("form") ? e[0] : e.find("form")[0];
+    this.quickSending = !1, e.find("[data-action='quick-toggle']").on("click", (o) => {
+      const a = o.currentTarget.dataset.mode === "quick";
+      if (a === this.quickHack || (this.quickHack = a, this.syncQuickControls(n), this.configurationMode)) return;
+      const c = this.quickHack;
       this.modeSave = this.modeSave.catch(() => {
-      }).then(() => game.settings.set(q, "quickHackMode", r)), this.modeSave.catch(() => {
-        var o, a;
-        return (a = (o = ui.notifications) == null ? void 0 : o.warn) == null ? void 0 : a.call(o, "Could not remember the launcher mode.");
+      }).then(() => game.settings.set(V, "quickHackMode", c)), this.modeSave.catch(() => {
+        var u, l;
+        return (l = (u = ui.notifications) == null ? void 0 : u.warn) == null ? void 0 : l.call(u, "Could not remember the launcher mode.");
       });
-    }), e.find("[data-quick-outcome]").on("click", (r) => this.submitQuick(i, r.currentTarget.dataset.quickOutcome)), e.find("[data-action='start'], [data-action='save-quick-configuration']").on("click", (r) => {
-      r.preventDefault(), this.submit(i);
-    }), e.find("[data-action='test-self']").on("click", (r) => {
-      r.preventDefault(), this.testSelf(i);
+    }), e.find("[data-quick-outcome]").on("click", (o) => this.submitQuick(n, o.currentTarget.dataset.quickOutcome)), e.find("[data-action='start'], [data-action='save-quick-configuration']").on("click", (o) => {
+      o.preventDefault(), this.submit(n);
+    }), e.find("[data-action='test-self']").on("click", (o) => {
+      o.preventDefault(), this.testSelf(n);
     });
     const s = e.is("form") ? e : e.find("form");
-    Pt(i == null ? void 0 : i.querySelector("[data-skill-warning]"), Oe);
-    for (const r of (i == null ? void 0 : i.querySelectorAll("[data-label-help]")) ?? [])
-      Pt(r, () => {
-        var o;
-        return r.dataset.labelHelp === "rollSource" ? Fi[((o = i == null ? void 0 : i.querySelector("[name='rollSource']")) == null ? void 0 : o.value) ?? "custom"] : Hi[r.dataset.labelHelp ?? ""];
+    jn(n == null ? void 0 : n.querySelector("[data-skill-warning]"), ot);
+    for (const o of (n == null ? void 0 : n.querySelectorAll("[data-label-help]")) ?? [])
+      jn(o, () => {
+        var a;
+        return o.dataset.labelHelp === "rollSource" ? ar[((a = n == null ? void 0 : n.querySelector("[name='rollSource']")) == null ? void 0 : a.value) ?? "custom"] : or[o.dataset.labelHelp ?? ""];
       });
     e.find("[name='rollSource'], [name='dieSides'], [name='rollDirection'], [name='diceCount'], [name='keepResult'], [name='staticModifier']").on("change", () => {
-      var r, o;
-      this.syncRollControls(i), (r = i == null ? void 0 : i.querySelector("[name='dieSides']")) != null && r.checkValidity() && (((o = i.querySelector("[name='staticModifier']")) == null ? void 0 : o.checkValidity()) ?? !0) && this.saveRollPreferences(i).catch(() => {
+      var o, a;
+      this.syncRollControls(n), (o = n == null ? void 0 : n.querySelector("[name='dieSides']")) != null && o.checkValidity() && (((a = n.querySelector("[name='staticModifier']")) == null ? void 0 : a.checkValidity()) ?? !0) && this.saveRollPreferences(n).catch(() => {
       });
-    }), e.find("[data-action='cancel-configuration']").on("click", () => this.close()), s.on("submit", (r) => {
-      r.preventDefault(), this.submit(r.currentTarget);
-    }), e.find("[name='actorId']").on("change", (r) => {
-      this.syncUserToActor(e, r.currentTarget.value), this.syncSkillOptions(e, r.currentTarget.value);
-    }), e.find("[name='userId']").on("change", (r) => {
-      this.syncActorsForUser(e, r.currentTarget.value);
-    }), this.syncSkillOptions(e, e.find("[name='actorId']").val()), this.syncRollControls(i), this.syncQuickControls(i);
+    }), e.find("[data-action='cancel-configuration']").on("click", () => this.close()), e.find("[name='predetermined']").on("change", (o) => {
+      const a = o.currentTarget.checked;
+      e.find("[data-predetermined-result]").prop("hidden", !a), e.find("[name='predeterminedOutcome']").prop("disabled", !a);
+    }), s.on("submit", (o) => {
+      o.preventDefault(), this.submit(o.currentTarget);
+    }), e.find("[name='actorId']").on("change", (o) => {
+      this.syncUserToActor(e, o.currentTarget.value), this.syncSkillOptions(e, o.currentTarget.value);
+    }), e.find("[name='userId']").on("change", (o) => {
+      this.syncActorsForUser(e, o.currentTarget.value);
+    }), this.syncSkillOptions(e, e.find("[name='actorId']").val()), this.syncRollControls(n), this.syncQuickControls(n);
   }
   syncQuickControls(e) {
     if (!e) return;
-    const i = e.querySelector("[data-full-setup]");
-    i && (i.hidden = this.quickHack, i.disabled = this.quickHack);
+    const n = e.querySelector("[data-full-setup]");
+    n && (n.hidden = this.quickHack, n.disabled = this.quickHack);
     const s = e.querySelector("[data-quick-setup]");
     s && (s.hidden = !this.quickHack);
     const r = e.querySelector("[data-full-configuration-actions]");
     r && (r.hidden = this.quickHack);
-    const o = e.querySelector("[data-action='quick-toggle']");
-    o && (o.setAttribute("aria-pressed", String(this.quickHack)), o.textContent = this.quickHack ? "Full setup" : "Quick Hack");
-    const a = e.querySelector("[data-launcher-heading]");
-    if (a && (a.textContent = this.configurationMode ? "Configure Hack" : this.quickHack ? "Quick Hack" : "Launch Minigame"), this.configurationMode)
-      for (const c of e.querySelectorAll("[data-quick-outcome]"))
-        c.setAttribute("aria-pressed", String(c.dataset.quickOutcome === this.selectedOutcome));
-    document.dispatchEvent(new Event("holosuite-close-skill-help")), e.scrollTop = 0;
+    for (const o of e.querySelectorAll("[data-action='quick-toggle']"))
+      o.setAttribute("aria-pressed", String(o.dataset.mode === "quick" === this.quickHack));
+    if (this.configurationMode)
+      for (const o of e.querySelectorAll("[data-quick-outcome]"))
+        o.setAttribute("aria-pressed", String(o.dataset.quickOutcome === this.selectedOutcome));
+    document.dispatchEvent(new Event("holosuite-close-skill-help"));
   }
-  async submitQuick(e, i) {
+  async submitQuick(e, n) {
     var a, c, u, l, d, h, f;
     if (!((a = game.user) != null && a.isGM) || !this.quickHack || this.quickSending || !e) return;
-    const s = we(i);
+    const s = Be(n);
     if (!s) return;
     if (this.configurationMode) {
       this.selectedOutcome = s, this.syncQuickControls(e);
@@ -1408,11 +2803,12 @@ class zt extends qi {
     });
     try {
       if (this.api.sendHackToPlayer({
-        minigameType: String(((l = e.querySelector("[name='minigameType']")) == null ? void 0 : l.value) || "node-intrusion"),
+        minigameType: String(((l = e.querySelector("[name='minigameType']:checked")) == null ? void 0 : l.value) || "node-intrusion"),
         actorId: String(((d = e.querySelector("[name='actorId']")) == null ? void 0 : d.value) || ""),
         userId: r.value,
         quickOutcome: s,
-        liveAudience: String(game.settings.get(q, "defaultLiveAudience") ?? "everyone")
+        ...this.readTarget(e),
+        liveAudience: String(game.settings.get(V, "defaultLiveAudience") ?? "everyone")
       })) {
         await this.close();
         return;
@@ -1425,41 +2821,43 @@ class zt extends qi {
     });
   }
   async submit(e) {
-    var P, T, g, y, k, N, M, O, x, j, F, A, E, G;
-    if (!((P = game.user) != null && P.isGM)) {
-      (g = (T = ui.notifications) == null ? void 0 : T.warn) == null || g.call(T, "Only the GM can open the HoloSuite Hacking launcher.");
+    var I, v, y, b, M, P, N, x, _, z, U, C, R, q;
+    if (!((I = game.user) != null && I.isGM)) {
+      (y = (v = ui.notifications) == null ? void 0 : v.warn) == null || y.call(v, "Only the GM can open the HoloSuite Hacking launcher.");
       return;
     }
     if (!e) {
-      (k = (y = ui.notifications) == null ? void 0 : y.error) == null || k.call(y, "HoloSuite Hacking launcher form was not found."), console.error(`${q} | Launcher form was not found.`);
+      (M = (b = ui.notifications) == null ? void 0 : b.error) == null || M.call(b, "HoloSuite Hacking launcher form was not found."), console.error(`${V} | Launcher form was not found.`);
       return;
     }
     if (this.configurationMode) return this.saveConfiguration(e);
     if (this.quickHack) {
-      (M = (N = ui.notifications) == null ? void 0 : N.info) == null || M.call(N, "Choose a Quick Hack outcome to send the minigame.");
+      (N = (P = ui.notifications) == null ? void 0 : P.info) == null || N.call(P, "Choose a Quick Hack outcome to send the minigame.");
       return;
     }
-    const i = e.querySelector("[name='minigameType']"), s = e.querySelector("[name='actorId']"), r = e.querySelector("[name='userId']"), o = e.querySelector("[name='skillId']"), a = e.querySelector("[name='dc']"), c = e.querySelector("[name='liveAudience']"), u = ((O = o == null ? void 0 : o.selectedOptions) == null ? void 0 : O[0]) ?? null, l = String((i == null ? void 0 : i.value) || "node-intrusion"), d = String((s == null ? void 0 : s.value) || ""), h = String((r == null ? void 0 : r.value) || ""), f = String((o == null ? void 0 : o.value) || ""), m = f ? String((u == null ? void 0 : u.dataset.skillLabel) || (u == null ? void 0 : u.textContent) || f) : ((x = e.querySelector("[name='rollSource']")) == null ? void 0 : x.value) === "sheet" ? "the requested skill" : "Custom check", S = Number((u == null ? void 0 : u.dataset.skillModifier) ?? 0), b = Number((a == null ? void 0 : a.value) ?? 15), w = String((c == null ? void 0 : c.value) || "everyone");
-    if (!f && ((j = e.querySelector("[name='rollSource']")) == null ? void 0 : j.value) === "system") {
-      (A = (F = ui.notifications) == null ? void 0 : F.warn) == null || A.call(F, Oe());
+    const n = e.querySelector("[name='minigameType']:checked"), s = e.querySelector("[name='actorId']"), r = e.querySelector("[name='userId']"), o = e.querySelector("[name='skillId']"), a = e.querySelector("[name='dc']"), c = e.querySelector("[name='liveAudience']"), u = ((x = o == null ? void 0 : o.selectedOptions) == null ? void 0 : x[0]) ?? null, l = String((n == null ? void 0 : n.value) || "node-intrusion"), d = String((s == null ? void 0 : s.value) || ""), h = String((r == null ? void 0 : r.value) || ""), f = String((o == null ? void 0 : o.value) || ""), m = f ? String((u == null ? void 0 : u.dataset.skillLabel) || (u == null ? void 0 : u.textContent) || f) : ((_ = e.querySelector("[name='rollSource']")) == null ? void 0 : _.value) === "sheet" ? "the requested skill" : "Custom check", p = Number((u == null ? void 0 : u.dataset.skillModifier) ?? 0), S = Number((a == null ? void 0 : a.value) ?? 15), w = String((c == null ? void 0 : c.value) || "everyone");
+    if (!f && ((z = e.querySelector("[name='rollSource']")) == null ? void 0 : z.value) === "system") {
+      (C = (U = ui.notifications) == null ? void 0 : U.warn) == null || C.call(U, ot());
       return;
     }
-    if (!((E = e.querySelector("[name='dieSides']")) != null && E.reportValidity()) || ((G = e.querySelector("[name='staticModifier']")) == null ? void 0 : G.reportValidity()) === !1) return;
-    let v;
+    if (!((R = e.querySelector("[name='dieSides']")) != null && R.reportValidity()) || ((q = e.querySelector("[name='staticModifier']")) == null ? void 0 : q.reportValidity()) === !1) return;
+    let k;
     try {
-      v = await this.saveRollPreferences(e);
+      k = await this.saveRollPreferences(e);
     } catch {
       return;
     }
     this.api.sendHackToPlayer({
-      ...v,
+      ...k,
       minigameType: l,
       actorId: d,
       userId: h,
       skillId: f,
       skillLabel: m,
-      skillModifier: S,
-      dc: b,
+      skillModifier: p,
+      dc: S,
+      predeterminedOutcome: this.readPredeterminedOutcome(e),
+      ...this.readTarget(e),
       liveAudience: w,
       onSuccess: () => {
       },
@@ -1468,7 +2866,7 @@ class zt extends qi {
     }) && this.close();
   }
   async testSelf(e) {
-    var u, l, d, h, f, m, S, b, w, v, I, P, T, g, y;
+    var u, l, d, h, f, m, p, S, w, k, L, I, v, y, b;
     if (!((u = game.user) != null && u.isGM)) {
       (d = (l = ui.notifications) == null ? void 0 : l.warn) == null || d.call(l, "Only the GM can test HoloSuite Hacking minigames.");
       return;
@@ -1477,13 +2875,13 @@ class zt extends qi {
       (f = (h = ui.notifications) == null ? void 0 : h.error) == null || f.call(h, "HoloSuite Hacking launcher form was not found.");
       return;
     }
-    const i = String(((m = e.querySelector("[name='minigameType']")) == null ? void 0 : m.value) || "node-intrusion"), s = String(((S = e.querySelector("[name='actorId']")) == null ? void 0 : S.value) || ""), r = Number(((b = e.querySelector("[name='dc']")) == null ? void 0 : b.value) ?? game.settings.get(q, "defaultDc") ?? 15), o = Number(((w = e.querySelector("[name='testRollTotal']")) == null ? void 0 : w.value) ?? r);
+    const n = String(((m = e.querySelector("[name='minigameType']:checked")) == null ? void 0 : m.value) || "node-intrusion"), s = String(((p = e.querySelector("[name='actorId']")) == null ? void 0 : p.value) || ""), r = Number(((S = e.querySelector("[name='dc']")) == null ? void 0 : S.value) ?? game.settings.get(V, "defaultDc") ?? 15), o = Number(((w = e.querySelector("[name='testRollTotal']")) == null ? void 0 : w.value) ?? r);
     if (!Number.isFinite(o)) {
-      (I = (v = ui.notifications) == null ? void 0 : v.warn) == null || I.call(v, "Enter a fake roll result before testing the minigame.");
+      (L = (k = ui.notifications) == null ? void 0 : k.warn) == null || L.call(k, "Enter a fake roll result before testing the minigame.");
       return;
     }
-    const a = K(s);
-    if (!((P = e.querySelector("[name='dieSides']")) != null && P.reportValidity()) || ((T = e.querySelector("[name='staticModifier']")) == null ? void 0 : T.reportValidity()) === !1) return;
+    const a = se(s);
+    if (!((I = e.querySelector("[name='dieSides']")) != null && I.reportValidity()) || ((v = e.querySelector("[name='staticModifier']")) == null ? void 0 : v.reportValidity()) === !1) return;
     let c;
     try {
       c = await this.saveRollPreferences(e);
@@ -1492,20 +2890,33 @@ class zt extends qi {
     }
     this.api.startHack({
       ...c,
-      type: i,
+      type: n,
+      ...this.readTarget(e),
       dc: r,
       rollTotal: o,
-      actorName: (a == null ? void 0 : a.name) ?? ((g = game.user) == null ? void 0 : g.name) ?? "GM",
-      userId: ((y = game.user) == null ? void 0 : y.id) ?? "",
+      predeterminedOutcome: this.readPredeterminedOutcome(e),
+      actorName: (a == null ? void 0 : a.name) ?? ((y = game.user) == null ? void 0 : y.name) ?? "GM",
+      userId: ((b = game.user) == null ? void 0 : b.id) ?? "",
       onSuccess: () => {
       },
       onFailure: () => {
       }
     }), this.close();
   }
+  readTarget(e) {
+    var n, s;
+    return {
+      target: (n = e.querySelector("[name='target']")) == null ? void 0 : n.value,
+      targetName: (s = e.querySelector("[name='targetName']")) == null ? void 0 : s.value
+    };
+  }
+  readPredeterminedOutcome(e) {
+    var n, s;
+    return (n = e.querySelector("[name='predetermined']")) != null && n.checked ? Ve((s = e.querySelector("[name='predeterminedOutcome']")) == null ? void 0 : s.value) : null;
+  }
   saveRollPreferences(e) {
     var s, r, o, a, c, u;
-    const i = B({
+    const n = ee({
       rollSource: (s = e.querySelector("[name='rollSource']")) == null ? void 0 : s.value,
       diceCount: (r = e.querySelector("[name='diceCount']")) == null ? void 0 : r.value,
       keepResult: (o = e.querySelector("[name='keepResult']")) == null ? void 0 : o.value,
@@ -1513,12 +2924,12 @@ class zt extends qi {
       dieSides: (c = e.querySelector("[name='dieSides']")) == null ? void 0 : c.value,
       rollDirection: (u = e.querySelector("[name='rollDirection']")) == null ? void 0 : u.value
     });
-    return this.configurationMode ? Promise.resolve(i) : (this.preferenceSave = this.preferenceSave.catch(() => {
+    return this.configurationMode ? Promise.resolve(n) : (this.preferenceSave = this.preferenceSave.catch(() => {
     }).then(async () => {
       var l, d, h;
-      if (!((l = game.user) != null && l.isGM)) return i;
+      if (!((l = game.user) != null && l.isGM)) return n;
       try {
-        return await game.settings.set(q, "defaultDieSides", i.dieSides), await game.settings.set(q, "defaultRollDirection", i.rollDirection), await game.settings.set(q, "defaultDiceCount", i.diceCount), await game.settings.set(q, "defaultKeepResult", i.keepResult), await game.settings.set(q, "defaultStaticModifier", i.staticModifier), await game.settings.set(q, "defaultRollSource", i.rollSource), i;
+        return await game.settings.set(V, "defaultDieSides", n.dieSides), await game.settings.set(V, "defaultRollDirection", n.rollDirection), await game.settings.set(V, "defaultDiceCount", n.diceCount), await game.settings.set(V, "defaultKeepResult", n.keepResult), await game.settings.set(V, "defaultStaticModifier", n.staticModifier), await game.settings.set(V, "defaultRollSource", n.rollSource), n;
       } catch (f) {
         throw (h = (d = ui.notifications) == null ? void 0 : d.error) == null || h.call(d, "Could not save the hacking dice preferences."), f;
       }
@@ -1527,43 +2938,43 @@ class zt extends qi {
   syncRollControls(e) {
     var o, a;
     if (!e) return;
-    const i = (o = e.querySelector("[name='rollSource']")) == null ? void 0 : o.value;
+    const n = (o = e.querySelector("[name='rollSource']")) == null ? void 0 : o.value;
     if (this.configurationMode) {
       const c = e.querySelector("[name='skillId'] option[value='']");
-      c && (c.textContent = i === "system" ? "Choose a skill" : i === "sheet" ? "Player chooses on sheet" : "No skill modifier");
+      c && (c.textContent = n === "system" ? "Choose a skill" : n === "sheet" ? "Player chooses on sheet" : "No skill modifier");
     }
-    for (const c of e.querySelectorAll("[data-custom-roll]")) c.hidden = i !== "custom";
+    for (const c of e.querySelectorAll("[data-custom-roll]")) c.hidden = n !== "custom";
     const s = e.querySelector("[name='staticModifier']");
-    s && (s.disabled = i !== "custom");
+    s && (s.disabled = n !== "custom");
     const r = e.querySelector("[name='keepResult']");
     r && (r.disabled = ((a = e.querySelector("[name='diceCount']")) == null ? void 0 : a.value) === "1");
   }
-  syncUserToActor(e, i) {
-    const s = K(i), r = Je().find((o) => s == null ? void 0 : s.testUserPermission(o, "OWNER"));
+  syncUserToActor(e, n) {
+    const s = se(n), r = gt().find((o) => s == null ? void 0 : s.testUserPermission(o, "OWNER"));
     r && e.find("[name='userId']").val(r.id);
   }
-  syncSkillOptions(e, i) {
+  syncSkillOptions(e, n) {
     var a;
     if (this.configurationMode) {
-      const c = We(), u = ((a = this.configuration) == null ? void 0 : a.skillId) ?? "";
+      const c = jt(), u = ((a = this.configuration) == null ? void 0 : a.skillId) ?? "";
       let l = c.find((h) => h.id === u || h.name.toLocaleLowerCase() === u.toLocaleLowerCase());
       !l && u && (l = { id: u, name: this.configuration.skillLabel || u, label: `${this.configuration.skillLabel || u} (saved skill)`, modifier: 0 }, c.push(l));
       const d = e.find("[name='skillId']");
-      d.html('<option value="">No skill modifier</option>' + c.map((h) => `<option value="${$(h.id)}" data-skill-label="${$(h.name)}">${$(h.label)}</option>`).join("")), d.val((l == null ? void 0 : l.id) ?? "").prop("disabled", !1).prop("required", !1), e.find("[data-skill-warning]").prop("hidden", !!c.length);
+      d.html('<option value="">No skill modifier</option>' + c.map((h) => `<option value="${j(h.id)}" data-skill-label="${j(h.name)}">${j(h.label)}</option>`).join("")), d.val((l == null ? void 0 : l.id) ?? "").prop("disabled", !1).prop("required", !1), e.find("[data-skill-warning]").prop("hidden", !!c.length);
       return;
     }
-    const s = K(i), r = Ee(s), o = e.find("[name='skillId']");
-    o.html(r.length ? r.map((c) => `<option value="${$(c.id)}" data-skill-label="${$(c.name ?? c.label)}" data-skill-modifier="${Number(c.modifier ?? 0)}">${$(c.label)}</option>`).join("") : '<option value="">No skills detected</option>'), o.prop("disabled", !r.length).prop("required", !!r.length), e.find("[data-skill-warning]").prop("hidden", !!r.length);
+    const s = se(n), r = pt(s), o = e.find("[name='skillId']");
+    o.html(r.length ? r.map((c) => `<option value="${j(c.id)}" data-skill-label="${j(c.name ?? c.label)}" data-skill-modifier="${Number(c.modifier ?? 0)}">${j(c.label)}</option>`).join("") : '<option value="">No skills detected</option>'), o.prop("disabled", !r.length).prop("required", !!r.length), e.find("[data-skill-warning]").prop("hidden", !!r.length);
   }
-  syncActorsForUser(e, i) {
-    const s = Ct(i), r = s.length ? s.map((o) => `<option value="${$(o.id)}">${$(o.name)} (${$(o.owners.map((a) => a.name).join(", ") || "No owner")})</option>`).join("") : '<option value="">Use assigned character</option>';
+  syncActorsForUser(e, n) {
+    const s = Nn(n), r = s.length ? s.map((o) => `<option value="${j(o.id)}">${j(o.name)} (${j(o.owners.map((a) => a.name).join(", ") || "No owner")})</option>`).join("") : '<option value="">Use assigned character</option>';
     e.find("[name='actorId']").html(r), this.syncSkillOptions(e, e.find("[name='actorId']").val());
   }
   async saveConfiguration(e) {
-    var o, a, c, u, l, d, h, f, m, S, b, w, v, I, P;
+    var o, a, c, u, l, d, h, f, m, p, S, w, k, L, I;
     if (!((o = game.user) != null && o.isGM)) return;
-    const i = (a = e.querySelector("[name='minigameType']")) == null ? void 0 : a.value;
-    if (!this.api.getMinigames().some((T) => T.id === i)) {
+    const n = (a = e.querySelector("[name='minigameType']:checked")) == null ? void 0 : a.value;
+    if (!this.api.getMinigames().some((v) => v.id === n)) {
       (u = (c = ui.notifications) == null ? void 0 : c.warn) == null || u.call(c, "Choose an available minigame.");
       return;
     }
@@ -1572,41 +2983,44 @@ class zt extends qi {
       return;
     }
     const s = (h = e.querySelector("[name='rollSource']")) == null ? void 0 : h.value, r = e.querySelector("[name='skillId']");
-    if (!this.quickHack && s === "system" && (!ye() || !(r != null && r.value))) {
+    if (!this.quickHack && s === "system" && (!_e() || !(r != null && r.value))) {
       (m = (f = ui.notifications) == null ? void 0 : f.warn) == null || m.call(f, "Choose a skill for the system roll, or use another roll source.");
       return;
     }
     if (e.reportValidity())
       try {
-        const T = He({
+        const v = yt({
           ...this.quickHack ? this.configuration : await this.saveRollPreferences(e),
-          minigameType: i,
+          minigameType: n,
           skillId: (r == null ? void 0 : r.value) ?? "",
-          skillLabel: ((S = r == null ? void 0 : r.selectedOptions[0]) == null ? void 0 : S.dataset.skillLabel) ?? "",
-          dc: this.quickHack ? (b = this.configuration) == null ? void 0 : b.dc : (w = e.querySelector("[name='dc']")) == null ? void 0 : w.value,
-          liveAudience: (v = e.querySelector("[name='liveAudience']")) == null ? void 0 : v.value,
-          quickOutcome: this.quickHack ? this.selectedOutcome : null
-        }), g = this.configurationResult;
-        this.configurationResult = null, g == null || g(T), await this.close();
-      } catch (T) {
-        (P = (I = ui.notifications) == null ? void 0 : I.warn) == null || P.call(I, T.message);
+          skillLabel: ((p = r == null ? void 0 : r.selectedOptions[0]) == null ? void 0 : p.dataset.skillLabel) ?? "",
+          ...this.showTarget ? this.readTarget(e) : {},
+          dc: this.quickHack ? (S = this.configuration) == null ? void 0 : S.dc : (w = e.querySelector("[name='dc']")) == null ? void 0 : w.value,
+          liveAudience: (k = e.querySelector("[name='liveAudience']")) == null ? void 0 : k.value,
+          quickOutcome: this.quickHack ? this.selectedOutcome : null,
+          predeterminedOutcome: this.quickHack ? null : this.readPredeterminedOutcome(e)
+        }), y = this.configurationResult;
+        this.configurationResult = null, y == null || y(v), await this.close();
+      } catch (v) {
+        (I = (L = ui.notifications) == null ? void 0 : L.warn) == null || I.call(L, v.message);
       }
   }
   async close(e = {}) {
-    const i = this.configurationResult;
-    return this.configurationResult = null, i == null || i(null), super.close(e);
+    const n = this.configurationResult;
+    return this.configurationResult = null, n == null || n(null), super.close(e);
   }
 }
-function Ui(t, n = null, e = {}) {
-  var i;
-  return (i = game.user) != null && i.isGM ? new Promise((s, r) => {
+function cr(t, i = null, e = {}) {
+  var n;
+  return (n = game.user) != null && n.isGM ? new Promise((s, r) => {
     try {
-      new zt({
+      new qi({
         api: t,
         configurationMode: !0,
-        configuration: n,
-        editingConfiguration: !!n,
+        configuration: i,
+        editingConfiguration: !!i,
         onConfigured: s,
+        showTarget: e.showTarget,
         id: `holosuite-hack-config-${foundry.utils.randomID()}`,
         title: e.title ? `Configure Hack: ${String(e.title)}` : "Configure Hack"
       }).render(!0);
@@ -1615,54 +3029,103 @@ function Ui(t, n = null, e = {}) {
     }
   }) : Promise.reject(new Error("Only the GM can configure attached hacks."));
 }
-const Se = "holosuite-hacking", ji = `modules/${Se}/templates/difficulty-profiles.html`, Gi = xi(), Be = [
+const qe = [
+  { name: "Key", path: "M11 12A4 4 0 1 1 3 12A4 4 0 1 1 11 12H21V16M17 12V15" },
+  { name: "Eye", path: "M2 12Q12 2 22 12Q12 22 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z" },
+  { name: "Bolt", path: "M14 2L5 13H11L10 22L19 10H13Z" },
+  { name: "Shield", path: "M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z" },
+  { name: "Moon", path: "M20 15A9 9 0 1 1 10 3A7 7 0 0 0 20 15Z" },
+  { name: "Wave", path: "M2 9Q5 4 8.5 9T15.5 9T22 9M2 17Q5 12 8.5 17T15.5 17T22 17" },
+  { name: "Crown", path: "M3 19H21L22 7L16.5 12L12 4L7.5 12L2 7Z" },
+  { name: "Star", path: "M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" },
+  { name: "Drop", path: "M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2Z" },
+  { name: "Hourglass", path: "M6 3H18M6 21H18M7 3Q7 9 12 12Q17 9 17 3M7 21Q7 15 12 12Q17 15 17 21" }
+], Bt = {
+  codeLength: { min: 3, max: 5 },
+  symbolCount: { min: 4, max: qe.length },
+  tries: { min: 3, max: 8 },
+  freeSymbols: { min: 0, max: 3 }
+}, lr = { codeLength: 4, symbolCount: 7, tries: 6, freeSymbols: 0 };
+function dt(t = {}, i = lr) {
+  const e = (s, r = Bt[s].min, o = Bt[s].max) => {
+    const a = t == null ? void 0 : t[s], c = a == null || a === "" ? NaN : Number(a);
+    return Math.max(r, Math.min(o, Math.round(Number.isFinite(c) ? c : i[s])));
+  }, n = e("codeLength");
+  return {
+    codeLength: n,
+    symbolCount: e("symbolCount", n + 1),
+    tries: e("tries"),
+    freeSymbols: e("freeSymbols", 0, n - 2)
+  };
+}
+function ur({ codeLength: t, symbolCount: i }, e = Math.random) {
+  const n = Array.from({ length: i }, (s, r) => r);
+  for (let s = n.length - 1; s > 0; s -= 1) {
+    const r = Math.floor(e() * (s + 1));
+    [n[s], n[r]] = [n[r], n[s]];
+  }
+  return n.slice(0, t);
+}
+function dr(t, i) {
+  return i.map((e, n) => e === t[n] ? "exact" : t.includes(e) ? "misplaced" : "absent");
+}
+function hr(t) {
+  const i = { absent: 0, misplaced: 1, exact: 2 }, e = /* @__PURE__ */ new Map();
+  for (const { symbols: n, marks: s } of t)
+    n.forEach((r, o) => {
+      const a = e.get(r);
+      (!a || i[s[o]] > i[a]) && e.set(r, s[o]);
+    });
+  return e;
+}
+const Ge = "holosuite-hacking", fr = `modules/${Ge}/templates/difficulty-profiles.html`, mr = Gs(), $t = [
   "critical_success",
   "strong_success",
   "success",
   "failure_but_playable",
   "critical_failure"
 ];
-function De(t) {
+function ht(t) {
   return !!t && typeof t == "object" && !Array.isArray(t);
 }
-function Bt(t, n) {
-  if (!De(n)) return t;
+function Hi(t, i) {
+  if (!ht(i)) return t;
   const e = { ...t };
-  for (const [i, s] of Object.entries(n))
-    e[i] = De(s) && De(e[i]) ? Bt(e[i], s) : s;
+  for (const [n, s] of Object.entries(i))
+    e[n] = ht(s) && ht(e[n]) ? Hi(e[n], s) : s;
   return e;
 }
-function zi() {
-  const t = String(game.settings.get(Se, "difficultyProfileOverrides") ?? "").trim();
+function gr() {
+  const t = String(game.settings.get(Ge, "difficultyProfileOverrides") ?? "").trim();
   if (!t) return {};
   try {
-    const n = JSON.parse(t);
-    return De(n) ? n : {};
-  } catch (n) {
-    return console.warn(`${Se} | Difficulty profile overrides must be valid JSON.`, n), {};
+    const i = JSON.parse(t);
+    return ht(i) ? i : {};
+  } catch (i) {
+    return console.warn(`${Ge} | Difficulty profile overrides must be valid JSON.`, i), {};
   }
 }
-function L(t, n, e) {
-  const i = t.get(n);
-  if (i === null || i === "") return e;
-  const s = Number(i);
+function A(t, i, e) {
+  const n = t.get(i);
+  if (n === null || n === "") return e;
+  const s = Number(n);
   return Number.isFinite(s) ? s : e;
 }
-function C(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+function T(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function $e(t, n) {
-  return t.get(n) === "on";
+function ft(t, i) {
+  return t.get(i) === "on";
 }
-function Nt(t) {
+function Un(t) {
   if (t.type !== "number" || t.value === "") return;
-  const n = Number(t.value);
-  if (!Number.isFinite(n)) return;
-  const e = t.min === "" ? -1 / 0 : Number(t.min), i = t.max === "" ? 1 / 0 : Number(t.max), s = C(n, e, i);
-  s !== n && (t.value = String(s));
+  const i = Number(t.value);
+  if (!Number.isFinite(i)) return;
+  const e = t.min === "" ? -1 / 0 : Number(t.min), n = t.max === "" ? 1 / 0 : Number(t.max), s = T(i, e, n);
+  s !== i && (t.value = String(s));
 }
-function Fe(t, n, e, i) {
-  const s = C(Math.round(t), 6, 40), r = Math.max(0, s - 4), o = C(Math.round(n), 0, r), a = Math.max(0, s - o), c = C(Math.round(a * 0.48), Math.min(6, a), a), u = c >= 5 ? 3 : 1, l = C(Math.round(e), 1, u), d = c + Math.max(0, l - 1), h = i ? Math.max(0, s - o - 2) : Math.max(0, s - o - d);
+function wt(t, i, e, n) {
+  const s = T(Math.round(t), 6, 40), r = Math.max(0, s - 4), o = T(Math.round(i), 0, r), a = Math.max(0, s - o), c = T(Math.round(a * 0.48), Math.min(6, a), a), u = c >= 5 ? 3 : 1, l = T(Math.round(e), 1, u), d = c + Math.max(0, l - 1), h = n ? Math.max(0, s - o - 2) : Math.max(0, s - o - d);
   return {
     nodeCount: s,
     maxDecoys: r,
@@ -1674,135 +3137,136 @@ function Fe(t, n, e, i) {
     maxFirewalls: h
   };
 }
-function Bi(t, n, e) {
-  const i = L(t, `${n}nodeCount`, e.nodeIntrusion.nodeCount), s = L(t, `${n}decoyCount`, e.nodeIntrusion.decoyCount), r = L(t, `${n}routeCount`, e.nodeIntrusion.routeCount ?? 2), o = $e(t, `${n}allowFirewallOnMainPath`), a = Fe(i, s, r, o);
+function pr(t, i, e) {
+  const n = A(t, `${i}nodeCount`, e.nodeIntrusion.nodeCount), s = A(t, `${i}decoyCount`, e.nodeIntrusion.decoyCount), r = A(t, `${i}routeCount`, e.nodeIntrusion.routeCount ?? 2), o = ft(t, `${i}allowFirewallOnMainPath`), a = wt(n, s, r, o);
   return {
-    traceDurationSeconds: C(Math.round(L(t, `${n}nodeTraceDurationSeconds`, e.nodeIntrusion.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
+    traceDurationSeconds: T(Math.round(A(t, `${i}nodeTraceDurationSeconds`, e.nodeIntrusion.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
     nodeCount: a.nodeCount,
-    firewallCount: C(Math.round(L(t, `${n}firewallCount`, e.nodeIntrusion.firewallCount)), 0, a.maxFirewalls),
+    firewallCount: T(Math.round(A(t, `${i}firewallCount`, e.nodeIntrusion.firewallCount)), 0, a.maxFirewalls),
     decoyCount: a.decoyCount,
     routeCount: a.routeCount,
-    radarEnabled: $e(t, `${n}radarEnabled`),
-    claimDurationSeconds: C(L(t, `${n}claimDurationSeconds`, e.nodeIntrusion.claimDurationSeconds ?? 0.5), 0.1, 5),
-    firewallClaimMultiplier: C(L(t, `${n}firewallClaimMultiplier`, e.nodeIntrusion.firewallClaimMultiplier ?? 1.75), 1, 5),
-    firewallPenaltySeconds: C(Math.round(L(t, `${n}firewallPenaltySeconds`, e.nodeIntrusion.firewallPenaltySeconds ?? 6)), 0, 60),
-    decoyPenaltySeconds: C(Math.round(L(t, `${n}decoyPenaltySeconds`, e.nodeIntrusion.decoyPenaltySeconds ?? 4)), 0, 60),
-    showTarget: $e(t, `${n}showTarget`),
+    radarEnabled: ft(t, `${i}radarEnabled`),
+    claimDurationSeconds: T(A(t, `${i}claimDurationSeconds`, e.nodeIntrusion.claimDurationSeconds ?? 0.5), 0.1, 5),
+    firewallClaimMultiplier: T(A(t, `${i}firewallClaimMultiplier`, e.nodeIntrusion.firewallClaimMultiplier ?? 1.75), 1, 5),
+    firewallPenaltySeconds: T(Math.round(A(t, `${i}firewallPenaltySeconds`, e.nodeIntrusion.firewallPenaltySeconds ?? 6)), 0, 60),
+    decoyPenaltySeconds: T(Math.round(A(t, `${i}decoyPenaltySeconds`, e.nodeIntrusion.decoyPenaltySeconds ?? 4)), 0, 60),
+    showTarget: ft(t, `${i}showTarget`),
     allowFirewallOnMainPath: o
   };
 }
-function Vi(t, n, e) {
+function yr(t, i, e) {
   return {
-    traceDurationSeconds: C(Math.round(L(t, `${n}signalTraceDurationSeconds`, e.signalAlignment.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
-    channelCount: C(Math.round(L(t, `${n}signalChannelCount`, e.signalAlignment.channelCount ?? 3)), 2, 5),
-    tolerance: C(L(t, `${n}signalTolerance`, e.signalAlignment.tolerance ?? 5), 0.5, 20),
-    signalDriftSpeed: C(L(t, `${n}signalDriftSpeed`, e.signalAlignment.signalDriftSpeed ?? 0), 0, 5),
-    noiseLevel: C(L(t, `${n}signalNoiseLevel`, e.signalAlignment.noiseLevel ?? 0), 0, 1),
-    lockHoldSeconds: C(L(t, `${n}signalLockHoldSeconds`, e.signalAlignment.lockHoldSeconds ?? 4), 0.5, 30),
-    targetRevealRadius: C(L(t, `${n}signalTargetRevealRadius`, e.signalAlignment.targetRevealRadius ?? 100), 0, 100),
-    destabilizationPenaltySeconds: C(L(t, `${n}signalDestabilizationPenaltySeconds`, e.signalAlignment.destabilizationPenaltySeconds ?? 0), 0, 60)
+    traceDurationSeconds: T(Math.round(A(t, `${i}signalTraceDurationSeconds`, e.signalAlignment.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
+    channelCount: T(Math.round(A(t, `${i}signalChannelCount`, e.signalAlignment.channelCount ?? 3)), 2, 5),
+    tolerance: T(A(t, `${i}signalTolerance`, e.signalAlignment.tolerance ?? 5), 0.5, 20),
+    signalDriftSpeed: T(A(t, `${i}signalDriftSpeed`, e.signalAlignment.signalDriftSpeed ?? 0), 0, 5),
+    noiseLevel: T(A(t, `${i}signalNoiseLevel`, e.signalAlignment.noiseLevel ?? 0), 0, 1),
+    lockHoldSeconds: T(A(t, `${i}signalLockHoldSeconds`, e.signalAlignment.lockHoldSeconds ?? 4), 0.5, 30),
+    targetRevealRadius: T(A(t, `${i}signalTargetRevealRadius`, e.signalAlignment.targetRevealRadius ?? 100), 0, 100),
+    destabilizationPenaltySeconds: T(A(t, `${i}signalDestabilizationPenaltySeconds`, e.signalAlignment.destabilizationPenaltySeconds ?? 0), 0, 60)
   };
 }
-function Ji(t, n, e) {
-  const i = e.packetSwitchboard ?? {}, s = C(Math.round(L(t, `${n}packetLaneCount`, i.laneCount ?? 4)), 3, 6);
+function Sr(t, i, e) {
+  const n = e.packetSwitchboard ?? {}, s = T(Math.round(A(t, `${i}packetLaneCount`, n.laneCount ?? 4)), 3, 6);
   return {
-    traceDurationSeconds: C(Math.round(L(t, `${n}packetTraceDurationSeconds`, i.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
+    traceDurationSeconds: T(Math.round(A(t, `${i}packetTraceDurationSeconds`, n.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
     laneCount: s,
-    columnCount: C(Math.round(L(t, `${n}packetColumnCount`, i.columnCount ?? 6)), s - 1, 8),
-    deliveryGoal: C(Math.round(L(t, `${n}packetDeliveryGoal`, i.deliveryGoal ?? 7)), 3, 20),
-    packetIntervalSeconds: C(L(t, `${n}packetIntervalSeconds`, i.packetIntervalSeconds ?? 2), 0.35, 10),
-    packetStepSeconds: C(L(t, `${n}packetStepSeconds`, i.packetStepSeconds ?? 0.8), 0.25, 5),
-    previewCount: C(Math.round(L(t, `${n}packetPreviewCount`, i.previewCount ?? 2)), 0, 6),
-    misroutePenaltySeconds: C(L(t, `${n}packetMisroutePenaltySeconds`, i.misroutePenaltySeconds ?? 5), 0, 60),
-    maxActivePackets: C(Math.round(L(t, `${n}packetMaxActivePackets`, i.maxActivePackets ?? 2)), 1, 6),
-    entryHoldSeconds: C(L(t, `${n}packetEntryHoldSeconds`, i.entryHoldSeconds ?? 1.5), 0, 10)
+    columnCount: T(Math.round(A(t, `${i}packetColumnCount`, n.columnCount ?? 6)), s - 1, 8),
+    deliveryGoal: T(Math.round(A(t, `${i}packetDeliveryGoal`, n.deliveryGoal ?? 7)), 3, 20),
+    packetIntervalSeconds: T(A(t, `${i}packetIntervalSeconds`, n.packetIntervalSeconds ?? 2), 0.35, 10),
+    packetStepSeconds: T(A(t, `${i}packetStepSeconds`, n.packetStepSeconds ?? 0.8), 0.25, 5),
+    previewCount: T(Math.round(A(t, `${i}packetPreviewCount`, n.previewCount ?? 2)), 0, 6),
+    misroutePenaltySeconds: T(A(t, `${i}packetMisroutePenaltySeconds`, n.misroutePenaltySeconds ?? 5), 0, 60),
+    maxActivePackets: T(Math.round(A(t, `${i}packetMaxActivePackets`, n.maxActivePackets ?? 2)), 1, 6),
+    entryHoldSeconds: T(A(t, `${i}packetEntryHoldSeconds`, n.entryHoldSeconds ?? 1.5), 0, 10)
   };
 }
-function Ki(t, n, e) {
-  const i = e.prismLock ?? {}, s = C(Math.round(L(t, `${n}prismRingCount`, i.ringCount ?? 3)), 2, 4), r = C(Math.round(L(t, `${n}prismSlotCount`, i.slotCount ?? 10)), 8, 16), o = C(Math.round(L(t, `${n}prismReceiverCount`, i.receiverCount ?? 4)), 2, Math.min(8, r)), a = C(Math.round(L(t, `${n}prismSwitchableRingCount`, i.switchableRingCount ?? 0)), 0, s - 1), c = Math.min(4, r - o), u = a > 0 && c > 0 ? 1 : 0;
+function br(t, i, e) {
+  const n = e.prismLock ?? {}, s = T(Math.round(A(t, `${i}prismRingCount`, n.ringCount ?? 3)), 2, 4), r = T(Math.round(A(t, `${i}prismSlotCount`, n.slotCount ?? 10)), 8, 16), o = T(Math.round(A(t, `${i}prismReceiverCount`, n.receiverCount ?? 4)), 2, Math.min(8, r)), a = T(Math.round(A(t, `${i}prismSwitchableRingCount`, n.switchableRingCount ?? 0)), 0, s - 1), c = Math.min(4, r - o), u = a > 0 && c > 0 ? 1 : 0;
   return {
-    traceDurationSeconds: C(Math.round(L(t, `${n}prismTraceDurationSeconds`, i.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
+    traceDurationSeconds: T(Math.round(A(t, `${i}prismTraceDurationSeconds`, n.traceDurationSeconds ?? e.traceDurationSeconds ?? 60)), 5, 300),
     ringCount: s,
     slotCount: r,
     receiverCount: o,
-    blockersPerRing: C(Math.round(L(t, `${n}prismBlockersPerRing`, i.blockersPerRing ?? 0)), 0, 3),
-    iceReceiverCount: C(Math.round(L(t, `${n}prismIceReceiverCount`, i.iceReceiverCount ?? 0)), u, c),
+    blockersPerRing: T(Math.round(A(t, `${i}prismBlockersPerRing`, n.blockersPerRing ?? 0)), 0, 3),
+    iceReceiverCount: T(Math.round(A(t, `${i}prismIceReceiverCount`, n.iceReceiverCount ?? 0)), u, c),
     switchableRingCount: a,
-    scrambleSteps: C(Math.round(L(t, `${n}prismScrambleSteps`, i.scrambleSteps ?? 3)), 1, Math.floor(r / 2)),
-    icePenaltySeconds: C(L(t, `${n}prismIcePenaltySeconds`, i.icePenaltySeconds ?? 5), 0, 60)
+    scrambleSteps: T(Math.round(A(t, `${i}prismScrambleSteps`, n.scrambleSteps ?? 3)), 1, Math.floor(r / 2)),
+    icePenaltySeconds: T(A(t, `${i}prismIcePenaltySeconds`, n.icePenaltySeconds ?? 5), 0, 60)
   };
 }
-function Wi(t) {
-  var i, s, r, o, a, c, u, l, d, h, f, m, S, b, w, v, I, P, T;
-  const n = D[t], e = Fe(
-    Number(n.nodeIntrusion.nodeCount),
-    Number(n.nodeIntrusion.decoyCount),
-    Number(n.nodeIntrusion.routeCount ?? 2),
-    !!n.nodeIntrusion.allowFirewallOnMainPath
+function vr(t) {
+  var n, s, r, o, a, c, u, l, d, h, f, m, p, S, w, k, L, I, v;
+  const i = H[t], e = wt(
+    Number(i.nodeIntrusion.nodeCount),
+    Number(i.nodeIntrusion.decoyCount),
+    Number(i.nodeIntrusion.routeCount ?? 2),
+    !!i.nodeIntrusion.allowFirewallOnMainPath
   );
   return {
-    hintsEnabled: !!n.hintsEnabled,
-    visualGlitchIntensity: Number(n.visualGlitchIntensity ?? 0.4),
+    hintsEnabled: !!i.hintsEnabled,
+    visualGlitchIntensity: Number(i.visualGlitchIntensity ?? 0.4),
     nodeIntrusion: {
-      traceDurationSeconds: Number(n.nodeIntrusion.traceDurationSeconds ?? n.traceDurationSeconds ?? 60),
+      traceDurationSeconds: Number(i.nodeIntrusion.traceDurationSeconds ?? i.traceDurationSeconds ?? 60),
       nodeCount: e.nodeCount,
-      firewallCount: C(Number(n.nodeIntrusion.firewallCount ?? 0), 0, e.maxFirewalls),
+      firewallCount: T(Number(i.nodeIntrusion.firewallCount ?? 0), 0, e.maxFirewalls),
       decoyCount: e.decoyCount,
       routeCount: e.routeCount,
-      radarEnabled: !!(n.nodeIntrusion.radarEnabled ?? Number(n.nodeIntrusion.radarRange ?? 0) > 0),
-      claimDurationSeconds: Number(n.nodeIntrusion.claimDurationSeconds ?? 0.5),
-      firewallClaimMultiplier: Number(n.nodeIntrusion.firewallClaimMultiplier ?? 1.75),
-      firewallPenaltySeconds: Number(n.nodeIntrusion.firewallPenaltySeconds ?? 6),
-      decoyPenaltySeconds: Number(n.nodeIntrusion.decoyPenaltySeconds ?? 4),
-      showTarget: !!n.nodeIntrusion.showTarget,
-      allowFirewallOnMainPath: !!n.nodeIntrusion.allowFirewallOnMainPath
+      radarEnabled: !!(i.nodeIntrusion.radarEnabled ?? Number(i.nodeIntrusion.radarRange ?? 0) > 0),
+      claimDurationSeconds: Number(i.nodeIntrusion.claimDurationSeconds ?? 0.5),
+      firewallClaimMultiplier: Number(i.nodeIntrusion.firewallClaimMultiplier ?? 1.75),
+      firewallPenaltySeconds: Number(i.nodeIntrusion.firewallPenaltySeconds ?? 6),
+      decoyPenaltySeconds: Number(i.nodeIntrusion.decoyPenaltySeconds ?? 4),
+      showTarget: !!i.nodeIntrusion.showTarget,
+      allowFirewallOnMainPath: !!i.nodeIntrusion.allowFirewallOnMainPath
     },
     signalAlignment: {
-      traceDurationSeconds: Number(n.signalAlignment.traceDurationSeconds ?? n.traceDurationSeconds ?? 60),
-      channelCount: Number(n.signalAlignment.channelCount ?? 3),
-      tolerance: Number(n.signalAlignment.tolerance ?? 5),
-      signalDriftSpeed: Number(n.signalAlignment.signalDriftSpeed ?? 0),
-      noiseLevel: Number(n.signalAlignment.noiseLevel ?? 0),
-      lockHoldSeconds: Number(n.signalAlignment.lockHoldSeconds ?? 4),
-      targetRevealRadius: Number(n.signalAlignment.targetRevealRadius ?? 100),
-      destabilizationPenaltySeconds: Number(n.signalAlignment.destabilizationPenaltySeconds ?? 0)
+      traceDurationSeconds: Number(i.signalAlignment.traceDurationSeconds ?? i.traceDurationSeconds ?? 60),
+      channelCount: Number(i.signalAlignment.channelCount ?? 3),
+      tolerance: Number(i.signalAlignment.tolerance ?? 5),
+      signalDriftSpeed: Number(i.signalAlignment.signalDriftSpeed ?? 0),
+      noiseLevel: Number(i.signalAlignment.noiseLevel ?? 0),
+      lockHoldSeconds: Number(i.signalAlignment.lockHoldSeconds ?? 4),
+      targetRevealRadius: Number(i.signalAlignment.targetRevealRadius ?? 100),
+      destabilizationPenaltySeconds: Number(i.signalAlignment.destabilizationPenaltySeconds ?? 0)
     },
     packetSwitchboard: {
-      traceDurationSeconds: Number(((i = n.packetSwitchboard) == null ? void 0 : i.traceDurationSeconds) ?? n.traceDurationSeconds ?? 60),
-      laneCount: Number(((s = n.packetSwitchboard) == null ? void 0 : s.laneCount) ?? 4),
-      columnCount: Number(((r = n.packetSwitchboard) == null ? void 0 : r.columnCount) ?? 6),
-      deliveryGoal: Number(((o = n.packetSwitchboard) == null ? void 0 : o.deliveryGoal) ?? 7),
-      packetIntervalSeconds: Number(((a = n.packetSwitchboard) == null ? void 0 : a.packetIntervalSeconds) ?? 2),
-      packetStepSeconds: Number(((c = n.packetSwitchboard) == null ? void 0 : c.packetStepSeconds) ?? 0.8),
-      previewCount: Number(((u = n.packetSwitchboard) == null ? void 0 : u.previewCount) ?? 2),
-      misroutePenaltySeconds: Number(((l = n.packetSwitchboard) == null ? void 0 : l.misroutePenaltySeconds) ?? 5),
-      maxActivePackets: Number(((d = n.packetSwitchboard) == null ? void 0 : d.maxActivePackets) ?? 2),
-      entryHoldSeconds: Number(((h = n.packetSwitchboard) == null ? void 0 : h.entryHoldSeconds) ?? 1.5)
+      traceDurationSeconds: Number(((n = i.packetSwitchboard) == null ? void 0 : n.traceDurationSeconds) ?? i.traceDurationSeconds ?? 60),
+      laneCount: Number(((s = i.packetSwitchboard) == null ? void 0 : s.laneCount) ?? 4),
+      columnCount: Number(((r = i.packetSwitchboard) == null ? void 0 : r.columnCount) ?? 6),
+      deliveryGoal: Number(((o = i.packetSwitchboard) == null ? void 0 : o.deliveryGoal) ?? 7),
+      packetIntervalSeconds: Number(((a = i.packetSwitchboard) == null ? void 0 : a.packetIntervalSeconds) ?? 2),
+      packetStepSeconds: Number(((c = i.packetSwitchboard) == null ? void 0 : c.packetStepSeconds) ?? 0.8),
+      previewCount: Number(((u = i.packetSwitchboard) == null ? void 0 : u.previewCount) ?? 2),
+      misroutePenaltySeconds: Number(((l = i.packetSwitchboard) == null ? void 0 : l.misroutePenaltySeconds) ?? 5),
+      maxActivePackets: Number(((d = i.packetSwitchboard) == null ? void 0 : d.maxActivePackets) ?? 2),
+      entryHoldSeconds: Number(((h = i.packetSwitchboard) == null ? void 0 : h.entryHoldSeconds) ?? 1.5)
     },
+    handshakeSpoof: i.handshakeSpoof,
     prismLock: {
-      traceDurationSeconds: Number(((f = n.prismLock) == null ? void 0 : f.traceDurationSeconds) ?? n.traceDurationSeconds ?? 60),
-      ringCount: Number(((m = n.prismLock) == null ? void 0 : m.ringCount) ?? 3),
-      slotCount: Number(((S = n.prismLock) == null ? void 0 : S.slotCount) ?? 10),
-      receiverCount: Number(((b = n.prismLock) == null ? void 0 : b.receiverCount) ?? 4),
-      blockersPerRing: Number(((w = n.prismLock) == null ? void 0 : w.blockersPerRing) ?? 0),
-      iceReceiverCount: Number(((v = n.prismLock) == null ? void 0 : v.iceReceiverCount) ?? 0),
-      switchableRingCount: Number(((I = n.prismLock) == null ? void 0 : I.switchableRingCount) ?? 0),
-      scrambleSteps: Number(((P = n.prismLock) == null ? void 0 : P.scrambleSteps) ?? 3),
-      icePenaltySeconds: Number(((T = n.prismLock) == null ? void 0 : T.icePenaltySeconds) ?? 5)
+      traceDurationSeconds: Number(((f = i.prismLock) == null ? void 0 : f.traceDurationSeconds) ?? i.traceDurationSeconds ?? 60),
+      ringCount: Number(((m = i.prismLock) == null ? void 0 : m.ringCount) ?? 3),
+      slotCount: Number(((p = i.prismLock) == null ? void 0 : p.slotCount) ?? 10),
+      receiverCount: Number(((S = i.prismLock) == null ? void 0 : S.receiverCount) ?? 4),
+      blockersPerRing: Number(((w = i.prismLock) == null ? void 0 : w.blockersPerRing) ?? 0),
+      iceReceiverCount: Number(((k = i.prismLock) == null ? void 0 : k.iceReceiverCount) ?? 0),
+      switchableRingCount: Number(((L = i.prismLock) == null ? void 0 : L.switchableRingCount) ?? 0),
+      scrambleSteps: Number(((I = i.prismLock) == null ? void 0 : I.scrambleSteps) ?? 3),
+      icePenaltySeconds: Number(((v = i.prismLock) == null ? void 0 : v.icePenaltySeconds) ?? 5)
     }
   };
 }
-class Qi extends Gi {
+class wr extends mr {
   constructor() {
     super(...arguments);
-    p(this, "activeProfileTab", "general");
+    g(this, "activeProfileTab", "general");
   }
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "holosuite-hacking-difficulty-profiles",
       title: "HoloSuite Hacking Difficulty Profiles",
       classes: ["holosuite-hacking-window", "holosuite-hacking-profile-window"],
-      template: ji,
+      template: fr,
       width: 820,
       height: 780,
       resizable: !0,
@@ -1812,101 +3276,105 @@ class Qi extends Gi {
     });
   }
   getData() {
-    const e = zi();
+    const e = gr();
     return {
-      profiles: Be.map((s) => {
-        var h, f, m, S, b, w, v, I, P, T, g, y, k, N, M, O, x, j, F, A, E, G, de, _, he, Ie, at, ct, lt, ut, dt, ht, ft, mt, gt, pt, yt, St, bt, vt;
-        const r = D[s], o = Bt(r, e[s]), a = Number(((h = o.nodeIntrusion) == null ? void 0 : h.nodeCount) ?? 12), c = Number(((f = o.nodeIntrusion) == null ? void 0 : f.decoyCount) ?? 0), u = Number(((m = o.nodeIntrusion) == null ? void 0 : m.routeCount) ?? 2), l = !!((S = o.nodeIntrusion) != null && S.allowFirewallOnMainPath), d = Fe(a, c, u, l);
+      profiles: $t.map((s) => {
+        var h, f, m, p, S, w, k, L, I, v, y, b, M, P, N, x, _, z, U, C, R, q, fe, B, Ae, Ze, cn, ln, un, dn, hn, fn, mn, gn, pn, yn, Sn, bn, vn, wn;
+        const r = H[s], o = Hi(r, e[s]), a = Number(((h = o.nodeIntrusion) == null ? void 0 : h.nodeCount) ?? 12), c = Number(((f = o.nodeIntrusion) == null ? void 0 : f.decoyCount) ?? 0), u = Number(((m = o.nodeIntrusion) == null ? void 0 : m.routeCount) ?? 2), l = !!((p = o.nodeIntrusion) != null && p.allowFirewallOnMainPath), d = wt(a, c, u, l);
         return {
           id: s,
           label: o.label,
           hintsEnabled: !!o.hintsEnabled,
           visualGlitchIntensity: Number(o.visualGlitchIntensity ?? 0.4),
           nodeIntrusion: {
-            traceDurationSeconds: Number(((b = o.nodeIntrusion) == null ? void 0 : b.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
+            traceDurationSeconds: Number(((S = o.nodeIntrusion) == null ? void 0 : S.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
             nodeCount: d.nodeCount,
-            firewallCount: C(Number(((w = o.nodeIntrusion) == null ? void 0 : w.firewallCount) ?? 0), 0, d.maxFirewalls),
+            firewallCount: T(Number(((w = o.nodeIntrusion) == null ? void 0 : w.firewallCount) ?? 0), 0, d.maxFirewalls),
             decoyCount: d.decoyCount,
             routeCount: d.routeCount,
-            radarEnabled: !!(((v = o.nodeIntrusion) == null ? void 0 : v.radarEnabled) ?? Number(((I = o.nodeIntrusion) == null ? void 0 : I.radarRange) ?? 0) > 0),
-            claimDurationSeconds: Number(((P = o.nodeIntrusion) == null ? void 0 : P.claimDurationSeconds) ?? 0.5),
-            firewallClaimMultiplier: Number(((T = o.nodeIntrusion) == null ? void 0 : T.firewallClaimMultiplier) ?? 1.75),
-            firewallPenaltySeconds: Number(((g = o.nodeIntrusion) == null ? void 0 : g.firewallPenaltySeconds) ?? 6),
-            decoyPenaltySeconds: Number(((y = o.nodeIntrusion) == null ? void 0 : y.decoyPenaltySeconds) ?? 4),
-            showTarget: !!((k = o.nodeIntrusion) != null && k.showTarget),
+            radarEnabled: !!(((k = o.nodeIntrusion) == null ? void 0 : k.radarEnabled) ?? Number(((L = o.nodeIntrusion) == null ? void 0 : L.radarRange) ?? 0) > 0),
+            claimDurationSeconds: Number(((I = o.nodeIntrusion) == null ? void 0 : I.claimDurationSeconds) ?? 0.5),
+            firewallClaimMultiplier: Number(((v = o.nodeIntrusion) == null ? void 0 : v.firewallClaimMultiplier) ?? 1.75),
+            firewallPenaltySeconds: Number(((y = o.nodeIntrusion) == null ? void 0 : y.firewallPenaltySeconds) ?? 6),
+            decoyPenaltySeconds: Number(((b = o.nodeIntrusion) == null ? void 0 : b.decoyPenaltySeconds) ?? 4),
+            showTarget: !!((M = o.nodeIntrusion) != null && M.showTarget),
             allowFirewallOnMainPath: l
           },
           signalAlignment: {
-            traceDurationSeconds: Number(((N = o.signalAlignment) == null ? void 0 : N.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
-            channelCount: Number(((M = o.signalAlignment) == null ? void 0 : M.channelCount) ?? 3),
-            tolerance: Number(((O = o.signalAlignment) == null ? void 0 : O.tolerance) ?? 5),
-            signalDriftSpeed: Number(((x = o.signalAlignment) == null ? void 0 : x.signalDriftSpeed) ?? 0),
-            noiseLevel: Number(((j = o.signalAlignment) == null ? void 0 : j.noiseLevel) ?? 0),
-            lockHoldSeconds: Number(((F = o.signalAlignment) == null ? void 0 : F.lockHoldSeconds) ?? 4),
-            targetRevealRadius: Number(((A = o.signalAlignment) == null ? void 0 : A.targetRevealRadius) ?? 100),
-            destabilizationPenaltySeconds: Number(((E = o.signalAlignment) == null ? void 0 : E.destabilizationPenaltySeconds) ?? 0)
+            traceDurationSeconds: Number(((P = o.signalAlignment) == null ? void 0 : P.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
+            channelCount: Number(((N = o.signalAlignment) == null ? void 0 : N.channelCount) ?? 3),
+            tolerance: Number(((x = o.signalAlignment) == null ? void 0 : x.tolerance) ?? 5),
+            signalDriftSpeed: Number(((_ = o.signalAlignment) == null ? void 0 : _.signalDriftSpeed) ?? 0),
+            noiseLevel: Number(((z = o.signalAlignment) == null ? void 0 : z.noiseLevel) ?? 0),
+            lockHoldSeconds: Number(((U = o.signalAlignment) == null ? void 0 : U.lockHoldSeconds) ?? 4),
+            targetRevealRadius: Number(((C = o.signalAlignment) == null ? void 0 : C.targetRevealRadius) ?? 100),
+            destabilizationPenaltySeconds: Number(((R = o.signalAlignment) == null ? void 0 : R.destabilizationPenaltySeconds) ?? 0)
           },
           packetSwitchboard: {
-            traceDurationSeconds: Number(((G = o.packetSwitchboard) == null ? void 0 : G.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
-            laneCount: Number(((de = o.packetSwitchboard) == null ? void 0 : de.laneCount) ?? 4),
-            columnCount: Number(((_ = o.packetSwitchboard) == null ? void 0 : _.columnCount) ?? 6),
-            deliveryGoal: Number(((he = o.packetSwitchboard) == null ? void 0 : he.deliveryGoal) ?? 7),
-            packetIntervalSeconds: Number(((Ie = o.packetSwitchboard) == null ? void 0 : Ie.packetIntervalSeconds) ?? 2),
-            packetStepSeconds: Number(((at = o.packetSwitchboard) == null ? void 0 : at.packetStepSeconds) ?? 0.8),
-            previewCount: Number(((ct = o.packetSwitchboard) == null ? void 0 : ct.previewCount) ?? 2),
-            misroutePenaltySeconds: Number(((lt = o.packetSwitchboard) == null ? void 0 : lt.misroutePenaltySeconds) ?? 5),
-            maxActivePackets: Number(((ut = o.packetSwitchboard) == null ? void 0 : ut.maxActivePackets) ?? 2),
-            entryHoldSeconds: Number(((dt = o.packetSwitchboard) == null ? void 0 : dt.entryHoldSeconds) ?? 1.5)
+            traceDurationSeconds: Number(((q = o.packetSwitchboard) == null ? void 0 : q.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
+            laneCount: Number(((fe = o.packetSwitchboard) == null ? void 0 : fe.laneCount) ?? 4),
+            columnCount: Number(((B = o.packetSwitchboard) == null ? void 0 : B.columnCount) ?? 6),
+            deliveryGoal: Number(((Ae = o.packetSwitchboard) == null ? void 0 : Ae.deliveryGoal) ?? 7),
+            packetIntervalSeconds: Number(((Ze = o.packetSwitchboard) == null ? void 0 : Ze.packetIntervalSeconds) ?? 2),
+            packetStepSeconds: Number(((cn = o.packetSwitchboard) == null ? void 0 : cn.packetStepSeconds) ?? 0.8),
+            previewCount: Number(((ln = o.packetSwitchboard) == null ? void 0 : ln.previewCount) ?? 2),
+            misroutePenaltySeconds: Number(((un = o.packetSwitchboard) == null ? void 0 : un.misroutePenaltySeconds) ?? 5),
+            maxActivePackets: Number(((dn = o.packetSwitchboard) == null ? void 0 : dn.maxActivePackets) ?? 2),
+            entryHoldSeconds: Number(((hn = o.packetSwitchboard) == null ? void 0 : hn.entryHoldSeconds) ?? 1.5)
           },
+          handshakeSpoof: dt(o.handshakeSpoof, r.handshakeSpoof),
           prismLock: {
-            traceDurationSeconds: Number(((ht = o.prismLock) == null ? void 0 : ht.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
-            ringCount: Number(((ft = o.prismLock) == null ? void 0 : ft.ringCount) ?? 3),
-            slotCount: Number(((mt = o.prismLock) == null ? void 0 : mt.slotCount) ?? 10),
-            receiverCount: Number(((gt = o.prismLock) == null ? void 0 : gt.receiverCount) ?? 4),
-            blockersPerRing: Number(((pt = o.prismLock) == null ? void 0 : pt.blockersPerRing) ?? 0),
-            iceReceiverCount: Number(((yt = o.prismLock) == null ? void 0 : yt.iceReceiverCount) ?? 0),
-            switchableRingCount: Number(((St = o.prismLock) == null ? void 0 : St.switchableRingCount) ?? 0),
-            scrambleSteps: Number(((bt = o.prismLock) == null ? void 0 : bt.scrambleSteps) ?? 3),
-            icePenaltySeconds: Number(((vt = o.prismLock) == null ? void 0 : vt.icePenaltySeconds) ?? 5)
+            traceDurationSeconds: Number(((fn = o.prismLock) == null ? void 0 : fn.traceDurationSeconds) ?? o.traceDurationSeconds ?? 60),
+            ringCount: Number(((mn = o.prismLock) == null ? void 0 : mn.ringCount) ?? 3),
+            slotCount: Number(((gn = o.prismLock) == null ? void 0 : gn.slotCount) ?? 10),
+            receiverCount: Number(((pn = o.prismLock) == null ? void 0 : pn.receiverCount) ?? 4),
+            blockersPerRing: Number(((yn = o.prismLock) == null ? void 0 : yn.blockersPerRing) ?? 0),
+            iceReceiverCount: Number(((Sn = o.prismLock) == null ? void 0 : Sn.iceReceiverCount) ?? 0),
+            switchableRingCount: Number(((bn = o.prismLock) == null ? void 0 : bn.switchableRingCount) ?? 0),
+            scrambleSteps: Number(((vn = o.prismLock) == null ? void 0 : vn.scrambleSteps) ?? 3),
+            icePenaltySeconds: Number(((wn = o.prismLock) == null ? void 0 : wn.icePenaltySeconds) ?? 5)
           },
           constraints: d
         };
       }),
+      badgeLimits: Bt,
       hasOverrides: Object.keys(e).length > 0
     };
   }
   activateListeners(e) {
-    super.activateListeners(e), this.setProfileTab(e, this.activeProfileTab, !1), this.syncConstraints(e), e.find("[data-profile-tab]").on("click", (i) => {
-      i.preventDefault();
-      const s = i.currentTarget, r = (s == null ? void 0 : s.dataset.profileTab) ?? "general";
-      this.setProfileTab((s == null ? void 0 : s.closest(".holosuite-profile-config")) ?? e, r, !0);
-    }), e.find("[data-action='toggle-profile']").on("click", (i) => {
-      i.preventDefault();
-      const s = i.currentTarget, r = s == null ? void 0 : s.closest("[data-profile-section]");
-      if (!s || !r) return;
-      const o = !r.classList.contains("is-open");
-      r.classList.toggle("is-open", o), s.setAttribute("aria-expanded", String(o));
-    }), e.find("input[type='number']").on("change", (i) => {
-      Nt(i.currentTarget);
-    }), e.find("[data-profile-section] input").on("input change", (i) => {
-      var r;
-      const s = (r = i.currentTarget) == null ? void 0 : r.closest("[data-profile-section]");
-      s && this.syncProfileConstraints(s);
-    }), e.find("[data-action='reset-profile']").on("click", (i) => {
-      var r;
-      i.preventDefault(), i.stopPropagation();
-      const s = (r = i.currentTarget) == null ? void 0 : r.closest("[data-profile-section]");
-      s && this.resetProfileSection(s);
-    }), e.find("[data-action='reset-profiles']").on("click", async (i) => {
-      var s, r;
-      i.preventDefault(), await game.settings.set(Se, "difficultyProfileOverrides", ""), (r = (s = ui.notifications) == null ? void 0 : s.info) == null || r.call(s, "HoloSuite Hacking difficulty profiles reset to defaults."), this.render(!1);
+    super.activateListeners(e);
+    const n = e.find(".holosuite-profile-config")[0] ?? e[0];
+    n && ve(n, { close: () => this.close(), setPosition: (s) => this.setPosition(s) }), this.setProfileTab(e, this.activeProfileTab, !1), this.syncConstraints(e), e.find("[data-profile-tab]").on("click", (s) => {
+      s.preventDefault();
+      const r = s.currentTarget, o = (r == null ? void 0 : r.dataset.profileTab) ?? "general";
+      this.setProfileTab((r == null ? void 0 : r.closest(".holosuite-profile-config")) ?? e, o, !0);
+    }), e.find("[data-action='toggle-profile']").on("click", (s) => {
+      s.preventDefault();
+      const r = s.currentTarget, o = r == null ? void 0 : r.closest("[data-profile-section]");
+      if (!r || !o) return;
+      const a = !o.classList.contains("is-open");
+      o.classList.toggle("is-open", a), r.setAttribute("aria-expanded", String(a));
+    }), e.find("input[type='number']").on("change", (s) => {
+      Un(s.currentTarget);
+    }), e.find("[data-profile-section] input").on("input change", (s) => {
+      var o;
+      const r = (o = s.currentTarget) == null ? void 0 : o.closest("[data-profile-section]");
+      r && this.syncProfileConstraints(r);
+    }), e.find("[data-action='reset-profile']").on("click", (s) => {
+      var o;
+      s.preventDefault(), s.stopPropagation();
+      const r = (o = s.currentTarget) == null ? void 0 : o.closest("[data-profile-section]");
+      r && this.resetProfileSection(r);
+    }), e.find("[data-action='reset-profiles']").on("click", async (s) => {
+      var r, o;
+      s.preventDefault(), await game.settings.set(Ge, "difficultyProfileOverrides", ""), (o = (r = ui.notifications) == null ? void 0 : r.info) == null || o.call(r, "HoloSuite Hacking difficulty profiles reset to defaults."), this.render(!1);
     });
   }
-  setProfileTab(e, i, s) {
+  setProfileTab(e, n, s) {
     var l, d;
     const r = e instanceof HTMLElement ? e : e == null ? void 0 : e[0], o = (l = r == null ? void 0 : r.matches) != null && l.call(r, ".holosuite-profile-config") ? r : ((d = r == null ? void 0 : r.querySelector) == null ? void 0 : d.call(r, ".holosuite-profile-config")) ?? this.form;
     if (!o) return;
-    const a = Array.from(o.querySelectorAll("[data-profile-tab]")), c = a.some((h) => h.dataset.profileTab === i) ? i : "general", u = c !== this.activeProfileTab;
+    const a = Array.from(o.querySelectorAll("[data-profile-tab]")), c = a.some((h) => h.dataset.profileTab === n) ? n : "general", u = c !== this.activeProfileTab;
     this.activeProfileTab = c, o.dataset.activeProfileTab = c, a.forEach((h) => {
       const f = h.dataset.profileTab === c;
       h.classList.toggle("is-active", f), h.setAttribute("aria-selected", String(f)), h.tabIndex = f ? 0 : -1;
@@ -1919,42 +3387,47 @@ class Qi extends Gi {
     });
   }
   syncConstraints(e) {
-    e.find("[data-profile-section]").each((i, s) => this.syncProfileConstraints(s));
+    e.find("[data-profile-section]").each((n, s) => this.syncProfileConstraints(s));
   }
   clampNumberInputs(e) {
     var s;
-    const i = e ?? ((s = this.element) == null ? void 0 : s[0]);
-    i == null || i.querySelectorAll("input[type='number']").forEach((r) => Nt(r));
+    const n = e ?? ((s = this.element) == null ? void 0 : s[0]);
+    n == null || n.querySelectorAll("input[type='number']").forEach((r) => Un(r));
   }
   syncProfileConstraints(e) {
-    const i = e.dataset.profileId ?? "", s = (v) => e.querySelector(`[name="${i}.${v}"]`), r = s("nodeCount"), o = s("decoyCount"), a = s("routeCount"), c = s("firewallCount"), u = s("allowFirewallOnMainPath");
+    const n = e.dataset.profileId ?? "", s = (v) => e.querySelector(`[name="${n}.${v}"]`), r = s("nodeCount"), o = s("decoyCount"), a = s("routeCount"), c = s("firewallCount"), u = s("allowFirewallOnMainPath");
     if (r && o && a && c) {
-      const v = Fe(
+      const v = wt(
         Number(r.value),
         Number(o.value),
         Number(a.value),
         !!(u != null && u.checked)
       );
-      r.value = String(v.nodeCount), o.max = String(v.maxDecoys), o.value = String(v.decoyCount), a.max = String(v.maxRoutes), a.value = String(v.routeCount), c.max = String(v.maxFirewalls), c.value = String(C(Math.round(Number(c.value) || 0), 0, v.maxFirewalls)), e.querySelectorAll("[data-constraint]").forEach((I) => {
-        const P = I.dataset.constraint;
-        P && v[P] !== void 0 && (I.textContent = String(v[P]));
+      r.value = String(v.nodeCount), o.max = String(v.maxDecoys), o.value = String(v.decoyCount), a.max = String(v.maxRoutes), a.value = String(v.routeCount), c.max = String(v.maxFirewalls), c.value = String(T(Math.round(Number(c.value) || 0), 0, v.maxFirewalls)), e.querySelectorAll("[data-constraint]").forEach((y) => {
+        const b = y.dataset.constraint;
+        b && v[b] !== void 0 && (y.textContent = String(v[b]));
       });
     }
     const l = s("packetLaneCount"), d = s("packetColumnCount");
     if (l && d) {
-      const v = C(Math.round(Number(l.value) || 4), 3, 6), I = v - 1;
-      l.value = String(v), d.min = String(I), d.value = String(C(Math.round(Number(d.value) || 6), I, 8));
+      const v = T(Math.round(Number(l.value) || 4), 3, 6), y = v - 1;
+      l.value = String(v), d.min = String(y), d.value = String(T(Math.round(Number(d.value) || 6), y, 8));
     }
-    const h = s("prismRingCount"), f = s("prismSlotCount"), m = s("prismReceiverCount"), S = s("prismIceReceiverCount"), b = s("prismSwitchableRingCount"), w = s("prismScrambleSteps");
-    if (h && f && m && S && b && w) {
-      const v = C(Math.round(Number(h.value) || 3), 2, 4), I = C(Math.round(Number(f.value) || 10), 8, 16), P = C(Math.round(Number(m.value) || 4), 2, Math.min(8, I)), T = C(Math.round(Number(b.value) || 0), 0, v - 1), g = Math.min(4, I - P);
-      h.value = String(v), f.value = String(I), m.max = String(Math.min(8, I)), m.value = String(P), b.max = String(v - 1), b.value = String(T), S.max = String(g), S.min = String(T > 0 && g > 0 ? 1 : 0), S.value = String(C(Math.round(Number(S.value) || 0), Number(S.min), g)), w.max = String(Math.floor(I / 2)), w.value = String(C(Math.round(Number(w.value) || 3), 1, Math.floor(I / 2)));
+    const h = s("handshakeCodeLength"), f = s("handshakeSymbolCount"), m = s("handshakeFreeSymbols");
+    if (h && f && m) {
+      const v = dt({ codeLength: h.value, symbolCount: f.value, freeSymbols: m.value });
+      h.value = String(v.codeLength), f.min = String(v.codeLength + 1), f.value = String(v.symbolCount), m.max = String(v.codeLength - 2), m.value = String(v.freeSymbols);
+    }
+    const p = s("prismRingCount"), S = s("prismSlotCount"), w = s("prismReceiverCount"), k = s("prismIceReceiverCount"), L = s("prismSwitchableRingCount"), I = s("prismScrambleSteps");
+    if (p && S && w && k && L && I) {
+      const v = T(Math.round(Number(p.value) || 3), 2, 4), y = T(Math.round(Number(S.value) || 10), 8, 16), b = T(Math.round(Number(w.value) || 4), 2, Math.min(8, y)), M = T(Math.round(Number(L.value) || 0), 0, v - 1), P = Math.min(4, y - b);
+      p.value = String(v), S.value = String(y), w.max = String(Math.min(8, y)), w.value = String(b), L.max = String(v - 1), L.value = String(M), k.max = String(P), k.min = String(M > 0 && P > 0 ? 1 : 0), k.value = String(T(Math.round(Number(k.value) || 0), Number(k.min), P)), I.max = String(Math.floor(y / 2)), I.value = String(T(Math.round(Number(I.value) || 3), 1, Math.floor(y / 2)));
     }
   }
   resetProfileSection(e) {
-    const i = e.dataset.profileId ?? "";
-    if (!Be.includes(i)) return;
-    const s = Wi(i), r = {
+    const n = e.dataset.profileId ?? "";
+    if (!$t.includes(n)) return;
+    const s = vr(n), r = {
       visualGlitchIntensity: s.visualGlitchIntensity,
       nodeTraceDurationSeconds: s.nodeIntrusion.traceDurationSeconds,
       nodeCount: s.nodeIntrusion.nodeCount,
@@ -1983,6 +3456,10 @@ class Qi extends Gi {
       packetMisroutePenaltySeconds: s.packetSwitchboard.misroutePenaltySeconds,
       packetMaxActivePackets: s.packetSwitchboard.maxActivePackets,
       packetEntryHoldSeconds: s.packetSwitchboard.entryHoldSeconds,
+      handshakeCodeLength: s.handshakeSpoof.codeLength,
+      handshakeSymbolCount: s.handshakeSpoof.symbolCount,
+      handshakeTries: s.handshakeSpoof.tries,
+      handshakeFreeSymbols: s.handshakeSpoof.freeSymbols,
       prismTraceDurationSeconds: s.prismLock.traceDurationSeconds,
       prismRingCount: s.prismLock.ringCount,
       prismSlotCount: s.prismLock.slotCount,
@@ -1994,7 +3471,7 @@ class Qi extends Gi {
       prismIcePenaltySeconds: s.prismLock.icePenaltySeconds
     };
     for (const [a, c] of Object.entries(r)) {
-      const u = e.querySelector(`[name="${i}.${a}"]`);
+      const u = e.querySelector(`[name="${n}.${a}"]`);
       u && (u.value = String(c));
     }
     const o = {
@@ -2004,36 +3481,42 @@ class Qi extends Gi {
       allowFirewallOnMainPath: s.nodeIntrusion.allowFirewallOnMainPath
     };
     for (const [a, c] of Object.entries(o)) {
-      const u = e.querySelector(`[name="${i}.${a}"]`);
+      const u = e.querySelector(`[name="${n}.${a}"]`);
       u && (u.checked = c);
     }
     this.syncProfileConstraints(e);
   }
-  async _updateObject(e, i) {
+  async _updateObject(e, n) {
     var l, d, h, f;
     const s = (e == null ? void 0 : e.currentTarget) instanceof HTMLFormElement ? e.currentTarget : null, r = (l = this.element) == null ? void 0 : l[0], o = r instanceof HTMLFormElement ? r : (d = r == null ? void 0 : r.querySelector) == null ? void 0 : d.call(r, "form"), a = s ?? o ?? this.form;
     this.clampNumberInputs(a);
-    const c = a ? new FormData(a) : i instanceof FormData ? i : new FormData(), u = {};
-    for (const m of Be) {
-      const S = D[m], b = `${m}.`;
+    const c = a ? new FormData(a) : n instanceof FormData ? n : new FormData(), u = {};
+    for (const m of $t) {
+      const p = H[m], S = `${m}.`;
       u[m] = {
-        traceDurationSeconds: C(Math.round(L(c, `${b}nodeTraceDurationSeconds`, S.traceDurationSeconds)), 5, 300),
-        hintsEnabled: $e(c, `${b}hintsEnabled`),
-        visualGlitchIntensity: C(L(c, `${b}visualGlitchIntensity`, S.visualGlitchIntensity), 0, 1),
-        nodeIntrusion: Bi(c, b, S),
-        signalAlignment: Vi(c, b, S),
-        packetSwitchboard: Ji(c, b, S),
-        prismLock: Ki(c, b, S)
+        traceDurationSeconds: T(Math.round(A(c, `${S}nodeTraceDurationSeconds`, p.traceDurationSeconds)), 5, 300),
+        hintsEnabled: ft(c, `${S}hintsEnabled`),
+        visualGlitchIntensity: T(A(c, `${S}visualGlitchIntensity`, p.visualGlitchIntensity), 0, 1),
+        nodeIntrusion: pr(c, S, p),
+        signalAlignment: yr(c, S, p),
+        packetSwitchboard: Sr(c, S, p),
+        handshakeSpoof: dt({
+          codeLength: c.get(`${S}handshakeCodeLength`),
+          symbolCount: c.get(`${S}handshakeSymbolCount`),
+          tries: c.get(`${S}handshakeTries`),
+          freeSymbols: c.get(`${S}handshakeFreeSymbols`)
+        }, p.handshakeSpoof),
+        prismLock: br(c, S, p)
       };
     }
-    await game.settings.set(Se, "difficultyProfileOverrides", JSON.stringify(u)), (f = (h = ui.notifications) == null ? void 0 : h.info) == null || f.call(h, "HoloSuite Hacking difficulty profiles saved.");
+    await game.settings.set(Ge, "difficultyProfileOverrides", JSON.stringify(u)), (f = (h = ui.notifications) == null ? void 0 : h.info) == null || f.call(h, "HoloSuite Hacking difficulty profiles saved.");
   }
 }
-async function Ge({ title: t, result: n, actorName: e, message: i, rollTotal: s, dc: r, quickOutcome: o }) {
-  const a = n === "success", c = a ? "#38f28f" : "#ff477e", u = a ? "HACK SUCCESS" : "HACK FAILED", l = i || (a ? "Objective completed." : "Trace or countermeasure completed."), d = o && Object.hasOwn(D, o) ? `<p style="margin: 4px 0 0; color: #bdeff6;">GM-selected difficulty: ${fe(D[o].label)}</p>` : s != null && r != null && Number.isFinite(Number(s)) && Number.isFinite(Number(r)) ? `<p style="margin: 4px 0 0; color: #bdeff6;">Roll ${Number(s)} vs DC ${Number(r)}</p>` : "", h = `
+async function kr({ title: t, result: i, actorName: e, message: n, rollTotal: s, dc: r, quickOutcome: o }) {
+  const a = i === "success", c = a ? "#38f28f" : "#ff477e", u = a ? "HACK SUCCESS" : "HACK FAILED", l = n || (a ? "Objective completed." : "Trace or countermeasure completed."), d = o && Object.hasOwn(H, o) ? `<p style="margin: 4px 0 0; color: #bdeff6;">GM-selected difficulty: ${Ee(H[o].label)}</p>` : s != null && r != null && Number.isFinite(Number(s)) && Number.isFinite(Number(r)) ? `<p style="margin: 4px 0 0; color: #bdeff6;">Roll ${Number(s)} vs DC ${Number(r)}</p>` : "", h = `
     <div class="holosuite-hacking-chat-result" style="border-left: 4px solid ${c}; padding: 8px 10px; background: rgba(5, 8, 14, 0.88); color: ${c};">
-      <strong>${fe(u)} // ${fe(t)} // ${fe(e || "Hacker")}</strong>
-      <p style="margin: 6px 0 0; color: ${c};">${fe(l)}</p>
+      <strong>${Ee(u)} // ${Ee(t)} // ${Ee(e || "Hacker")}</strong>
+      <p style="margin: 6px 0 0; color: ${c};">${Ee(l)}</p>
       ${d}
     </div>
   `;
@@ -2042,119 +3525,127 @@ async function Ge({ title: t, result: n, actorName: e, message: i, rollTotal: s,
     content: h
   });
 }
-function fe(t) {
-  const n = document.createElement("div");
-  return n.textContent = String(t ?? ""), n.innerHTML;
+function Ee(t) {
+  const i = document.createElement("div");
+  return i.textContent = String(t ?? ""), i.innerHTML;
 }
-function U(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+function Xe(t, i, e) {
+  const n = e.result === "success" ? t.onSuccess : t.onFailure;
+  try {
+    n == null || n(e);
+  } finally {
+    t.chatOnResult && kr({ ...e, title: i, actorName: t.actorName }).catch((s) => console.error("holosuite-hacking | Could not post the hack result.", s));
+  }
 }
-function Yi(t) {
-  const n = String(t ?? "node-intrusion");
+function K(t, i, e) {
+  return Math.min(e, Math.max(i, t));
+}
+function Cr(t) {
+  const i = String(t ?? "node-intrusion");
   let e = 2166136261;
-  for (let i = 0; i < n.length; i += 1)
-    e ^= n.charCodeAt(i), e = Math.imul(e, 16777619);
+  for (let n = 0; n < i.length; n += 1)
+    e ^= i.charCodeAt(n), e = Math.imul(e, 16777619);
   return e >>> 0;
 }
-function Xi(t) {
-  let n = Yi(t);
+function Mr(t) {
+  let i = Cr(t);
   return () => {
-    n += 1831565813;
-    let e = n;
+    i += 1831565813;
+    let e = i;
     return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
   };
 }
-function Ve(t, n) {
-  return t.length ? t[Math.floor(n() * t.length)] : null;
+function qt(t, i) {
+  return t.length ? t[Math.floor(i() * t.length)] : null;
 }
-function Zi(t, n) {
+function Ir(t, i) {
   const e = [...t];
-  for (let i = e.length - 1; i > 0; i -= 1) {
-    const s = Math.floor(n() * (i + 1));
-    [e[i], e[s]] = [e[s], e[i]];
+  for (let n = e.length - 1; n > 0; n -= 1) {
+    const s = Math.floor(i() * (n + 1));
+    [e[n], e[s]] = [e[s], e[n]];
   }
   return e;
 }
-function re(t, n, e) {
-  const i = t.find((r) => r.id === n), s = t.find((r) => r.id === e);
-  !i || !s || (i.connected.includes(e) || i.connected.push(e), s.connected.includes(n) || s.connected.push(n));
+function ye(t, i, e) {
+  const n = t.find((r) => r.id === i), s = t.find((r) => r.id === e);
+  !n || !s || (n.connected.includes(e) || n.connected.push(e), s.connected.includes(i) || s.connected.push(i));
 }
-function me(t, n) {
-  return [t, n].sort().join("--");
+function xe(t, i) {
+  return [t, i].sort().join("--");
 }
-function _e(t, n, e, i) {
+function kt(t, i, e, n) {
   return {
     id: t,
-    x: U(Math.round(e), 6, 94),
-    y: U(Math.round(i), 10, 90),
-    type: n,
+    x: K(Math.round(e), 6, 94),
+    y: K(Math.round(n), 10, 90),
+    type: i,
     connected: [],
-    revealed: n === "start",
+    revealed: i === "start",
     visited: !1
   };
 }
-function ot(t) {
-  return t.flatMap((n) => n.connected.filter((e) => n.id < e).map((e) => ({ from: n.id, to: e })));
+function an(t) {
+  return t.flatMap((i) => i.connected.filter((e) => i.id < e).map((e) => ({ from: i.id, to: e })));
 }
-function z(t, n) {
-  return t.find((e) => e.id === n);
+function Z(t, i) {
+  return t.find((e) => e.id === i);
 }
-function Pe(t, n, e) {
-  return Math.sign((n.y - t.y) * (e.x - n.x) - (n.x - t.x) * (e.y - n.y));
+function nt(t, i, e) {
+  return Math.sign((i.y - t.y) * (e.x - i.x) - (i.x - t.x) * (e.y - i.y));
 }
-function en(t, n, e, i) {
-  const s = Pe(t, n, e), r = Pe(t, n, i), o = Pe(e, i, t), a = Pe(e, i, n);
+function Lr(t, i, e, n) {
+  const s = nt(t, i, e), r = nt(t, i, n), o = nt(e, n, t), a = nt(e, n, i);
   return s !== r && o !== a;
 }
-function tn(t, n, e) {
-  if (n.from === e.from || n.from === e.to || n.to === e.from || n.to === e.to) return !1;
-  const i = z(t, n.from), s = z(t, n.to), r = z(t, e.from), o = z(t, e.to);
-  return !i || !s || !r || !o ? !1 : en(i, s, r, o);
+function Tr(t, i, e) {
+  if (i.from === e.from || i.from === e.to || i.to === e.from || i.to === e.to) return !1;
+  const n = Z(t, i.from), s = Z(t, i.to), r = Z(t, e.from), o = Z(t, e.to);
+  return !n || !s || !r || !o ? !1 : Lr(n, s, r, o);
 }
-function nn(t, n, e) {
-  const i = e.x - n.x, s = e.y - n.y, r = i * i + s * s;
+function Nr(t, i, e) {
+  const n = e.x - i.x, s = e.y - i.y, r = n * n + s * s;
   if (!r) {
-    const l = t.x - n.x, d = t.y - n.y;
+    const l = t.x - i.x, d = t.y - i.y;
     return Math.sqrt(l * l + d * d);
   }
-  const o = U(((t.x - n.x) * i + (t.y - n.y) * s) / r, 0, 1), a = {
-    x: n.x + o * i,
-    y: n.y + o * s
+  const o = K(((t.x - i.x) * n + (t.y - i.y) * s) / r, 0, 1), a = {
+    x: i.x + o * n,
+    y: i.y + o * s
   }, c = t.x - a.x, u = t.y - a.y;
   return Math.sqrt(c * c + u * u);
 }
-function sn(t, n = ot(t)) {
+function Pr(t, i = an(t)) {
   let e = 0;
-  for (let i = 0; i < n.length; i += 1)
-    for (let s = i + 1; s < n.length; s += 1)
-      tn(t, n[i], n[s]) && (e += 1);
+  for (let n = 0; n < i.length; n += 1)
+    for (let s = n + 1; s < i.length; s += 1)
+      Tr(t, i[n], i[s]) && (e += 1);
   return e;
 }
-function Vt(t) {
-  const n = ot(t);
-  let e = sn(t, n) * 900;
-  for (let i = 0; i < t.length; i += 1)
-    for (let s = i + 1; s < t.length; s += 1) {
-      const r = t[i], o = t[s], a = o.x - r.x, c = o.y - r.y, u = Math.sqrt(a * a + c * c) || 1;
+function Fi(t) {
+  const i = an(t);
+  let e = Pr(t, i) * 900;
+  for (let n = 0; n < t.length; n += 1)
+    for (let s = n + 1; s < t.length; s += 1) {
+      const r = t[n], o = t[s], a = o.x - r.x, c = o.y - r.y, u = Math.sqrt(a * a + c * c) || 1;
       u < 13 && (e += (13 - u) * 30), u < 18 && (e += (18 - u) * 6);
     }
-  for (const i of t)
-    for (const s of n) {
-      if (s.from === i.id || s.to === i.id) continue;
-      const r = z(t, s.from), o = z(t, s.to);
+  for (const n of t)
+    for (const s of i) {
+      if (s.from === n.id || s.to === n.id) continue;
+      const r = Z(t, s.from), o = Z(t, s.to);
       if (!r || !o) continue;
-      const a = nn(i, r, o);
+      const a = Nr(n, r, o);
       a < 8 && (e += (8 - a) * 18);
     }
   return e;
 }
-function rn(t, n, e) {
-  const i = t.map((s) => ({ ...s, connected: [...s.connected] }));
-  i.push({ ...n, connected: [] });
-  for (const s of e) re(i, n.id, s);
-  return Vt(i);
+function Or(t, i, e) {
+  const n = t.map((s) => ({ ...s, connected: [...s.connected] }));
+  n.push({ ...i, connected: [] });
+  for (const s of e) ye(n, i.id, s);
+  return Fi(n);
 }
-function Lt(t, n, e, i, s, r, o = {}) {
+function Gn(t, i, e, n, s, r, o = {}) {
   const {
     radiusMin: a = 17,
     radiusMax: c = 34,
@@ -2163,44 +3654,44 @@ function Lt(t, n, e, i, s, r, o = {}) {
   } = o;
   let d = null, h = 1 / 0;
   for (let f = 0; f < 16; f += 1) {
-    const m = s() * Math.PI * 2 - Math.PI * 0.2, S = a + s() * (c - a), b = i.x + Math.cos(m) * S + u, w = i.y + Math.sin(m) * S * l, v = _e(n, e, b, w), I = rn(t, v, r);
-    I < h && (d = v, h = I);
+    const m = s() * Math.PI * 2 - Math.PI * 0.2, p = a + s() * (c - a), S = n.x + Math.cos(m) * p + u, w = n.y + Math.sin(m) * p * l, k = kt(i, e, S, w), L = Or(t, k, r);
+    L < h && (d = k, h = L);
   }
-  return d ?? _e(n, e, i.x + u, i.y);
+  return d ?? kt(i, e, n.x + u, n.y);
 }
-function on(t) {
-  for (let n = 0; n < 24; n += 1)
+function Ar(t) {
+  for (let i = 0; i < 24; i += 1)
     for (let e = 0; e < t.length; e += 1)
-      for (let i = e + 1; i < t.length; i += 1) {
-        const s = t[e], r = t[i], o = r.x - s.x, a = r.y - s.y, c = Math.sqrt(o * o + a * a) || 1;
+      for (let n = e + 1; n < t.length; n += 1) {
+        const s = t[e], r = t[n], o = r.x - s.x, a = r.y - s.y, c = Math.sqrt(o * o + a * a) || 1;
         if (c >= 13) continue;
         const u = (13 - c) * 0.35, l = o / c * u, d = a / c * u;
-        s.type !== "start" && s.type !== "target" && (s.x = U(s.x - l, 6, 94), s.y = U(s.y - d, 10, 90)), r.type !== "start" && r.type !== "target" && (r.x = U(r.x + l, 6, 94), r.y = U(r.y + d, 10, 90));
+        s.type !== "start" && s.type !== "target" && (s.x = K(s.x - l, 6, 94), s.y = K(s.y - d, 10, 90)), r.type !== "start" && r.type !== "target" && (r.x = K(r.x + l, 6, 94), r.y = K(r.y + d, 10, 90));
       }
 }
-function Ne(t) {
-  const n = Math.floor(t() * 4);
-  return n === 0 ? { x: 8 + t() * 22, y: 12 + t() * 76 } : n === 1 ? { x: 70 + t() * 22, y: 12 + t() * 76 } : n === 2 ? { x: 12 + t() * 76, y: 10 + t() * 20 } : { x: 12 + t() * 76, y: 70 + t() * 20 };
+function it(t) {
+  const i = Math.floor(t() * 4);
+  return i === 0 ? { x: 8 + t() * 22, y: 12 + t() * 76 } : i === 1 ? { x: 70 + t() * 22, y: 12 + t() * 76 } : i === 2 ? { x: 12 + t() * 76, y: 10 + t() * 20 } : { x: 12 + t() * 76, y: 70 + t() * 20 };
 }
-function an(t) {
-  let n = Ne(t), e = Ne(t), i = { start: n, target: e, distance: 0 };
+function Rr(t) {
+  let i = it(t), e = it(t), n = { start: i, target: e, distance: 0 };
   for (let s = 0; s < 24; s += 1) {
-    n = Ne(t), e = Ne(t);
-    const r = e.x - n.x, o = e.y - n.y, a = Math.sqrt(r * r + o * o);
-    if (a > i.distance && (i = { start: n, target: e, distance: a }), a >= 58) return { start: n, target: e };
+    i = it(t), e = it(t);
+    const r = e.x - i.x, o = e.y - i.y, a = Math.sqrt(r * r + o * o);
+    if (a > n.distance && (n = { start: i, target: e, distance: a }), a >= 58) return { start: i, target: e };
   }
-  return { start: i.start, target: i.target };
+  return { start: n.start, target: n.target };
 }
-function Tt(t, n, e, i = /* @__PURE__ */ new Set()) {
-  const s = [n], r = /* @__PURE__ */ new Map([[n, null]]);
+function zn(t, i, e, n = /* @__PURE__ */ new Set()) {
+  const s = [i], r = /* @__PURE__ */ new Map([[i, null]]);
   for (let c = 0; c < s.length; c += 1) {
-    const u = z(t, s[c]);
+    const u = Z(t, s[c]);
     if (u) {
       if (u.id === e) break;
       for (const l of u.connected) {
         if (r.has(l)) continue;
-        const d = z(t, l);
-        !d || i.has(d.type) || (r.set(l, u.id), s.push(l));
+        const d = Z(t, l);
+        !d || n.has(d.type) || (r.set(l, u.id), s.push(l));
       }
     }
   }
@@ -2211,127 +3702,137 @@ function Tt(t, n, e, i = /* @__PURE__ */ new Set()) {
     o.unshift(a), a = r.get(a) ?? null;
   return o;
 }
-function cn(t, n, e) {
-  const i = Tt(t, n, e, /* @__PURE__ */ new Set(["firewall", "decoy"]));
-  if (!i.length) return 0;
-  const s = /* @__PURE__ */ new Set([n, e]), r = t.map((o) => ({
+function Er(t, i, e) {
+  const n = zn(t, i, e, /* @__PURE__ */ new Set(["firewall", "decoy"]));
+  if (!n.length) return 0;
+  const s = /* @__PURE__ */ new Set([i, e]), r = t.map((o) => ({
     ...o,
-    connected: s.has(o.id) || !i.includes(o.id) ? [...o.connected] : []
+    connected: s.has(o.id) || !n.includes(o.id) ? [...o.connected] : []
   }));
-  return 1 + (Tt(r, n, e, /* @__PURE__ */ new Set(["firewall", "decoy"])).length ? 1 : 0);
+  return 1 + (zn(r, i, e, /* @__PURE__ */ new Set(["firewall", "decoy"])).length ? 1 : 0);
 }
-function ln(t, n, e, i) {
+function xr(t, i, e, n) {
   let s = t.length + 1;
   const r = [];
-  for (let o = 1; o < i && !(n.length < 5); o += 1) {
-    const a = 1 + Math.floor(e() * Math.max(1, n.length - 4)), c = U(a + 2 + Math.floor(e() * 3), a + 2, n.length - 2), u = z(t, n[a]), l = z(t, n[c]);
+  for (let o = 1; o < n && !(i.length < 5); o += 1) {
+    const a = 1 + Math.floor(e() * Math.max(1, i.length - 4)), c = K(a + 2 + Math.floor(e() * 3), a + 2, i.length - 2), u = Z(t, i[a]), l = Z(t, i[c]);
     if (!u || !l) continue;
     const d = `node-${s}`;
     s += 1;
-    const h = _e(
+    const h = kt(
       d,
       "normal",
       (u.x + l.x) / 2 + (e() - 0.5) * 34,
       (u.y + l.y) / 2 + (e() - 0.5) * 34
     );
-    t.push(h), r.push(u.id, h.id, l.id), re(t, u.id, h.id), re(t, h.id, l.id);
+    t.push(h), r.push(u.id, h.id, l.id), ye(t, u.id, h.id), ye(t, h.id, l.id);
   }
   return r;
 }
-function Rt(t, n = Date.now()) {
-  var w, v, I, P, T;
-  const e = Xi(n), i = Math.max(6, Number(t.nodeCount ?? ((w = t.nodeIntrusion) == null ? void 0 : w.nodeCount)) || 10), s = U(Number(t.decoyCount ?? ((v = t.nodeIntrusion) == null ? void 0 : v.decoyCount)) || 0, 0, i - 4), r = Math.max(0, i - s), o = U(Math.round(r * 0.48), 6, r), a = U(Number(t.routeCount ?? ((I = t.nodeIntrusion) == null ? void 0 : I.routeCount)) || 2, 1, 3), c = an(e), u = [], l = [];
-  for (let g = 0; g < o; g += 1) {
-    const y = g === 0 ? "start" : g === o - 1 ? "target" : `node-${g}`, k = g === 0 ? "start" : g === o - 1 ? "target" : "normal", N = g / Math.max(1, o - 1), M = c.target.x - c.start.x, O = c.target.y - c.start.y, x = Math.sqrt(M * M + O * O) || 1, j = -O / x, F = M / x, A = Math.sin(N * Math.PI * (1.15 + e() * 0.6)) * (10 + e() * 8), E = g === 0 || g === o - 1 ? 0 : (e() - 0.5) * 5, G = g === 0 || g === o - 1 ? 0 : (e() - 0.5) * 12;
-    u.push(_e(
-      y,
-      k,
-      c.start.x + M * N + j * A + E,
-      c.start.y + O * N + F * A + G
-    )), l.push(y), g > 0 && re(u, l[g - 1], y);
+function Bn(t, i = Date.now()) {
+  var w, k, L, I, v;
+  const e = Mr(i), n = Math.max(6, Number(t.nodeCount ?? ((w = t.nodeIntrusion) == null ? void 0 : w.nodeCount)) || 10), s = K(Number(t.decoyCount ?? ((k = t.nodeIntrusion) == null ? void 0 : k.decoyCount)) || 0, 0, n - 4), r = Math.max(0, n - s), o = K(Math.round(r * 0.48), 6, r), a = K(Number(t.routeCount ?? ((L = t.nodeIntrusion) == null ? void 0 : L.routeCount)) || 2, 1, 3), c = Rr(e), u = [], l = [];
+  for (let y = 0; y < o; y += 1) {
+    const b = y === 0 ? "start" : y === o - 1 ? "target" : `node-${y}`, M = y === 0 ? "start" : y === o - 1 ? "target" : "normal", P = y / Math.max(1, o - 1), N = c.target.x - c.start.x, x = c.target.y - c.start.y, _ = Math.sqrt(N * N + x * x) || 1, z = -x / _, U = N / _, C = Math.sin(P * Math.PI * (1.15 + e() * 0.6)) * (10 + e() * 8), R = y === 0 || y === o - 1 ? 0 : (e() - 0.5) * 5, q = y === 0 || y === o - 1 ? 0 : (e() - 0.5) * 12;
+    u.push(kt(
+      b,
+      M,
+      c.start.x + N * P + z * C + R,
+      c.start.y + x * P + U * C + q
+    )), l.push(b), y > 0 && ye(u, l[y - 1], b);
   }
-  const d = /* @__PURE__ */ new Set([...l, ...ln(u, l, e, a)]);
+  const d = /* @__PURE__ */ new Set([...l, ...xr(u, l, e, a)]);
   let h = u.length + 1;
-  for (; u.length < i - s; ) {
-    const g = Ve(u.filter((O) => O.type !== "target"), e) ?? u[0], y = `node-${h}`;
+  for (; u.length < n - s; ) {
+    const y = qt(u.filter((x) => x.type !== "target"), e) ?? u[0], b = `node-${h}`;
     h += 1;
-    const k = e() > 0.45 ? Ve(u.filter((O) => O.id !== g.id && O.type !== "start"), e) : null, N = k ? [g.id, k.id] : [g.id], M = Lt(u, y, "normal", g, e, N, {
+    const M = e() > 0.45 ? qt(u.filter((x) => x.id !== y.id && x.type !== "start"), e) : null, P = M ? [y.id, M.id] : [y.id], N = Gn(u, b, "normal", y, e, P, {
       radiusMin: 16,
       radiusMax: 31,
       biasX: e() > 0.35 ? 5 : -4,
       ySpread: 1.15
     });
-    u.push(M), re(u, g.id, y), k && re(u, y, k.id);
+    u.push(N), ye(u, y.id, b), M && ye(u, b, M.id);
   }
-  for (let g = 0; g < s; g += 1) {
-    const y = Ve(u.filter((M) => M.type !== "target" && M.type !== "decoy"), e) ?? u[0], k = `decoy-${g + 1}`, N = Lt(u, k, "decoy", y, e, [y.id], {
+  for (let y = 0; y < s; y += 1) {
+    const b = qt(u.filter((N) => N.type !== "target" && N.type !== "decoy"), e) ?? u[0], M = `decoy-${y + 1}`, P = Gn(u, M, "decoy", b, e, [b.id], {
       radiusMin: 18,
       radiusMax: 34,
       biasX: e() > 0.5 ? -6 : 6,
       ySpread: 1.25
     });
-    u.push(N), re(u, y.id, k);
+    u.push(P), ye(u, b.id, M);
   }
-  const f = !!(t.allowFirewallOnMainPath ?? t.allowMainPathFirewalls ?? ((P = t.nodeIntrusion) == null ? void 0 : P.allowFirewallOnMainPath)), m = u.filter((g) => g.type === "start" || g.type === "target" || g.type === "decoy" ? !1 : f || !d.has(g.id)), S = U(Number(t.firewallCount ?? ((T = t.nodeIntrusion) == null ? void 0 : T.firewallCount)) || 0, 0, m.length);
-  for (const g of Zi(m, e).slice(0, S))
-    g.type = "firewall";
-  on(u);
-  const b = cn(u, "start", "target");
+  const f = !!(t.allowFirewallOnMainPath ?? t.allowMainPathFirewalls ?? ((I = t.nodeIntrusion) == null ? void 0 : I.allowFirewallOnMainPath)), m = u.filter((y) => y.type === "start" || y.type === "target" || y.type === "decoy" ? !1 : f || !d.has(y.id)), p = K(Number(t.firewallCount ?? ((v = t.nodeIntrusion) == null ? void 0 : v.firewallCount)) || 0, 0, m.length);
+  for (const y of Ir(m, e).slice(0, p))
+    y.type = "firewall";
+  Ar(u);
+  const S = Er(u, "start", "target");
   return {
     nodes: u,
-    edges: ot(u),
+    edges: an(u),
     startNodeId: "start",
     targetNodeId: "target",
     mainPathIds: l,
-    safeRoutes: b,
-    layoutScore: Vt(u)
+    safeRoutes: S,
+    layoutScore: Fi(u)
   };
 }
-function un(t, n = Date.now()) {
+function Dr(t, i = Date.now()) {
   var s;
-  const e = U(Math.ceil(Number(t.nodeCount ?? ((s = t.nodeIntrusion) == null ? void 0 : s.nodeCount)) || 10), 7, 14);
-  let i = null;
+  const e = K(Math.ceil(Number(t.nodeCount ?? ((s = t.nodeIntrusion) == null ? void 0 : s.nodeCount)) || 10), 7, 14);
+  let n = null;
   for (let r = 0; r < e; r += 1) {
-    const o = Rt(t, `${n}:${r}`);
-    if ((!i || o.layoutScore < i.layoutScore) && (i = o), o.layoutScore < 1 && o.safeRoutes > 1) break;
+    const o = Bn(t, `${i}:${r}`);
+    if ((!n || o.layoutScore < n.layoutScore) && (n = o), o.layoutScore < 1 && o.safeRoutes > 1) break;
   }
-  return i ?? Rt(t, n);
+  return n ?? Bn(t, i);
 }
-const Jt = "holosuite-hacking", dn = `modules/${Jt}/templates/node-intrusion.html`, hn = ue();
-function Le(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+const _i = "holosuite-hacking", $r = `modules/${_i}/templates/node-intrusion.html`, qr = he(), Vn = {
+  start: "fa-terminal",
+  target: "fa-bullseye",
+  normal: "fa-grip",
+  firewall: "fa-shield-halved",
+  decoy: "fa-diamond"
+};
+function st(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function Ot(t) {
+function Kn(t) {
   return t === "start" ? "entry" : t === "target" ? "target" : t === "firewall" ? "firewall" : t === "decoy" ? "decoy" : "relay";
 }
-function fn(t, n, e) {
-  const i = globalThis.crypto, s = typeof (i == null ? void 0 : i.randomUUID) == "function" ? i.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
-  return `${t}:${n}:${e.profileId ?? e.id}:${s}`;
+function Hr(t, i, e) {
+  const n = globalThis.crypto, s = typeof (n == null ? void 0 : n.randomUUID) == "function" ? n.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
+  return `${t}:${i}:${e.profileId ?? e.id}:${s}`;
 }
-class mn extends hn {
+class Fr extends qr {
   constructor(e = {}) {
     super(e);
-    p(this, "quickOutcome");
-    p(this, "rollTotal");
-    p(this, "dc");
-    p(this, "profile");
-    p(this, "seed");
-    p(this, "onSuccess");
-    p(this, "onFailure");
-    p(this, "actorName");
-    p(this, "chatOnResult");
-    p(this, "graph");
-    p(this, "state");
-    p(this, "startedAt");
-    p(this, "timer");
-    p(this, "claimTimer");
-    p(this, "resultMessage");
-    p(this, "readOnly");
-    p(this, "liveSessionId");
-    p(this, "onLiveState");
-    p(this, "onLiveEnd");
-    p(this, "liveEnded");
-    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.seed = e.seed ?? fn(this.rollTotal, this.dc, this.profile), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.actorName = String(e.actorName ?? "Hacker"), this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.graph = un(this.profile, this.seed), this.state = {
+    g(this, "quickOutcome");
+    g(this, "rollTotal");
+    g(this, "dc");
+    g(this, "profile");
+    g(this, "seed");
+    g(this, "onSuccess");
+    g(this, "onFailure");
+    g(this, "actorName");
+    g(this, "chatOnResult");
+    g(this, "graph");
+    g(this, "state");
+    g(this, "startedAt");
+    g(this, "timer");
+    g(this, "claimTimer");
+    g(this, "resultMessage");
+    g(this, "readOnly");
+    g(this, "liveSessionId");
+    g(this, "onLiveState");
+    g(this, "onLiveEnd");
+    g(this, "liveEnded");
+    g(this, "feedback", new Ye());
+    g(this, "presentation");
+    g(this, "recentClaim", null);
+    g(this, "focusRouteAfterClaim", !1);
+    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.seed = e.seed ?? Hr(this.rollTotal, this.dc, this.profile), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.actorName = String(e.actorName ?? "Hacker"), this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.graph = Dr(this.profile, this.seed), this.state = {
       currentNodeId: this.graph.startNodeId,
       visitedNodeIds: /* @__PURE__ */ new Set([this.graph.startNodeId]),
       traversedEdgeIds: /* @__PURE__ */ new Set(),
@@ -2356,26 +3857,29 @@ class mn extends hn {
       resizable: !0,
       width: 980,
       height: 760,
-      template: dn
+      template: $r
     });
   }
   getData() {
     var o, a;
-    const e = this.getCurrentNode(), i = e.connected, s = !!(this.profile.radarEnabled ?? ((o = this.profile.nodeIntrusion) == null ? void 0 : o.radarEnabled) ?? Number(this.profile.radarRange ?? ((a = this.profile.nodeIntrusion) == null ? void 0 : a.radarRange)) > 0), r = this.graph.nodes.map((c, u) => {
-      const l = c.id === this.state.currentNodeId, d = this.state.visitedNodeIds.has(c.id), h = c.id === this.state.claimingNodeId, f = c.type === "target" && (d || this.profile.showTarget || this.profile.hintsEnabled), m = c.type !== "target" && (this.profile.hintsEnabled || c.revealed || d || c.type === "start"), S = f || m ? Ot(c.type) : "unknown", w = s && (l || d || i.includes(c.id)) && c.type !== "start" && c.type !== "target" ? this.countAdjacentBadNodes(c.id) : 0, v = Le(w, 0, 2);
+    const e = this.getCurrentNode(), n = e.connected, s = !!(this.profile.radarEnabled ?? ((o = this.profile.nodeIntrusion) == null ? void 0 : o.radarEnabled) ?? Number(this.profile.radarRange ?? ((a = this.profile.nodeIntrusion) == null ? void 0 : a.radarRange)) > 0), r = this.graph.nodes.map((c, u) => {
+      var I;
+      const l = c.id === this.state.currentNodeId, d = this.state.visitedNodeIds.has(c.id), h = c.id === this.state.claimingNodeId, f = c.type === "target" && (d || this.profile.showTarget), m = c.type !== "target" && (this.profile.hintsEnabled || c.revealed || d || c.type === "start"), p = f || m ? c.type : "normal", S = f || m ? Kn(c.type) : "unknown", k = s && (l || d || n.includes(c.id)) && c.type !== "start" && c.type !== "target" ? this.countAdjacentBadNodes(c.id) : 0, L = st(k, 0, 2);
       return {
-        ...c,
-        visualType: f ? "target" : c.type === "target" ? "normal" : c.type,
-        isTargetVisible: f,
+        id: c.id,
+        x: c.x,
+        y: c.y,
+        visualType: p,
+        icon: Vn[p] ?? Vn.normal,
+        feedback: ((I = this.recentClaim) == null ? void 0 : I.id) === c.id && performance.now() - this.recentClaim.at < 420 ? this.recentClaim.feedback : "",
         isCurrent: l,
         isVisited: d,
         isClaiming: h,
-        isNeighbor: i.includes(c.id),
-        canMove: i.includes(c.id) && !this.state.claimingNodeId && !this.state.blockedEdgeIds.has(me(e.id, c.id)) && !this.state.deadNodeIds.has(c.id),
-        isDangerVisible: c.type !== "target" && (this.profile.hintsEnabled || c.revealed || d),
-        dangerSignal: v,
+        canMove: n.includes(c.id) && !this.state.claimingNodeId && !this.state.blockedEdgeIds.has(xe(e.id, c.id)) && !this.state.deadNodeIds.has(c.id),
+        dangerSignal: L,
         displayType: S,
-        displayNumber: u + 1
+        displayNumber: u + 1,
+        displayCode: (u + 1).toString(16).toUpperCase().padStart(2, "0")
       };
     });
     return {
@@ -2385,23 +3889,25 @@ class mn extends hn {
       isReadOnly: this.readOnly,
       isLiveEnded: this.liveEnded,
       profile: this.profile,
+      radarEnabled: s,
       nodes: r,
       edges: this.graph.edges.map((c) => {
-        const u = r.find((h) => h.id === c.from), l = r.find((h) => h.id === c.to), d = this.state.blockedEdgeIds.get(me(c.from, c.to));
+        const u = r.find((f) => f.id === c.from), l = r.find((f) => f.id === c.to), d = this.state.blockedEdgeIds.get(xe(c.from, c.to)), h = u.isCurrent && l.canMove ? l : l.isCurrent && u.canMove ? u : null;
         return {
           ...c,
           from: u,
           to: l,
-          isVisitedPath: this.state.traversedEdgeIds.has(me(c.from, c.to)),
-          isAvailable: !d && (i.includes(c.from) || i.includes(c.to)),
+          isVisitedPath: this.state.traversedEdgeIds.has(xe(c.from, c.to)),
+          isAvailable: !!h,
+          openEndpointId: h == null ? void 0 : h.id,
           isFirewallPath: d === "firewall",
           isDecoyPath: d === "decoy"
         };
       }),
-      movement: this.state.movement,
+      movement: this.state.claimingNodeId ? this.state.movement : null,
       currentNode: {
         id: e.id,
-        label: Ot(e.type),
+        label: Kn(e.type),
         availableRoutes: r.filter((c) => c.canMove).length
       },
       state: {
@@ -2411,34 +3917,41 @@ class mn extends hn {
         blockedEdgeIds: [...this.state.blockedEdgeIds],
         deadNodeIds: [...this.state.deadNodeIds]
       },
-      resultTitle: this.state.result === "success" ? "Access Granted" : "Intrusion Failed",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Target node breached." : "Trace or countermeasures completed."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: Oe(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Target node breached." : "Trace or countermeasures completed.")
     };
   }
   activateListeners(e) {
-    super.activateListeners(e), this.readOnly || (e.find("[data-node-id]").on("click", (i) => this.handleNodeClick(i.currentTarget.dataset.nodeId)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort())), e.find("[data-action='close']").on("click", () => this.close()), this.syncDom();
+    var s;
+    super.activateListeners(e), this.readOnly || (e.find("[data-node-id]").on("click", (r) => this.handleNodeClick(r.currentTarget.dataset.nodeId)), e.find(".node-intrusion-node.can-move:not(:disabled)").on("pointerenter pointerleave focusin focusout", (r) => {
+      const o = r.currentTarget, a = e.find("[data-open-endpoint]").get().find((c) => c.dataset.openEndpoint === o.dataset.nodeId);
+      a == null || a.classList.toggle("is-inspected", o.matches(":hover, :focus-visible"));
+    }), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort()));
+    const n = e.find(".hh-intrusion")[0] ?? e[0];
+    ve(n, this), (s = this.presentation) == null || s.attach(n), this.syncDom(), this.focusRouteAfterClaim && !this.state.claimingNodeId && (this.focusRouteAfterClaim = !1, document.activeElement === document.body && e.find(".node-intrusion-node.can-move:not(:disabled), .hh-result-close").first().trigger("focus"));
   }
-  async render(e, i) {
-    const s = await super.render(e, i);
+  async render(e, n) {
+    const s = await super.render(e, n);
     return !this.readOnly && this.state.hasStarted && this.state.isRunning && this.startTimer(), s;
   }
   async close(e = {}) {
     var s;
-    const i = this.serializeLiveState();
-    return this.stopTimer(), this.claimTimer && window.clearTimeout(this.claimTimer), this.claimTimer = null, !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, i)), super.close(e);
+    !this.readOnly && this.state.isRunning && this.finish("failure", "Connection dropped", { render: !1 });
+    const n = this.serializeLiveState();
+    return this.stopTimer(), this.claimTimer && window.clearTimeout(this.claimTimer), this.claimTimer = null, !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, n)), super.close(e);
   }
   getCurrentNode() {
     return this.graph.nodes.find((e) => e.id === this.state.currentNodeId) ?? this.graph.nodes[0];
   }
   getTraceDuration() {
     var s;
-    const e = Number(game.settings.get(Jt, "traceDurationMultiplier") ?? 1) || 1, i = Number(((s = this.profile.nodeIntrusion) == null ? void 0 : s.traceDurationSeconds) ?? this.profile.traceDurationSeconds ?? 60);
-    return Math.max(5, i * e);
+    const e = Number(game.settings.get(_i, "traceDurationMultiplier") ?? 1) || 1, n = Number(((s = this.profile.nodeIntrusion) == null ? void 0 : s.traceDurationSeconds) ?? this.profile.traceDurationSeconds ?? 60);
+    return Math.max(5, n * e);
   }
   countAdjacentBadNodes(e) {
-    const i = this.graph.nodes.find((s) => s.id === e);
-    return i ? i.connected.reduce((s, r) => {
+    const n = this.graph.nodes.find((s) => s.id === e);
+    return n ? n.connected.reduce((s, r) => {
       const o = this.graph.nodes.find((a) => a.id === r);
       return (o == null ? void 0 : o.type) === "firewall" || (o == null ? void 0 : o.type) === "decoy" ? s + 1 : s;
     }, 0) : 0;
@@ -2451,89 +3964,84 @@ class mn extends hn {
     this.readOnly || this.state.hasStarted || this.state.result || (this.state.hasStarted = !0, this.state.isRunning = !0, this.startedAt = performance.now(), this.startTimer(), this.render(!1), this.publishLiveState(!0));
   }
   handleNodeClick(e) {
-    var u, l, d, h;
+    var u, l, d;
     if (!this.state.hasStarted || !this.state.isRunning || this.state.claimingNodeId) return;
-    const i = this.getCurrentNode(), s = this.graph.nodes.find((f) => f.id === e);
-    if (!s) return;
-    if (!i.connected.includes(e)) {
-      (u = this.element) == null || u.find(".node-intrusion-shell").addClass("invalid-pulse"), window.setTimeout(() => {
-        var f;
-        return (f = this.element) == null ? void 0 : f.find(".node-intrusion-shell").removeClass("invalid-pulse");
-      }, 280);
-      return;
-    }
-    const r = me(i.id, e);
-    if (this.state.blockedEdgeIds.has(r) || this.state.deadNodeIds.has(e)) {
-      (l = this.element) == null || l.find(".node-intrusion-shell").addClass("invalid-pulse"), window.setTimeout(() => {
-        var f;
-        return (f = this.element) == null ? void 0 : f.find(".node-intrusion-shell").removeClass("invalid-pulse");
-      }, 280);
-      return;
-    }
-    this.state.movement = {
-      fromX: i.x,
-      fromY: i.y,
+    const n = this.getCurrentNode(), s = this.graph.nodes.find((h) => h.id === e);
+    if (!s || !n.connected.includes(e)) return;
+    const r = xe(n.id, s.id);
+    if (this.state.blockedEdgeIds.has(r) || this.state.deadNodeIds.has(e)) return;
+    this.focusRouteAfterClaim = ((u = document.activeElement) == null ? void 0 : u.dataset.nodeId) === e, this.state.movement = {
+      fromX: n.x,
+      fromY: n.y,
       toX: s.x,
       toY: s.y,
-      path: `M ${i.x} ${i.y} L ${s.x} ${s.y}`
+      path: `M ${n.x} ${n.y} L ${s.x} ${s.y}`
     }, this.state.claimingNodeId = e, this.render(!1), this.publishLiveState(!0);
-    const o = Math.max(0.1, Number(this.profile.claimDurationSeconds ?? ((d = this.profile.nodeIntrusion) == null ? void 0 : d.claimDurationSeconds)) || 0.5), a = Math.max(1, Number(this.profile.firewallClaimMultiplier ?? ((h = this.profile.nodeIntrusion) == null ? void 0 : h.firewallClaimMultiplier)) || 1), c = s.type === "firewall" ? o * a : o;
+    const o = Math.max(0.1, Number(this.profile.claimDurationSeconds ?? ((l = this.profile.nodeIntrusion) == null ? void 0 : l.claimDurationSeconds)) || 0.5), a = Math.max(1, Number(this.profile.firewallClaimMultiplier ?? ((d = this.profile.nodeIntrusion) == null ? void 0 : d.firewallClaimMultiplier)) || 1), c = s.type === "firewall" ? o * a : o;
     this.claimTimer = window.setTimeout(() => {
-      this.claimTimer = null, this.completeNodeClaim(i.id, e);
+      this.claimTimer = null, this.completeNodeClaim(n.id, e);
     }, c * 1e3);
   }
-  completeNodeClaim(e, i) {
+  completeNodeClaim(e, n) {
     var a, c, u, l, d, h;
     if (!this.state.hasStarted || !this.state.isRunning) return;
-    const s = this.graph.nodes.find((f) => f.id === e), r = this.graph.nodes.find((f) => f.id === i);
+    const s = this.graph.nodes.find((f) => f.id === e), r = this.graph.nodes.find((f) => f.id === n);
     if (!s || !r) return;
-    const o = me(s.id, i);
-    if (this.state.claimingNodeId = null, this.state.visitedNodeIds.add(i), this.state.traversedEdgeIds.add(o), r.visited = !0, r.revealed = !0, r.type === "firewall") {
+    const o = xe(s.id, n);
+    if (this.state.claimingNodeId = null, this.state.visitedNodeIds.add(n), this.state.traversedEdgeIds.add(o), r.visited = !0, r.revealed = !0, this.reportClaim(r), r.type === "firewall") {
       this.state.mistakes += 1;
       const f = Number(this.profile.firewallPenaltySeconds ?? ((a = this.profile.nodeIntrusion) == null ? void 0 : a.firewallPenaltySeconds)) || 6;
       if (this.addTracePenalty(f), (u = (c = ui.notifications) == null ? void 0 : c.warn) == null || u.call(c, `Firewall surge: trace accelerated by ${f}s.`), this.state.result) return;
-      this.firewallsArePassable() ? this.state.currentNodeId = i : (this.state.blockedEdgeIds.set(o, "firewall"), this.state.deadNodeIds.add(i)), this.render(!1), this.publishLiveState(!0);
+      this.firewallsArePassable() ? this.state.currentNodeId = n : (this.state.blockedEdgeIds.set(o, "firewall"), this.state.deadNodeIds.add(n)), this.render(!1), this.publishLiveState(!0);
       return;
     }
     if (r.type === "decoy") {
-      this.state.mistakes += 1, this.state.blockedEdgeIds.set(o, "decoy"), this.state.deadNodeIds.add(i);
+      this.state.mistakes += 1, this.state.blockedEdgeIds.set(o, "decoy"), this.state.deadNodeIds.add(n);
       const f = Number(this.profile.decoyPenaltySeconds ?? ((l = this.profile.nodeIntrusion) == null ? void 0 : l.decoyPenaltySeconds)) || 4;
       this.addTracePenalty(f), (h = (d = ui.notifications) == null ? void 0 : d.warn) == null || h.call(d, `Decoy sink: trace accelerated by ${f}s.`), this.render(!1), this.publishLiveState(!0);
       return;
     }
-    if (this.state.currentNodeId = i, r.type === "target") {
+    if (this.state.currentNodeId = n, r.type === "target") {
       this.finish("success", "Target node breached");
       return;
     }
     this.render(!1), this.publishLiveState(!0);
   }
+  reportClaim(e) {
+    const n = e.type === "firewall" || e.type === "decoy";
+    if (this.recentClaim = { id: e.id, feedback: n ? "hazard" : "captured", at: performance.now() }, n)
+      this.feedback.report(e.type === "firewall" ? "Firewall contact" : "Decoy triggered", "threat");
+    else {
+      const s = this.graph.nodes.findIndex((r) => r.id === e.id) + 1;
+      this.feedback.report("Node 0x" + s.toString(16).toUpperCase().padStart(2, "0") + " compromised", "success");
+    }
+  }
   addTracePenalty(e) {
-    const i = Math.max(0, e) / this.getTraceDuration() * 100;
-    this.state.tracePenaltyProgress = Le(this.state.tracePenaltyProgress + i, 0, 100), this.state.traceProgress = Le(this.state.traceProgress + i, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
+    const n = Math.max(0, e) / this.getTraceDuration() * 100;
+    this.state.tracePenaltyProgress = st(this.state.tracePenaltyProgress + n, 0, 100), this.state.traceProgress = st(this.state.traceProgress + n, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
   }
   startTimer() {
     if (this.timer || !this.state.hasStarted || !this.startedAt) return;
     const e = this.getTraceDuration();
     this.timer = window.setInterval(() => {
       if (!this.state.hasStarted || !this.state.isRunning) return;
-      const i = (performance.now() - this.startedAt) / 1e3;
-      this.state.traceProgress = Le(i / e * 100 + this.state.tracePenaltyProgress, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
+      const n = (performance.now() - this.startedAt) / 1e3;
+      this.state.traceProgress = st(n / e * 100 + this.state.tracePenaltyProgress, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
     }, 120);
   }
   stopTimer() {
     this.timer && (window.clearInterval(this.timer), this.timer = null);
   }
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: !0 });
+    this.state.result || (this.finish("failure", "Manual disconnect", { render: !1 }), await this.close());
   }
-  async finish(e, i, { close: s = !1 } = {}) {
-    var o, a;
+  finish(e, n, { render: s = !0 } = {}) {
     if (this.state.result) return;
-    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = i, this.syncDom(), await this.render(!1), this.publishLiveState(!0);
+    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = n, this.syncDom(), this.publishLiveState(!0);
     const r = {
       type: "node-intrusion",
       result: e,
-      message: i,
+      message: n,
       quickOutcome: this.quickOutcome,
       rollTotal: this.rollTotal,
       dc: this.dc,
@@ -2543,22 +4051,15 @@ class mn extends hn {
       traceProgress: this.state.traceProgress,
       visitedNodeIds: [...this.state.visitedNodeIds]
     };
-    this.chatOnResult && await Ge({
-      title: "Node Intrusion",
-      result: e,
-      actorName: this.actorName,
-      message: i,
-      quickOutcome: this.quickOutcome,
-      rollTotal: this.rollTotal,
-      dc: this.dc
-    }), e === "success" ? (o = this.onSuccess) == null || o.call(this, r) : (a = this.onFailure) == null || a.call(this, r), s && await this.close();
+    Xe(this, "Node Intrusion", r), s && this.render(!1);
   }
   syncDom() {
-    var o;
-    const e = (o = this.element) == null ? void 0 : o[0];
+    var s;
+    const e = (s = this.element) == null ? void 0 : s[0];
     if (!e) return;
-    const i = e.querySelector("[data-trace-fill]"), s = e.querySelector("[data-trace-text]"), r = e.querySelector("[data-penalty-text]");
-    i && (i.style.width = `${this.state.traceProgress}%`), s && (s.textContent = `${Math.round(this.state.traceProgress)}%`), r && (r.textContent = `${Math.round(this.state.tracePenaltyProgress)}%`), this.publishLiveState();
+    this.feedback.sync(e, this.state, this.state.tracePenaltyProgress, this.resultMessage);
+    const n = e.querySelector("[data-penalty-text]");
+    n && (n.textContent = `${Math.round(this.state.tracePenaltyProgress)}%`), this.publishLiveState();
   }
   serializeLiveState() {
     return {
@@ -2589,7 +4090,8 @@ class mn extends hn {
   }
   applyLiveState(e) {
     if (!this.readOnly || !(e != null && e.state)) return;
-    const i = JSON.stringify({
+    const n = this.state.claimingNodeId, s = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       currentNodeId: this.state.currentNodeId,
       claimingNodeId: this.state.claimingNodeId,
       visitedNodeIds: [...this.state.visitedNodeIds],
@@ -2603,93 +4105,105 @@ class mn extends hn {
       blockedEdgeIds: new Map(e.state.blockedEdgeIds ?? []),
       deadNodeIds: new Set(e.state.deadNodeIds ?? [])
     };
-    for (const r of e.nodes ?? []) {
-      const o = this.graph.nodes.find((a) => a.id === r.id);
-      o && Object.assign(o, { visited: !!r.visited, revealed: !!r.revealed });
+    for (const o of e.nodes ?? []) {
+      const a = this.graph.nodes.find((c) => c.id === o.id);
+      a && Object.assign(a, { visited: !!o.visited, revealed: !!o.revealed });
+    }
+    if (n && !this.state.claimingNodeId && this.state.visitedNodeIds.has(n)) {
+      const o = this.graph.nodes.find((a) => a.id === n && a.revealed);
+      o && this.reportClaim(o);
     }
     this.resultMessage = e.resultMessage || void 0;
-    const s = JSON.stringify({
+    const r = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       currentNodeId: this.state.currentNodeId,
       claimingNodeId: this.state.claimingNodeId,
       visitedNodeIds: [...this.state.visitedNodeIds],
       blockedEdgeIds: [...this.state.blockedEdgeIds],
       result: this.state.result
     });
-    i !== s ? this.render(!1) : this.syncDom();
+    s !== r ? this.render(!1) : this.syncDom();
   }
   markLiveSessionEnded() {
     this.liveEnded = !0, this.render(!1);
   }
   publishLiveState(e = !1) {
-    var i;
-    this.readOnly || (i = this.onLiveState) == null || i.call(this, this.serializeLiveState(), { immediate: e });
+    var n;
+    this.readOnly || (n = this.onLiveState) == null || n.call(this, this.serializeLiveState(), { immediate: e });
   }
 }
-function Kt(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+function ji(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function gn(t) {
-  const n = String(t ?? "signal-alignment");
+function _r(t) {
+  const i = String(t ?? "signal-alignment");
   let e = 2166136261;
-  for (let i = 0; i < n.length; i += 1)
-    e ^= n.charCodeAt(i), e = Math.imul(e, 16777619);
+  for (let n = 0; n < i.length; n += 1)
+    e ^= i.charCodeAt(n), e = Math.imul(e, 16777619);
   return e >>> 0;
 }
-function pn(t) {
-  let n = gn(t);
+function jr(t) {
+  let i = _r(t);
   return () => {
-    n += 1831565813;
-    let e = n;
+    i += 1831565813;
+    let e = i;
     return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
   };
 }
-function Qe(t) {
-  return Kt(Number(t) || 0, 0, 100);
+function Vt(t) {
+  return ji(Number(t) || 0, 0, 100);
 }
-function yn(t, n = Date.now()) {
+function Ur(t, i = Date.now()) {
   var r, o;
-  const e = pn(n), i = Kt(Number(t.channelCount ?? ((r = t.signalAlignment) == null ? void 0 : r.channelCount)) || 3, 2, 5), s = Number(t.tolerance ?? ((o = t.signalAlignment) == null ? void 0 : o.tolerance) ?? 5);
-  return Array.from({ length: i }, (a, c) => {
+  const e = jr(i), n = ji(Number(t.channelCount ?? ((r = t.signalAlignment) == null ? void 0 : r.channelCount)) || 3, 2, 5), s = Number(t.tolerance ?? ((o = t.signalAlignment) == null ? void 0 : o.tolerance) ?? 5);
+  return Array.from({ length: n }, (a, c) => {
     const u = Math.round(18 + e() * 64), l = e() > 0.5 ? 1 : -1, d = s + 8 + Math.round(e() * 18), h = e() > 0.5 ? 1 : -1;
     return {
       id: `channel-${c + 1}`,
       label: `CH-${String(c + 1).padStart(2, "0")}`,
-      value: Qe(u + l * d),
+      value: Vt(u + l * d),
       target: u,
       tolerance: s,
       driftDirection: h
     };
   });
 }
-const Wt = "holosuite-hacking", Sn = `modules/${Wt}/templates/signal-alignment.html`, bn = ue();
-function Te(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+const Ui = "holosuite-hacking", Gr = `modules/${Ui}/templates/signal-alignment.html`, zr = he();
+function rt(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-class vn extends bn {
+function Br(t, i, e) {
+  var s;
+  const n = typeof ((s = globalThis.crypto) == null ? void 0 : s.randomUUID) == "function" ? globalThis.crypto.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
+  return `${t}:${i}:${e.profileId ?? e.id}:signal:${n}`;
+}
+class Vr extends zr {
   constructor(e = {}) {
     super(e);
-    p(this, "quickOutcome");
-    p(this, "rollTotal");
-    p(this, "dc");
-    p(this, "profile");
-    p(this, "seed");
-    p(this, "onSuccess");
-    p(this, "onFailure");
-    p(this, "actorName");
-    p(this, "chatOnResult");
-    p(this, "channels");
-    p(this, "state");
-    p(this, "startedAt");
-    p(this, "lastTickAt");
-    p(this, "timer");
-    p(this, "wasAligned");
-    p(this, "resultMessage");
-    p(this, "readOnly");
-    p(this, "liveSessionId");
-    p(this, "onLiveState");
-    p(this, "onLiveEnd");
-    p(this, "liveEnded");
-    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.seed = e.seed ?? `${this.rollTotal}:${this.dc}:${this.profile.profileId ?? this.profile.id}:signal`, this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.actorName = String(e.actorName ?? "Hacker"), this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.channels = yn(this.profile, this.seed), this.state = {
+    g(this, "quickOutcome");
+    g(this, "rollTotal");
+    g(this, "dc");
+    g(this, "profile");
+    g(this, "seed");
+    g(this, "onSuccess");
+    g(this, "onFailure");
+    g(this, "actorName");
+    g(this, "chatOnResult");
+    g(this, "channels");
+    g(this, "state");
+    g(this, "startedAt");
+    g(this, "lastTickAt");
+    g(this, "timer");
+    g(this, "wasAligned");
+    g(this, "resultMessage");
+    g(this, "readOnly");
+    g(this, "liveSessionId");
+    g(this, "onLiveState");
+    g(this, "onLiveEnd");
+    g(this, "liveEnded");
+    g(this, "feedback", new Ye());
+    g(this, "presentation");
+    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.seed = e.seed ?? Br(this.rollTotal, this.dc, this.profile), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.actorName = String(e.actorName ?? "Hacker"), this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.channels = Ur(this.profile, this.seed), this.state = {
       traceProgress: 0,
       mistakes: 0,
       lockProgress: 0,
@@ -2707,27 +4221,12 @@ class vn extends bn {
       popOut: !0,
       resizable: !0,
       width: 840,
-      height: 640,
-      template: Sn
+      height: 710,
+      template: Gr
     });
   }
   getData() {
-    const e = this.channels.map((i) => {
-      const s = Math.abs(i.value - i.target), r = s <= i.tolerance, o = this.isTargetVisible(i);
-      return {
-        ...i,
-        valueLabel: i.value.toFixed(1),
-        aligned: r,
-        targetVisible: o,
-        targetLabel: o ? i.target : "??",
-        deltaRevealLabel: o ? s.toFixed(1) : "--",
-        targetStateLabel: r ? "locked" : o ? "signal found" : "searching",
-        waveDurationSeconds: Math.max(1.2, 3.2 - Number(this.profile.noiseLevel ?? 0) * 2),
-        targetLeft: i.target,
-        toleranceLeft: Te(i.target - i.tolerance, 0, 100),
-        toleranceWidth: Te(i.tolerance * 2, 1, 100)
-      };
-    });
+    const e = this.channels.map((n) => this.getChannelDisplay(n));
     return {
       quickOutcome: this.quickOutcome,
       rollTotal: this.rollTotal,
@@ -2737,40 +4236,60 @@ class vn extends bn {
       profile: this.profile,
       channels: e,
       state: this.state,
-      allAligned: this.areAllChannelsAligned(),
       lockPercent: Math.round(this.state.lockProgress * 100),
-      resultTitle: this.state.result === "success" ? "Signal Locked" : "Signal Lost",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Transmission Decrypted" : "Trace Complete"),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: Oe(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Transmission Decrypted" : "Trace Complete")
+    };
+  }
+  getChannelDisplay(e) {
+    const n = Math.abs(e.value - e.target), s = n <= e.tolerance, r = this.isTargetVisible(e), o = rt(e.target - e.tolerance, 0, 100), a = rt(e.target + e.tolerance, 0, 100);
+    return {
+      id: e.id,
+      label: e.label,
+      value: e.value,
+      valueLabel: e.value.toFixed(1),
+      aligned: s,
+      targetVisible: r,
+      targetLabel: r ? String(e.target) : "",
+      deltaRevealLabel: r ? n.toFixed(1) : "",
+      targetStateLabel: s ? this.state.lockProgress > 0 ? "Holding" : "Aligned" : r ? "Signal found" : "Searching",
+      targetLeft: r ? e.target : 0,
+      toleranceLeft: r ? o : 0,
+      toleranceWidth: r ? a - o : 0
     };
   }
   activateListeners(e) {
-    super.activateListeners(e), this.readOnly ? e.find("[data-channel-slider]").prop("disabled", !0) : (e.find("[data-channel-slider]").on("input", (i) => this.handleSlider(i.currentTarget)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort())), e.find("[data-action='close']").on("click", () => this.close()), this.syncDom();
+    var s;
+    super.activateListeners(e), this.readOnly ? e.find("[data-channel-slider]").prop("disabled", !0) : (e.find("[data-channel-slider]").on("input", (r) => this.handleSlider(r.currentTarget)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort()));
+    const n = e.find(".hh-intrusion")[0] ?? e[0];
+    ve(n, this), (s = this.presentation) == null || s.attach(n), this.syncDom();
   }
-  async render(e, i) {
-    const s = await super.render(e, i);
+  async render(e, n) {
+    const s = await super.render(e, n);
     return !this.readOnly && this.state.hasStarted && this.state.isRunning && this.startTimer(), s;
   }
   async close(e = {}) {
     var s;
-    const i = this.serializeLiveState();
-    return this.stopTimer(), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, i)), super.close(e);
+    !this.readOnly && this.state.isRunning && this.finish("failure", "Connection dropped", { render: !1 });
+    const n = this.serializeLiveState();
+    return this.stopTimer(), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, n)), super.close(e);
   }
   startRun() {
     this.readOnly || this.state.hasStarted || this.state.result || (this.state.hasStarted = !0, this.state.isRunning = !0, this.startedAt = performance.now(), this.lastTickAt = this.startedAt, this.startTimer(), this.render(!1), this.publishLiveState(!0));
   }
   handleSlider(e) {
     if (!this.state.hasStarted || !this.state.isRunning) return;
-    const i = this.channels.find((s) => s.id === e.dataset.channelSlider);
-    i && (i.value = Qe(e.value), this.checkDestabilization(), this.syncDom());
+    const n = this.channels.find((s) => s.id === e.dataset.channelSlider);
+    n && (n.value = Vt(e.value), this.checkDestabilization(), this.syncDom());
   }
   areAllChannelsAligned() {
     return this.channels.every((e) => Math.abs(e.value - e.target) <= e.tolerance);
   }
   isTargetVisible(e) {
     var r;
-    const i = Math.abs(e.value - e.target), s = Number(this.profile.targetRevealRadius ?? ((r = this.profile.signalAlignment) == null ? void 0 : r.targetRevealRadius) ?? 100);
-    return s >= 100 || i <= e.tolerance ? !0 : i <= s;
+    const n = Math.abs(e.value - e.target), s = Number(this.profile.targetRevealRadius ?? ((r = this.profile.signalAlignment) == null ? void 0 : r.targetRevealRadius) ?? 100);
+    return s >= 100 || n <= e.tolerance ? !0 : n <= s;
   }
   updateAlignmentState(e = this.areAllChannelsAligned()) {
     this.wasAligned && !e && this.recordTraceSpike(), this.wasAligned = e;
@@ -2779,44 +4298,43 @@ class vn extends bn {
     this.updateAlignmentState();
   }
   recordTraceSpike() {
-    var i, s;
+    var n, s;
     const e = Math.max(0, Number(this.profile.destabilizationPenaltySeconds ?? 0));
-    this.state.mistakes += 1, this.state.tracePenaltySeconds += e, e > 0 && ((s = (i = ui.notifications) == null ? void 0 : i.warn) == null || s.call(i, `Signal destabilized. Trace jumped by ${e}s.`));
+    this.state.mistakes += 1, this.state.tracePenaltySeconds += e, e > 0 && ((s = (n = ui.notifications) == null ? void 0 : n.warn) == null || s.call(n, `Signal destabilized. Trace jumped by ${e}s.`));
   }
   startTimer() {
     var r;
     if (this.timer || !this.state.hasStarted || !this.startedAt || !this.lastTickAt) return;
-    const e = Number(game.settings.get(Wt, "traceDurationMultiplier") ?? 1) || 1, i = Number(((r = this.profile.signalAlignment) == null ? void 0 : r.traceDurationSeconds) ?? this.profile.traceDurationSeconds ?? 60), s = Math.max(5, i * e);
+    const e = Number(game.settings.get(Ui, "traceDurationMultiplier") ?? 1) || 1, n = Number(((r = this.profile.signalAlignment) == null ? void 0 : r.traceDurationSeconds) ?? this.profile.traceDurationSeconds ?? 60), s = Math.max(5, n * e);
     this.timer = window.setInterval(() => {
       if (!this.state.hasStarted || !this.state.isRunning) return;
       const o = performance.now(), a = Math.min(0.5, (o - this.lastTickAt) / 1e3);
       this.lastTickAt = o, this.applyDrift(a);
       const c = this.areAllChannelsAligned();
-      this.state.lockProgress = c ? Te(this.state.lockProgress + a / this.profile.lockHoldSeconds, 0, 1) : 0, this.updateAlignmentState(c);
+      this.state.lockProgress = c ? rt(this.state.lockProgress + a / this.profile.lockHoldSeconds, 0, 1) : 0, this.updateAlignmentState(c);
       const u = (o - this.startedAt) / 1e3 + this.state.tracePenaltySeconds;
-      this.state.traceProgress = Te(u / s * 100, 0, 100), this.syncDom(), this.state.lockProgress >= 1 ? this.finish("success", "Transmission Decrypted") : this.state.traceProgress >= 100 && this.finish("failure", "Trace Complete");
+      this.state.traceProgress = rt(u / s * 100, 0, 100), this.syncDom(), this.state.lockProgress >= 1 ? this.finish("success", "Transmission Decrypted") : this.state.traceProgress >= 100 && this.finish("failure", "Trace Complete");
     }, 120);
   }
   applyDrift(e) {
-    const i = Number(this.profile.signalDriftSpeed ?? 0);
-    if (!(i <= 0))
+    const n = Number(this.profile.signalDriftSpeed ?? 0);
+    if (!(n <= 0))
       for (const s of this.channels)
-        s.value = Qe(s.value + s.driftDirection * i * e), (s.value <= 0 || s.value >= 100) && (s.driftDirection *= -1);
+        s.value = Vt(s.value + s.driftDirection * n * e), (s.value <= 0 || s.value >= 100) && (s.driftDirection *= -1);
   }
   stopTimer() {
     this.timer && (window.clearInterval(this.timer), this.timer = null);
   }
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: !0 });
+    this.state.result || (this.finish("failure", "Manual disconnect", { render: !1 }), await this.close());
   }
-  async finish(e, i, { close: s = !1 } = {}) {
-    var o, a;
+  finish(e, n, { render: s = !0 } = {}) {
     if (this.state.result) return;
-    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = i, this.syncDom(), await this.render(!1), this.publishLiveState(!0);
+    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = n, this.syncDom(), this.publishLiveState(!0);
     const r = {
       type: "signal-alignment",
       result: e,
-      message: i,
+      message: n,
       quickOutcome: this.quickOutcome,
       rollTotal: this.rollTotal,
       dc: this.dc,
@@ -2825,35 +4343,31 @@ class vn extends bn {
       tracePenaltySeconds: this.state.tracePenaltySeconds,
       traceProgress: this.state.traceProgress,
       lockProgress: this.state.lockProgress,
-      channels: this.channels.map((c) => ({ ...c }))
+      channels: this.channels.map((o) => ({ ...o }))
     };
-    this.chatOnResult && await Ge({
-      title: "Signal Alignment",
-      result: e,
-      actorName: this.actorName,
-      message: i,
-      quickOutcome: this.quickOutcome,
-      rollTotal: this.rollTotal,
-      dc: this.dc
-    }), e === "success" ? (o = this.onSuccess) == null || o.call(this, r) : (a = this.onFailure) == null || a.call(this, r), s && await this.close();
+    Xe(this, "Signal Alignment", r), s && this.render(!1);
   }
   syncDom() {
-    var c;
-    const e = (c = this.element) == null ? void 0 : c[0];
+    var o;
+    const e = (o = this.element) == null ? void 0 : o[0];
     if (!e) return;
-    const i = e.querySelector("[data-trace-fill]"), s = e.querySelector("[data-trace-text]"), r = e.querySelector("[data-mistake-text]"), o = e.querySelector("[data-lock-fill]"), a = e.querySelector("[data-lock-text]");
-    i && (i.style.width = `${this.state.traceProgress}%`), s && (s.textContent = `${Math.round(this.state.traceProgress)}%`), r && (r.textContent = `${this.state.tracePenaltySeconds.toFixed(0)}s`), o && (o.style.width = `${Math.round(this.state.lockProgress * 100)}%`), a && (a.textContent = `${Math.round(this.state.lockProgress * 100)}%`);
-    for (const u of this.channels) {
-      const l = e.querySelector(`[data-channel-row="${u.id}"]`);
-      if (!l) continue;
-      const d = Math.abs(u.value - u.target) <= u.tolerance, h = this.isTargetVisible(u);
-      l.classList.toggle("is-aligned", d), l.classList.toggle("is-target-visible", h), l.querySelector("[data-channel-value]").textContent = u.value.toFixed(1), l.querySelector("[data-channel-target]").textContent = h ? String(u.target) : "??", l.querySelector("[data-channel-delta]").textContent = h ? Math.abs(u.value - u.target).toFixed(1) : "--", l.querySelector("[data-channel-state]").textContent = d ? "locked" : h ? "signal found" : "searching";
-      const f = l.querySelector("[data-channel-slider]");
-      f && document.activeElement !== f && (f.value = u.value);
-      const m = l.querySelector("[data-wave-fill]");
-      m && (m.style.width = `${u.value}%`, m.style.setProperty("--wave-duration", `${Math.max(1.2, 3.2 - Number(this.profile.noiseLevel ?? 0) * 2)}s`));
+    const n = e.querySelector("[data-mistake-text]"), s = e.querySelector("[data-lock-fill]"), r = e.querySelector("[data-lock-text]");
+    n && (n.textContent = `${this.state.tracePenaltySeconds.toFixed(0)}s`), s && (s.style.width = `${Math.round(this.state.lockProgress * 100)}%`), r && (r.textContent = `${Math.round(this.state.lockProgress * 100)}%`);
+    for (const a of this.channels) {
+      const c = e.querySelector(`[data-channel-row="${a.id}"]`);
+      if (!c) continue;
+      const u = this.getChannelDisplay(a), l = c.classList.contains("is-aligned"), d = c.classList.contains("is-target-visible");
+      this.state.isRunning && u.aligned && !l ? (this.feedback.report(u.label + " synchronized", "success"), He(c.querySelector(".signal-sync-sweep"), [
+        { opacity: 0, transform: "translateX(-100%)" },
+        { opacity: 0.8, offset: 0.35 },
+        { opacity: 0, transform: "translateX(100%)" }
+      ], 480)) : this.state.isRunning && l && !u.aligned ? this.feedback.report(u.label + " lost alignment", "warning") : this.state.isRunning && u.targetVisible && !d && this.feedback.report(u.label + " carrier detected"), c.classList.toggle("is-aligned", u.aligned), c.classList.toggle("is-target-visible", u.targetVisible), c.querySelector("[data-channel-value]").textContent = u.valueLabel, c.querySelector("[data-channel-target]").textContent = u.targetLabel, c.querySelector("[data-channel-delta]").textContent = u.deltaRevealLabel, c.querySelector("[data-channel-details]").hidden = !u.targetVisible, c.querySelector("[data-channel-state]").textContent = u.targetStateLabel;
+      const h = c.querySelector("[data-channel-slider]");
+      h && document.activeElement !== h && (h.value = a.value), c.querySelector("[data-wave-fill]").style.left = u.value + "%";
+      const f = c.querySelector("[data-channel-band]");
+      f.style.left = u.toleranceLeft + "%", f.style.width = u.toleranceWidth + "%", c.querySelector("[data-channel-marker]").style.left = u.targetLeft + "%";
     }
-    this.publishLiveState();
+    this.feedback.sync(e, this.state, this.state.tracePenaltySeconds, this.resultMessage), this.publishLiveState();
   }
   serializeLiveState() {
     return {
@@ -2879,18 +4393,18 @@ class vn extends bn {
   }
   applyLiveState(e) {
     if (!this.readOnly || !(e != null && e.state)) return;
-    const i = this.state.result !== e.state.result;
-    this.state = { ...e.state }, this.channels = (e.channels ?? []).map((s) => ({ ...s })), this.wasAligned = !!e.wasAligned, this.resultMessage = e.resultMessage || void 0, i ? this.render(!1) : this.syncDom();
+    const n = this.state.hasStarted !== e.state.hasStarted || this.state.result !== e.state.result;
+    this.state = { ...e.state }, this.channels = (e.channels ?? []).map((s) => ({ ...s })), this.wasAligned = !!e.wasAligned, this.resultMessage = e.resultMessage || void 0, n ? this.render(!1) : this.syncDom();
   }
   markLiveSessionEnded() {
     this.liveEnded = !0, this.render(!1);
   }
   publishLiveState(e = !1) {
-    var i;
-    this.readOnly || (i = this.onLiveState) == null || i.call(this, this.serializeLiveState(), { immediate: e });
+    var n;
+    this.readOnly || (n = this.onLiveState) == null || n.call(this, this.serializeLiveState(), { immediate: e });
   }
 }
-const At = [
+const Wn = [
   { id: "cyan", label: "CYAN", color: "#4df6ff" },
   { id: "magenta", label: "MAGENTA", color: "#ff4fd8" },
   { id: "amber", label: "AMBER", color: "#ffc857" },
@@ -2898,67 +4412,67 @@ const At = [
   { id: "violet", label: "VIOLET", color: "#a98cff" },
   { id: "red", label: "RED", color: "#ff6577" }
 ];
-function ae(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+function Ce(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function wn(t) {
-  const n = String(t ?? "packet-switchboard");
+function Kr(t) {
+  const i = String(t ?? "packet-switchboard");
   let e = 2166136261;
-  for (let i = 0; i < n.length; i += 1)
-    e ^= n.charCodeAt(i), e = Math.imul(e, 16777619);
+  for (let n = 0; n < i.length; n += 1)
+    e ^= i.charCodeAt(n), e = Math.imul(e, 16777619);
   return e >>> 0;
 }
-function kn(t) {
-  let n = wn(t);
+function Wr(t) {
+  let i = Kr(t);
   return () => {
-    n += 1831565813;
-    let e = n;
+    i += 1831565813;
+    let e = i;
     return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
   };
 }
-function Qt(t) {
+function Gi(t) {
   return t < 0 ? "up" : t > 0 ? "down" : "straight";
 }
-function Yt(t, n) {
+function zi(t, i) {
   const e = [0];
-  return t > 0 && e.unshift(-1), t < n - 1 && e.push(1), e;
+  return t > 0 && e.unshift(-1), t < i - 1 && e.push(1), e;
 }
-function Cn(t, n, e) {
-  const i = Yt(n, e), s = i.indexOf(Number(t));
-  return i[(s + 1) % i.length];
+function Jr(t, i, e) {
+  const n = zi(i, e), s = n.indexOf(Number(t));
+  return n[(s + 1) % n.length];
 }
-function Ye(t, n, e) {
-  const i = Math.sign(Number(t) || 0);
-  return Yt(n, e).includes(i) ? i : 0;
+function Kt(t, i, e) {
+  const n = Math.sign(Number(t) || 0);
+  return zi(i, e).includes(n) ? n : 0;
 }
-function In(t, n, e, i, s) {
-  return t < n ? { shouldSpawn: !1, nextSpawnAt: n } : {
-    shouldSpawn: i < s,
+function Yr(t, i, e, n, s) {
+  return t < i ? { shouldSpawn: !1, nextSpawnAt: i } : {
+    shouldSpawn: n < s,
     nextSpawnAt: t + Math.max(350, e)
   };
 }
-function Mn(t, n, e = 0, i = (n == null ? void 0 : n.sourceRow) ?? 0) {
-  let s = ae(Math.round(Number(i) || 0), 0, t.laneCount - 1);
+function Qr(t, i, e = 0, n = (i == null ? void 0 : i.sourceRow) ?? 0) {
+  let s = Ce(Math.round(Number(n) || 0), 0, t.laneCount - 1);
   const r = [];
   for (let o = Math.max(0, Math.round(Number(e) || 0)); o < t.columnCount; o += 1) {
     const a = t.junctions.find((c) => c.row === s && c.column === o);
-    a && (r.push(a.id), s = ae(s + Ye(a.direction, s, t.laneCount), 0, t.laneCount - 1));
+    a && (r.push(a.id), s = Ce(s + Kt(a.direction, s, t.laneCount), 0, t.laneCount - 1));
   }
   return {
     junctionIds: r,
     finalRow: s,
-    targetRow: Number((n == null ? void 0 : n.targetRow) ?? s),
-    reachesTarget: s === Number((n == null ? void 0 : n.targetRow) ?? s)
+    targetRow: Number((i == null ? void 0 : i.targetRow) ?? s),
+    reachesTarget: s === Number((i == null ? void 0 : i.targetRow) ?? s)
   };
 }
-function Pn(t, n = Date.now()) {
-  const e = t.packetSwitchboard ?? t, i = ae(Math.round(Number(e.laneCount) || 4), 3, At.length), s = ae(Math.round(Number(e.columnCount) || 6), i - 1, 8), r = ae(Math.round(Number(e.deliveryGoal) || 7), 3, 20), o = ae(Math.round(Number(e.previewCount) || 2), 0, 6), a = kn(n), c = At.slice(0, i).map((f, m) => ({
+function Xr(t, i = Date.now()) {
+  const e = t.packetSwitchboard ?? t, n = Ce(Math.round(Number(e.laneCount) || 4), 3, Wn.length), s = Ce(Math.round(Number(e.columnCount) || 6), n - 1, 8), r = Ce(Math.round(Number(e.deliveryGoal) || 7), 3, 20), o = Ce(Math.round(Number(e.previewCount) || 2), 0, 6), a = Wr(i), c = Wn.slice(0, n).map((f, m) => ({
     ...f,
     row: m,
     inputPort: `IN-${String(m + 1).padStart(2, "0")}`,
     port: `OUT-${String(m + 1).padStart(2, "0")}`
   })), u = [];
-  for (let f = 0; f < i; f += 1)
+  for (let f = 0; f < n; f += 1)
     for (let m = 0; m < s; m += 1)
       u.push({
         id: `junction-${f}-${m}`,
@@ -2967,30 +4481,30 @@ function Pn(t, n = Date.now()) {
         gridRow: f + 1,
         gridColumn: m + 1,
         direction: 0,
-        directionLabel: Qt(0)
+        directionLabel: Gi(0)
       });
   const l = [], d = Math.max(r * 4, r + 12);
   let h = -1;
   for (let f = 0; f < d; f += 1) {
-    let m = Math.floor(a() * i);
-    m === h && i > 1 && (m = (m + 1 + Math.floor(a() * (i - 1))) % i), h = m;
-    let S = Math.floor(a() * i);
-    S === m && a() > 0.2 && (S = (S + 1 + Math.floor(a() * (i - 1))) % i);
-    const b = c[m], w = c[S];
+    let m = Math.floor(a() * n);
+    m === h && n > 1 && (m = (m + 1 + Math.floor(a() * (n - 1))) % n), h = m;
+    let p = Math.floor(a() * n);
+    p === m && a() > 0.2 && (p = (p + 1 + Math.floor(a() * (n - 1))) % n);
+    const S = c[m], w = c[p];
     l.push({
       id: `packet-${f + 1}`,
       sequence: f + 1,
-      sourceRow: S,
+      sourceRow: p,
       sourcePort: w.inputPort,
       targetRow: m,
-      colorId: b.id,
-      color: b.color,
-      label: b.label,
-      port: b.port
+      colorId: S.id,
+      color: S.color,
+      label: S.label,
+      port: S.port
     });
   }
   return {
-    laneCount: i,
+    laneCount: n,
     columnCount: s,
     deliveryGoal: r,
     previewCount: o,
@@ -2999,45 +4513,51 @@ function Pn(t, n = Date.now()) {
     packetPlan: l
   };
 }
-function Nn(t) {
-  return Qt(t);
+function Zr(t) {
+  return Gi(t);
 }
-const Xt = "holosuite-hacking", Ln = `modules/${Xt}/templates/packet-switchboard.html`, Tn = ue();
-function ge(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+const Bi = "holosuite-hacking", eo = `modules/${Bi}/templates/packet-switchboard.html`, to = he();
+function De(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function Rn(t, n, e) {
+function Jn(t, i) {
+  const e = i - t;
+  return [t + e * 0.28, t + e * 0.72];
+}
+function no(t, i, e) {
   var s;
-  const i = typeof ((s = globalThis.crypto) == null ? void 0 : s.randomUUID) == "function" ? globalThis.crypto.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
-  return `${t}:${n}:${e.profileId ?? e.id}:switchboard:${i}`;
+  const n = typeof ((s = globalThis.crypto) == null ? void 0 : s.randomUUID) == "function" ? globalThis.crypto.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
+  return `${t}:${i}:${e.profileId ?? e.id}:switchboard:${n}`;
 }
-class On extends Tn {
+class io extends to {
   constructor(e = {}) {
     super(e);
-    p(this, "quickOutcome");
-    p(this, "rollTotal");
-    p(this, "dc");
-    p(this, "profile");
-    p(this, "tuning");
-    p(this, "seed");
-    p(this, "actorName");
-    p(this, "onSuccess");
-    p(this, "onFailure");
-    p(this, "chatOnResult");
-    p(this, "board");
-    p(this, "state");
-    p(this, "startedAt");
-    p(this, "nextSpawnAt");
-    p(this, "timer");
-    p(this, "hoveredJunctionId");
-    p(this, "boundHoveredKeydown");
-    p(this, "resultMessage");
-    p(this, "readOnly");
-    p(this, "liveSessionId");
-    p(this, "onLiveState");
-    p(this, "onLiveEnd");
-    p(this, "liveEnded");
-    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.tuning = this.profile.packetSwitchboard ?? {}, this.seed = e.seed ?? Rn(this.rollTotal, this.dc, this.profile), this.actorName = String(e.actorName ?? "Hacker"), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.board = Pn(this.profile, this.seed), this.state = {
+    g(this, "quickOutcome");
+    g(this, "rollTotal");
+    g(this, "dc");
+    g(this, "profile");
+    g(this, "tuning");
+    g(this, "seed");
+    g(this, "actorName");
+    g(this, "onSuccess");
+    g(this, "onFailure");
+    g(this, "chatOnResult");
+    g(this, "board");
+    g(this, "state");
+    g(this, "startedAt");
+    g(this, "nextSpawnAt");
+    g(this, "timer");
+    g(this, "hoveredJunctionId");
+    g(this, "boundHoveredKeydown");
+    g(this, "resultMessage");
+    g(this, "readOnly");
+    g(this, "liveSessionId");
+    g(this, "onLiveState");
+    g(this, "onLiveEnd");
+    g(this, "liveEnded");
+    g(this, "feedback", new Ye());
+    g(this, "presentation");
+    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.tuning = this.profile.packetSwitchboard ?? {}, this.seed = e.seed ?? no(this.rollTotal, this.dc, this.profile), this.actorName = String(e.actorName ?? "Hacker"), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.board = Xr(this.profile, this.seed), this.state = {
       hasStarted: !1,
       isRunning: !1,
       result: null,
@@ -3047,7 +4567,7 @@ class On extends Tn {
       corrupted: 0,
       nextPacketIndex: 0,
       activePackets: []
-    }, this.startedAt = null, this.nextSpawnAt = null, this.timer = null, this.hoveredJunctionId = null, this.boundHoveredKeydown = (i) => this.handleHoveredJunctionKeydown(i);
+    }, this.startedAt = null, this.nextSpawnAt = null, this.timer = null, this.hoveredJunctionId = null, this.boundHoveredKeydown = (n) => this.handleHoveredJunctionKeydown(n);
   }
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
@@ -3058,7 +4578,7 @@ class On extends Tn {
       resizable: !0,
       width: 980,
       height: 760,
-      template: Ln
+      template: eo
     });
   }
   getData() {
@@ -3072,28 +4592,34 @@ class On extends Tn {
       tuning: this.tuning,
       board: this.board,
       state: this.state,
+      maxActivePackets: this.getMaxActivePackets(),
+      resultSummary: this.state.delivered + " delivered · " + this.state.corrupted + " corrupted",
       deliveryPercent: Math.round(this.state.delivered / this.board.deliveryGoal * 100),
       nextPackets: this.getUpcomingPackets(),
       gridStyle: `--lane-count: ${this.board.laneCount}; --column-count: ${this.board.columnCount};`,
-      resultTitle: this.state.result === "success" ? "Payload Delivered" : "Routing Compromised",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All priority packets reached their ports." : "Trace completed before delivery."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: Oe(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All priority packets reached their ports." : "Trace completed before delivery.")
     };
   }
   activateListeners(e) {
-    super.activateListeners(e), this.hoveredJunctionId = null, this.readOnly || (e.find("[data-junction-id]").on("click", (i) => this.cycleJunction(i.currentTarget.dataset.junctionId)), e.find("[data-junction-id]").on("mouseenter", (i) => this.setHoveredJunction(i.currentTarget.dataset.junctionId, i.currentTarget)), e.find("[data-junction-id]").on("mouseleave", (i) => this.clearHoveredJunction(i.currentTarget.dataset.junctionId, i.currentTarget)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort())), e.find("[data-action='close']").on("click", () => this.close()), window.removeEventListener("keydown", this.boundHoveredKeydown), this.readOnly || window.addEventListener("keydown", this.boundHoveredKeydown), this.syncDom();
+    var s;
+    super.activateListeners(e), this.hoveredJunctionId = null, this.readOnly || (e.find("[data-junction-id]").on("click", (r) => this.cycleJunction(r.currentTarget.dataset.junctionId)), e.find("[data-junction-id]").on("mouseenter", (r) => this.setHoveredJunction(r.currentTarget.dataset.junctionId, r.currentTarget)), e.find("[data-junction-id]").on("mouseleave", (r) => this.clearHoveredJunction(r.currentTarget.dataset.junctionId, r.currentTarget)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort()));
+    const n = e.find(".hh-intrusion")[0] ?? e[0];
+    ve(n, this), (s = this.presentation) == null || s.attach(n), window.removeEventListener("keydown", this.boundHoveredKeydown, !0), this.readOnly || window.addEventListener("keydown", this.boundHoveredKeydown, !0), this.syncDom();
   }
-  async render(e, i) {
-    const s = await super.render(e, i);
+  async render(e, n) {
+    const s = await super.render(e, n);
     return !this.readOnly && this.state.hasStarted && this.state.isRunning && this.startTimer(), s;
   }
   async close(e = {}) {
     var s;
-    const i = this.serializeLiveState();
-    return this.stopTimer(), window.removeEventListener("keydown", this.boundHoveredKeydown), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, i)), super.close(e);
+    !this.readOnly && this.state.isRunning && this.finish("failure", "Connection dropped", { render: !1 });
+    const n = this.serializeLiveState();
+    return this.stopTimer(), window.removeEventListener("keydown", this.boundHoveredKeydown, !0), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, n)), super.close(e);
   }
   getTraceDuration() {
-    const e = Number(game.settings.get(Xt, "traceDurationMultiplier") ?? 1) || 1;
+    const e = Number(game.settings.get(Bi, "traceDurationMultiplier") ?? 1) || 1;
     return Math.max(5, Number(this.tuning.traceDurationSeconds ?? this.profile.traceDurationSeconds ?? 60) * e);
   }
   getUpcomingPackets() {
@@ -3101,39 +4627,44 @@ class On extends Tn {
     return this.board.packetPlan.slice(this.state.nextPacketIndex, this.state.nextPacketIndex + e);
   }
   getMaxActivePackets() {
-    return ge(Math.round(Number(this.tuning.maxActivePackets) || 2), 1, 6);
+    return De(Math.round(Number(this.tuning.maxActivePackets) || 2), 1, 6);
   }
   startRun() {
     this.readOnly || this.state.hasStarted || this.state.result || (this.state.hasStarted = !0, this.state.isRunning = !0, this.startedAt = performance.now(), this.nextSpawnAt = this.startedAt, this.render(!1), this.publishLiveState(!0));
   }
-  setHoveredJunction(e, i) {
-    this.hoveredJunctionId = e, i == null || i.classList.add("is-keyboard-target");
+  setHoveredJunction(e, n) {
+    this.hoveredJunctionId = e, n == null || n.classList.add("is-keyboard-target");
   }
-  clearHoveredJunction(e, i) {
-    i == null || i.classList.remove("is-keyboard-target"), this.hoveredJunctionId === e && (this.hoveredJunctionId = null);
+  clearHoveredJunction(e, n) {
+    n == null || n.classList.remove("is-keyboard-target"), this.hoveredJunctionId === e && (this.hoveredJunctionId = null);
   }
   handleHoveredJunctionKeydown(e) {
-    if (!this.hoveredJunctionId || e.altKey || e.ctrlKey || e.metaKey) return;
-    const i = {
+    var a, c;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const n = e.target instanceof HTMLElement ? e.target : null, s = n == null ? void 0 : n.closest("[data-junction-id]");
+    if (s && !((c = (a = this.element) == null ? void 0 : a[0]) != null && c.contains(s)) || n != null && n.closest("input, textarea, select, [contenteditable=true]")) return;
+    const r = this.hoveredJunctionId ?? (s == null ? void 0 : s.dataset.junctionId);
+    if (!r) return;
+    const o = {
       ArrowUp: -1,
       ArrowRight: 0,
       ArrowDown: 1
     };
-    e.key in i && (e.preventDefault(), e.stopPropagation(), this.setJunctionDirection(this.hoveredJunctionId, i[e.key]));
+    e.key in o && (e.preventDefault(), e.stopPropagation(), this.setJunctionDirection(r, o[e.key]));
   }
   cycleJunction(e) {
     if (this.state.result) return;
-    const i = this.board.junctions.find((s) => s.id === e);
-    i && this.setJunctionDirection(e, Cn(i.direction, i.row, this.board.laneCount));
+    const n = this.board.junctions.find((s) => s.id === e);
+    n && this.setJunctionDirection(e, Jr(n.direction, n.row, this.board.laneCount));
   }
-  setJunctionDirection(e, i) {
+  setJunctionDirection(e, n) {
     var o, a;
     if (this.state.result) return;
     const s = this.board.junctions.find((c) => c.id === e);
     if (!s) return;
-    s.direction = Ye(i, s.row, this.board.laneCount), s.directionLabel = Nn(s.direction);
+    s.direction = Kt(n, s.row, this.board.laneCount), s.directionLabel = Zr(s.direction);
     const r = (a = (o = this.element) == null ? void 0 : o[0]) == null ? void 0 : a.querySelector(`[data-junction-id="${s.id}"]`);
-    r && (r.dataset.direction = s.directionLabel, r.setAttribute("aria-label", `Junction lane ${s.row + 1}, column ${s.column + 1}: ${s.directionLabel}`), r.setAttribute("title", `Route ${s.directionLabel}. Click to change direction.`)), this.syncRoutePreview(), this.publishLiveState(!0);
+    r && (r.dataset.direction = s.directionLabel, r.setAttribute("aria-label", `Junction lane ${s.row + 1}, column ${s.column + 1}: ${s.directionLabel}`), r.setAttribute("title", `Route ${s.directionLabel}. Click to change direction.`)), this.syncRoutePreview(!0), this.publishLiveState(!0);
   }
   startTimer() {
     this.timer || !this.state.hasStarted || !this.startedAt || (this.timer = window.setInterval(() => this.tick(performance.now()), 80));
@@ -3143,10 +4674,10 @@ class On extends Tn {
   }
   tick(e) {
     if (!this.state.isRunning || !this.startedAt || this.nextSpawnAt === null) return;
-    const i = Math.max(350, Number(this.tuning.packetIntervalSeconds ?? 2) * 1e3), s = In(
+    const n = Math.max(350, Number(this.tuning.packetIntervalSeconds ?? 2) * 1e3), s = Yr(
       e,
       this.nextSpawnAt,
-      i,
+      n,
       this.state.activePackets.length,
       this.getMaxActivePackets()
     );
@@ -3156,14 +4687,14 @@ class On extends Tn {
       for (; this.state.isRunning && e >= a.nextMoveAt && (this.advancePacket(a), a.nextMoveAt += r, !!this.state.activePackets.includes(a)); )
         ;
     const o = (e - this.startedAt) / 1e3 + this.state.tracePenaltySeconds;
-    this.state.traceProgress = ge(o / this.getTraceDuration() * 100, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
+    this.state.traceProgress = De(o / this.getTraceDuration() * 100, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
   }
   spawnPacket(e) {
-    const i = this.board.packetPlan[this.state.nextPacketIndex % this.board.packetPlan.length];
+    const n = this.board.packetPlan[this.state.nextPacketIndex % this.board.packetPlan.length];
     this.state.nextPacketIndex += 1, this.state.activePackets.push({
-      ...i,
-      runtimeId: `${i.id}-${this.state.nextPacketIndex}`,
-      row: i.sourceRow,
+      ...n,
+      runtimeId: `${n.id}-${this.state.nextPacketIndex}`,
+      row: n.sourceRow,
       column: -1,
       nextMoveAt: e + Math.max(0, Number(this.tuning.entryHoldSeconds ?? 1.5) * 1e3)
     }), this.syncPreview();
@@ -3173,34 +4704,41 @@ class On extends Tn {
       e.column = 0;
       return;
     }
-    const i = this.board.junctions.find((s) => s.row === e.row && s.column === e.column);
-    e.row = ge(e.row + Number((i == null ? void 0 : i.direction) ?? 0), 0, this.board.laneCount - 1), e.column += 1, e.column >= this.board.columnCount && this.resolvePacket(e);
+    const n = this.board.junctions.find((s) => s.row === e.row && s.column === e.column);
+    e.row = De(e.row + Number((n == null ? void 0 : n.direction) ?? 0), 0, this.board.laneCount - 1), e.column += 1, e.column >= this.board.columnCount && this.resolvePacket(e);
   }
   resolvePacket(e) {
     var s, r;
     if (this.state.activePackets = this.state.activePackets.filter((o) => o.runtimeId !== e.runtimeId), e.row === e.targetRow) {
-      this.state.delivered += 1, this.flashBoard("delivery-pulse"), this.state.delivered >= this.board.deliveryGoal && this.finish("success", "Priority payload delivered");
+      this.state.delivered += 1, this.feedback.report("Packet delivered · " + e.port, "success"), this.pulseReceiver(e.row, !0), this.state.delivered >= this.board.deliveryGoal && this.finish("success", "Priority payload delivered");
       return;
     }
     this.state.corrupted += 1;
-    const i = Math.max(0, Number(this.tuning.misroutePenaltySeconds ?? 5));
-    this.state.tracePenaltySeconds += i, this.flashBoard("misroute-pulse"), i > 0 && ((r = (s = ui.notifications) == null ? void 0 : s.warn) == null || r.call(s, `Packet misrouted. Trace jumped by ${i}s.`));
+    const n = Math.max(0, Number(this.tuning.misroutePenaltySeconds ?? 5));
+    this.state.tracePenaltySeconds += n, this.feedback.report("Packet corrupted · wrong output", "threat"), this.pulseReceiver(e.row, !1), n > 0 && ((r = (s = ui.notifications) == null ? void 0 : s.warn) == null || r.call(s, `Packet misrouted. Trace jumped by ${n}s.`));
   }
-  flashBoard(e) {
-    var s, r, o;
-    const i = (r = (s = this.element) == null ? void 0 : s.find) == null ? void 0 : r.call(s, ".packet-switchboard-shell");
-    (o = i == null ? void 0 : i.addClass) == null || o.call(i, e), window.setTimeout(() => {
-      var a;
-      return (a = i == null ? void 0 : i.removeClass) == null ? void 0 : a.call(i, e);
-    }, 320);
+  pulseReceiver(e, n) {
+    var a;
+    const s = (a = this.element) == null ? void 0 : a[0], r = s == null ? void 0 : s.querySelector('[data-output-row="' + e + '"]'), o = n ? "var(--hh-success)" : "var(--hh-threat)";
+    He(r, [
+      { boxShadow: "inset 0 0 0 2px " + o, transform: n ? "scale(1.05)" : "translateX(2px)" },
+      { boxShadow: "inset 0 0 0 0 transparent", transform: "none" }
+    ], 360), He(s == null ? void 0 : s.querySelector(n ? "[data-delivery-text]" : "[data-corrupted-text]"), [
+      { color: o, opacity: 0.55 },
+      { opacity: 1 }
+    ], 300);
   }
   syncPreview() {
-    var i, s;
-    const e = (s = (i = this.element) == null ? void 0 : i[0]) == null ? void 0 : s.querySelector("[data-packet-preview]");
+    var n, s;
+    const e = (s = (n = this.element) == null ? void 0 : n[0]) == null ? void 0 : s.querySelector("[data-packet-preview]");
     if (e) {
       if (e.replaceChildren(...this.getUpcomingPackets().map((r) => {
         const o = document.createElement("span");
-        return o.className = "packet-preview-chip", o.style.setProperty("--packet-color", r.color), o.textContent = `${r.sourcePort} -> ${r.port} / ${r.label}`, o;
+        o.className = "packet-preview-chip", o.style.setProperty("--packet-color", r.color);
+        const a = document.createElement("i");
+        a.className = "packet-symbol", a.dataset.packetKind = r.colorId, a.setAttribute("aria-hidden", "true");
+        const c = document.createElement("small");
+        return c.textContent = r.label, o.append(a, r.sourcePort + " → " + r.port, c), o;
       })), !e.childElementCount) {
         const r = document.createElement("span");
         r.className = "packet-preview-hidden", r.textContent = "Encrypted", e.appendChild(r);
@@ -3208,98 +4746,112 @@ class On extends Tn {
       this.syncRoutePreview();
     }
   }
-  syncRoutePreview() {
-    var c, u, l;
-    const e = (c = this.element) == null ? void 0 : c[0];
-    if (!e) return;
-    e.querySelectorAll(".packet-junction.is-route-preview, .packet-junction.is-route-danger").forEach((d) => {
-      d.classList.remove("is-route-preview", "is-route-danger");
-    }), e.querySelectorAll(".packet-switchboard-inputs .is-preview-source, .packet-switchboard-outputs .is-preview-target").forEach((d) => {
-      d.classList.remove("is-preview-source", "is-preview-target");
-    });
-    const i = this.state.activePackets[0] ?? null, s = i ?? this.getUpcomingPackets()[0] ?? null;
-    if (!s) {
+  syncRoutePreview(e = !1) {
+    var d, h, f;
+    const n = (d = this.element) == null ? void 0 : d[0];
+    if (!n) return;
+    const s = n.querySelector(".packet-switchboard-matrix");
+    if (!s) return;
+    const r = this.state.activePackets[0] ?? null, o = r ?? this.getUpcomingPackets()[0] ?? null, a = o ? [o.id, o.runtimeId, o.row, o.column].join(":") : "empty";
+    if (!e && s.dataset.route === a) return;
+    if (s.dataset.route = a, n.querySelectorAll(".packet-junction.is-route-preview, .packet-junction.is-route-danger").forEach((m) => {
+      m.classList.remove("is-route-preview", "is-route-danger");
+    }), n.querySelectorAll(".packet-switchboard-inputs .is-preview-source, .packet-switchboard-outputs .is-preview-target").forEach((m) => {
+      m.classList.remove("is-preview-source", "is-preview-target");
+    }), !o) {
       this.syncConnectionLines();
       return;
     }
-    const r = i ? Math.max(0, Number(i.column) || 0) : 0, o = i ? i.row : s.sourceRow, a = Mn(this.board, s, r, o);
-    for (const d of a.junctionIds) {
-      const h = e.querySelector(`[data-junction-id="${d}"]`);
-      h == null || h.classList.add("is-route-preview"), a.reachesTarget || h == null || h.classList.add("is-route-danger");
+    const c = r ? Math.max(0, Number(r.column) || 0) : 0, u = r ? r.row : o.sourceRow, l = Qr(this.board, o, c, u);
+    for (const m of l.junctionIds) {
+      const p = n.querySelector(`[data-junction-id="${m}"]`);
+      p == null || p.classList.add("is-route-preview"), l.reachesTarget || p == null || p.classList.add("is-route-danger");
     }
-    (u = e.querySelector(`[data-input-row="${s.sourceRow}"]`)) == null || u.classList.add("is-preview-source"), (l = e.querySelector(`[data-output-row="${s.targetRow}"]`)) == null || l.classList.add("is-preview-target"), this.syncConnectionLines();
+    (h = n.querySelector(`[data-input-row="${o.sourceRow}"]`)) == null || h.classList.add("is-preview-source"), (f = n.querySelector(`[data-output-row="${o.targetRow}"]`)) == null || f.classList.add("is-preview-target"), this.syncConnectionLines();
   }
   syncConnectionLines() {
     var s;
     const e = (s = this.element) == null ? void 0 : s[0];
     if (!e) return;
-    const i = 0.5 / this.board.columnCount * 100;
+    const n = 0.5 / this.board.columnCount * 100;
     for (const r of this.board.lanes) {
       const o = e.querySelector(`[data-input-connection-row="${r.row}"]`);
       if (!o) continue;
       const a = (r.row + 0.5) / this.board.laneCount * 100;
-      o.setAttribute("x1", "0"), o.setAttribute("y1", String(a)), o.setAttribute("x2", String(i)), o.setAttribute("y2", String(a));
+      o.setAttribute("x1", "0"), o.setAttribute("y1", String(a)), o.setAttribute("x2", String(n)), o.setAttribute("y2", String(a));
       const c = e.querySelector(`[data-input-row="${r.row}"]`), u = e.querySelector(".packet-junction.is-route-preview"), l = !!(c != null && c.classList.contains("is-preview-source"));
       o.classList.toggle("is-route-preview", l), o.classList.toggle("is-route-danger", l && !!(u != null && u.classList.contains("is-route-danger")));
     }
     for (const r of this.board.junctions) {
       const o = e.querySelector(`[data-connection-id="${r.id}"]`);
       if (!o) continue;
-      const a = Ye(r.direction, r.row, this.board.laneCount), c = ge(r.row + a, 0, this.board.laneCount - 1), u = (r.column + 0.5) / this.board.columnCount * 100, l = r.column >= this.board.columnCount - 1 ? 100 : (r.column + 1.5) / this.board.columnCount * 100, d = (r.row + 0.5) / this.board.laneCount * 100, h = (c + 0.5) / this.board.laneCount * 100;
-      o.setAttribute("x1", String(u)), o.setAttribute("y1", String(d)), o.setAttribute("x2", String(l)), o.setAttribute("y2", String(h));
-      const f = e.querySelector(`[data-junction-id="${r.id}"]`);
-      o.classList.toggle("is-route-preview", !!(f != null && f.classList.contains("is-route-preview"))), o.classList.toggle("is-route-danger", !!(f != null && f.classList.contains("is-route-danger")));
+      const a = Kt(r.direction, r.row, this.board.laneCount), c = De(r.row + a, 0, this.board.laneCount - 1), u = (r.column + 0.5) / this.board.columnCount * 100, l = r.column >= this.board.columnCount - 1 ? 100 : (r.column + 1.5) / this.board.columnCount * 100, d = (r.row + 0.5) / this.board.laneCount * 100, h = (c + 0.5) / this.board.laneCount * 100, [f, m] = Jn(u, l);
+      o.setAttribute("d", "M" + u + " " + d + "H" + f + "L" + m + " " + h + "H" + l);
+      const p = e.querySelector(`[data-junction-id="${r.id}"]`);
+      o.classList.toggle("is-route-preview", !!(p != null && p.classList.contains("is-route-preview"))), o.classList.toggle("is-route-danger", !!(p != null && p.classList.contains("is-route-danger")));
     }
   }
   syncPackets() {
     var s, r;
     const e = (r = (s = this.element) == null ? void 0 : s[0]) == null ? void 0 : r.querySelector("[data-packet-layer]");
     if (!e) return;
-    const i = new Set(this.state.activePackets.map((o) => o.runtimeId));
+    const n = new Set(this.state.activePackets.map((o) => o.runtimeId));
     e.querySelectorAll("[data-runtime-packet]").forEach((o) => {
       const a = o;
-      i.has(a.dataset.runtimePacket) || a.remove();
+      n.has(a.dataset.runtimePacket) || a.remove();
     });
     for (const o of this.state.activePackets) {
       let a = e.querySelector(`[data-runtime-packet="${o.runtimeId}"]`);
       if (!a) {
-        a = document.createElement("div"), a.className = "switchboard-packet", a.dataset.runtimePacket = o.runtimeId, a.style.setProperty("--packet-color", o.color);
-        const l = document.createElement("span");
-        l.textContent = String(o.targetRow + 1), a.appendChild(l), a.title = `${o.label} packet to ${o.port}`, e.appendChild(a);
+        a = document.createElement("div"), a.className = "switchboard-packet", a.dataset.runtimePacket = o.runtimeId, a.dataset.packetKind = o.colorId, a.style.setProperty("--packet-color", o.color);
+        const I = document.createElement("i");
+        I.className = "packet-symbol", I.dataset.packetKind = o.colorId, I.setAttribute("aria-hidden", "true"), a.append(I, String(o.targetRow + 1)), a.setAttribute("aria-label", o.label + " packet to " + o.port), a.title = `${o.label} packet to ${o.port}`, e.appendChild(a);
       }
-      const c = o.column < 0 ? 0 : (o.column + 0.5) / this.board.columnCount * 100, u = (o.row + 0.5) / this.board.laneCount * 100;
-      a.style.left = `${ge(c, 0, 100)}%`, a.style.top = `${u}%`;
+      const c = o.column < 0 ? 0 : (o.column + 0.5) / this.board.columnCount * 100, u = (o.row + 0.5) / this.board.laneCount * 100, l = o.row + ":" + o.column;
+      if (a.dataset.position === l) continue;
+      const [d, h] = (a.dataset.position ?? "").split(":").map(Number), f = De(c, 0, 100) + "%", m = u + "%", p = parseFloat(a.style.left), S = parseFloat(a.style.top);
+      if (a.dataset.position = l, a.style.left = f, a.style.top = m, o.column !== h + 1 || Math.abs(d - o.row) > 1) continue;
+      const [w, k] = Jn(p, c), L = (I, v, y) => ({
+        translate: I - c + "cqw " + (v - u) + "cqh",
+        offset: y
+      });
+      He(a, [
+        L(p, S, 0),
+        L(w, S, 0.28),
+        L(k, u, 0.72),
+        L(c, u, 1)
+      ], 165 * this.profile.visualGlitchIntensity);
     }
   }
   syncDom() {
-    var o;
-    const e = (o = this.element) == null ? void 0 : o[0];
+    var r;
+    const e = (r = this.element) == null ? void 0 : r[0];
     if (!e) return;
-    const i = e.querySelector("[data-trace-fill]"), s = e.querySelector("[data-delivery-fill]");
-    i && (i.style.width = `${this.state.traceProgress}%`), s && (s.style.width = `${Math.min(100, this.state.delivered / this.board.deliveryGoal * 100)}%`);
-    const r = {
-      "[data-trace-text]": `${Math.round(this.state.traceProgress)}%`,
+    this.feedback.sync(e, this.state, this.state.tracePenaltySeconds, this.resultMessage);
+    const n = e.querySelector("[data-delivery-fill]");
+    n && (n.style.width = `${Math.min(100, this.state.delivered / this.board.deliveryGoal * 100)}%`);
+    const s = {
       "[data-delivery-text]": `${this.state.delivered} / ${this.board.deliveryGoal}`,
       "[data-corrupted-text]": String(this.state.corrupted),
+      "[data-packet-penalty]": this.state.tracePenaltySeconds + "s",
       "[data-active-text]": `${this.state.activePackets.length} / ${this.getMaxActivePackets()}`
     };
-    for (const [a, c] of Object.entries(r)) {
-      const u = e.querySelector(a);
-      u && (u.textContent = c);
+    for (const [o, a] of Object.entries(s)) {
+      const c = e.querySelector(o);
+      c && (c.textContent = a);
     }
     this.syncPackets(), this.syncRoutePreview(), this.publishLiveState();
   }
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: !0 });
+    this.state.result || (this.finish("failure", "Manual disconnect", { render: !1 }), await this.close());
   }
-  async finish(e, i, { close: s = !1 } = {}) {
-    var o, a;
+  finish(e, n, { render: s = !0 } = {}) {
     if (this.state.result) return;
-    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = i, await this.render(!1), this.publishLiveState(!0);
+    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = n, this.publishLiveState(!0);
     const r = {
       type: "packet-switchboard",
       result: e,
-      message: i,
+      message: n,
       quickOutcome: this.quickOutcome,
       rollTotal: this.rollTotal,
       dc: this.dc,
@@ -3309,15 +4861,7 @@ class On extends Tn {
       tracePenaltySeconds: this.state.tracePenaltySeconds,
       traceProgress: this.state.traceProgress
     };
-    this.chatOnResult && await Ge({
-      title: "Packet Switchboard",
-      result: e,
-      actorName: this.actorName,
-      message: i,
-      quickOutcome: this.quickOutcome,
-      rollTotal: this.rollTotal,
-      dc: this.dc
-    }), e === "success" ? (o = this.onSuccess) == null || o.call(this, r) : (a = this.onFailure) == null || a.call(this, r), s && await this.close();
+    Xe(this, "Packet Switchboard", r), s && this.render(!1);
   }
   serializeLiveState() {
     return {
@@ -3349,7 +4893,9 @@ class On extends Tn {
   }
   applyLiveState(e) {
     if (!this.readOnly || !(e != null && e.state)) return;
-    const i = JSON.stringify({
+    this.state.hasStarted && (e.state.corrupted > this.state.corrupted ? this.feedback.report("Packet corrupted · wrong output", "threat") : e.state.delivered > this.state.delivered && this.feedback.report("Packet delivered", "success"));
+    const n = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       junctions: this.board.junctions.map((r) => [r.id, r.direction]),
       result: this.state.result
     });
@@ -3363,85 +4909,86 @@ class On extends Tn {
     }
     this.resultMessage = e.resultMessage || void 0;
     const s = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       junctions: this.board.junctions.map((r) => [r.id, r.direction]),
       result: this.state.result
     });
-    i !== s ? this.render(!1) : (this.syncPreview(), this.syncDom());
+    n !== s ? this.render(!1) : (this.syncPreview(), this.syncDom());
   }
   markLiveSessionEnded() {
     this.liveEnded = !0, this.render(!1);
   }
   publishLiveState(e = !1) {
-    var i;
-    this.readOnly || (i = this.onLiveState) == null || i.call(this, this.serializeLiveState(), { immediate: e });
+    var n;
+    this.readOnly || (n = this.onLiveState) == null || n.call(this, this.serializeLiveState(), { immediate: e });
   }
 }
-const An = ["#57f3ff", "#b779ff", "#ffcd57", "#66ffad"];
-function ie(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+const so = ["#57f3ff", "#b779ff", "#ffcd57", "#66ffad"];
+function ge(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function W(t, n) {
-  return (Math.round(t) % n + n) % n;
+function ae(t, i) {
+  return (Math.round(t) % i + i) % i;
 }
-function Dn(t) {
-  const n = String(t ?? "prism-lock");
+function ro(t) {
+  const i = String(t ?? "prism-lock");
   let e = 2166136261;
-  for (let i = 0; i < n.length; i += 1)
-    e ^= n.charCodeAt(i), e = Math.imul(e, 16777619);
+  for (let n = 0; n < i.length; n += 1)
+    e ^= i.charCodeAt(n), e = Math.imul(e, 16777619);
   return e >>> 0;
 }
-function $n(t) {
-  let n = Dn(t);
+function oo(t) {
+  let i = ro(t);
   return () => {
-    n += 1831565813;
-    let e = n;
+    i += 1831565813;
+    let e = i;
     return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
   };
 }
-function Dt(t, n) {
+function Yn(t, i) {
   const e = [...t];
-  for (let i = e.length - 1; i > 0; i -= 1) {
-    const s = Math.floor(n() * (i + 1));
-    [e[i], e[s]] = [e[s], e[i]];
+  for (let n = e.length - 1; n > 0; n -= 1) {
+    const s = Math.floor(i() * (n + 1));
+    [e[n], e[s]] = [e[s], e[n]];
   }
   return e;
 }
-function oe(t, n, e) {
-  const i = W(t, e) / e * Math.PI * 2 - Math.PI / 2;
+function we(t, i, e) {
+  const n = ae(t, e) / e * Math.PI * 2 - Math.PI / 2;
   return {
-    x: 50 + Math.cos(i) * n,
-    y: 50 + Math.sin(i) * n
+    x: 50 + Math.cos(n) * i,
+    y: 50 + Math.sin(n) * i
   };
 }
-function $t(t, n) {
-  return t.find((e) => e.id === n.id) ?? {
-    id: n.id,
-    rotation: n.initialRotation ?? 0,
-    enabled: n.initialEnabled !== !1
+function Qn(t, i) {
+  return t.find((e) => e.id === i.id) ?? {
+    id: i.id,
+    rotation: i.initialRotation ?? 0,
+    enabled: i.initialEnabled !== !1
   };
 }
-function se(t, n) {
-  const e = /* @__PURE__ */ new Set(), i = [], s = [], r = [];
+function ie(t, i) {
+  const e = /* @__PURE__ */ new Set(), n = [], s = [], r = [];
   for (const c of t.rings) {
-    const u = $t(n, c);
+    const u = Qn(i, c);
     if (u.enabled)
       for (const l of c.blockers) {
-        const d = W(l.baseSlot + u.rotation, t.slotCount);
+        const d = ae(l.baseSlot + u.rotation, t.slotCount);
         r.push({
           id: l.id,
           ringId: c.id,
           ringIndex: c.index,
           slot: d,
           color: c.color,
-          ...oe(d, c.radius, t.slotCount)
+          ...we(d, c.radius, t.slotCount)
         });
       }
   }
   for (const c of t.rings) {
-    const u = $t(n, c);
+    const u = Qn(i, c);
     if (u.enabled)
       for (const l of c.emitters) {
-        const d = W(l.baseSlot + u.rotation, t.slotCount), h = oe(d, c.radius, t.slotCount), f = r.filter((b) => b.ringIndex > c.index && b.slot === d).sort((b, w) => b.ringIndex - w.ringIndex)[0] ?? null, m = f ? Math.max(c.radius + 1, t.rings[f.ringIndex].radius - 2.2) : t.receiverRadius, S = oe(d, m, t.slotCount);
+        const d = ae(l.baseSlot + u.rotation, t.slotCount), h = we(d, c.radius, t.slotCount), f = r.filter((S) => S.ringIndex > c.index && S.slot === d).sort((S, w) => S.ringIndex - w.ringIndex)[0] ?? null, m = f ? Math.max(c.radius + 1, t.rings[f.ringIndex].radius - 2.2) : t.receiverRadius, p = we(d, m, t.slotCount);
         f || e.add(d), s.push({
           id: l.id,
           ringId: c.id,
@@ -3449,15 +4996,15 @@ function se(t, n) {
           color: c.color,
           x: h.x,
           y: h.y
-        }), i.push({
+        }), n.push({
           id: `${l.id}-beam`,
           ringId: c.id,
           slot: d,
           color: c.color,
           x1: h.x,
           y1: h.y,
-          x2: S.x,
-          y2: S.y,
+          x2: p.x,
+          y2: p.y,
           blocked: !!f
         });
       }
@@ -3465,9 +5012,9 @@ function se(t, n) {
   const o = t.receivers.map((c) => ({
     ...c,
     lit: e.has(c.slot),
-    ...oe(c.slot, t.receiverRadius, t.slotCount)
+    ...we(c.slot, t.receiverRadius, t.slotCount)
   })), a = t.iceReceivers.map((c) => {
-    const u = oe(c.slot, t.receiverRadius, t.slotCount);
+    const u = we(c.slot, t.receiverRadius, t.slotCount);
     return {
       ...c,
       lit: e.has(c.slot),
@@ -3477,7 +5024,7 @@ function se(t, n) {
     };
   });
   return {
-    beams: i,
+    beams: n,
     emitters: s,
     blockers: r,
     receivers: o,
@@ -3488,112 +5035,117 @@ function se(t, n) {
     solved: o.every((c) => c.lit) && a.every((c) => !c.lit)
   };
 }
-function xn(t, n, e, i) {
-  return t.map((s) => s.id === n ? { ...s, rotation: W(s.rotation + Math.sign(e), i) } : { ...s });
+function ao(t, i, e, n) {
+  return t.map((s) => s.id === i ? { ...s, rotation: ae(s.rotation + Math.sign(e), n) } : { ...s });
 }
-function En(t, n = Date.now()) {
-  var T;
-  const e = t.prismLock ?? t, i = $n(n), s = ie(Math.round(Number(e.ringCount) || 3), 2, 4), r = ie(Math.round(Number(e.slotCount) || 10), 8, 16), o = ie(Math.round(Number(e.receiverCount) || 4), 2, Math.min(8, r - 2)), a = ie(Math.round(Number(e.switchableRingCount) || 0), 0, s - 1), c = Math.min(4, r - o), u = a > 0 && c > 0 ? 1 : 0, l = ie(Math.round(Number(e.iceReceiverCount) || 0), u, c), d = s - a, h = ie(Math.round(Number(e.blockersPerRing) || 0), 0, 3), f = ie(Math.round(Number(e.scrambleSteps) || 3), 1, Math.floor(r / 2)), m = Dt(Array.from({ length: r }, (g, y) => y), i), S = m.slice(0, o), b = m.slice(o, o + l), w = Array.from({ length: s }, () => Math.floor(i() * r)), v = S.map((g, y) => ({
-    slot: g,
-    ringIndex: y % d
-  })), I = Array.from({ length: s }, (g, y) => {
-    const k = w[y], N = y >= d, M = v.filter((A) => A.ringIndex === y).map((A) => A.slot), O = N ? [b[(y - d) % Math.max(1, b.length)] ?? m.at(-1) ?? 0] : M, x = /* @__PURE__ */ new Set([...S, ...b]), j = Dt(
-      Array.from({ length: r }, (A, E) => E).filter((A) => !x.has(A)),
-      i
-    ).slice(0, h), F = 1 + Math.floor(i() * f);
+function co(t, i = Date.now()) {
+  var v;
+  const e = t.prismLock ?? t, n = oo(i), s = ge(Math.round(Number(e.ringCount) || 3), 2, 4), r = ge(Math.round(Number(e.slotCount) || 10), 8, 16), o = ge(Math.round(Number(e.receiverCount) || 4), 2, Math.min(8, r - 2)), a = ge(Math.round(Number(e.switchableRingCount) || 0), 0, s - 1), c = Math.min(4, r - o), u = a > 0 && c > 0 ? 1 : 0, l = ge(Math.round(Number(e.iceReceiverCount) || 0), u, c), d = s - a, h = ge(Math.round(Number(e.blockersPerRing) || 0), 0, 3), f = ge(Math.round(Number(e.scrambleSteps) || 3), 1, Math.floor(r / 2)), m = Yn(Array.from({ length: r }, (y, b) => b), n), p = m.slice(0, o), S = m.slice(o, o + l), w = Array.from({ length: s }, () => Math.floor(n() * r)), k = p.map((y, b) => ({
+    slot: y,
+    ringIndex: b % d
+  })), L = Array.from({ length: s }, (y, b) => {
+    const M = w[b], P = b >= d, N = k.filter((C) => C.ringIndex === b).map((C) => C.slot), x = P ? [S[(b - d) % Math.max(1, S.length)] ?? m.at(-1) ?? 0] : N, _ = /* @__PURE__ */ new Set([...p, ...S]), z = Yn(
+      Array.from({ length: r }, (C, R) => R).filter((C) => !_.has(C)),
+      n
+    ).slice(0, h), U = 1 + Math.floor(n() * f);
     return {
-      id: `ring-${y + 1}`,
-      index: y,
-      label: `RING ${String(y + 1).padStart(2, "0")}`,
-      color: An[y],
-      radius: 14 + y * 8,
-      switchable: N,
-      solvedRotation: k,
-      solvedEnabled: !N,
-      initialRotation: W(k + F, r),
+      id: `ring-${b + 1}`,
+      index: b,
+      label: `RING ${String(b + 1).padStart(2, "0")}`,
+      color: so[b],
+      radius: 14 + b * 8,
+      switchable: P,
+      solvedRotation: M,
+      solvedEnabled: !P,
+      initialRotation: ae(M + U, r),
       initialEnabled: !0,
-      emitters: O.map((A, E) => ({
-        id: `ring-${y + 1}-emitter-${E + 1}`,
-        baseSlot: W(A - k, r)
+      emitters: x.map((C, R) => ({
+        id: `ring-${b + 1}-emitter-${R + 1}`,
+        baseSlot: ae(C - M, r)
       })),
-      blockers: j.map((A, E) => ({
-        id: `ring-${y + 1}-blocker-${E + 1}`,
-        baseSlot: W(A - k, r)
+      blockers: z.map((C, R) => ({
+        id: `ring-${b + 1}-blocker-${R + 1}`,
+        baseSlot: ae(C - M, r)
       }))
     };
-  }), P = {
+  }), I = {
     ringCount: s,
     slotCount: r,
     receiverCount: o,
     receiverRadius: 46,
-    rings: I,
-    receivers: S.map((g, y) => ({ id: `receiver-${y + 1}`, slot: g })),
-    iceReceivers: b.map((g, y) => ({ id: `ice-${y + 1}`, slot: g })),
-    ticks: Array.from({ length: r }, (g, y) => ({
-      slot: y,
-      ...oe(y, 42.5, r)
+    rings: L,
+    receivers: p.map((y, b) => ({ id: `receiver-${b + 1}`, slot: y })),
+    iceReceivers: S.map((y, b) => ({ id: `ice-${b + 1}`, slot: y })),
+    ticks: Array.from({ length: r }, (y, b) => ({
+      slot: b,
+      ...we(b, 42.5, r)
     })),
-    solutionStates: I.map((g) => ({ id: g.id, rotation: g.solvedRotation, enabled: g.solvedEnabled })),
-    initialStates: I.map((g) => ({ id: g.id, rotation: g.initialRotation, enabled: g.initialEnabled }))
+    solutionStates: L.map((y) => ({ id: y.id, rotation: y.solvedRotation, enabled: y.solvedEnabled })),
+    initialStates: L.map((y) => ({ id: y.id, rotation: y.initialRotation, enabled: y.initialEnabled }))
   };
-  if (se(P, P.initialStates).solved) {
-    let g = P.initialStates;
-    e: for (const y of I)
-      for (let k = 1; k < r; k += 1) {
-        const N = P.initialStates.map((M) => M.id === y.id ? { ...M, rotation: W(M.rotation + k, r) } : { ...M });
-        if (!se(P, N).solved) {
-          g = N;
+  if (ie(I, I.initialStates).solved) {
+    let y = I.initialStates;
+    e: for (const b of L)
+      for (let M = 1; M < r; M += 1) {
+        const P = I.initialStates.map((N) => N.id === b.id ? { ...N, rotation: ae(N.rotation + M, r) } : { ...N });
+        if (!ie(I, P).solved) {
+          y = P;
           break e;
         }
       }
-    P.initialStates = g;
-    for (const y of I)
-      y.initialRotation = ((T = P.initialStates.find((k) => k.id === y.id)) == null ? void 0 : T.rotation) ?? y.initialRotation;
+    I.initialStates = y;
+    for (const b of L)
+      b.initialRotation = ((v = I.initialStates.find((M) => M.id === b.id)) == null ? void 0 : v.rotation) ?? b.initialRotation;
   }
-  return P;
+  return I;
 }
-const Zt = "holosuite-hacking", qn = `modules/${Zt}/templates/prism-lock.html`, Hn = ue();
-function Fn(t, n, e) {
-  return Math.min(e, Math.max(n, t));
+const Vi = "holosuite-hacking", lo = `modules/${Vi}/templates/prism-lock.html`, uo = he();
+function ho(t, i, e) {
+  return Math.min(e, Math.max(i, t));
 }
-function _n(t, n, e) {
+function fo(t, i, e) {
   var s;
-  const i = typeof ((s = globalThis.crypto) == null ? void 0 : s.randomUUID) == "function" ? globalThis.crypto.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
-  return `${t}:${n}:${e.profileId ?? e.id}:prism:${i}`;
+  const n = typeof ((s = globalThis.crypto) == null ? void 0 : s.randomUUID) == "function" ? globalThis.crypto.randomUUID() : `${Date.now()}:${performance.now()}:${Math.random()}`;
+  return `${t}:${i}:${e.profileId ?? e.id}:prism:${n}`;
 }
-class Un extends Hn {
+class mo extends uo {
   constructor(e = {}) {
     super(e);
-    p(this, "quickOutcome");
-    p(this, "rollTotal");
-    p(this, "dc");
-    p(this, "profile");
-    p(this, "tuning");
-    p(this, "seed");
-    p(this, "actorName");
-    p(this, "onSuccess");
-    p(this, "onFailure");
-    p(this, "chatOnResult");
-    p(this, "board");
-    p(this, "state");
-    p(this, "startedAt");
-    p(this, "timer");
-    p(this, "previousIceSlots");
-    p(this, "resultMessage");
-    p(this, "readOnly");
-    p(this, "liveSessionId");
-    p(this, "onLiveState");
-    p(this, "onLiveEnd");
-    p(this, "liveEnded");
-    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.tuning = this.profile.prismLock ?? {}, this.seed = e.seed ?? _n(this.rollTotal, this.dc, this.profile), this.actorName = String(e.actorName ?? "Hacker"), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.board = En(this.profile, this.seed), this.state = {
-      rings: this.board.initialStates.map((i) => ({ ...i })),
+    g(this, "quickOutcome");
+    g(this, "rollTotal");
+    g(this, "dc");
+    g(this, "profile");
+    g(this, "tuning");
+    g(this, "seed");
+    g(this, "actorName");
+    g(this, "onSuccess");
+    g(this, "onFailure");
+    g(this, "chatOnResult");
+    g(this, "board");
+    g(this, "state");
+    g(this, "startedAt");
+    g(this, "timer");
+    g(this, "previousIceSlots");
+    g(this, "resultMessage");
+    g(this, "readOnly");
+    g(this, "liveSessionId");
+    g(this, "onLiveState");
+    g(this, "onLiveEnd");
+    g(this, "liveEnded");
+    g(this, "feedback", new Ye());
+    g(this, "presentation");
+    g(this, "ringMotion", null);
+    g(this, "receptorFeedback", { ids: /* @__PURE__ */ new Set(), at: 0 });
+    g(this, "focusedRingAction", null);
+    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.tuning = this.profile.prismLock ?? {}, this.seed = e.seed ?? fo(this.rollTotal, this.dc, this.profile), this.actorName = String(e.actorName ?? "Hacker"), this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.chatOnResult = e.chatOnResult !== !1, this.readOnly = e.readOnly === !0, this.liveSessionId = String(e.liveSessionId ?? ""), this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.liveEnded = !1, this.board = co(this.profile, this.seed), this.state = {
+      rings: this.board.initialStates.map((n) => ({ ...n })),
       hasStarted: !1,
       isRunning: !1,
       result: null,
       traceProgress: 0,
       tracePenaltySeconds: 0,
       moves: 0
-    }, this.startedAt = null, this.timer = null, this.previousIceSlots = new Set(se(this.board, this.state.rings).activeIceSlots);
+    }, this.startedAt = null, this.timer = null, this.previousIceSlots = new Set(ie(this.board, this.state.rings).activeIceSlots);
   }
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
@@ -3604,17 +5156,22 @@ class Un extends Hn {
       resizable: !0,
       width: 940,
       height: 760,
-      template: qn
+      template: lo
     });
   }
   getData() {
-    const e = se(this.board, this.state.rings), i = this.board.rings.map((s) => {
-      const r = this.state.rings.find((o) => o.id === s.id) ?? {};
+    const e = ie(this.board, this.state.rings), n = performance.now() - this.receptorFeedback.at < 500;
+    for (const r of [...e.receivers, ...e.iceReceivers])
+      r.justLit = n && this.receptorFeedback.ids.has(r.id);
+    const s = this.board.rings.map((r) => {
+      var a;
+      const o = this.state.rings.find((c) => c.id === r.id) ?? {};
       return {
-        ...s,
-        rotation: r.rotation ?? 0,
-        enabled: r.enabled !== !1,
-        statusLabel: r.enabled === !1 ? "phased out" : "active"
+        ...r,
+        angle: (o.rotation ?? 0) * 360 / this.board.slotCount,
+        motion: ((a = this.ringMotion) == null ? void 0 : a.id) === r.id ? this.ringMotion.direction : 0,
+        enabled: o.enabled !== !1,
+        statusLabel: o.enabled === !1 ? "phased out" : "active"
       };
     });
     return {
@@ -3626,85 +5183,108 @@ class Un extends Hn {
       profile: this.profile,
       tuning: this.tuning,
       board: this.board,
-      rings: i,
+      rings: s,
       evaluation: e,
       state: this.state,
+      canOperate: !this.readOnly && this.state.isRunning,
+      resultSummary: this.state.moves + " ring operations · " + e.litReceiverCount + " receptors illuminated",
       receiverPercent: Math.round(e.litReceiverCount / this.board.receiverCount * 100),
-      resultTitle: this.state.result === "success" ? "Lattice Resolved" : "Prism Lock Rejected",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All authorization receptors illuminated." : "Trace completed before alignment."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: Oe(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All authorization receptors illuminated." : "Trace completed before alignment.")
     };
   }
   activateListeners(e) {
-    super.activateListeners(e), this.readOnly || (e.find("[data-action='rotate-ring']").on("click", (i) => {
-      this.rotateRing(i.currentTarget.dataset.ringId, Number(i.currentTarget.dataset.direction));
-    }), e.find("[data-action='toggle-ring']").on("click", (i) => this.toggleRing(i.currentTarget.dataset.ringId)), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort())), e.find("[data-action='close']").on("click", () => this.close()), this.syncDom();
+    var o, a, c, u;
+    super.activateListeners(e), this.readOnly || (e.find("[data-action='rotate-ring']").on("click", (l) => {
+      this.rememberRingFocus(l.currentTarget), this.rotateRing(l.currentTarget.dataset.ringId, Number(l.currentTarget.dataset.direction));
+    }), e.find("[data-action='toggle-ring']").on("click", (l) => {
+      this.rememberRingFocus(l.currentTarget), this.toggleRing(l.currentTarget.dataset.ringId);
+    }), e.find("[data-action='start']").on("click", () => this.startRun()), e.find("[data-action='abort']").on("click", () => this.abort()));
+    const n = e.find(".hh-intrusion")[0] ?? e[0];
+    ve(n, this), (o = this.presentation) == null || o.attach(n), this.syncDom(), this.ringMotion = null;
+    const s = this.focusedRingAction;
+    this.focusedRingAction = null;
+    const r = document.activeElement;
+    s && (r === document.body || (c = (a = this.element) == null ? void 0 : a[0]) != null && c.contains(r)) && ((u = [...e.find("[data-ring-id]")].find((d) => d.dataset.ringId === s.id && d.dataset.action === s.action && d.dataset.direction === s.direction) ?? e.find(".hh-result-close")[0]) == null || u.focus({ preventScroll: !0 }));
   }
-  async render(e, i) {
-    const s = await super.render(e, i);
+  rememberRingFocus(e) {
+    document.activeElement === e && (this.focusedRingAction = { id: e.dataset.ringId, action: e.dataset.action, direction: e.dataset.direction });
+  }
+  async render(e, n) {
+    const s = await super.render(e, n);
     return !this.readOnly && this.state.hasStarted && this.state.isRunning && this.startTimer(), s;
   }
   async close(e = {}) {
     var s;
-    const i = this.serializeLiveState();
-    return this.stopTimer(), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, i)), super.close(e);
+    !this.readOnly && this.state.isRunning && this.finish("failure", "Connection dropped", { render: !1 });
+    const n = this.serializeLiveState();
+    return this.stopTimer(), !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (s = this.onLiveEnd) == null || s.call(this, n)), super.close(e);
   }
   getTraceDuration() {
-    const e = Number(game.settings.get(Zt, "traceDurationMultiplier") ?? 1) || 1;
+    const e = Number(game.settings.get(Vi, "traceDurationMultiplier") ?? 1) || 1;
     return Math.max(5, Number(this.tuning.traceDurationSeconds ?? this.profile.traceDurationSeconds ?? 60) * e);
   }
   startRun() {
-    this.readOnly || this.state.hasStarted || this.state.result || (this.state.hasStarted = !0, this.state.isRunning = !0, this.startedAt = performance.now(), this.previousIceSlots = new Set(se(this.board, this.state.rings).activeIceSlots), this.render(!1), this.publishLiveState(!0));
+    this.readOnly || this.state.hasStarted || this.state.result || (this.state.hasStarted = !0, this.state.isRunning = !0, this.startedAt = performance.now(), this.previousIceSlots = new Set(ie(this.board, this.state.rings).activeIceSlots), this.render(!1), this.publishLiveState(!0));
   }
-  rotateRing(e, i) {
-    !this.state.isRunning || !i || (this.state.rings = xn(this.state.rings, e, i, this.board.slotCount), this.state.moves += 1, this.evaluateMove());
+  rotateRing(e, n) {
+    if (!this.state.isRunning || !n) return;
+    this.ringMotion = { id: e, direction: Math.sign(n) };
+    const s = this.state.rings;
+    this.state.rings = ao(this.state.rings, e, n, this.board.slotCount), this.state.moves += 1, this.evaluateMove(s);
   }
   toggleRing(e) {
     if (!this.state.isRunning) return;
-    const i = this.board.rings.find((s) => s.id === e);
-    i != null && i.switchable && (this.state.rings = this.state.rings.map((s) => s.id === e ? { ...s, enabled: !s.enabled } : { ...s }), this.state.moves += 1, this.evaluateMove());
+    const n = this.board.rings.find((r) => r.id === e);
+    if (!(n != null && n.switchable)) return;
+    const s = this.state.rings;
+    this.state.rings = this.state.rings.map((r) => r.id === e ? { ...r, enabled: !r.enabled } : { ...r }), this.state.moves += 1, this.evaluateMove(s);
   }
-  evaluateMove() {
-    var s, r;
-    const e = se(this.board, this.state.rings), i = e.activeIceSlots.filter((o) => !this.previousIceSlots.has(o));
-    if (this.previousIceSlots = new Set(e.activeIceSlots), i.length) {
-      const o = Math.max(0, Number(this.tuning.icePenaltySeconds ?? 5)) * i.length;
-      this.state.tracePenaltySeconds += o, o > 0 && ((r = (s = ui.notifications) == null ? void 0 : s.warn) == null || r.call(s, `ICE receptor energized. Trace jumped by ${o}s.`));
+  evaluateMove(e) {
+    var r, o;
+    const n = ie(this.board, this.state.rings);
+    this.reportReceptorChanges(e, n);
+    const s = n.activeIceSlots.filter((a) => !this.previousIceSlots.has(a));
+    if (this.previousIceSlots = new Set(n.activeIceSlots), s.length) {
+      const a = Math.max(0, Number(this.tuning.icePenaltySeconds ?? 5)) * s.length;
+      this.state.tracePenaltySeconds += a, a > 0 && ((o = (r = ui.notifications) == null ? void 0 : r.warn) == null || o.call(r, `ICE receptor energized. Trace jumped by ${a}s.`));
     }
-    if (e.solved) {
+    if (n.solved) {
       this.finish("success", "Authorization lattice resolved");
       return;
     }
     this.render(!1), this.publishLiveState(!0);
   }
+  reportReceptorChanges(e, n) {
+    const s = ie(this.board, e), r = new Set([...s.receivers, ...s.iceReceivers].filter((c) => c.lit).map((c) => c.id)), o = n.iceReceivers.filter((c) => c.lit && !r.has(c.id)), a = n.receivers.filter((c) => c.lit && !r.has(c.id));
+    this.receptorFeedback = { ids: new Set([...o, ...a].map((c) => c.id)), at: performance.now() }, o.length ? this.feedback.report("Hostile ICE receptor energized", "threat") : a.length && this.feedback.report("Authorization receptor energized", "success");
+  }
   startTimer() {
     this.timer || !this.state.hasStarted || !this.startedAt || (this.timer = window.setInterval(() => {
       if (!this.state.isRunning || !this.startedAt) return;
       const e = (performance.now() - this.startedAt) / 1e3 + this.state.tracePenaltySeconds;
-      this.state.traceProgress = Fn(e / this.getTraceDuration() * 100, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
+      this.state.traceProgress = ho(e / this.getTraceDuration() * 100, 0, 100), this.syncDom(), this.state.traceProgress >= 100 && this.finish("failure", "Trace complete");
     }, 120));
   }
   stopTimer() {
     this.timer && (window.clearInterval(this.timer), this.timer = null);
   }
   syncDom() {
-    var r;
-    const e = (r = this.element) == null ? void 0 : r[0];
-    if (!e) return;
-    const i = e.querySelector("[data-trace-fill]"), s = e.querySelector("[data-trace-text]");
-    i && (i.style.width = `${this.state.traceProgress}%`), s && (s.textContent = `${Math.round(this.state.traceProgress)}%`), this.publishLiveState();
+    var n;
+    const e = (n = this.element) == null ? void 0 : n[0];
+    e && (this.feedback.sync(e, this.state, this.state.tracePenaltySeconds, this.resultMessage), this.publishLiveState());
   }
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: !0 });
+    this.state.result || (this.finish("failure", "Manual disconnect", { render: !1 }), await this.close());
   }
-  async finish(e, i, { close: s = !1 } = {}) {
-    var a, c;
+  finish(e, n, { render: s = !0 } = {}) {
     if (this.state.result) return;
-    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = i, await this.render(!1), this.publishLiveState(!0);
-    const r = se(this.board, this.state.rings), o = {
+    this.state.isRunning = !1, this.state.result = e, this.stopTimer(), this.resultMessage = n, this.publishLiveState(!0);
+    const r = ie(this.board, this.state.rings), o = {
       type: "prism-lock",
       result: e,
-      message: i,
+      message: n,
       quickOutcome: this.quickOutcome,
       rollTotal: this.rollTotal,
       dc: this.dc,
@@ -3715,15 +5295,7 @@ class Un extends Hn {
       tracePenaltySeconds: this.state.tracePenaltySeconds,
       traceProgress: this.state.traceProgress
     };
-    this.chatOnResult && await Ge({
-      title: "Prism Lock",
-      result: e,
-      actorName: this.actorName,
-      message: i,
-      quickOutcome: this.quickOutcome,
-      rollTotal: this.rollTotal,
-      dc: this.dc
-    }), e === "success" ? (a = this.onSuccess) == null || a.call(this, o) : (c = this.onFailure) == null || c.call(this, o), s && await this.close();
+    Xe(this, "Prism Lock", o), s && this.render(!1);
   }
   serializeLiveState() {
     return {
@@ -3751,63 +5323,288 @@ class Un extends Hn {
   }
   applyLiveState(e) {
     if (!this.readOnly || !(e != null && e.state)) return;
-    const i = JSON.stringify({ rings: this.state.rings, result: this.state.result });
+    const n = JSON.stringify({ rings: this.state.rings, hasStarted: this.state.hasStarted, result: this.state.result }), s = this.state.rings, r = this.state.hasStarted && e.state.moves > this.state.moves;
     this.state = {
       ...e.state,
-      rings: (e.state.rings ?? []).map((r) => ({ ...r }))
-    }, this.previousIceSlots = new Set(e.previousIceSlots ?? []), this.resultMessage = e.resultMessage || void 0;
-    const s = JSON.stringify({ rings: this.state.rings, result: this.state.result });
-    i !== s ? this.render(!1) : this.syncDom();
+      rings: (e.state.rings ?? []).map((a) => ({ ...a }))
+    }, r && this.reportReceptorChanges(s, ie(this.board, this.state.rings)), this.previousIceSlots = new Set(e.previousIceSlots ?? []), this.resultMessage = e.resultMessage || void 0;
+    const o = JSON.stringify({ rings: this.state.rings, hasStarted: this.state.hasStarted, result: this.state.result });
+    n !== o ? this.render(!1) : this.syncDom();
   }
   markLiveSessionEnded() {
     this.liveEnded = !0, this.render(!1);
   }
   publishLiveState(e = !1) {
-    var i;
-    this.readOnly || (i = this.onLiveState) == null || i.call(this, this.serializeLiveState(), { immediate: e });
+    var n;
+    this.readOnly || (n = this.onLiveState) == null || n.call(this, this.serializeLiveState(), { immediate: e });
   }
 }
-const R = "holosuite-hacking", X = `module.${R}`, jn = 10 * 60 * 1e3, Gn = 200;
-let H = null, Re = null;
-const Ue = /* @__PURE__ */ new Map(), xe = /* @__PURE__ */ new Map(), Q = /* @__PURE__ */ new Map();
-function zn() {
-  game.settings.register(R, "quickHackMode", {
+const go = he(), Xn = "Handshake Spoof", Zn = "handshake-spoof", po = 1300, ei = {
+  exact: { icon: "fa-check", label: "right spot" },
+  misplaced: { icon: "fa-arrows-left-right", label: "wrong spot" },
+  absent: { icon: "fa-xmark", label: "not in the code" }
+};
+class yo extends go {
+  constructor(e = {}) {
+    var n;
+    super(e);
+    g(this, "quickOutcome");
+    g(this, "rollTotal");
+    g(this, "dc");
+    g(this, "profile");
+    g(this, "tuning");
+    g(this, "readOnly");
+    g(this, "actorName");
+    g(this, "chatOnResult");
+    g(this, "onSuccess");
+    g(this, "onFailure");
+    g(this, "state");
+    g(this, "resultMessage");
+    g(this, "onLiveState");
+    g(this, "onLiveEnd");
+    g(this, "code");
+    g(this, "liveEnded", !1);
+    g(this, "feedback", new Ye());
+    g(this, "presentation");
+    g(this, "scanning", !1);
+    g(this, "resultTimer", null);
+    g(this, "focusAfterRender", null);
+    this.quickOutcome = e.quickOutcome ?? null, this.rollTotal = this.quickOutcome ? null : Number(e.rollTotal ?? 15), this.dc = this.quickOutcome ? null : Number(e.dc ?? 15), this.profile = e.profile ? { ...e.profile } : Y(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome }), this.tuning = dt(this.profile.handshakeSpoof, (n = H[this.profile.profileId]) == null ? void 0 : n.handshakeSpoof), this.readOnly = e.readOnly === !0, this.actorName = String(e.actorName ?? "Hacker"), this.chatOnResult = e.chatOnResult !== !1, this.onSuccess = typeof e.onSuccess == "function" ? e.onSuccess : null, this.onFailure = typeof e.onFailure == "function" ? e.onFailure : null, this.onLiveState = typeof e.onLiveState == "function" ? e.onLiveState : null, this.onLiveEnd = typeof e.onLiveEnd == "function" ? e.onLiveEnd : null, this.code = ur(this.tuning), this.state = {
+      hasStarted: !1,
+      isRunning: !1,
+      result: null,
+      traceProgress: 0,
+      guesses: [],
+      draft: [],
+      code: null
+    }, this.state.draft = this.nextDraft();
+  }
+  static get defaultOptions() {
+    return foundry.utils.mergeObject(super.defaultOptions, {
+      id: "holosuite-handshake-spoof-app",
+      title: Xn,
+      classes: ["handshake-spoof-window", "holosuite-hacking-window"],
+      popOut: !0,
+      resizable: !0,
+      width: 820,
+      height: 740,
+      template: "modules/holosuite-hacking/templates/handshake-spoof.html"
+    });
+  }
+  getData() {
+    const { guesses: e, draft: n, hasStarted: s, result: r, code: o } = this.state, { codeLength: a, symbolCount: c, tries: u } = this.tuning, l = { ...this.state, result: this.scanning ? null : r }, d = hr(e), h = !this.readOnly && this.state.isRunning, f = e[e.length - 1];
+    return {
+      quickOutcome: this.quickOutcome,
+      rollTotal: this.rollTotal,
+      dc: this.dc,
+      isReadOnly: this.readOnly,
+      isLiveEnded: this.liveEnded,
+      profile: this.profile,
+      state: l,
+      codeLength: a,
+      triesLeft: u - e.length,
+      hasFreeSymbols: this.tuning.freeSymbols > 0,
+      answers: Array.from({ length: u }, (m, p) => {
+        const S = e[p];
+        return {
+          number: p + 1,
+          isLatest: this.scanning && S === f && !!S,
+          cells: Array.from({ length: a }, (w, k) => S ? { ...qe[S.symbols[k]], mark: S.marks[k], slot: k, ...ei[S.marks[k]] } : { mark: "empty", slot: k })
+        };
+      }),
+      badge: n.map((m, p) => ({
+        slot: p,
+        number: p + 1,
+        isFree: p < this.tuning.freeSymbols,
+        canClear: h && m !== null && p >= this.tuning.freeSymbols,
+        isNext: h && p === n.indexOf(null),
+        ...m === null ? { name: "Empty", path: "" } : qe[m]
+      })),
+      isScanning: this.scanning,
+      reader: this.scanning ? f != null && f.marks.every((m) => m === "exact") ? "accepted" : "rejected" : "idle",
+      keys: qe.slice(0, c).map((m, p) => {
+        const S = d.get(p);
+        return {
+          ...m,
+          id: p,
+          mark: S ?? "unknown",
+          markLabel: S ? ei[S].label : "",
+          disabled: !h || n.includes(p)
+        };
+      }),
+      canPlay: h,
+      badgeReady: h && !n.includes(null),
+      showControls: !this.readOnly,
+      isStandby: !s,
+      diagnostic: this.feedback.readout(l, this.resultMessage),
+      hud: Oe(l, this.resultMessage),
+      resultDetail: r === "success" ? `The reader accepted your badge on try ${e.length}.` : o ? `The code was ${o.map((m) => qe[m].name).join(", ")}.` : "The reader locked you out."
+    };
+  }
+  activateListeners(e) {
+    var r;
+    super.activateListeners(e);
+    const n = e.find(".hh-intrusion")[0] ?? e[0];
+    this.readOnly || (n.addEventListener("click", (o) => {
+      const a = o.target.closest("button[data-action]");
+      a && !a.disabled && this.handleAction(a.dataset);
+    }), n.addEventListener("keydown", (o) => this.handleKey(o))), ve(n, this), (r = this.presentation) == null || r.attach(n), this.feedback.sync(n, this.state, 0, this.scanning ? void 0 : this.resultMessage);
+    const s = this.focusAfterRender;
+    if (this.focusAfterRender = null, s && [document.body, null].includes(document.activeElement)) {
+      const o = n.querySelector(`${s}:not(:disabled)`) ?? n.querySelector(".handshake-key:not(:disabled), .hh-result-close");
+      o == null || o.focus({ preventScroll: !0 });
+    }
+  }
+  handleAction({ action: e, symbol: n, slot: s }) {
+    e === "start" ? this.startRun() : e === "abort" ? this.abort() : e === "pick" ? this.pickSymbol(Number(n)) : e === "clear" ? this.clearSlot(Number(s)) : e === "present" && this.presentBadge();
+  }
+  /** Number keys pick a symbol, Backspace takes one back. Enter works on the focused button. */
+  handleKey(e) {
+    if (!this.state.isRunning || e.altKey || e.ctrlKey || e.metaKey) return;
+    const n = /^[0-9]$/.test(e.key) ? (Number(e.key) + 9) % 10 : -1;
+    if (!(n < 0 && e.key !== "Backspace"))
+      if (e.preventDefault(), e.stopPropagation(), n >= 0) this.pickSymbol(n);
+      else {
+        const s = this.state.draft.map((r, o) => r === null ? -1 : o);
+        this.clearSlot(Math.max(...s));
+      }
+  }
+  startRun() {
+    this.readOnly || this.state.hasStarted || (this.state.hasStarted = this.state.isRunning = !0, this.update(".handshake-key"));
+  }
+  pickSymbol(e) {
+    const { draft: n, isRunning: s } = this.state, r = n.indexOf(null);
+    this.readOnly || !s || r < 0 || n.includes(e) || !Number.isInteger(e) || e < 0 || e >= this.tuning.symbolCount || (n[r] = e, this.scanning = !1, this.update(n.includes(null) ? ".handshake-key" : "[data-action=present]"));
+  }
+  clearSlot(e) {
+    const { draft: n, isRunning: s } = this.state;
+    this.readOnly || !s || !(e >= this.tuning.freeSymbols) || (n[e] ?? null) === null || (n[e] = null, this.scanning = !1, this.update(".handshake-key"));
+  }
+  presentBadge() {
+    const { draft: e, guesses: n, isRunning: s } = this.state;
+    if (this.readOnly || !s || e.includes(null)) return;
+    const r = e, o = dr(this.code, r);
+    n.push({ symbols: [...r], marks: o });
+    const a = o.every((u) => u === "exact"), c = n.length - (a ? 1 : 0);
+    this.state.traceProgress = c / this.tuning.tries * 100, this.reportScan(o), this.scanning = !0, a ? this.finish("success", "Badge accepted") : n.length >= this.tuning.tries ? this.finish("failure", "Trace complete") : (this.state.draft = this.nextDraft(), this.update(".handshake-key"));
+  }
+  /** Free symbols and everything already in the right spot stay on the badge. */
+  nextDraft() {
+    const e = this.state.guesses[this.state.guesses.length - 1];
+    return Array.from({ length: this.tuning.codeLength }, (n, s) => s < this.tuning.freeSymbols ? this.code[s] : (e == null ? void 0 : e.marks[s]) === "exact" ? e.symbols[s] : null);
+  }
+  reportScan(e) {
+    const n = (s) => e.filter((r) => r === s).length;
+    this.feedback.clear(), n("exact") === e.length ? this.feedback.report("Badge accepted", "success") : this.feedback.report(`Badge rejected: ${n("exact")} right spot, ${n("misplaced")} wrong spot`, "warning");
+  }
+  async abort() {
+    this.state.result || (this.finish("failure", "Manual disconnect", { render: !1 }), await this.close());
+  }
+  finish(e, n, { render: s = !0 } = {}) {
+    this.readOnly || this.state.result || (Object.assign(this.state, { isRunning: !1, result: e, code: [...this.code] }), this.resultMessage = n, this.publishLiveState(), Xe(this, Xn, {
+      type: Zn,
+      result: e,
+      message: n,
+      quickOutcome: this.quickOutcome,
+      rollTotal: this.rollTotal,
+      dc: this.dc,
+      profile: this.profile,
+      attempts: this.state.guesses.length,
+      traceProgress: this.state.traceProgress
+    }), s && this.showResult());
+  }
+  showResult() {
+    this.focusAfterRender = ".hh-result-close", this.render(!1), this.scanning && (this.resultTimer = window.setTimeout(() => {
+      this.resultTimer = null, this.scanning = !1, this.focusAfterRender = ".hh-result-close", this.render(!1);
+    }, po));
+  }
+  async close(e = {}) {
+    var n;
+    return !this.readOnly && this.state.isRunning && this.finish("failure", "Connection dropped", { render: !1 }), this.resultTimer && window.clearTimeout(this.resultTimer), this.resultTimer = null, !this.readOnly && !this.liveEnded && (this.liveEnded = !0, (n = this.onLiveEnd) == null || n.call(this, this.serializeLiveState())), super.close(e);
+  }
+  update(e) {
+    this.focusAfterRender = e, this.render(!1), this.publishLiveState();
+  }
+  serializeLiveState() {
+    return {
+      state: {
+        ...this.state,
+        draft: [...this.state.draft],
+        guesses: this.state.guesses.map(({ symbols: e, marks: n }) => ({ symbols: [...e], marks: [...n] }))
+      },
+      resultMessage: this.resultMessage ?? ""
+    };
+  }
+  getLiveSessionData() {
+    return {
+      type: Zn,
+      options: {
+        quickOutcome: this.quickOutcome,
+        rollTotal: this.rollTotal,
+        dc: this.dc,
+        profile: this.profile,
+        actorName: this.actorName
+      },
+      state: this.serializeLiveState()
+    };
+  }
+  applyLiveState(e) {
+    var a;
+    if (!this.readOnly || !Array.isArray((a = e == null ? void 0 : e.state) == null ? void 0 : a.guesses)) return;
+    const n = this.serializeLiveState();
+    if (JSON.stringify(n) === JSON.stringify({ state: e.state, resultMessage: e.resultMessage ?? "" })) return;
+    const s = e.state.guesses[e.state.guesses.length - 1], r = this.state.hasStarted && e.state.guesses.length > this.state.guesses.length, o = this.resultTimer !== null;
+    this.state = structuredClone(e.state), this.resultMessage = e.resultMessage || void 0, r && this.reportScan(s.marks), o || (this.scanning = r), r && this.state.result ? this.showResult() : this.render(!1);
+  }
+  markLiveSessionEnded() {
+    this.liveEnded = !0, this.render(!1);
+  }
+  publishLiveState() {
+    var e;
+    this.readOnly || (e = this.onLiveState) == null || e.call(this, this.serializeLiveState(), { immediate: !0 });
+  }
+}
+const E = "holosuite-hacking", le = `module.${E}`, So = 4 * 60 * 60 * 1e3, bo = 200, vo = 6e3;
+let G = null, Ht = null;
+const Ct = /* @__PURE__ */ new Map(), mt = /* @__PURE__ */ new Map(), ce = /* @__PURE__ */ new Map();
+function wo() {
+  game.settings.register(E, "quickHackMode", {
     name: "Quick Hack launcher mode",
     scope: "client",
     config: !1,
     type: Boolean,
     default: !1
-  }), game.settings.register(R, "showSkillModifiers", {
+  }), game.settings.register(E, "showSkillModifiers", {
     name: "Show Skill Modifiers",
     hint: "Show modifiers and skill percentages when choosing a character's skill. Display only; does not change rolls.",
     scope: "world",
     config: !0,
     type: Boolean,
     default: !1
-  }), game.settings.register(R, "defaultRollSource", {
+  }), game.settings.register(E, "defaultRollSource", {
     name: "Hacking Roll Source",
     hint: "System skill roll uses the system's dialog. Roll from character sheet uses a chat result. Custom dice roll uses your dice and modifiers. Used as the initial choice for new attached hacks.",
     scope: "world",
     config: !0,
     type: String,
-    default: Ft(),
+    default: li(),
     choices: { custom: "Custom dice roll", system: "System skill roll", sheet: "Roll from character sheet" }
-  }), game.settings.register(R, "defaultStaticModifier", {
+  }), game.settings.register(E, "defaultStaticModifier", {
     name: "Hacking Custom Static Modifier",
     hint: "Extra adjustment for custom checks. Negative numbers subtract. Used as the initial choice for new attached hacks; existing hacks keep their own settings.",
     scope: "world",
     config: !0,
     type: Number,
     default: 0
-  }), game.settings.register(R, "defaultDiceCount", {
+  }), game.settings.register(E, "defaultDiceCount", {
     name: "Hacking Custom Dice Count",
     hint: "Roll this many dice and keep one result in Custom dice roll mode.",
     scope: "world",
     config: !0,
     type: Number,
     default: 1,
-    choices: Object.fromEntries(Array.from({ length: 10 }, (t, n) => [n + 1, String(n + 1)]))
-  }), game.settings.register(R, "defaultKeepResult", {
+    choices: Object.fromEntries(Array.from({ length: 10 }, (t, i) => [i + 1, String(i + 1)]))
+  }), game.settings.register(E, "defaultKeepResult", {
     name: "Hacking Custom Result",
     hint: "Keep the best or worst die. Best means highest when high rolls are positive, and lowest when low rolls are positive.",
     scope: "world",
@@ -3815,65 +5612,58 @@ function zn() {
     type: String,
     default: "best",
     choices: { best: "Keep best", worst: "Keep worst" }
-  }), game.settings.register(R, "defaultDieSides", {
+  }), game.settings.register(E, "defaultDieSides", {
     name: "Hacking Check Die",
     hint: "Choose a standard or system-registered numbered die. The last launcher choice is saved here and used initially for new attached hacks.",
     scope: "world",
     config: !0,
     type: Number,
-    default: V() ? 100 : 20,
-    choices: () => Object.fromEntries(Et(game.settings.get(R, "defaultDieSides")).map(({ value: t, label: n }) => [t, n]))
-  }), game.settings.register(R, "defaultRollDirection", {
+    default: te() ? 100 : 20,
+    choices: () => Object.fromEntries(ni(game.settings.get(E, "defaultDieSides")).map(({ value: t, label: i }) => [t, i]))
+  }), game.settings.register(E, "defaultRollDirection", {
     name: "Hacking Positive Rolls",
     hint: "High: meet or exceed the DC. Low: meet or roll under the DC. Natural best/worst faces also follow this choice. Skill modifiers are still added as shown.",
     scope: "world",
     config: !0,
     type: String,
-    default: V() ? "low" : "high",
+    default: te() ? "low" : "high",
     choices: { high: "High rolls are positive", low: "Low rolls are positive" }
-  }), game.settings.register(R, "defaultDc", {
+  }), game.settings.register(E, "defaultDc", {
     name: "Default Hacking DC",
     hint: "Used by the GM launcher and API calls that omit a DC.",
     scope: "world",
     config: !0,
     type: Number,
     default: 15
-  }), game.settings.register(R, "traceDurationMultiplier", {
+  }), game.settings.register(E, "traceDurationMultiplier", {
     name: "Default Trace Duration Multiplier",
     hint: "Multiplies trace timers for all HoloSuite hacking minigames.",
     scope: "world",
     config: !0,
     type: Number,
     default: 1
-  }), game.settings.register(R, "nodeTakeoverDurationSeconds", {
+  }), game.settings.register(E, "nodeTakeoverDurationSeconds", {
     name: "Node Takeover Duration Override",
     hint: "Optional fixed seconds for claiming a Node Intrusion node. Set to 0 to use the selected difficulty profile.",
     scope: "world",
     config: !0,
     type: Number,
     default: 0
-  }), game.settings.registerMenu(R, "difficultyProfilesMenu", {
+  }), game.settings.registerMenu(E, "difficultyProfilesMenu", {
     name: "Difficulty Profiles",
     label: "Configure Profiles",
-    hint: "Tune Node Intrusion, Signal Alignment, Packet Switchboard, and Prism Lock difficulty settings.",
+    hint: "Tune Node Intrusion, Signal Alignment, Packet Switchboard, Prism Lock, and Handshake Spoof difficulty settings.",
     icon: "fas fa-sliders",
-    type: Qi,
+    type: wr,
     restricted: !0
-  }), game.settings.register(R, "difficultyProfileOverrides", {
+  }), game.settings.register(E, "difficultyProfileOverrides", {
     name: "Difficulty Profile Data",
     hint: "Internal storage for the Difficulty Profiles configuration menu.",
     scope: "world",
     config: !1,
     type: String,
     default: ""
-  }), game.settings.register(R, "allowPlayerInteraction", {
-    name: "Allow Players To Interact Directly",
-    hint: "Reserved for future player-targeted play. The GM launcher remains GM-only for now.",
-    scope: "world",
-    config: !0,
-    type: Boolean,
-    default: !1
-  }), game.settings.register(R, "defaultLiveAudience", {
+  }), game.settings.register(E, "defaultLiveAudience", {
     name: "Default Live Hacking Audience",
     hint: "Choose who receives a read-only live view when a player begins a hacking challenge.",
     scope: "world",
@@ -3885,7 +5675,7 @@ function zn() {
       everyone: "GM and players"
     },
     default: "everyone"
-  }), game.settings.register(R, "watchOtherHacks", {
+  }), game.settings.register(E, "watchOtherHacks", {
     name: "Watch Other Players' Hacks",
     hint: "Automatically open read-only live views for hacks included in the GM's selected audience. This preference only affects your client.",
     scope: "client",
@@ -3893,9 +5683,25 @@ function zn() {
     type: Boolean,
     default: !0,
     onChange: (t) => {
-      t ? ni() : Qn();
+      t ? Yi() : No();
     }
-  }), game.settings.register(R, "visualGlitchIntensity", {
+  }), game.settings.register(E, "defaultTarget", {
+    name: "Default Target Look",
+    hint: "The look and sound used for new hacks. The GM can pick another one for each hack.",
+    scope: "world",
+    config: !0,
+    type: String,
+    choices: Object.fromEntries(Object.entries(Te).map(([t, { label: i }]) => [t, i])),
+    default: It
+  }), game.settings.register(E, "soundVolume", {
+    name: "Hacking Sound Volume",
+    hint: "Volume of the hacking sounds on your own computer. Set to 0 to turn them off.",
+    scope: "client",
+    config: !0,
+    type: Number,
+    range: { min: 0, max: 1, step: 0.05 },
+    default: 0.5
+  }), ss(), game.settings.register(E, "visualGlitchIntensity", {
     name: "Visual Glitch Intensity",
     hint: "Global visual preference. Difficulty profiles still apply their own gameplay tuning.",
     scope: "client",
@@ -3909,126 +5715,164 @@ function zn() {
     default: "medium"
   });
 }
-function Bn() {
-  Me({
+function ko() {
+  Re({
     id: "node-intrusion",
     title: "Node Intrusion",
     icon: "fa-solid fa-network-wired",
-    create: (t) => new mn(t)
-  }), Me({
+    create: (t) => new Fr(t)
+  }), Re({
     id: "signal-alignment",
     title: "Signal Alignment",
     icon: "fa-solid fa-wave-square",
-    create: (t) => new vn(t)
-  }), Me({
+    create: (t) => new Vr(t)
+  }), Re({
     id: "packet-switchboard",
     title: "Packet Switchboard",
     icon: "fa-solid fa-shuffle",
-    create: (t) => new On(t)
-  }), Me({
+    create: (t) => new io(t)
+  }), Re({
     id: "prism-lock",
     title: "Prism Lock",
     icon: "fa-solid fa-bullseye",
-    create: (t) => new Un(t)
+    create: (t) => new mo(t)
+  }), Re({
+    id: "handshake-spoof",
+    title: "Handshake Spoof",
+    icon: "fa-solid fa-id-card",
+    description: "Work out a badge reader’s secret code.",
+    create: (t) => new yo(t)
   });
 }
-function ei() {
-  var t, n, e;
-  return (t = game.user) != null && t.isGM ? (Re = Re ?? new zt({ api: H }), Re.render(!0), Re) : ((e = (n = ui.notifications) == null ? void 0 : n.warn) == null || e.call(n, "Only the GM can open HoloSuite Hacking."), null);
+function Ki() {
+  var t;
+  return Ht ?? (Ht = new qi((t = game.user) != null && t.isGM ? { api: G } : { api: G, width: 360, height: "auto" })), Ht.render(!0), Ht;
 }
-function ti() {
-  H = H ?? Ai({ moduleId: R, openLauncher: ei, openConfiguration: Ui, createLiveController: ii }), H.sendHackToPlayer = Vn, H.registerWithHoloSuite = Xe;
-  const t = game.modules.get(R);
-  return t && (t.api = H), game.holosuiteHacking = H, H;
+function Wi() {
+  G = G ?? Ps({ moduleId: E, openLauncher: Ki, openConfiguration: cr, createLiveController: Ji }), G.sendHackToPlayer = Co, G.openNetworkMap = $i, G.registerWithHoloSuite = Jt;
+  const t = game.modules.get(E);
+  return t && (t.api = G), game.holosuiteHacking = G, G;
 }
-function Vn(t = {}) {
-  var a, c, u, l, d, h, f, m, S;
+function Co(t = {}) {
+  var a, c, u, l, d, h, f, m, p, S, w;
   if (!((a = game.user) != null && a.isGM))
     return (u = (c = ui.notifications) == null ? void 0 : c.warn) == null || u.call(c, "Only the GM can send HoloSuite hacking challenges."), !1;
   if (!game.socket)
     return (d = (l = ui.notifications) == null ? void 0 : l.error) == null || d.call(l, "Foundry sockets are not available."), !1;
-  const n = si(t), e = it(n.userId);
-  if (n.quickOutcome && (!e || e.isGM || e.active === !1))
+  const i = Xi(t), e = Ne(i.userId);
+  if (i.quickOutcome && (!e || e.isGM))
     return (f = (h = ui.notifications) == null ? void 0 : h.warn) == null || f.call(h, "Choose a connected player for Quick Hack."), !1;
-  const i = ri(n.actorId, e);
-  i ? e && !ee(i, e) && console.warn(`${R} | ${e.name} does not appear to own ${i.name}; sending fallback roll data anyway.`) : console.warn(`${R} | Could not resolve hacker actor.`, {
-    actorId: n.actorId,
-    userId: n.userId,
-    availableUsers: tt().map((b) => ({ id: b.id, name: b.name, isGM: b.isGM })),
-    userCharacter: ce(e),
-    ownedActors: nt(e).map((b) => ({ id: b.id, name: b.name }))
+  if (i.userId && (!e || e.active === !1))
+    return (p = (m = ui.notifications) == null ? void 0 : m.warn) == null || p.call(m, `${(e == null ? void 0 : e.name) ?? "That player"} is not connected, so the hack was not sent.`), !1;
+  const n = Zi(i.actorId, e);
+  n ? e && !re(n, e) && console.warn(`${E} | ${e.name} does not appear to own ${n.name}; sending fallback roll data anyway.`) : console.warn(`${E} | Could not resolve hacker actor.`, {
+    actorId: i.actorId,
+    userId: i.userId,
+    availableUsers: tn().map((k) => ({ id: k.id, name: k.name, isGM: k.isGM })),
+    userCharacter: Ie(e),
+    ownedActors: Tt(e).map((k) => ({ id: k.id, name: k.name }))
   });
-  const s = n.quickOutcome ? null : te(i, n.skillId), r = n.quickOutcome ? "GM-selected outcome" : n.skillLabel || ke(n.skillId, s), o = s != null ? Ce(s) : n.skillModifier;
-  if (typeof t.onSuccess == "function" || typeof t.onFailure == "function") {
-    const b = window.setTimeout(() => Ue.delete(n.requestId), jn);
-    Ue.set(n.requestId, {
-      onSuccess: typeof t.onSuccess == "function" ? t.onSuccess : null,
-      onFailure: typeof t.onFailure == "function" ? t.onFailure : null,
-      timeoutId: b
-    });
-  }
-  return game.socket.emit(X, {
+  const s = i.quickOutcome ? null : de(n, i.skillId), r = i.quickOutcome ? "GM-selected outcome" : i.skillLabel || Ke(i.skillId, s), o = s != null ? We(s) : i.skillModifier;
+  return Ct.set(i.requestId, {
+    userId: i.userId,
+    title: Mt(i.minigameType),
+    onSuccess: typeof t.onSuccess == "function" ? t.onSuccess : null,
+    onFailure: typeof t.onFailure == "function" ? t.onFailure : null,
+    onCancel: typeof t.onCancel == "function" ? t.onCancel : null,
+    timeoutId: window.setTimeout(() => Ct.delete(i.requestId), So)
+  }), game.socket.emit(le, {
     type: "launch-request",
     payload: {
-      ...n,
-      actorId: (i == null ? void 0 : i.id) ?? "",
-      actorName: (i == null ? void 0 : i.name) ?? (e == null ? void 0 : e.name) ?? "Hacker",
+      ...i,
+      actorId: (n == null ? void 0 : n.id) ?? "",
+      actorName: (n == null ? void 0 : n.name) ?? (e == null ? void 0 : e.name) ?? "Hacker",
       skillLabel: r,
       skillModifier: o,
       gmUserId: game.user.id
     }
-  }), (S = (m = ui.notifications) == null ? void 0 : m.info) == null || S.call(m, `${ve(n.minigameType)} sent${e ? ` to ${e.name}` : " to players"}.`), !0;
+  }), (w = (S = ui.notifications) == null ? void 0 : S.info) == null || w.call(S, `${Mt(i.minigameType)} sent${e ? ` to ${e.name}` : " to players"}.`), !0;
 }
-function Jn(t) {
-  var n, e, i, s, r;
+function Mo(t, i) {
+  var n;
+  if (typeof i != "string" || !i) return !0;
+  const e = (t == null ? void 0 : t.payload) ?? {};
+  switch (t == null ? void 0 : t.type) {
+    case "launch-request":
+      return !!((n = Ne(i)) != null && n.isGM);
+    case "live-sync-request":
+      return e.observerUserId === i;
+    case "live-start":
+    case "live-state":
+    case "live-end":
+      return e.hackerUserId === i;
+    default:
+      return !0;
+  }
+}
+function Io(t, i) {
+  var e, n, s, r, o;
   try {
+    if (!Mo(t, i)) return;
     if (String((t == null ? void 0 : t.type) ?? "").startsWith("live-")) {
-      Kn(t);
+      Lo(t);
       return;
     }
     if ((t == null ? void 0 : t.type) === "result-report") {
-      es(t.payload ?? {});
+      Ao(t.payload ?? {}, i);
       return;
     }
     if ((t == null ? void 0 : t.type) !== "launch-request") return;
-    const o = si(t.payload ?? {});
-    if (o.userId && o.userId !== ((n = game.user) == null ? void 0 : n.id) || !o.userId && ((e = game.user) != null && e.isGM) || o.quickOutcome && !((i = it(o.gmUserId)) != null && i.isGM)) return;
+    const a = Xi(t.payload ?? {});
+    if (a.userId && a.userId !== ((e = game.user) == null ? void 0 : e.id) || !a.userId && ((n = game.user) != null && n.isGM) || (a.quickOutcome || a.predeterminedOutcome) && !((s = Ne(a.gmUserId)) != null && s.isGM)) return;
+    if (a.skipPrompt) {
+      ti(a);
+      return;
+    }
+    let c = !1;
     new Dialog({
-      title: ve(o.minigameType),
-      content: ts(o),
+      title: "HoloSuite Hacking",
+      content: Ro(a),
       buttons: {
         start: {
           icon: '<i class="fa-solid fa-terminal"></i>',
-          label: o.quickOutcome ? "HACK" : "Accept and roll",
-          callback: async () => Xn(o)
+          label: a.quickOutcome ? "Accept hack" : "Accept and roll",
+          callback: async () => (c = !0, ti(a))
+        },
+        decline: {
+          icon: '<i class="fa-solid fa-xmark"></i>',
+          label: "Decline"
         }
       },
-      default: "start"
+      default: "start",
+      close: () => {
+        c || Wt(a, "declined");
+      }
     }, {
       classes: ["holosuite-hacking-start-dialog"],
       width: 520,
-      height: 320,
+      height: "auto",
       resizable: !0
     }).render(!0);
-  } catch (o) {
-    console.error(`${R} | Failed to handle hacking launch request.`, o), (r = (s = ui.notifications) == null ? void 0 : s.error) == null || r.call(s, "HoloSuite Hacking launch failed. See console for details.");
+  } catch (a) {
+    console.error(`${E} | Failed to handle hacking launch request.`, a), (o = (r = ui.notifications) == null ? void 0 : r.error) == null || o.call(r, "HoloSuite Hacking launch failed. See console for details.");
   }
 }
-function ii(t) {
+function Ji(t) {
   var u;
-  const n = String(t.requestId ?? foundry.utils.randomID()), e = be(t.liveAudience) !== "none";
+  const i = String(t.requestId ?? foundry.utils.randomID()), e = ze(t.liveAudience) !== "none";
   if (!e)
     return {
       start: () => {
       },
       publish: null,
-      end: null,
+      end: () => {
+      },
       cancel: () => {
       }
     };
-  const i = {
-    sessionId: n,
-    audience: be(t.liveAudience),
+  const n = {
+    sessionId: i,
+    audience: ze(t.liveAudience),
     hackerUserId: String(((u = game.user) == null ? void 0 : u.id) ?? t.userId ?? ""),
     gmUserId: String(t.gmUserId ?? ""),
     startPayload: null,
@@ -4038,93 +5882,96 @@ function ii(t) {
     started: !1
   }, s = () => {
     var l, d;
-    i.timeoutId = null, !(!e || !i.started || !i.latestState) && (i.lastSentAt = Date.now(), (d = (l = game.socket) == null ? void 0 : l.emit) == null || d.call(l, X, {
+    n.timeoutId = null, !(!e || !n.started || !n.latestState) && (n.lastSentAt = Date.now(), (d = (l = game.socket) == null ? void 0 : l.emit) == null || d.call(l, le, {
       type: "live-state",
       payload: {
-        sessionId: n,
-        hackerUserId: i.hackerUserId,
-        audience: i.audience,
-        state: i.latestState
+        sessionId: i,
+        hackerUserId: n.hackerUserId,
+        audience: n.audience,
+        state: n.latestState
       }
     }));
   }, r = (l, { immediate: d = !1 } = {}) => {
-    if (!e || !l || (i.latestState = l, !i.started)) return;
-    const h = Gn - (Date.now() - i.lastSentAt);
-    d || h <= 0 ? (i.timeoutId && window.clearTimeout(i.timeoutId), s()) : i.timeoutId || (i.timeoutId = window.setTimeout(s, h));
+    if (!e || !l || (n.latestState = l, !n.started)) return;
+    const h = bo - (Date.now() - n.lastSentAt);
+    d || h <= 0 ? (n.timeoutId && window.clearTimeout(n.timeoutId), s()) : n.timeoutId || (n.timeoutId = window.setTimeout(s, h));
   };
   return { start: (l) => {
     var d, h;
-    !e || !l || (i.started = !0, i.startPayload = {
-      sessionId: n,
-      audience: i.audience,
-      hackerUserId: i.hackerUserId,
-      gmUserId: i.gmUserId,
+    !e || !l || (n.started = !0, n.startPayload = {
+      sessionId: i,
+      audience: n.audience,
+      hackerUserId: n.hackerUserId,
+      gmUserId: n.gmUserId,
       minigameType: String(l.type ?? t.minigameType),
-      options: l.options ?? {},
+      options: { ...l.options ?? {}, target: t.target, targetName: t.targetName },
       state: l.state ?? null
-    }, i.latestState = l.state ?? i.latestState, xe.set(n, i), (h = (d = game.socket) == null ? void 0 : d.emit) == null || h.call(d, X, { type: "live-start", payload: i.startPayload }), i.latestState && r(i.latestState, { immediate: !0 }));
+    }, n.latestState = l.state ?? n.latestState, mt.set(i, n), (h = (d = game.socket) == null ? void 0 : d.emit) == null || h.call(d, le, { type: "live-start", payload: n.startPayload }), n.latestState && r(n.latestState, { immediate: !0 }));
   }, publish: r, end: (l = null) => {
     var d, h;
-    i.timeoutId && window.clearTimeout(i.timeoutId), l && (i.latestState = l), xe.delete(n), !(!e || !i.started) && ((h = (d = game.socket) == null ? void 0 : d.emit) == null || h.call(d, X, {
+    n.timeoutId && window.clearTimeout(n.timeoutId), l && (n.latestState = l), mt.delete(i), !(!e || !n.started) && ((h = (d = game.socket) == null ? void 0 : d.emit) == null || h.call(d, le, {
       type: "live-end",
       payload: {
-        sessionId: n,
-        hackerUserId: i.hackerUserId,
-        audience: i.audience,
-        state: i.latestState
+        sessionId: i,
+        hackerUserId: n.hackerUserId,
+        audience: n.audience,
+        state: n.latestState
       }
-    }), i.started = !1);
+    }), n.started = !1);
   }, cancel: () => {
-    i.timeoutId && window.clearTimeout(i.timeoutId), xe.delete(n), i.started = !1;
+    n.timeoutId && window.clearTimeout(n.timeoutId), mt.delete(i), n.started = !1;
   } };
 }
-function Kn(t) {
-  var r, o, a, c, u, l, d, h, f;
-  const n = (t == null ? void 0 : t.payload) ?? {};
+function Lo(t) {
+  var r, o, a, c, u, l, d, h;
+  const i = (t == null ? void 0 : t.payload) ?? {};
   if (t.type === "live-sync-request") {
-    const m = String(n.observerUserId ?? "");
-    if (!m || m === ((r = game.user) == null ? void 0 : r.id)) return;
-    for (const S of xe.values())
-      !S.started || !S.startPayload || (a = (o = game.socket) == null ? void 0 : o.emit) == null || a.call(o, X, {
+    const f = String(i.observerUserId ?? "");
+    if (!f || f === ((r = game.user) == null ? void 0 : r.id)) return;
+    for (const m of mt.values())
+      !m.started || !m.startPayload || (a = (o = game.socket) == null ? void 0 : o.emit) == null || a.call(o, le, {
         type: "live-start",
-        payload: { ...S.startPayload, state: S.latestState, observerUserId: m }
+        payload: { ...m.startPayload, state: m.latestState, observerUserId: f }
       });
     return;
   }
-  const e = String(n.observerUserId ?? "");
-  if (e && e !== ((c = game.user) == null ? void 0 : c.id) || !Wn(n)) return;
-  const i = String(n.sessionId ?? "");
-  if (!i) return;
+  const e = String(i.observerUserId ?? "");
+  if (e && e !== ((c = game.user) == null ? void 0 : c.id) || !To(i)) return;
+  const n = String(i.sessionId ?? "");
+  if (!n) return;
   if (t.type === "live-start") {
-    Yn(n);
+    Po(i);
     return;
   }
-  const s = Q.get(i);
-  s && (n.state && ((u = s.applyLiveState) == null || u.call(s, n.state)), t.type === "live-end" && (Q.delete(i), (l = s.markLiveSessionEnded) == null || l.call(s), (h = (d = n.state) == null ? void 0 : d.state) != null && h.result || (f = s.close) == null || f.call(s)));
+  const s = ce.get(n);
+  s && (i.state && ((u = s.applyLiveState) == null || u.call(s, i.state)), t.type === "live-end" && (ce.delete(n), (l = s.markLiveSessionEnded) == null || l.call(s), window.setTimeout(() => {
+    var f;
+    return (f = s.close) == null ? void 0 : f.call(s);
+  }, (h = (d = i.state) == null ? void 0 : d.state) != null && h.result ? vo : 0)));
 }
-function Wn(t) {
-  if (!game.user || String(t.hackerUserId ?? "") === game.user.id || !game.settings.get(R, "watchOtherHacks")) return !1;
-  const n = be(t.audience);
-  return n === "none" ? !1 : n === "gm" ? !!game.user.isGM : !0;
+function To(t) {
+  if (!game.user || String(t.hackerUserId ?? "") === game.user.id || !game.settings.get(E, "watchOtherHacks")) return !1;
+  const i = ze(t.audience);
+  return i === "none" ? !1 : i === "gm" ? !!game.user.isGM : !0;
 }
-function Qn() {
-  var n;
-  const t = [...Q.values()];
-  Q.clear();
-  for (const e of t) (n = e.close) == null || n.call(e);
+function No() {
+  var i;
+  const t = [...ce.values()];
+  ce.clear();
+  for (const e of t) (i = e.close) == null || i.call(e);
 }
-function Yn(t) {
+function Po(t) {
   var a, c, u;
-  const n = String(t.sessionId ?? "");
-  if (Q.has(n)) {
-    t.state && ((c = (a = Q.get(n)) == null ? void 0 : a.applyLiveState) == null || c.call(a, t.state));
+  const i = String(t.sessionId ?? "");
+  if (ce.has(i)) {
+    t.state && ((c = (a = ce.get(i)) == null ? void 0 : a.applyLiveState) == null || c.call(a, t.state));
     return;
   }
-  const e = t.options ?? {}, i = String(t.minigameType ?? e.type ?? "node-intrusion"), s = n.replace(/[^A-Za-z0-9_-]/g, ""), r = H.startHack({
+  const e = t.options ?? {}, n = String(t.minigameType ?? e.type ?? "node-intrusion"), s = i.replace(/[^A-Za-z0-9_-]/g, ""), r = G.startHack({
     ...e,
-    id: `holosuite-${i}-spectator-${s}`,
-    type: i,
-    liveSessionId: n,
+    id: `holosuite-${n}-spectator-${s}`,
+    type: n,
+    liveSessionId: i,
     readOnly: !0,
     chatOnResult: !1,
     onSuccess: null,
@@ -4132,21 +5979,27 @@ function Yn(t) {
   });
   if (!r) return;
   const o = r.close.bind(r);
-  r.close = async (...l) => (Q.delete(n), o(...l)), Q.set(n, r), t.state && ((u = r.applyLiveState) == null || u.call(r, t.state));
+  r.close = async (...l) => (ce.delete(i), o(...l)), ce.set(i, r), t.state && ((u = r.applyLiveState) == null || u.call(r, t.state));
 }
-function ni() {
-  var t, n, e;
-  (t = game.user) != null && t.id && ((e = (n = game.socket) == null ? void 0 : n.emit) == null || e.call(n, X, {
+function Yi() {
+  var t, i, e;
+  (t = game.user) != null && t.id && ((e = (i = game.socket) == null ? void 0 : i.emit) == null || e.call(i, le, {
     type: "live-sync-request",
     payload: { observerUserId: game.user.id }
   }));
 }
-async function Xn(t) {
-  var o;
-  const n = ri(t.actorId, it(t.userId) ?? game.user), e = t.quickOutcome ? { total: null, naturalRoll: null, rollSource: "gm" } : await Zn(t, n);
-  if (!t.quickOutcome && !Number.isFinite(e == null ? void 0 : e.total)) return null;
-  const i = ii(t), s = {
+async function ti(t) {
+  var u, l;
+  const i = Zi(t.actorId, Ne(t.userId) ?? game.user), e = t.quickOutcome ? { total: null, naturalRoll: null, rollSource: "gm" } : await Oo(t, i);
+  if (!t.quickOutcome && !Number.isFinite(e == null ? void 0 : e.total))
+    return Wt(t, "cancelled the roll for"), null;
+  const n = Ji(t);
+  let s = !1;
+  const r = (d) => {
+    s = !0, Qi(t, d);
+  }, o = {
     quickOutcome: t.quickOutcome,
+    predeterminedOutcome: t.predeterminedOutcome,
     rollTotal: e.total,
     naturalRoll: e.naturalRoll,
     dieSides: e.dieSides,
@@ -4158,64 +6011,75 @@ async function Xn(t) {
     systemOutcome: e.systemOutcome,
     dc: t.quickOutcome ? null : t.dc,
     actorId: t.actorId,
-    actorName: (n == null ? void 0 : n.name) ?? t.actorName ?? "Hacker",
+    actorName: (i == null ? void 0 : i.name) ?? t.actorName ?? "Hacker",
     userId: t.userId,
     skillId: t.skillId,
+    target: t.target,
+    targetName: t.targetName,
     liveSessionId: t.requestId,
-    onLiveState: i.publish,
-    onLiveEnd: i.end,
-    onSuccess: (a) => xt(t, a),
-    onFailure: (a) => xt(t, a)
-  }, r = H.startHack({ ...s, type: t.minigameType });
-  return r ? (i.start((o = r.getLiveSessionData) == null ? void 0 : o.call(r)), r) : (i.cancel(), null);
+    onLiveState: n.publish,
+    onLiveEnd: n.end,
+    onSuccess: r,
+    onFailure: r
+  }, a = G.startHack({ ...o, type: t.minigameType });
+  if (!a)
+    return n.cancel(), null;
+  const c = (u = a.close) == null ? void 0 : u.bind(a);
+  return a.close = async (...d) => {
+    const h = await (c == null ? void 0 : c(...d));
+    return s || (s = !0, Wt(t, "closed")), h;
+  }, n.start((l = a.getLiveSessionData) == null ? void 0 : l.call(a)), a;
 }
-async function Zn(t, n) {
-  return Ke({
+async function Oo(t, i) {
+  return _t({
     ...t,
-    actor: n,
-    flavor: `${$(ve(t.minigameType))}: ${$(t.skillLabel || t.skillId || "Skill")} vs DC ${Number(t.dc)} (${B(t).rollDirection === "low" ? "low" : "high"} rolls are positive)`
+    actor: i,
+    flavor: `${j(Mt(t.minigameType))}: ${j(t.skillLabel || t.skillId || "Skill")} vs DC ${Number(t.dc)} (${ee(t).rollDirection === "low" ? "low" : "high"} rolls are positive)`
   });
 }
-function xt(t, n) {
-  var e, i;
-  (i = (e = game.socket) == null ? void 0 : e.emit) == null || i.call(e, X, {
+function Qi(t, i) {
+  var e, n;
+  (n = (e = game.socket) == null ? void 0 : e.emit) == null || n.call(e, le, {
     type: "result-report",
     payload: {
       requestId: t.requestId,
       gmUserId: t.gmUserId,
-      result: n
+      result: i
     }
   });
 }
-function es(t = {}) {
-  var i, s, r;
-  if (!((i = game.user) != null && i.isGM) || t.gmUserId !== game.user.id) return;
-  const n = Ue.get(t.requestId);
-  Ue.delete(t.requestId), n != null && n.timeoutId && window.clearTimeout(n.timeoutId);
-  const e = t.result ?? {};
-  e.result === "success" ? (s = n == null ? void 0 : n.onSuccess) == null || s.call(n, e) : (r = n == null ? void 0 : n.onFailure) == null || r.call(n, e);
+function Wt(t, i) {
+  Qi(t, { type: t.minigameType, result: "cancelled", message: i });
 }
-function ts(t) {
-  if (t.quickOutcome) {
-    const e = t.quickOutcome === "failure_but_playable" ? "Failure" : D[t.quickOutcome].label;
-    return `<section class="holosuite-hacking-start-prompt"><p>Quick Hack</p>
-      <h2>${$(ve(t.minigameType))}</h2>
-      <div>Result: ${$(e)}</div></section>`;
-  }
-  const n = t.rollSource === "system" && V() ? "Set when rolling" : String(Number(t.dc));
-  return `
-    <section class="holosuite-hacking-start-prompt">
-      <p>Incoming hacking challenge</p>
-      <h2>${$(ve(t.minigameType))}</h2>
-      <div>Difficulty: ${$(n)}</div>
-    </section>
-  `;
+function Ao(t = {}, i) {
+  var r, o, a, c, u, l, d;
+  if (!((r = game.user) != null && r.isGM) || t.gmUserId !== game.user.id) return;
+  const e = Ct.get(t.requestId);
+  if (!e || i && e.userId && e.userId !== i) return;
+  const n = t.result ?? {}, s = n.result === "cancelled";
+  if ((!s || e.userId) && (window.clearTimeout(e.timeoutId), Ct.delete(t.requestId)), s) {
+    const h = ["declined", "closed", "cancelled the roll for"].includes(n.message) ? n.message : "closed", f = ((o = Ne(i ?? e.userId)) == null ? void 0 : o.name) ?? "A player";
+    (c = (a = ui.notifications) == null ? void 0 : a.warn) == null || c.call(a, `${f} ${h} ${e.title}.`), (u = e.onCancel) == null || u.call(e, n);
+  } else n.result === "success" ? (l = e.onSuccess) == null || l.call(e, n) : (d = e.onFailure) == null || d.call(e, n);
 }
-function si(t = {}) {
-  const n = we(t.quickOutcome), e = Number(game.settings.get(R, "defaultDc") ?? 15), i = be(game.settings.get(R, "defaultLiveAudience"));
+function Ro(t) {
+  const i = !!t.quickOutcome, e = t.rollSource === "system" && te(), n = i ? t.quickOutcome === "failure_but_playable" ? "Failure" : H[t.quickOutcome].label : e ? "Set when rolling" : String(Number(t.dc)), s = t.targetName || Te[t.target].name;
+  return `<section class="holosuite-hacking-start-prompt" data-holosuite-branding="holosuite-hacking">
+    <span class="hh-start-icon" data-holosuite-brand-icon aria-hidden="true"><span class="hh-module-icon"></span></span>
+    <div>
+      <p><span data-holosuite-brand-name>HoloSuite Hacking</span> · ${i ? "Incoming quick hack" : "Incoming hacking challenge"}</p>
+      <h2>${j(Mt(t.minigameType))}</h2>
+      <dl>${s ? `<div><dt>Target</dt><dd>${j(s)}</dd></div>` : ""}<div><dt>${i || e ? "Difficulty" : "DC"}</dt><dd>${j(n)}</dd></div></dl>
+    </div>
+  </section>`;
+}
+function Xi(t = {}) {
+  const i = Be(t.quickOutcome), e = Number(game.settings.get(E, "defaultDc") ?? 15), n = ze(game.settings.get(E, "defaultLiveAudience"));
   return {
-    ...n ? { rollSource: "gm" } : B(t),
-    quickOutcome: n,
+    ...i ? { rollSource: "gm" } : ee(t),
+    quickOutcome: i,
+    predeterminedOutcome: i ? null : Ve(t.predeterminedOutcome),
+    skipPrompt: t.skipPrompt === !0,
     requestId: String(t.requestId ?? foundry.utils.randomID()),
     minigameType: String(t.minigameType ?? t.type ?? "node-intrusion"),
     userId: String(t.userId ?? ""),
@@ -4226,46 +6090,48 @@ function si(t = {}) {
     skillModifier: Number(t.skillModifier ?? 0),
     dc: Number(t.dc ?? e),
     gmUserId: String(t.gmUserId ?? ""),
-    liveAudience: be(t.liveAudience ?? i)
+    target: t.target === void 0 ? Zt() : Se(t.target),
+    targetName: Xt(t.targetName),
+    liveAudience: ze(t.liveAudience ?? n)
   };
 }
-function be(t) {
-  const n = String(t ?? "everyone");
-  return ["none", "gm", "everyone"].includes(n) ? n : "everyone";
+function ze(t) {
+  const i = String(t ?? "everyone");
+  return ["none", "gm", "everyone"].includes(i) ? i : "everyone";
 }
-function ri(t, n) {
-  const e = K(t);
+function Zi(t, i) {
+  const e = se(t);
   if (e) return e;
-  const i = ce(n);
-  if (i) return i;
-  const s = nt(n);
+  const n = Ie(i);
+  if (n) return n;
+  const s = Tt(i);
   if (s.length === 1) return s[0];
-  const r = mi();
-  return r && ee(r, n) ? r : null;
+  const r = ds();
+  return r && re(r, i) ? r : null;
 }
-function ve(t) {
-  var n, e;
-  return ((e = (n = H == null ? void 0 : H.getMinigames) == null ? void 0 : n.call(H).find((i) => i.id === t)) == null ? void 0 : e.title) ?? String(t ?? "Hacking");
+function Mt(t) {
+  var i, e;
+  return ((e = (i = G == null ? void 0 : G.getMinigames) == null ? void 0 : i.call(G).find((n) => n.id === t)) == null ? void 0 : e.title) ?? String(t ?? "Hacking");
 }
-function Xe() {
-  var n, e;
-  const t = ((n = game.modules.get("holosuite-core")) == null ? void 0 : n.api) ?? game.holosuite;
+function Jt() {
+  var i, e;
+  const t = ((i = game.modules.get("holosuite-core")) == null ? void 0 : i.api) ?? game.holosuite;
   return typeof (t == null ? void 0 : t.registerApp) != "function" ? !1 : ((e = t.unregisterApp) == null || e.call(t, "node-intrusion"), t.registerApp({
     brandingInApp: !0,
-    id: R,
+    id: E,
     title: "HoloSuite Hacking",
     icon: "fa-solid fa-terminal",
     premium: !1,
-    featureId: R,
-    playerVisible: !1,
+    featureId: E,
+    playerVisible: !0,
     description: "Reusable hacking minigames for terminals, traces, and signal puzzles.",
-    open: () => ei()
+    open: () => Ki()
   }), !0);
 }
 Hooks.once("init", () => {
-  zn(), Bn(), ti();
+  Handlebars.registerPartial("holosuite-hacking-hud", ns), wo(), Js(), ko(), Wi();
 });
 Hooks.once("ready", () => {
-  var t, n;
-  ti(), (n = (t = game.socket) == null ? void 0 : t.on) == null || n.call(t, X, Jn), window.setTimeout(ni, 250), Xe(), window.setTimeout(() => Xe(), 500), console.log(`${R} | Ready. API available at game.modules.get("${R}").api`);
+  var t, i;
+  Wi(), (i = (t = game.socket) == null ? void 0 : t.on) == null || i.call(t, le, Io), nr(), window.setTimeout(Yi, 250), Jt(), window.setTimeout(() => Jt(), 500), console.log(`${E} | Ready. API available at game.modules.get("${E}").api`);
 });

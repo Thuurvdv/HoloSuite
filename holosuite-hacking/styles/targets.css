@@ -1,0 +1,155 @@
+/* Looks for hacks with a target. The standard look lives in hacking.css and is untouched by this file. */
+@font-face { font-family: "HoloHack Street"; src: url("../assets/fonts/barlow-condensed-600.woff2") format("woff2"); font-weight: 400 800; size-adjust: 112%; }
+@font-face { font-family: "HoloHack Corporation"; src: url("../assets/fonts/figtree-400.woff2") format("woff2"); font-weight: 400 599; }
+@font-face { font-family: "HoloHack Corporation"; src: url("../assets/fonts/figtree-700.woff2") format("woff2"); font-weight: 600 800; }
+@font-face { font-family: "HoloHack Cassette"; src: url("../assets/fonts/michroma.woff2") format("woff2"); font-weight: 400 800; size-adjust: 84%; }
+@font-face { font-family: "HoloHack Ship"; src: url("../assets/fonts/vt323.woff2") format("woff2"); font-weight: 400 800; size-adjust: 122%; }
+
+.holosuite-hacking-window[data-hack-target="street"] {
+  --hh-bg: #2a1026;
+  --hh-raised: #3a1835;
+  --hh-control: #4a2143;
+  --hh-line: #7b3b68;
+  --hh-text: #ffece1;
+  --hh-muted: #dcb0bd;
+  --hh-accent: #ff8a4c;
+  --hh-route: #ff9fc4;
+  --hh-focus: #fff4ec;
+  --hh-amber: #ffce57;
+  --hh-threat: #ff6b74;
+  --hh-hostile: #ff4452;
+  --hh-success: #7fe08a;
+  --hh-display: "HoloHack Street", "Arial Narrow", sans-serif;
+  --hh-tabular: "HoloHack Street", "Arial Narrow", sans-serif;
+  --hs-font-ui: "HoloHack Street", "Arial Narrow", sans-serif;
+}
+.holosuite-hacking-window[data-hack-target="corporation"] {
+  --hh-bg: #ffffff;
+  --hh-raised: #eff2f8;
+  --hh-control: #e4e9f4;
+  --hh-line: #b9c3d8;
+  --hh-text: #10172b;
+  --hh-muted: #505b78;
+  --hh-accent: #1a3cff;
+  --hh-route: #1a3cff;
+  --hh-focus: #10172b;
+  --hh-amber: #a45a00;
+  --hh-threat: #c8102e;
+  --hh-hostile: #c8102e;
+  --hh-success: #0a7a4c;
+  --hh-display: "HoloHack Corporation", "Segoe UI", sans-serif;
+  --hh-tabular: "HoloHack Corporation", "Segoe UI", sans-serif;
+  --hs-font-ui: "HoloHack Corporation", "Segoe UI", sans-serif;
+  --hh-color-scheme: light;
+  color-scheme: var(--hh-color-scheme);
+}
+/* Matches the Cassette Futurism device theme in HoloSuite Core. */
+.holosuite-hacking-window[data-hack-target="cassette"] {
+  --hh-bg: #111f23;
+  --hh-raised: #192b30;
+  --hh-control: #243a3e;
+  --hh-line: #547574;
+  --hh-text: #ebe5d2;
+  --hh-muted: #a8c1bb;
+  --hh-accent: #dd9f64;
+  --hh-route: #8fd0c2;
+  --hh-focus: #fff8e4;
+  --hh-amber: #f2c46f;
+  --hh-threat: #f08066;
+  --hh-hostile: #ee6a4d;
+  --hh-success: #a5d28c;
+  --hh-grid: color-mix(in srgb, var(--hh-line) 22%, transparent);
+  --hh-case: #a6a393;
+  --hh-case-light: #ddd7c4;
+  --hh-case-dark: #777e76;
+  --hh-display: "HoloHack Cassette", "Eurostile", "Bahnschrift", sans-serif;
+}
+.holosuite-hacking-window[data-hack-target="ship"] {
+  --hh-bg: #04201f;
+  --hh-raised: #08302d;
+  --hh-control: #0c3b36;
+  --hh-line: #1f6b5c;
+  --hh-text: #b8ffe6;
+  --hh-muted: #7cc9b2;
+  --hh-accent: #7dffd4;
+  --hh-route: #7dffd4;
+  --hh-focus: #ffffff;
+  --hh-amber: #ffd76b;
+  --hh-threat: #ff8f7a;
+  --hh-hostile: #ff6d55;
+  --hh-success: #7dffd4;
+  --hh-display: "HoloHack Ship", "Consolas", monospace;
+  --hh-tabular: "HoloHack Ship", "Consolas", monospace;
+  --hs-font-ui: "HoloHack Ship", "Consolas", monospace;
+}
+
+/* The drawn window frame belongs to the standard look. */
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target]::after { border: 2px solid var(--hh-line); border-image: none; filter: none; }
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target="corporation"] { border-radius: 14px; overflow: hidden; }
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target="corporation"]::after { border-radius: 14px; }
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target="ship"]::after { background: repeating-linear-gradient(transparent 0 3px, #0003 3px 4px); }
+
+[data-hack-target] :is(.hh-hud-header h2, .hh-result-content h3) { letter-spacing: normal; text-transform: none; }
+[data-hack-target] .hh-diagnostics { text-transform: none; font-size: 13px; }
+[data-hack-target="corporation"] :is(.hh-board, .hh-result) { border-radius: 10px; clip-path: none; }
+[data-hack-target="corporation"] .hh-shell button { border-radius: 18px; }
+[data-hack-target="corporation"] .hh-trace[data-level="high"] { --hh-trace-color: #b34700; }
+/* Rings, beams and packets use bright colors made for a dark board. */
+[data-hack-target="corporation"] :is(.prism-lock-svg, .packet-symbol, .switchboard-packet) { filter: brightness(.62) saturate(1.6); }
+[data-hack-target="corporation"] .prism-lock-workspace [style*="--ring-color"] strong { filter: brightness(.55) saturate(1.6); }
+[data-hack-target="corporation"] .signal-channel:not(.is-target-visible, .is-aligned) { --signal: #55708f; }
+[data-hack-target="ship"] :is(.hh-hud-header h2, .hh-intro-title, .hh-result-content h3) { font-weight: 400; }
+[data-hack-target="ship"] .hh-intro-greeting, [data-hack-target="ship"] .hh-result-quote { text-transform: uppercase; }
+
+/* A molded equipment case around a dark tube screen. */
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target="cassette"] { border-radius: 22px; overflow: hidden; background: var(--hh-case); }
+:is(.app, .application, .window-app).holosuite-hacking-window[data-hack-target="cassette"]::after {
+  border: 3px solid var(--hh-case-dark);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 2px var(--hh-case-light);
+}
+.holosuite-hacking-window[data-hack-target="cassette"] .window-content {
+  --screw: radial-gradient(circle, #5d655f 0 1px, var(--hh-case-dark) 1.5px 3.5px, #414f4e 4px, transparent 4.5px);
+  padding: 27px 17px 24px;
+  background:
+    url("../assets/frame/cassette-vent.svg") right 44px top 7px / 118px 16px no-repeat,
+    url("../assets/frame/cassette-trim.svg") center bottom 5px / 124px 16px no-repeat,
+    var(--screw) left 11px top 9px / 11px 11px no-repeat,
+    var(--screw) right 11px top 9px / 11px 11px no-repeat,
+    var(--screw) left 11px bottom 8px / 11px 11px no-repeat,
+    var(--screw) right 11px bottom 8px / 11px 11px no-repeat,
+    var(--hh-case);
+}
+.holosuite-hacking-window[data-hack-target="cassette"] .hh-shell {
+  overflow: hidden;
+  border: 4px solid #283c3d;
+  border-radius: 13px;
+  outline: 1px solid #414f4e;
+}
+.holosuite-hacking-window[data-hack-target="cassette"] .hh-shell::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #0a13162e 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 34px #080f12bf;
+}
+[data-hack-target="cassette"] .hh-game { padding: 9px 14px; gap: 8px; }
+[data-hack-target="cassette"] .nm-shell { padding: 12px 14px; }
+[data-hack-target="cassette"] :is(.hh-hud-header h2, .hh-intro-title, .hh-result-content h3) { font-weight: 400; }
+[data-hack-target="cassette"] .hh-shell button:not(.node-intrusion-node, .packet-junction, .nm-node) {
+  border-radius: 5px;
+  box-shadow: inset 0 1px #ddd7c429, inset 0 -3px #101c1f8c, 0 2px #0c1618;
+}
+[data-hack-target="cassette"] .hh-shell button:not(.node-intrusion-node, .packet-junction, .nm-node):active:enabled { box-shadow: inset 0 2px 5px #000a; transform: translateY(1px); }
+[data-hack-target="cassette"] .hh-shell .handshake-key[data-mark="unknown"] { border-color: var(--hh-case-dark); background: #c7c0ae; color: #232f30; }
+[data-hack-target="cassette"] :is(.hh-board, .hh-result) { border-radius: 5px; clip-path: none; }
+[data-hack-target="cassette"] .hh-trace-meter { mask-image: repeating-linear-gradient(90deg, #000 0 calc(3.125% - 3px), transparent calc(3.125% - 3px) 3.125%); clip-path: none; }
+.hh-reel { transform-box: fill-box; transform-origin: center; }
+.hh-intro .hh-reel { animation: hh-reel 1.2s linear infinite; }
+@keyframes hh-reel { to { transform: rotate(360deg); } }

@@ -1,5 +1,7 @@
 import { DIFFICULTY_PROFILES } from "../core/difficulty";
+import { normalizeBadgeTuning, TUNING_LIMITS } from "../minigames/handshake-spoof/badge-code";
 import { getLegacyFormApplicationBase } from "../../../shared/src/application-base";
+import { bindIntrusionWindow } from "./intrusion-hud";
 
 declare const foundry: any;
 declare const game: any;
@@ -215,6 +217,7 @@ function getDefaultProfileView(id: string) {
       maxActivePackets: Number(base.packetSwitchboard?.maxActivePackets ?? 2),
       entryHoldSeconds: Number(base.packetSwitchboard?.entryHoldSeconds ?? 1.5)
     },
+    handshakeSpoof: base.handshakeSpoof,
     prismLock: {
       traceDurationSeconds: Number(base.prismLock?.traceDurationSeconds ?? base.traceDurationSeconds ?? 60),
       ringCount: Number(base.prismLock?.ringCount ?? 3),
@@ -298,6 +301,7 @@ export class DifficultyProfilesApp extends LegacyFormApplication {
           maxActivePackets: Number(profile.packetSwitchboard?.maxActivePackets ?? 2),
           entryHoldSeconds: Number(profile.packetSwitchboard?.entryHoldSeconds ?? 1.5)
         },
+        handshakeSpoof: normalizeBadgeTuning(profile.handshakeSpoof, base.handshakeSpoof),
         prismLock: {
           traceDurationSeconds: Number(profile.prismLock?.traceDurationSeconds ?? profile.traceDurationSeconds ?? 60),
           ringCount: Number(profile.prismLock?.ringCount ?? 3),
@@ -315,12 +319,15 @@ export class DifficultyProfilesApp extends LegacyFormApplication {
 
     return {
       profiles,
+      badgeLimits: TUNING_LIMITS,
       hasOverrides: Object.keys(overrides).length > 0
     };
   }
 
   activateListeners(html: any) {
     super.activateListeners(html);
+    const root = html.find(".holosuite-profile-config")[0] ?? html[0];
+    if (root) bindIntrusionWindow(root, { close: () => this.close(), setPosition: position => this.setPosition(position) });
     this.setProfileTab(html, this.activeProfileTab, false);
     this.syncConstraints(html);
     html.find("[data-profile-tab]").on("click", (event: Event) => {
@@ -442,6 +449,18 @@ export class DifficultyProfilesApp extends LegacyFormApplication {
       packetColumnInput.value = String(clamp(Math.round(Number(packetColumnInput.value) || 6), minimumColumns, 8));
     }
 
+    const codeInput = getInput("handshakeCodeLength");
+    const symbolInput = getInput("handshakeSymbolCount");
+    const freeInput = getInput("handshakeFreeSymbols");
+    if (codeInput && symbolInput && freeInput) {
+      const badge = normalizeBadgeTuning({ codeLength: codeInput.value, symbolCount: symbolInput.value, freeSymbols: freeInput.value });
+      codeInput.value = String(badge.codeLength);
+      symbolInput.min = String(badge.codeLength + 1);
+      symbolInput.value = String(badge.symbolCount);
+      freeInput.max = String(badge.codeLength - 2);
+      freeInput.value = String(badge.freeSymbols);
+    }
+
     const prismRingInput = getInput("prismRingCount");
     const prismSlotInput = getInput("prismSlotCount");
     const prismReceiverInput = getInput("prismReceiverCount");
@@ -502,6 +521,10 @@ export class DifficultyProfilesApp extends LegacyFormApplication {
       packetMisroutePenaltySeconds: defaults.packetSwitchboard.misroutePenaltySeconds,
       packetMaxActivePackets: defaults.packetSwitchboard.maxActivePackets,
       packetEntryHoldSeconds: defaults.packetSwitchboard.entryHoldSeconds,
+      handshakeCodeLength: defaults.handshakeSpoof.codeLength,
+      handshakeSymbolCount: defaults.handshakeSpoof.symbolCount,
+      handshakeTries: defaults.handshakeSpoof.tries,
+      handshakeFreeSymbols: defaults.handshakeSpoof.freeSymbols,
       prismTraceDurationSeconds: defaults.prismLock.traceDurationSeconds,
       prismRingCount: defaults.prismLock.ringCount,
       prismSlotCount: defaults.prismLock.slotCount,
@@ -556,6 +579,12 @@ export class DifficultyProfilesApp extends LegacyFormApplication {
         nodeIntrusion: normalizeNodeIntrusionProfile(formData, prefix, base),
         signalAlignment: normalizeSignalAlignmentProfile(formData, prefix, base),
         packetSwitchboard: normalizePacketSwitchboardProfile(formData, prefix, base),
+        handshakeSpoof: normalizeBadgeTuning({
+          codeLength: formData.get(`${prefix}handshakeCodeLength`),
+          symbolCount: formData.get(`${prefix}handshakeSymbolCount`),
+          tries: formData.get(`${prefix}handshakeTries`),
+          freeSymbols: formData.get(`${prefix}handshakeFreeSymbols`),
+        }, base.handshakeSpoof),
         prismLock: normalizePrismLockProfile(formData, prefix, base)
       };
     }

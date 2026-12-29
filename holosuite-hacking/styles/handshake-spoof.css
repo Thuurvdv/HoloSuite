@@ -1,0 +1,116 @@
+.handshake-spoof-shell [data-mark="exact"] { --mark: var(--hh-success); }
+.handshake-spoof-shell [data-mark="misplaced"] { --mark: var(--hh-amber); }
+.handshake-spoof-shell [data-mark="absent"] { --mark: var(--hh-muted); }
+.handshake-spoof-shell .handshake-board svg { display: block; width: 58%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+
+.handshake-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  background:
+    linear-gradient(var(--hh-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--hh-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--hh-bg);
+}
+.handshake-answers { display: grid; align-content: center; justify-items: center; padding: 12px 14px; border-inline-end: 1px solid var(--hh-line); }
+.handshake-spoof-shell .handshake-answers h3 { margin-bottom: 8px; color: var(--hh-muted); font: 700 11px/1.2 var(--hh-tabular); }
+.handshake-answers ol { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.handshake-answer { display: flex; align-items: center; gap: 5px; margin: 0; }
+.handshake-try { width: 16px; color: var(--hh-muted); font: 600 12px/1 var(--hh-tabular); }
+.handshake-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 43px;
+  border: 1px dashed var(--hh-line);
+  color: var(--hh-text);
+}
+.handshake-cell:not([data-mark="empty"]) {
+  border: 1px solid var(--mark);
+  border-bottom-width: 3px;
+  background: color-mix(in srgb, var(--mark) 20%, var(--hh-bg));
+}
+.handshake-cell[data-mark="absent"] { border-color: var(--hh-line); background: var(--hh-raised); color: var(--hh-muted); }
+.handshake-cell svg { width: 25px; }
+.handshake-cell > i { position: absolute; top: 2px; right: 3px; color: var(--mark); font-size: 9px; }
+
+.handshake-console { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 14px; min-width: 0; }
+.handshake-reader {
+  --light: var(--hh-route);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 290px);
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--hh-line);
+  border-radius: 4px 4px 1px 1px;
+  background: var(--hh-control);
+}
+.handshake-reader[data-reader="accepted"] { --light: var(--hh-success); }
+.handshake-reader[data-reader="rejected"] { --light: var(--hh-threat); }
+.handshake-light { width: 8px; height: 8px; border-radius: 50%; background: var(--light); box-shadow: 0 0 7px var(--light); }
+.handshake-mouth { flex: 1; height: 6px; border-radius: 3px; background: var(--hh-bg); border-bottom: 1px solid var(--light); }
+.handshake-badge {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 290px);
+  margin-top: -4px;
+  padding: 9px 12px 12px;
+  border: 1px solid var(--hh-accent);
+  border-radius: 3px 3px 9px 9px;
+  background: color-mix(in srgb, var(--hh-accent) 9%, var(--hh-raised));
+}
+.handshake-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hh-text) 45%, transparent), transparent);
+}
+.handshake-badge-head { margin-bottom: 7px; color: var(--hh-muted); font: 700 11px/1.2 var(--hh-tabular); }
+.handshake-badge-head i { color: var(--hh-accent); }
+.handshake-slots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 52px); justify-content: center; gap: 6px; }
+.hh-shell .handshake-slot {
+  --hs-surface-control: var(--hh-bg);
+  --hs-surface-control-hover: var(--hs-surface-control);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--hh-line);
+  border-radius: 3px;
+  background: var(--hs-surface-control);
+  color: var(--hs-text-primary);
+}
+.hh-shell .handshake-slot.is-next { border: 2px solid var(--hh-accent); }
+.hh-shell .handshake-slot.is-free { border-color: var(--hh-success); --hs-text-primary: var(--hh-success); }
+.handshake-keys { display: grid; grid-template-columns: repeat(5, 50px); justify-content: center; gap: 6px; }
+.hh-shell .handshake-key { position: relative; display: grid; place-items: center; width: 50px; height: 48px; padding: 0; color: var(--hh-text); touch-action: manipulation; }
+.hh-shell .handshake-key:is([data-mark="exact"], [data-mark="misplaced"], [data-mark="absent"]) { --hs-surface-control-hover: var(--hs-surface-control); }
+.hh-shell .handshake-key:is([data-mark="exact"], [data-mark="misplaced"]) { --hs-surface-control: color-mix(in srgb, var(--mark) 20%, var(--hh-control)); border-color: var(--mark); border-bottom-width: 3px; background: var(--hs-surface-control); }
+.hh-shell .handshake-key[data-mark="absent"] { --hs-surface-control: transparent; --hs-text-primary: color-mix(in srgb, var(--hh-muted) 60%, var(--hh-bg)); border-style: dashed; background: var(--hs-surface-control); color: var(--hs-text-primary); }
+.hh-shell .handshake-key:disabled { opacity: .38; }
+.hh-shell .handshake-present { width: min(100%, 290px); min-height: 42px; }
+.hh-shell .handshake-present:disabled { opacity: .45; }
+.hh-shell .handshake-legend i { color: var(--mark); }
+
+.handshake-spoof-shell:not(.has-reduced-effects) .handshake-badge.is-scanning { animation: hh-badge-insert .55s ease-in-out; }
+.handshake-spoof-shell:not(.has-reduced-effects) .handshake-badge.is-scanning::after { animation: hh-badge-sweep .55s ease-in-out; }
+.handshake-spoof-shell:not(.has-reduced-effects) .handshake-answer.is-latest .handshake-cell { animation: hh-badge-answer .28s ease-out backwards; animation-delay: calc(.3s + var(--slot) * .13s); }
+@keyframes hh-badge-insert { 45% { transform: translateY(-15px); } }
+@keyframes hh-badge-sweep { 15% { opacity: 0; transform: translateX(-100%); } 45% { opacity: 1; } 85% { opacity: 0; transform: translateX(300%); } }
+@keyframes hh-badge-answer { from { opacity: 0; transform: rotateX(80deg); } }
+
+@container hh-shell (max-width: 620px) {
+  .handshake-board { grid-template-columns: minmax(0, 1fr); }
+  .handshake-answers { border-inline-end: 0; border-block-end: 1px solid var(--hh-line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .handshake-spoof-shell .handshake-answer.is-latest .handshake-cell { animation: none !important; }
+}

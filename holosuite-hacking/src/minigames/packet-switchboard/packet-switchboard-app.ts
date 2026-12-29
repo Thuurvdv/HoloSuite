@@ -1,5 +1,7 @@
 import { getDifficultyProfile } from "../../core/difficulty";
-import { postHackResultMessage } from "../../core/chat";
+import { reportHackResult } from "../../core/hack-result";
+import type { HackPresentation } from "../../ui/hack-presentation";
+import { bindIntrusionWindow, IntrusionFeedback, intrusionHud, pulseIntrusionPart } from "../../ui/intrusion-hud";
 import {
   cycleJunctionDirection,
   describeDirection,
@@ -20,6 +22,11 @@ const LegacyApplication = getLegacyApplicationBase();
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+function traceBends(x1: number, x2: number) {
+  const span = x2 - x1;
+  return [x1 + span * .28, x1 + span * .72];
 }
 
 function createRunSeed(rollTotal: number, dc: number, profile: any) {
@@ -53,6 +60,8 @@ export class PacketSwitchboardApp extends LegacyApplication {
   onLiveState: any;
   onLiveEnd: any;
   liveEnded: boolean;
+  feedback = new IntrusionFeedback();
+  presentation?: HackPresentation;
 
   constructor(options: any = {}) {
     super(options);
@@ -115,12 +124,14 @@ export class PacketSwitchboardApp extends LegacyApplication {
       tuning: this.tuning,
       board: this.board,
       state: this.state,
+      maxActivePackets: this.getMaxActivePackets(),
+      resultSummary: this.state.delivered + " delivered · " + this.state.corrupted + " corrupted",
       deliveryPercent: Math.round((this.state.delivered / this.board.deliveryGoal) * 100),
       nextPackets: this.getUpcomingPackets(),
       gridStyle: `--lane-count: ${this.board.laneCount}; --column-count: ${this.board.columnCount};`,
-      resultTitle: this.state.result === "success" ? "Payload Delivered" : "Routing Compromised",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All priority packets reached their ports." : "Trace completed before delivery."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: intrusionHud(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "All priority packets reached their ports." : "Trace completed before delivery.")
     };
   }
 
@@ -134,9 +145,12 @@ export class PacketSwitchboardApp extends LegacyApplication {
       html.find("[data-action='start']").on("click", () => this.startRun());
       html.find("[data-action='abort']").on("click", () => this.abort());
     }
-    html.find("[data-action='close']").on("click", () => this.close());
-    window.removeEventListener("keydown", this.boundHoveredKeydown);
-    if (!this.readOnly) window.addEventListener("keydown", this.boundHoveredKeydown);
+    const root = html.find(".hh-intrusion")[0] ?? html[0];
+    bindIntrusionWindow(root, this);
+    this.presentation?.attach(root);
+    window.removeEventListener("keydown", this.boundHoveredKeydown, true);
+    // Capture valid junction shortcuts before Foundry handles the same arrows.
+    if (!this.readOnly) window.addEventListener("keydown", this.boundHoveredKeydown, true);
     this.syncDom();
   }
 
@@ -147,9 +161,10 @@ export class PacketSwitchboardApp extends LegacyApplication {
   }
 
   async close(options: any = {}) {
+    if (!this.readOnly && this.state.isRunning) this.finish("failure", "Connection dropped", { render: false });
     const finalState = this.serializeLiveState();
     this.stopTimer();
-    window.removeEventListener("keydown", this.boundHoveredKeydown);
+    window.removeEventListener("keydown", this.boundHoveredKeydown, true);
     if (!this.readOnly && !this.liveEnded) {
       this.liveEnded = true;
       this.onLiveEnd?.(finalState);
@@ -193,7 +208,13 @@ export class PacketSwitchboardApp extends LegacyApplication {
   }
 
   handleHoveredJunctionKeydown(event: KeyboardEvent) {
-    if (!this.hoveredJunctionId || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    const focused = target?.closest<HTMLElement>("[data-junction-id]");
+    if (focused && !this.element?.[0]?.contains(focused)) return;
+    if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
+    const junctionId = this.hoveredJunctionId ?? focused?.dataset.junctionId;
+    if (!junctionId) return;
     const directions: Record<string, number> = {
       ArrowUp: -1,
       ArrowRight: 0,
@@ -202,7 +223,7 @@ export class PacketSwitchboardApp extends LegacyApplication {
     if (!(event.key in directions)) return;
     event.preventDefault();
     event.stopPropagation();
-    this.setJunctionDirection(this.hoveredJunctionId, directions[event.key]);
+    this.setJunctionDirection(junctionId, directions[event.key]);
   }
 
   cycleJunction(junctionId: string) {
@@ -224,7 +245,7 @@ export class PacketSwitchboardApp extends LegacyApplication {
       element.setAttribute("aria-label", `Junction lane ${junction.row + 1}, column ${junction.column + 1}: ${junction.directionLabel}`);
       element.setAttribute("title", `Route ${junction.directionLabel}. Click to change direction.`);
     }
-    this.syncRoutePreview();
+    this.syncRoutePreview(true);
     this.publishLiveState(true);
   }
 
@@ -296,7 +317,8 @@ export class PacketSwitchboardApp extends LegacyApplication {
     this.state.activePackets = this.state.activePackets.filter((candidate) => candidate.runtimeId !== packet.runtimeId);
     if (packet.row === packet.targetRow) {
       this.state.delivered += 1;
-      this.flashBoard("delivery-pulse");
+      this.feedback.report("Packet delivered · " + packet.port, "success");
+      this.pulseReceiver(packet.row, true);
       if (this.state.delivered >= this.board.deliveryGoal) this.finish("success", "Priority payload delivered");
       return;
     }
@@ -304,14 +326,22 @@ export class PacketSwitchboardApp extends LegacyApplication {
     this.state.corrupted += 1;
     const penalty = Math.max(0, Number(this.tuning.misroutePenaltySeconds ?? 5));
     this.state.tracePenaltySeconds += penalty;
-    this.flashBoard("misroute-pulse");
+    this.feedback.report("Packet corrupted · wrong output", "threat");
+    this.pulseReceiver(packet.row, false);
     if (penalty > 0) ui.notifications?.warn?.(`Packet misrouted. Trace jumped by ${penalty}s.`);
   }
 
-  flashBoard(className: string) {
-    const shell = this.element?.find?.(".packet-switchboard-shell");
-    shell?.addClass?.(className);
-    window.setTimeout(() => shell?.removeClass?.(className), 320);
+  pulseReceiver(row: number, delivered: boolean) {
+    const root = this.element?.[0] as HTMLElement | undefined;
+    const port = root?.querySelector("[data-output-row=\"" + row + "\"]");
+    const color = delivered ? "var(--hh-success)" : "var(--hh-threat)";
+    pulseIntrusionPart(port, [
+      { boxShadow: "inset 0 0 0 2px " + color, transform: delivered ? "scale(1.05)" : "translateX(2px)" },
+      { boxShadow: "inset 0 0 0 0 transparent", transform: "none" }
+    ], 360);
+    pulseIntrusionPart(root?.querySelector(delivered ? "[data-delivery-text]" : "[data-corrupted-text]"), [
+      { color, opacity: .55 }, { opacity: 1 }
+    ], 300);
   }
 
   syncPreview() {
@@ -321,7 +351,13 @@ export class PacketSwitchboardApp extends LegacyApplication {
       const item = document.createElement("span");
       item.className = "packet-preview-chip";
       item.style.setProperty("--packet-color", packet.color);
-      item.textContent = `${packet.sourcePort} -> ${packet.port} / ${packet.label}`;
+      const symbol = document.createElement("i");
+      symbol.className = "packet-symbol";
+      symbol.dataset.packetKind = packet.colorId;
+      symbol.setAttribute("aria-hidden", "true");
+      const label = document.createElement("small");
+      label.textContent = packet.label;
+      item.append(symbol, packet.sourcePort + " → " + packet.port, label);
       return item;
     }));
     if (!preview.childElementCount) {
@@ -333,9 +369,16 @@ export class PacketSwitchboardApp extends LegacyApplication {
     this.syncRoutePreview();
   }
 
-  syncRoutePreview() {
+  syncRoutePreview(force = false) {
     const root = this.element?.[0] as HTMLElement | undefined;
     if (!root) return;
+    const matrix = root.querySelector<HTMLElement>(".packet-switchboard-matrix");
+    if (!matrix) return;
+    const activePacket = this.state.activePackets[0] ?? null;
+    const packet = activePacket ?? this.getUpcomingPackets()[0] ?? null;
+    const signature = packet ? [packet.id, packet.runtimeId, packet.row, packet.column].join(":") : "empty";
+    if (!force && matrix.dataset.route === signature) return;
+    matrix.dataset.route = signature;
     root.querySelectorAll(".packet-junction.is-route-preview, .packet-junction.is-route-danger").forEach((element) => {
       element.classList.remove("is-route-preview", "is-route-danger");
     });
@@ -343,8 +386,6 @@ export class PacketSwitchboardApp extends LegacyApplication {
       element.classList.remove("is-preview-source", "is-preview-target");
     });
 
-    const activePacket = this.state.activePackets[0] ?? null;
-    const packet = activePacket ?? this.getUpcomingPackets()[0] ?? null;
     if (!packet) {
       this.syncConnectionLines();
       return;
@@ -382,7 +423,7 @@ export class PacketSwitchboardApp extends LegacyApplication {
     }
 
     for (const junction of this.board.junctions) {
-      const line = root.querySelector<SVGLineElement>(`[data-connection-id="${junction.id}"]`);
+      const line = root.querySelector<SVGPathElement>(`[data-connection-id="${junction.id}"]`);
       if (!line) continue;
       const direction = normalizeJunctionDirection(junction.direction, junction.row, this.board.laneCount);
       const nextRow = clamp(junction.row + direction, 0, this.board.laneCount - 1);
@@ -392,10 +433,8 @@ export class PacketSwitchboardApp extends LegacyApplication {
         : ((junction.column + 1.5) / this.board.columnCount) * 100;
       const y1 = ((junction.row + 0.5) / this.board.laneCount) * 100;
       const y2 = ((nextRow + 0.5) / this.board.laneCount) * 100;
-      line.setAttribute("x1", String(x1));
-      line.setAttribute("y1", String(y1));
-      line.setAttribute("x2", String(x2));
-      line.setAttribute("y2", String(y2));
+      const [bendStart, bendEnd] = traceBends(x1, x2);
+      line.setAttribute("d", "M" + x1 + " " + y1 + "H" + bendStart + "L" + bendEnd + " " + y2 + "H" + x2);
       const junctionElement = root.querySelector(`[data-junction-id="${junction.id}"]`);
       line.classList.toggle("is-route-preview", Boolean(junctionElement?.classList.contains("is-route-preview")));
       line.classList.toggle("is-route-danger", Boolean(junctionElement?.classList.contains("is-route-danger")));
@@ -417,31 +456,51 @@ export class PacketSwitchboardApp extends LegacyApplication {
         element = document.createElement("div");
         element.className = "switchboard-packet";
         element.dataset.runtimePacket = packet.runtimeId;
+        element.dataset.packetKind = packet.colorId;
         element.style.setProperty("--packet-color", packet.color);
-        const label = document.createElement("span");
-        label.textContent = String(packet.targetRow + 1);
-        element.appendChild(label);
+        const symbol = document.createElement("i");
+        symbol.className = "packet-symbol";
+        symbol.dataset.packetKind = packet.colorId;
+        symbol.setAttribute("aria-hidden", "true");
+        element.append(symbol, String(packet.targetRow + 1));
+        element.setAttribute("aria-label", packet.label + " packet to " + packet.port);
         element.title = `${packet.label} packet to ${packet.port}`;
         layer.appendChild(element);
       }
       const x = packet.column < 0 ? 0 : ((packet.column + 0.5) / this.board.columnCount) * 100;
       const y = ((packet.row + 0.5) / this.board.laneCount) * 100;
-      element.style.left = `${clamp(x, 0, 100)}%`;
-      element.style.top = `${y}%`;
+      const position = packet.row + ":" + packet.column;
+      if (element.dataset.position === position) continue;
+      const [previousRow, previousColumn] = (element.dataset.position ?? "").split(":").map(Number);
+      const endX = clamp(x, 0, 100) + "%";
+      const endY = y + "%";
+      const startX = parseFloat(element.style.left);
+      const startY = parseFloat(element.style.top);
+      element.dataset.position = position;
+      element.style.left = endX;
+      element.style.top = endY;
+      // Snap to the snapshot when an observer skipped a step.
+      if (packet.column !== previousColumn + 1 || Math.abs(previousRow - packet.row) > 1) continue;
+      const [bendStart, bendEnd] = traceBends(startX, x);
+      const at = (routeX: number, routeY: number, offset: number) => ({
+        translate: (routeX - x) + "cqw " + (routeY - y) + "cqh",
+        offset
+      });
+      pulseIntrusionPart(element, [at(startX, startY, 0), at(bendStart, startY, .28),
+        at(bendEnd, y, .72), at(x, y, 1)], 165 * this.profile.visualGlitchIntensity);
     }
   }
 
   syncDom() {
     const element = this.element?.[0] as HTMLElement | undefined;
     if (!element) return;
-    const trace = element.querySelector<HTMLElement>("[data-trace-fill]");
+    this.feedback.sync(element, this.state, this.state.tracePenaltySeconds, this.resultMessage);
     const delivery = element.querySelector<HTMLElement>("[data-delivery-fill]");
-    if (trace) trace.style.width = `${this.state.traceProgress}%`;
     if (delivery) delivery.style.width = `${Math.min(100, (this.state.delivered / this.board.deliveryGoal) * 100)}%`;
     const values: Record<string, string> = {
-      "[data-trace-text]": `${Math.round(this.state.traceProgress)}%`,
       "[data-delivery-text]": `${this.state.delivered} / ${this.board.deliveryGoal}`,
       "[data-corrupted-text]": String(this.state.corrupted),
+      "[data-packet-penalty]": this.state.tracePenaltySeconds + "s",
       "[data-active-text]": `${this.state.activePackets.length} / ${this.getMaxActivePackets()}`
     };
     for (const [selector, value] of Object.entries(values)) {
@@ -454,16 +513,17 @@ export class PacketSwitchboardApp extends LegacyApplication {
   }
 
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: true });
+    if (this.state.result) return;
+    this.finish("failure", "Manual disconnect", { render: false });
+    await this.close();
   }
 
-  async finish(result: "success" | "failure", message: string, { close = false } = {}) {
+  finish(result: "success" | "failure", message: string, { render = true } = {}) {
     if (this.state.result) return;
     this.state.isRunning = false;
     this.state.result = result;
     this.stopTimer();
     this.resultMessage = message;
-    await this.render(false);
     this.publishLiveState(true);
 
     const payload = {
@@ -480,22 +540,9 @@ export class PacketSwitchboardApp extends LegacyApplication {
       tracePenaltySeconds: this.state.tracePenaltySeconds,
       traceProgress: this.state.traceProgress
     };
-
-    if (this.chatOnResult) {
-      await postHackResultMessage({
-        title: "Packet Switchboard",
-        result,
-        actorName: this.actorName,
-        message,
-        quickOutcome: this.quickOutcome,
-
-        rollTotal: this.rollTotal,
-        dc: this.dc
-      });
-    }
-    if (result === "success") this.onSuccess?.(payload);
-    else this.onFailure?.(payload);
-    if (close) await this.close();
+    reportHackResult(this, "Packet Switchboard", payload);
+    // A window that is closing must not render again.
+    if (render) void this.render(false);
   }
 
   serializeLiveState() {
@@ -531,7 +578,12 @@ export class PacketSwitchboardApp extends LegacyApplication {
 
   applyLiveState(snapshot: any) {
     if (!this.readOnly || !snapshot?.state) return;
+    if (this.state.hasStarted) {
+      if (snapshot.state.corrupted > this.state.corrupted) this.feedback.report("Packet corrupted · wrong output", "threat");
+      else if (snapshot.state.delivered > this.state.delivered) this.feedback.report("Packet delivered", "success");
+    }
     const previousSignature = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       junctions: this.board.junctions.map((junction) => [junction.id, junction.direction]),
       result: this.state.result
     });
@@ -545,6 +597,7 @@ export class PacketSwitchboardApp extends LegacyApplication {
     }
     this.resultMessage = snapshot.resultMessage || undefined;
     const nextSignature = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       junctions: this.board.junctions.map((junction) => [junction.id, junction.direction]),
       result: this.state.result
     });

@@ -1,0 +1,147 @@
+<section class="hh-shell nm-shell" data-holosuite-branding="holosuite-hacking">
+  <header class="nm-header" data-window-drag>
+    <div>
+      <p class="hh-brand"><span data-holosuite-brand-name>HoloSuite</span></p>
+      <h2><span data-holosuite-brand-icon><span class="hh-module-icon" aria-hidden="true"></span></span> Network Map</h2>
+      {{#if subtitle}}<p class="nm-subtitle">{{subtitle}}</p>{{/if}}
+    </div>
+    <div class="nm-header-actions">
+      {{#if live}}<strong class="nm-live"><span aria-hidden="true"></span> {{#if canInteract}}Live{{else}}View only{{/if}}</strong>{{/if}}
+      {{#if preview}}<strong class="nm-preview">Player preview</strong>{{/if}}
+      {{#if isGM}}{{#if shared}}<strong class="nm-live"><span aria-hidden="true"></span> Sharing</strong>{{/if}}{{/if}}
+      {{#if hasMap}}<button type="button" data-map-action="fit"><i class="fa-solid fa-expand" aria-hidden="true"></i> Fit Map</button>{{/if}}
+      <button type="button" class="hh-window-close" data-action="close" aria-label="Close Network Map" title="Close Network Map"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  {{#if hasMap}}
+    {{#if editing}}
+      <div class="nm-toolbar">
+        <label>Network name <input data-map-field="name" maxlength="64" value="{{subtitle}}" /></label>
+        <label class="nm-target">Target look <select data-map-field="target">{{#each targets}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label>Network operator <select data-map-field="operator">
+          <option value="">No operator (view only)</option>
+          {{#each operators}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select></label>
+        <label class="nm-alarm-limit">Alarm chances <input type="number" data-map-field="alarm-limit" min="1" step="1" value="{{alarmLimit}}" required /></label>
+        <button type="button" data-map-action="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Node</button>
+        <button type="button" data-map-action="preview"><i class="fa-solid fa-eye" aria-hidden="true"></i> Player Preview</button>
+        {{#if shared}}
+          <button type="button" data-map-action="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop Sharing</button>
+        {{else}}
+          <button type="button" class="hh-primary" data-map-action="share" {{#unless canShare}}disabled title="Activate this scene to share its map"{{/unless}}><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share with Players</button>
+        {{/if}}
+      </div>
+    {{/if}}
+
+    {{#if hasAlarm}}
+      <div class="nm-alarm{{#if isLockedOut}} is-locked-out{{/if}}" role="status">
+        <strong>Alarm</strong>
+        <progress class="nm-alarm-meter" value="{{alarmCount}}" max="{{alarmLimit}}" aria-label="Alarms used"></progress>
+        <span>{{alarmCount}} / {{alarmLimit}}</span>
+        <span>{{#if isLockedOut}}Locked out. {{#if editing}}Reset the alarm to let the players continue.{{else}}Only the GM can reset the alarm.{{/if}}{{else}}{{#if activeHack}}{{activeHack.user}} is hacking {{activeHack.node}}{{else}}{{#if canInteract}}Select a reachable node to move or break in.{{/if}}{{/if}}{{/if}}</span>
+        {{#if editing}}
+          <span class="nm-alarm-actions">
+            {{#if activeHack}}<button type="button" data-map-action="release" title="Stop waiting for this player's result">Cancel Hack</button>{{/if}}
+            <button type="button" data-map-action="reset-alarm">Reset Alarm</button>
+            <button type="button" data-map-action="restart" {{#unless canRestart}}disabled{{/unless}} title="Lock every node again and put the crew back where the players started">Restart Break-in</button>
+          </span>
+        {{/if}}
+      </div>
+    {{/if}}
+
+    <div class="nm-workspace {{#if editing}}is-editor{{/if}}">
+      <div class="nm-viewport" tabindex="0" role="region" aria-label="Network graph. Drag or use arrow keys to pan. Scroll to zoom.">
+        <div class="nm-stage" {{#if cameraTransform}}style="transform: {{cameraTransform}}"{{/if}}>
+          <div class="nm-floor" style="width: {{boardWidth}}px; height: {{boardHeight}}px; transform: {{floorTransform}}" aria-hidden="true"></div>
+          <svg class="nm-routes" width="{{boardWidth}}" height="{{boardHeight}}" aria-hidden="true">
+            <g transform="{{floorTransform}}">
+              {{#each routes}}
+                <path data-map-route="{{id}}" data-map-from="{{from}}" data-map-to="{{to}}" class="nm-route{{#if traveled}} is-traveled{{/if}}{{#if hiddenFromPlayers}} is-private{{/if}}{{#if locked}} is-locked{{/if}}" d="{{d}}"></path>
+              {{/each}}
+            </g>
+          </svg>
+          {{#each routes}}
+            {{#if locked}}<span class="nm-route-lock" data-map-lock="{{id}}" style="left: {{x}}px; top: {{y}}px" title="Locked route" aria-label="Locked route" role="img"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>{{/if}}
+          {{/each}}
+          {{#each nodes}}
+            {{#if ../editing}}
+              <button type="button" data-map-action="select" data-map-id="{{id}}" aria-pressed="{{#if chosen}}true{{else}}false{{/if}}"
+            {{else}}{{#if canEnter}}<button type="button" data-map-action="enter" data-map-id="{{id}}"{{else}}<div data-map-id="{{id}}"{{/if}}{{/if}}
+              class="nm-node type-{{type}}{{#if isCrew}} is-crew{{/if}}{{#if chosen}} is-selected{{/if}}{{#if hiddenFromPlayers}} is-private{{/if}}{{#if canEnter}} can-enter{{#if isNew}} is-new{{/if}}{{/if}}{{#if isActive}} is-hacking{{/if}}"
+              style="left: {{x}}px; top: {{y}}px">
+              {{#if isCrew}}<span class="nm-crew-marker" aria-hidden="true"></span>{{/if}}
+              <span class="nm-glyph" aria-hidden="true"><i class="fa-solid {{icon}}"></i></span>
+              <span class="nm-node-label">
+                {{#if isCrew}}<span class="nm-crew-badge">You are here</span>{{/if}}
+                <strong>{{name}}</strong>{{#if hiddenFromPlayers}}<small>GM only</small>{{/if}}
+                {{#if isActive}}<small class="nm-lock-state"><i class="fa-solid fa-terminal" aria-hidden="true"></i> Hacking</small>
+                {{else}}{{#if lockState}}<small class="nm-lock-state is-{{lockState}}"><i class="fa-solid {{lockIcon}}" aria-hidden="true"></i> {{lockLabel}}</small>{{/if}}{{/if}}
+              </span>
+            {{#if ../editing}}</button>{{else}}{{#if canEnter}}</button>{{else}}</div>{{/if}}{{/if}}
+          {{/each}}
+        </div>
+        {{#if isEmpty}}<div class="nm-board-empty">{{#if editing}}Add the first node, then drag it into position.{{else}}No nodes have been revealed.{{/if}}</div>{{/if}}
+      </div>
+
+      {{#if editing}}
+        <aside class="nm-inspector" aria-label="Node and route editor">
+          {{#if selected}}
+            <h3>Selected node</h3>
+            <label>Name <input data-map-field="node-name" value="{{selected.name}}" maxlength="48" /></label>
+            <label>Type <select data-map-field="type">{{#each types}}<option value="{{type}}" {{#if selected}}selected{{/if}}>{{type}}</option>{{/each}}</select></label>
+            <label class="nm-check"><input type="checkbox" data-map-field="reveal" {{#if selected.revealed}}checked{{/if}} /> Reveal node to players</label>
+            <div class="nm-edit-actions">
+              <button type="button" class="hh-primary" data-map-action="move" {{#unless canMove}}disabled title="Reveal the node and open a public route to it"{{/unless}}>{{#if canSetCrew}}Set Crew Here{{else}}Move Crew Here{{/if}}</button>
+              {{#unless canSetCrew}}<button type="button" data-map-action="clear-crew">Clear Crew</button>{{/unless}}
+              <button type="button" data-map-action="delete">Delete Node</button>
+            </div>
+            <h3>Hack</h3>
+            {{#if selectedHack}}
+              <p>{{selectedHack.title}}{{#if selectedHack.breached}} · broken into{{/if}}</p>
+              <div class="nm-edit-actions">
+                <button type="button" data-map-action="hack">Edit Hack</button>
+                {{#if selectedHack.breached}}<button type="button" data-map-action="relock">Lock Again</button>{{/if}}
+                <button type="button" data-map-action="remove-hack">Remove</button>
+              </div>
+            {{else}}
+              <button type="button" data-map-action="hack">Add Hack</button>
+              <p>The operator must win a minigame to enter this node.</p>
+            {{/if}}
+            <h3>Routes</h3>
+            {{#each links}}
+              <div class="nm-link">
+                <strong>{{name}}</strong>
+                <button type="button" data-map-action="disconnect" data-map-id="{{id}}" aria-label="Remove the route to {{name}}" title="Remove route"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                <select data-map-field="visibility" data-map-id="{{id}}" aria-label="Who sees the route to {{name}}">
+                  {{#each visibilityOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+                <label class="nm-check"><input type="checkbox" data-map-field="lock" data-map-id="{{id}}" {{#if locked}}checked{{/if}} /> Locked</label>
+              </div>
+            {{/each}}
+            {{#if candidates.length}}
+              <label>Add a route to
+                <select data-map-field="connect">
+                  <option value="">Choose a node</option>
+                  {{#each candidates}}<option value="{{id}}">{{name}}</option>{{/each}}
+                </select>
+              </label>
+            {{else}}
+              <p>{{#if links.length}}Connected to every other node.{{else}}Add another node to draw a route.{{/if}}</p>
+            {{/if}}
+          {{else}}
+            <p>Select a node to reveal it, configure its links, or move the crew.</p>
+          {{/if}}
+        </aside>
+      {{/if}}
+    </div>
+    <footer class="nm-legend" aria-label="Route legend">
+      <span><i class="nm-key is-traveled"></i> Route taken</span>
+      <span><i class="nm-key is-known"></i> Known route</span>
+      <span><i class="nm-key is-locked"></i> Locked</span>
+      {{#if editing}}<span><i class="nm-key is-private"></i> GM only</span>{{/if}}
+    </footer>
+  {{else}}
+    <div class="nm-empty"><p>{{status}}</p></div>
+  {{/if}}
+</section>

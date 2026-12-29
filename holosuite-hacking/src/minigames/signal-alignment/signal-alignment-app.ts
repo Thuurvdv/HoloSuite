@@ -1,5 +1,7 @@
 import { getDifficultyProfile } from "../../core/difficulty";
-import { postHackResultMessage } from "../../core/chat";
+import { reportHackResult } from "../../core/hack-result";
+import type { HackPresentation } from "../../ui/hack-presentation";
+import { bindIntrusionWindow, IntrusionFeedback, intrusionHud, pulseIntrusionPart } from "../../ui/intrusion-hud";
 import { clampFrequency, generateSignalChannels } from "./signal-alignment-generator";
 import { getLegacyApplicationBase } from "../../../../shared/src/application-base";
 
@@ -13,6 +15,13 @@ const LegacyApplication = getLegacyApplicationBase();
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+function createRunSeed(rollTotal: number, dc: number, profile: any) {
+  const entropy = typeof globalThis.crypto?.randomUUID === "function"
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now()}:${performance.now()}:${Math.random()}`;
+  return `${rollTotal}:${dc}:${profile.profileId ?? profile.id}:signal:${entropy}`;
 }
 
 export class SignalAlignmentApp extends LegacyApplication {
@@ -37,6 +46,8 @@ export class SignalAlignmentApp extends LegacyApplication {
   onLiveState: any;
   onLiveEnd: any;
   liveEnded: boolean;
+  feedback = new IntrusionFeedback();
+  presentation?: HackPresentation;
 
   constructor(options: any = {}) {
     super(options);
@@ -44,7 +55,7 @@ export class SignalAlignmentApp extends LegacyApplication {
     this.rollTotal = this.quickOutcome ? null : Number(options.rollTotal ?? 15);
     this.dc = this.quickOutcome ? null : Number(options.dc ?? 15);
     this.profile = options.profile ? { ...options.profile } : getDifficultyProfile(this.rollTotal, this.dc, null, { quickOutcome: this.quickOutcome });
-    this.seed = options.seed ?? `${this.rollTotal}:${this.dc}:${this.profile.profileId ?? this.profile.id}:signal`;
+    this.seed = options.seed ?? createRunSeed(this.rollTotal, this.dc, this.profile);
     this.onSuccess = typeof options.onSuccess === "function" ? options.onSuccess : null;
     this.onFailure = typeof options.onFailure === "function" ? options.onFailure : null;
     this.actorName = String(options.actorName ?? "Hacker");
@@ -78,30 +89,13 @@ export class SignalAlignmentApp extends LegacyApplication {
       popOut: true,
       resizable: true,
       width: 840,
-      height: 640,
+      height: 710,
       template: TEMPLATE_PATH
     });
   }
 
   getData() {
-    const channels = this.channels.map((channel) => {
-      const delta = Math.abs(channel.value - channel.target);
-      const aligned = delta <= channel.tolerance;
-      const targetVisible = this.isTargetVisible(channel);
-      return {
-        ...channel,
-        valueLabel: channel.value.toFixed(1),
-        aligned,
-        targetVisible,
-        targetLabel: targetVisible ? channel.target : "??",
-        deltaRevealLabel: targetVisible ? delta.toFixed(1) : "--",
-        targetStateLabel: aligned ? "locked" : targetVisible ? "signal found" : "searching",
-        waveDurationSeconds: Math.max(1.2, 3.2 - (Number(this.profile.noiseLevel ?? 0) * 2)),
-        targetLeft: channel.target,
-        toleranceLeft: clamp(channel.target - channel.tolerance, 0, 100),
-        toleranceWidth: clamp(channel.tolerance * 2, 1, 100)
-      };
-    });
+    const channels = this.channels.map((channel) => this.getChannelDisplay(channel));
 
     return {
       quickOutcome: this.quickOutcome,
@@ -113,11 +107,34 @@ export class SignalAlignmentApp extends LegacyApplication {
       profile: this.profile,
       channels,
       state: this.state,
-      allAligned: this.areAllChannelsAligned(),
       lockPercent: Math.round(this.state.lockProgress * 100),
-      resultTitle: this.state.result === "success" ? "Signal Locked" : "Signal Lost",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Transmission Decrypted" : "Trace Complete"),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: intrusionHud(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Transmission Decrypted" : "Trace Complete")
+    };
+  }
+
+  getChannelDisplay(channel: any) {
+    const delta = Math.abs(channel.value - channel.target);
+    const aligned = delta <= channel.tolerance;
+    const targetVisible = this.isTargetVisible(channel);
+    const bandStart = clamp(channel.target - channel.tolerance, 0, 100);
+    const bandEnd = clamp(channel.target + channel.tolerance, 0, 100);
+    return {
+      id: channel.id,
+      label: channel.label,
+      value: channel.value,
+      valueLabel: channel.value.toFixed(1),
+      aligned,
+      targetVisible,
+      targetLabel: targetVisible ? String(channel.target) : "",
+      deltaRevealLabel: targetVisible ? delta.toFixed(1) : "",
+      targetStateLabel: aligned
+        ? (this.state.lockProgress > 0 ? "Holding" : "Aligned")
+        : (targetVisible ? "Signal found" : "Searching"),
+      targetLeft: targetVisible ? channel.target : 0,
+      toleranceLeft: targetVisible ? bandStart : 0,
+      toleranceWidth: targetVisible ? bandEnd - bandStart : 0
     };
   }
 
@@ -130,7 +147,9 @@ export class SignalAlignmentApp extends LegacyApplication {
     } else {
       html.find("[data-channel-slider]").prop("disabled", true);
     }
-    html.find("[data-action='close']").on("click", () => this.close());
+    const root = html.find(".hh-intrusion")[0] ?? html[0];
+    bindIntrusionWindow(root, this);
+    this.presentation?.attach(root);
     this.syncDom();
   }
 
@@ -141,6 +160,7 @@ export class SignalAlignmentApp extends LegacyApplication {
   }
 
   async close(options: any = {}) {
+    if (!this.readOnly && this.state.isRunning) this.finish("failure", "Connection dropped", { render: false });
     const finalState = this.serializeLiveState();
     this.stopTimer();
     if (!this.readOnly && !this.liveEnded) {
@@ -246,17 +266,18 @@ export class SignalAlignmentApp extends LegacyApplication {
   }
 
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: true });
+    if (this.state.result) return;
+    this.finish("failure", "Manual disconnect", { render: false });
+    await this.close();
   }
 
-  async finish(result: "success" | "failure", message: string, { close = false } = {}) {
+  finish(result: "success" | "failure", message: string, { render = true } = {}) {
     if (this.state.result) return;
     this.state.isRunning = false;
     this.state.result = result;
     this.stopTimer();
     this.resultMessage = message;
     this.syncDom();
-    await this.render(false);
     this.publishLiveState(true);
 
     const payload = {
@@ -274,35 +295,17 @@ export class SignalAlignmentApp extends LegacyApplication {
       lockProgress: this.state.lockProgress,
       channels: this.channels.map((channel) => ({ ...channel }))
     };
-
-    if (this.chatOnResult) {
-      await postHackResultMessage({
-        title: "Signal Alignment",
-        result,
-        actorName: this.actorName,
-        message,
-        quickOutcome: this.quickOutcome,
-
-        rollTotal: this.rollTotal,
-        dc: this.dc
-      });
-    }
-
-    if (result === "success") this.onSuccess?.(payload);
-    else this.onFailure?.(payload);
-    if (close) await this.close();
+    reportHackResult(this, "Signal Alignment", payload);
+    // A window that is closing must not render again.
+    if (render) void this.render(false);
   }
 
   syncDom() {
     const element = this.element?.[0];
     if (!element) return;
-    const trace = element.querySelector("[data-trace-fill]");
-    const traceText = element.querySelector("[data-trace-text]");
     const mistakeText = element.querySelector("[data-mistake-text]");
     const lock = element.querySelector("[data-lock-fill]");
     const lockText = element.querySelector("[data-lock-text]");
-    if (trace) trace.style.width = `${this.state.traceProgress}%`;
-    if (traceText) traceText.textContent = `${Math.round(this.state.traceProgress)}%`;
     if (mistakeText) mistakeText.textContent = `${this.state.tracePenaltySeconds.toFixed(0)}s`;
     if (lock) lock.style.width = `${Math.round(this.state.lockProgress * 100)}%`;
     if (lockText) lockText.textContent = `${Math.round(this.state.lockProgress * 100)}%`;
@@ -310,22 +313,37 @@ export class SignalAlignmentApp extends LegacyApplication {
     for (const channel of this.channels) {
       const row = element.querySelector(`[data-channel-row="${channel.id}"]`);
       if (!row) continue;
-      const aligned = Math.abs(channel.value - channel.target) <= channel.tolerance;
-      const targetVisible = this.isTargetVisible(channel);
-      row.classList.toggle("is-aligned", aligned);
-      row.classList.toggle("is-target-visible", targetVisible);
-      row.querySelector("[data-channel-value]").textContent = channel.value.toFixed(1);
-      row.querySelector("[data-channel-target]").textContent = targetVisible ? String(channel.target) : "??";
-      row.querySelector("[data-channel-delta]").textContent = targetVisible ? Math.abs(channel.value - channel.target).toFixed(1) : "--";
-      row.querySelector("[data-channel-state]").textContent = aligned ? "locked" : targetVisible ? "signal found" : "searching";
+      const display = this.getChannelDisplay(channel);
+      const wasAligned = row.classList.contains("is-aligned");
+      const wasVisible = row.classList.contains("is-target-visible");
+      if (this.state.isRunning && display.aligned && !wasAligned) {
+        this.feedback.report(display.label + " synchronized", "success");
+        pulseIntrusionPart(row.querySelector(".signal-sync-sweep"), [
+          { opacity: 0, transform: "translateX(-100%)" },
+          { opacity: .8, offset: .35 },
+          { opacity: 0, transform: "translateX(100%)" }
+        ], 480);
+      } else if (this.state.isRunning && wasAligned && !display.aligned) {
+        this.feedback.report(display.label + " lost alignment", "warning");
+      } else if (this.state.isRunning && display.targetVisible && !wasVisible) {
+        this.feedback.report(display.label + " carrier detected");
+      }
+      row.classList.toggle("is-aligned", display.aligned);
+      row.classList.toggle("is-target-visible", display.targetVisible);
+      row.querySelector("[data-channel-value]").textContent = display.valueLabel;
+      row.querySelector("[data-channel-target]").textContent = display.targetLabel;
+      row.querySelector("[data-channel-delta]").textContent = display.deltaRevealLabel;
+      row.querySelector("[data-channel-details]").hidden = !display.targetVisible;
+      row.querySelector("[data-channel-state]").textContent = display.targetStateLabel;
       const slider = row.querySelector("[data-channel-slider]");
       if (slider && document.activeElement !== slider) slider.value = channel.value;
-      const wave = row.querySelector("[data-wave-fill]");
-      if (wave) {
-        wave.style.width = `${channel.value}%`;
-        wave.style.setProperty("--wave-duration", `${Math.max(1.2, 3.2 - (Number(this.profile.noiseLevel ?? 0) * 2))}s`);
-      }
+      row.querySelector("[data-wave-fill]").style.left = display.value + "%";
+      const band = row.querySelector("[data-channel-band]");
+      band.style.left = display.toleranceLeft + "%";
+      band.style.width = display.toleranceWidth + "%";
+      row.querySelector("[data-channel-marker]").style.left = display.targetLeft + "%";
     }
+    this.feedback.sync(element, this.state, this.state.tracePenaltySeconds, this.resultMessage);
     this.publishLiveState();
   }
 
@@ -356,12 +374,12 @@ export class SignalAlignmentApp extends LegacyApplication {
 
   applyLiveState(snapshot: any) {
     if (!this.readOnly || !snapshot?.state) return;
-    const resultChanged = this.state.result !== snapshot.state.result;
+    const layoutChanged = this.state.hasStarted !== snapshot.state.hasStarted || this.state.result !== snapshot.state.result;
     this.state = { ...snapshot.state };
     this.channels = (snapshot.channels ?? []).map((channel) => ({ ...channel }));
     this.wasAligned = Boolean(snapshot.wasAligned);
     this.resultMessage = snapshot.resultMessage || undefined;
-    if (resultChanged) this.render(false);
+    if (layoutChanged) this.render(false);
     else this.syncDom();
   }
 

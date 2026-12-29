@@ -1,5 +1,8 @@
+/// <reference types="vite/client" />
+import intrusionHudTemplate from "../templates/intrusion-hud.html?raw";
 import { createHackingApi } from "./core/hacking-api";
-import { DIFFICULTY_PROFILES, normalizeQuickOutcome } from "./core/difficulty";
+import { registerCustomHackSounds } from "./core/hack-sound";
+import { DIFFICULTY_PROFILES, normalizePredeterminedOutcome, normalizeQuickOutcome } from "./core/difficulty";
 import { getDefaultRollSource, getRollOptions, rollSkillCheck } from "./core/check-roll";
 import { getDieOptions } from "../../shared/src/dice-checks";
 import { isCoC7System } from "./core/system-id";
@@ -17,14 +20,18 @@ import {
   getWorldUsers
 } from "./core/actor-skills";
 import { registerMinigame } from "./core/minigame-runner";
+import { DEFAULT_TARGET, getDefaultTarget, normalizeTarget, normalizeTargetName, TARGETS } from "./core/targets";
+import { openNetworkMap, registerNetworkMapSettings, startNetworkMap } from "./core/network-map-session";
 import { HackingLauncherApp, openHackConfiguration } from "./ui/hacking-launcher-app";
 import { DifficultyProfilesApp } from "./ui/difficulty-profiles-app";
 import { NodeIntrusionApp } from "./minigames/node-intrusion/node-intrusion-app";
 import { SignalAlignmentApp } from "./minigames/signal-alignment/signal-alignment-app";
 import { PacketSwitchboardApp } from "./minigames/packet-switchboard/packet-switchboard-app";
 import { PrismLockApp } from "./minigames/prism-lock/prism-lock-app";
+import { HandshakeSpoofApp } from "./minigames/handshake-spoof/handshake-spoof-app";
 
 declare const foundry: any;
+declare const Handlebars: any;
 declare const game: any;
 declare const ui: any;
 declare const Hooks: any;
@@ -34,12 +41,13 @@ declare const ChatMessage: any;
 
 const MODULE_ID = "holosuite-hacking";
 const SOCKET_NAME = `module.${MODULE_ID}`;
-const PENDING_CALLBACK_TTL_MS = 10 * 60 * 1000;
+const PENDING_HACK_TTL_MS = 4 * 60 * 60 * 1000;
 const LIVE_STATE_INTERVAL_MS = 200;
+const ENDED_VIEW_MS = 6000;
 
 let api: any = null;
 let launcherApp: any = null;
-const pendingCallbacks = new Map<string, any>();
+const pendingHacks = new Map<string, any>();
 const controllerSessions = new Map<string, any>();
 const spectatorApps = new Map<string, any>();
 
@@ -117,7 +125,7 @@ function registerSettings() {
   game.settings.registerMenu(MODULE_ID, "difficultyProfilesMenu", {
     name: "Difficulty Profiles",
     label: "Configure Profiles",
-    hint: "Tune Node Intrusion, Signal Alignment, Packet Switchboard, and Prism Lock difficulty settings.",
+    hint: "Tune Node Intrusion, Signal Alignment, Packet Switchboard, Prism Lock, and Handshake Spoof difficulty settings.",
     icon: "fas fa-sliders",
     type: DifficultyProfilesApp,
     restricted: true
@@ -130,15 +138,6 @@ function registerSettings() {
     config: false,
     type: String,
     default: ""
-  });
-
-  game.settings.register(MODULE_ID, "allowPlayerInteraction", {
-    name: "Allow Players To Interact Directly",
-    hint: "Reserved for future player-targeted play. The GM launcher remains GM-only for now.",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false
   });
 
   game.settings.register(MODULE_ID, "defaultLiveAudience", {
@@ -167,6 +166,27 @@ function registerSettings() {
       else closeSpectatorSessions();
     }
   });
+
+  game.settings.register(MODULE_ID, "defaultTarget", {
+    name: "Default Target Look",
+    hint: "The look and sound used for new hacks. The GM can pick another one for each hack.",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: Object.fromEntries(Object.entries(TARGETS).map(([id, { label }]) => [id, label])),
+    default: DEFAULT_TARGET
+  });
+
+  game.settings.register(MODULE_ID, "soundVolume", {
+    name: "Hacking Sound Volume",
+    hint: "Volume of the hacking sounds on your own computer. Set to 0 to turn them off.",
+    scope: "client",
+    config: true,
+    type: Number,
+    range: { min: 0, max: 1, step: 0.05 },
+    default: 0.5
+  });
+  registerCustomHackSounds();
 
   game.settings.register(MODULE_ID, "visualGlitchIntensity", {
     name: "Visual Glitch Intensity",
@@ -211,15 +231,18 @@ function registerMinigames() {
     icon: "fa-solid fa-bullseye",
     create: (options: any) => new PrismLockApp(options)
   });
+
+  registerMinigame({
+    id: "handshake-spoof",
+    title: "Handshake Spoof",
+    icon: "fa-solid fa-id-card",
+    description: "Work out a badge reader’s secret code.",
+    create: (options: any) => new HandshakeSpoofApp(options)
+  });
 }
 
 function openLauncher() {
-  if (!game.user?.isGM) {
-    ui.notifications?.warn?.("Only the GM can open HoloSuite Hacking.");
-    return null;
-  }
-
-  launcherApp = launcherApp ?? new HackingLauncherApp({ api });
+  launcherApp ??= new HackingLauncherApp(game.user?.isGM ? { api } : { api, width: 360, height: "auto" });
   launcherApp.render(true);
   return launcherApp;
 }
@@ -227,6 +250,7 @@ function openLauncher() {
 function exposeApi() {
   api = api ?? createHackingApi({ moduleId: MODULE_ID, openLauncher, openConfiguration: openHackConfiguration, createLiveController });
   api.sendHackToPlayer = sendHackToPlayer;
+  api.openNetworkMap = openNetworkMap;
   api.registerWithHoloSuite = tryRegisterWithHoloSuite;
   const foundryModule = game.modules.get(MODULE_ID);
   if (foundryModule) foundryModule.api = api;
@@ -246,8 +270,12 @@ function sendHackToPlayer(options: any = {}) {
 
   const payload = sanitizeLaunchPayload(options);
   const targetUser = getUserById(payload.userId);
-  if (payload.quickOutcome && (!targetUser || targetUser.isGM || targetUser.active === false)) {
+  if (payload.quickOutcome && (!targetUser || targetUser.isGM)) {
     ui.notifications?.warn?.("Choose a connected player for Quick Hack.");
+    return false;
+  }
+  if (payload.userId && (!targetUser || targetUser.active === false)) {
+    ui.notifications?.warn?.(`${targetUser?.name ?? "That player"} is not connected, so the hack was not sent.`);
     return false;
   }
   const actor = resolveHackerActor(payload.actorId, targetUser);
@@ -267,14 +295,14 @@ function sendHackToPlayer(options: any = {}) {
   const skillLabel = payload.quickOutcome ? "GM-selected outcome" : payload.skillLabel || getSkillLabel(payload.skillId, skillData);
   const skillModifier = skillData != null ? getSkillModifier(skillData) : payload.skillModifier;
 
-  if (typeof options.onSuccess === "function" || typeof options.onFailure === "function") {
-    const timeoutId = window.setTimeout(() => pendingCallbacks.delete(payload.requestId), PENDING_CALLBACK_TTL_MS);
-    pendingCallbacks.set(payload.requestId, {
-      onSuccess: typeof options.onSuccess === "function" ? options.onSuccess : null,
-      onFailure: typeof options.onFailure === "function" ? options.onFailure : null,
-      timeoutId
-    });
-  }
+  pendingHacks.set(payload.requestId, {
+    userId: payload.userId,
+    title: getMinigameTitle(payload.minigameType),
+    onSuccess: typeof options.onSuccess === "function" ? options.onSuccess : null,
+    onFailure: typeof options.onFailure === "function" ? options.onFailure : null,
+    onCancel: typeof options.onCancel === "function" ? options.onCancel : null,
+    timeoutId: window.setTimeout(() => pendingHacks.delete(payload.requestId), PENDING_HACK_TTL_MS)
+  });
 
   game.socket.emit(SOCKET_NAME, {
     type: "launch-request",
@@ -291,37 +319,64 @@ function sendHackToPlayer(options: any = {}) {
   return true;
 }
 
-function receiveSocketMessage(message: any) {
+/** Foundry passes the real sender next to the message. The payload's own user IDs can be made up. */
+function isTrustedSender(message: any, senderId: unknown) {
+  if (typeof senderId !== "string" || !senderId) return true;
+  const payload = message?.payload ?? {};
+  switch (message?.type) {
+    case "launch-request": return Boolean(getUserById(senderId)?.isGM);
+    case "live-sync-request": return payload.observerUserId === senderId;
+    case "live-start":
+    case "live-state":
+    case "live-end": return payload.hackerUserId === senderId;
+    default: return true;
+  }
+}
+
+function receiveSocketMessage(message: any, senderId?: string) {
   try {
+    if (!isTrustedSender(message, senderId)) return;
     if (String(message?.type ?? "").startsWith("live-")) {
       receiveLiveMessage(message);
       return;
     }
     if (message?.type === "result-report") {
-      receiveResultReport(message.payload ?? {});
+      receiveResultReport(message.payload ?? {}, senderId);
       return;
     }
     if (message?.type !== "launch-request") return;
     const payload = sanitizeLaunchPayload(message.payload ?? {});
     if (payload.userId && payload.userId !== game.user?.id) return;
     if (!payload.userId && game.user?.isGM) return;
-    if (payload.quickOutcome && !getUserById(payload.gmUserId)?.isGM) return;
+    if ((payload.quickOutcome || payload.predeterminedOutcome) && !getUserById(payload.gmUserId)?.isGM) return;
 
+    // The player already asked for this hack by clicking it on the Network Map.
+    if (payload.skipPrompt) { void startPlayerHack(payload); return; }
+
+    let answered = false;
     new Dialog({
-      title: getMinigameTitle(payload.minigameType),
+      title: "HoloSuite Hacking",
       content: renderStartPrompt(payload),
       buttons: {
         start: {
           icon: '<i class="fa-solid fa-terminal"></i>',
-          label: payload.quickOutcome ? "HACK" : "Accept and roll",
-          callback: async () => startPlayerHack(payload)
+          label: payload.quickOutcome ? "Accept hack" : "Accept and roll",
+          callback: async () => {
+            answered = true;
+            return startPlayerHack(payload);
+          }
+        },
+        decline: {
+          icon: '<i class="fa-solid fa-xmark"></i>',
+          label: "Decline"
         }
       },
-      default: "start"
+      default: "start",
+      close: () => { if (!answered) reportPlayerCancel(payload, "declined"); }
     }, {
       classes: ["holosuite-hacking-start-dialog"],
       width: 520,
-      height: 320,
+      height: "auto",
       resizable: true
     }).render(true);
   } catch (error) {
@@ -337,7 +392,7 @@ function createLiveController(payload: any) {
     return {
       start: () => {},
       publish: null,
-      end: null,
+      end: () => {},
       cancel: () => {}
     };
   }
@@ -390,7 +445,7 @@ function createLiveController(payload: any) {
       hackerUserId: session.hackerUserId,
       gmUserId: session.gmUserId,
       minigameType: String(data.type ?? payload.minigameType),
-      options: data.options ?? {},
+      options: { ...(data.options ?? {}), target: payload.target, targetName: payload.targetName },
       state: data.state ?? null
     };
     session.latestState = data.state ?? session.latestState;
@@ -457,7 +512,8 @@ function receiveLiveMessage(message: any) {
   if (message.type === "live-end") {
     spectatorApps.delete(sessionId);
     app.markLiveSessionEnded?.();
-    if (!payload.state?.state?.result) app.close?.();
+    // Leave the result up long enough to read. During a break-in these windows would otherwise pile up.
+    window.setTimeout(() => app.close?.(), payload.state?.state?.result ? ENDED_VIEW_MS : 0);
   }
 }
 
@@ -517,11 +573,20 @@ async function startPlayerHack(payload: any) {
   const actor = resolveHackerActor(payload.actorId, getUserById(payload.userId) ?? game.user);
 
   const rollResult: any = payload.quickOutcome ? { total: null, naturalRoll: null, rollSource: "gm" } : await rollPlayerSkill(payload, actor);
-  if (!payload.quickOutcome && !Number.isFinite(rollResult?.total)) return null;
+  if (!payload.quickOutcome && !Number.isFinite(rollResult?.total)) {
+    reportPlayerCancel(payload, "cancelled the roll for");
+    return null;
+  }
 
   const liveController = createLiveController(payload);
+  let reported = false;
+  const report = (result: any) => {
+    reported = true;
+    reportPlayerResult(payload, result);
+  };
   const options = {
     quickOutcome: payload.quickOutcome,
+    predeterminedOutcome: payload.predeterminedOutcome,
     rollTotal: rollResult.total,
     naturalRoll: rollResult.naturalRoll,
     dieSides: rollResult.dieSides,
@@ -536,11 +601,13 @@ async function startPlayerHack(payload: any) {
     actorName: actor?.name ?? payload.actorName ?? "Hacker",
     userId: payload.userId,
     skillId: payload.skillId,
+    target: payload.target,
+    targetName: payload.targetName,
     liveSessionId: payload.requestId,
     onLiveState: liveController.publish,
     onLiveEnd: liveController.end,
-    onSuccess: (result: any) => reportPlayerResult(payload, result),
-    onFailure: (result: any) => reportPlayerResult(payload, result)
+    onSuccess: report,
+    onFailure: report
   };
 
   const app = api.startHack({ ...options, type: payload.minigameType });
@@ -548,6 +615,15 @@ async function startPlayerHack(payload: any) {
     liveController.cancel();
     return null;
   }
+  const originalClose = app.close?.bind(app);
+  app.close = async (...args: any[]) => {
+    const closed = await originalClose?.(...args);
+    if (!reported) {
+      reported = true;
+      reportPlayerCancel(payload, "closed");
+    }
+    return closed;
+  };
   liveController.start(app.getLiveSessionData?.());
   return app;
 }
@@ -571,34 +647,48 @@ function reportPlayerResult(payload: any, result: any) {
   });
 }
 
-function receiveResultReport(payload: any = {}) {
+/** The player never started the puzzle, so this is neither a success nor a failure. */
+function reportPlayerCancel(payload: any, reason: string) {
+  reportPlayerResult(payload, { type: payload.minigameType, result: "cancelled", message: reason });
+}
+
+function receiveResultReport(payload: any = {}, senderId?: string) {
   if (!game.user?.isGM || payload.gmUserId !== game.user.id) return;
-  const callbacks = pendingCallbacks.get(payload.requestId);
-  pendingCallbacks.delete(payload.requestId);
-  if (callbacks?.timeoutId) window.clearTimeout(callbacks.timeoutId);
+  const pending = pendingHacks.get(payload.requestId);
+  if (!pending) return;
+  if (senderId && pending.userId && pending.userId !== senderId) return;
 
   const result = payload.result ?? {};
-  if (result.result === "success") callbacks?.onSuccess?.(result);
-  else callbacks?.onFailure?.(result);
+  const cancelled = result.result === "cancelled";
+  // A hack sent to everyone stays open until somebody finishes it.
+  if (!cancelled || pending.userId) {
+    window.clearTimeout(pending.timeoutId);
+    pendingHacks.delete(payload.requestId);
+  }
+  if (cancelled) {
+    const reason = ["declined", "closed", "cancelled the roll for"].includes(result.message) ? result.message : "closed";
+    const name = getUserById(senderId ?? pending.userId)?.name ?? "A player";
+    ui.notifications?.warn?.(`${name} ${reason} ${pending.title}.`);
+    pending.onCancel?.(result);
+  } else if (result.result === "success") pending.onSuccess?.(result);
+  else pending.onFailure?.(result);
 }
 
 function renderStartPrompt(payload: any) {
-  if (payload.quickOutcome) {
-    const label = payload.quickOutcome === "failure_but_playable" ? "Failure" : DIFFICULTY_PROFILES[payload.quickOutcome].label;
-    return `<section class="holosuite-hacking-start-prompt"><p>Quick Hack</p>
+  const quick = Boolean(payload.quickOutcome);
+  const nativePercentile = payload.rollSource === "system" && isCoC7System();
+  const difficulty = quick
+    ? (payload.quickOutcome === "failure_but_playable" ? "Failure" : DIFFICULTY_PROFILES[payload.quickOutcome].label)
+    : (nativePercentile ? "Set when rolling" : String(Number(payload.dc)));
+  const target = payload.targetName || TARGETS[payload.target].name;
+  return `<section class="holosuite-hacking-start-prompt" data-holosuite-branding="holosuite-hacking">
+    <span class="hh-start-icon" data-holosuite-brand-icon aria-hidden="true"><span class="hh-module-icon"></span></span>
+    <div>
+      <p><span data-holosuite-brand-name>HoloSuite Hacking</span> · ${quick ? "Incoming quick hack" : "Incoming hacking challenge"}</p>
       <h2>${escapeHtml(getMinigameTitle(payload.minigameType))}</h2>
-      <div>Result: ${escapeHtml(label)}</div></section>`;
-  }
-  // Native percentile checks choose their difficulty in the roll dialog, not via the hacking DC.
-  const difficulty = payload.rollSource === "system" && isCoC7System()
-    ? "Set when rolling" : String(Number(payload.dc));
-  return `
-    <section class="holosuite-hacking-start-prompt">
-      <p>Incoming hacking challenge</p>
-      <h2>${escapeHtml(getMinigameTitle(payload.minigameType))}</h2>
-      <div>Difficulty: ${escapeHtml(difficulty)}</div>
-    </section>
-  `;
+      <dl>${target ? `<div><dt>Target</dt><dd>${escapeHtml(target)}</dd></div>` : ""}<div><dt>${quick || nativePercentile ? "Difficulty" : "DC"}</dt><dd>${escapeHtml(difficulty)}</dd></div></dl>
+    </div>
+  </section>`;
 }
 
 function sanitizeLaunchPayload(payload: any = {}) {
@@ -608,6 +698,8 @@ function sanitizeLaunchPayload(payload: any = {}) {
   return {
     ...(quickOutcome ? { rollSource: "gm" } : getRollOptions(payload)),
     quickOutcome,
+    predeterminedOutcome: quickOutcome ? null : normalizePredeterminedOutcome(payload.predeterminedOutcome),
+    skipPrompt: payload.skipPrompt === true,
     requestId: String(payload.requestId ?? foundry.utils.randomID()),
     minigameType: String(payload.minigameType ?? payload.type ?? "node-intrusion"),
     userId: String(payload.userId ?? ""),
@@ -618,6 +710,8 @@ function sanitizeLaunchPayload(payload: any = {}) {
     skillModifier: Number(payload.skillModifier ?? 0),
     dc: Number(payload.dc ?? defaultDc),
     gmUserId: String(payload.gmUserId ?? ""),
+    target: payload.target === undefined ? getDefaultTarget() : normalizeTarget(payload.target),
+    targetName: normalizeTargetName(payload.targetName),
     liveAudience: normalizeLiveAudience(payload.liveAudience ?? defaultLiveAudience)
   };
 }
@@ -653,8 +747,6 @@ function tryRegisterWithHoloSuite() {
 
   holosuite.unregisterApp?.("node-intrusion");
 
-  // TODO: Replace this simple app registration with a richer HoloSuite Core
-  // integration once Core exposes player routing and app manifests.
   holosuite.registerApp({
     brandingInApp: true,
     id: MODULE_ID,
@@ -662,7 +754,7 @@ function tryRegisterWithHoloSuite() {
     icon: "fa-solid fa-terminal",
     premium: false,
     featureId: MODULE_ID,
-    playerVisible: false,
+    playerVisible: true,
     description: "Reusable hacking minigames for terminals, traces, and signal puzzles.",
     open: () => openLauncher()
   });
@@ -670,7 +762,9 @@ function tryRegisterWithHoloSuite() {
 }
 
 Hooks.once("init", () => {
+  Handlebars.registerPartial("holosuite-hacking-hud", intrusionHudTemplate);
   registerSettings();
+  registerNetworkMapSettings();
   registerMinigames();
   exposeApi();
 });
@@ -678,6 +772,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   exposeApi();
   game.socket?.on?.(SOCKET_NAME, receiveSocketMessage);
+  startNetworkMap();
   window.setTimeout(requestLiveSessionSync, 250);
   tryRegisterWithHoloSuite();
   window.setTimeout(() => tryRegisterWithHoloSuite(), 500);

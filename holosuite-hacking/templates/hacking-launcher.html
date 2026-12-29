@@ -1,169 +1,200 @@
-<section data-holosuite-branding="holosuite-hacking" class="hs-application hs-application--hacking hh-shell hh-launcher-shell">
-  <div class="hs-background" aria-hidden="true"></div>
-  <div class="hs-frame" aria-hidden="true">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-left" src="{{frameAssetBase}}/hs-frame-corner--top-left.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--top-right" src="{{frameAssetBase}}/hs-frame-corner--top-right.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-left" src="{{frameAssetBase}}/hs-frame-corner--bottom-left.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-corner hs-frame-corner--bottom-right" src="{{frameAssetBase}}/hs-frame-corner--bottom-right.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--left" src="{{frameAssetBase}}/hs-frame-edge--left.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-edge hs-frame-edge--right" src="{{frameAssetBase}}/hs-frame-edge--right.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--default hs-frame-header" src="{{frameAssetBase}}/hs-frame-header.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-left" src="{{frameAssetBase}}/hs-frame-corner--top-left--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--top-right" src="{{frameAssetBase}}/hs-frame-corner--top-right--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-left" src="{{frameAssetBase}}/hs-frame-corner--bottom-left--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-corner hs-frame-corner--bottom-right" src="{{frameAssetBase}}/hs-frame-corner--bottom-right--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--left" src="{{frameAssetBase}}/hs-frame-edge--left--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-edge hs-frame-edge--right" src="{{frameAssetBase}}/hs-frame-edge--right--space-police.svg" alt="">
-    <img class="hs-frame-piece hs-frame-piece--space-police hs-frame-header" src="{{frameAssetBase}}/hs-frame-header--space-police.svg" alt="">
-  </div>
-  <form class="hs-content holosuite-hacking-launcher">
+<section data-holosuite-branding="holosuite-hacking" class="hh-shell hh-launcher-shell">
+  <form class="holosuite-hacking-launcher">
     <header class="holosuite-hacking-launcher-header">
-      <p class="hh-kicker"><span data-holosuite-brand-icon></span><span data-holosuite-brand-name>HoloSuite / hacking deck</span></p>
-      <div class="hh-launcher-mode-row"><h2 data-launcher-heading>{{#if quickHack}}Quick Hack{{else}}Launch Minigame{{/if}}</h2>
-        <button type="button" data-action="quick-toggle" aria-pressed="{{#if quickHack}}true{{else}}false{{/if}}">{{#if quickHack}}Full setup{{else}}Quick Hack{{/if}}</button>
+      <div>
+        <p class="hh-brand"><span data-holosuite-brand-name>HoloSuite</span></p>
+        <h2 class="hh-setup-title"><span data-holosuite-brand-icon><span class="hh-module-icon" aria-hidden="true"></span></span> {{#if playerMode}}Hacking{{else}}{{#if configurationMode}}Configure Hack{{else}}Hacking Control{{/if}}{{/if}}</h2>
       </div>
-      <span>{{#if configurationMode}}Save a challenge for whoever attempts the hack.{{else}}Dispatch intrusion training to a player terminal.{{/if}}</span>
+      {{#unless playerMode}}
+      <div class="hh-launcher-modes" role="group" aria-label="Launch mode">
+        <button type="button" data-action="quick-toggle" data-mode="quick" aria-pressed="{{#if quickHack}}true{{else}}false{{/if}}"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Quick Hack</button>
+        <button type="button" data-action="quick-toggle" data-mode="full" aria-pressed="{{#if quickHack}}false{{else}}true{{/if}}"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Full Setup</button>
+      </div>
+      {{/unless}}
     </header>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-minigame"><span data-label-help="minigameType" tabindex="0" role="button" aria-expanded="false">Minigame</span></label>
-    <select id="{{fieldIdPrefix}}-minigame" name="minigameType">
-      {{#each minigames}}
-        <option value="{{id}}" {{#if selected}}selected{{/if}}>{{title}}</option>
-      {{/each}}
-    </select>
-  </div>
+    {{#unless configurationMode}}
+    <button class="hh-network-map-entry" type="button" data-action="network-map"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Network Map</button>
+    {{/unless}}
 
-  {{#unless configurationMode}}
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-player"><span data-label-help="userId" tabindex="0" role="button" aria-expanded="false">Player</span></label>
-    <select id="{{fieldIdPrefix}}-player" name="userId" required>
-      {{#each users}}
-        <option value="{{id}}">{{name}}</option>
-      {{/each}}
-    </select>
-  </div>
+    {{#unless playerMode}}
+    <fieldset class="hh-minigames">
+      <legend><span data-label-help="minigameType" tabindex="0" role="button" aria-expanded="false">Minigame</span></legend>
+      <div class="hh-minigame-grid">
+        {{#each minigames}}
+          <label class="hh-minigame-card">
+            <input type="radio" name="minigameType" value="{{id}}" {{#if selected}}checked{{/if}}>
+            <i class="fa-solid {{icon}}" aria-hidden="true"></i>
+            <span><strong>{{title}}</strong>{{#if description}}<small>{{description}}</small>{{/if}}</span>
+            <i class="fa-solid fa-check hh-card-selected" aria-hidden="true"></i>
+          </label>
+        {{/each}}
+      </div>
+    </fieldset>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-actor"><span data-label-help="actorId" tabindex="0" role="button" aria-expanded="false">Hacker character</span></label>
-    <select id="{{fieldIdPrefix}}-actor" name="actorId">
-      {{#each actors}}
-        <option value="{{id}}">{{name}} ({{ownerNames}})</option>
-      {{else}}
-        <option value="">Use assigned character</option>
-      {{/each}}
-    </select>
-  </div>
+    {{#unless configurationMode}}
+      <div class="hh-recipient">
+        <div class="form-group">
+          <label for="{{fieldIdPrefix}}-player"><span data-label-help="userId" tabindex="0" role="button" aria-expanded="false">Player</span></label>
+          <select id="{{fieldIdPrefix}}-player" name="userId" required>
+            {{#each users}}
+              <option value="{{id}}">{{name}}</option>
+            {{/each}}
+          </select>
+        </div>
 
-  {{/unless}}
-  <section class="hh-quick-setup" data-quick-setup {{#unless quickHack}}hidden{{/unless}}>
-    <p>{{#if configurationMode}}Choose a fixed check outcome. No roll is needed; the player still completes the minigame.{{else}}Resolve the check however you like, then choose its outcome to send the minigame. The player still needs to complete the hack.{{/if}}</p>
-    <div class="hh-quick-results">
-      {{#each quickOutcomes}}
-        <button type="button" data-quick-outcome="{{id}}">{{label}}</button>
-      {{/each}}
+        <div class="form-group">
+          <label for="{{fieldIdPrefix}}-actor"><span data-label-help="actorId" tabindex="0" role="button" aria-expanded="false">Hacker character</span></label>
+          <select id="{{fieldIdPrefix}}-actor" name="actorId">
+            {{#each actors}}
+              <option value="{{id}}">{{name}} ({{ownerNames}})</option>
+            {{else}}
+              <option value="">Use assigned character</option>
+            {{/each}}
+          </select>
+        </div>
+
+      </div>
+    {{/unless}}
+    {{#if showTarget}}
+    <div class="hh-target-fields">
+      <div class="form-group">
+        <label for="{{fieldIdPrefix}}-target"><span data-label-help="target" tabindex="0" role="button" aria-expanded="false">Target look</span></label>
+        <select id="{{fieldIdPrefix}}-target" name="target">
+          {{#each targets}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="{{fieldIdPrefix}}-target-name"><span data-label-help="targetName" tabindex="0" role="button" aria-expanded="false">Target name</span></label>
+        <input id="{{fieldIdPrefix}}-target-name" type="text" name="targetName" value="{{targetName}}" maxlength="48" placeholder="Optional, e.g. Back door" />
+      </div>
     </div>
-    {{#if configurationMode}}
-    <footer class="holosuite-hacking-launcher-actions hh-quick-configuration-actions">
-      <button type="button" data-action="cancel-configuration">Cancel</button>
-      <button type="button" data-action="save-quick-configuration"><i class="fa-solid fa-check"></i> {{configurationAction}}</button>
-    </footer>
     {{/if}}
-  </section>
+    <section class="hh-quick-setup" data-quick-setup {{#unless quickHack}}hidden{{/unless}}>
+      <h3>Puzzle difficulty</h3>
+      <p>{{#if configurationMode}}Choose the check outcome that sets the difficulty, then {{configurationAction}} the hack.{{else}}Choose a check outcome to send the puzzle at that difficulty.{{/if}} The player still completes the puzzle.</p>
+      <div class="hh-quick-results">
+        {{#each quickOutcomes}}
+          <button type="button" data-quick-outcome="{{id}}">{{label}}</button>
+        {{/each}}
+      </div>
+      {{#if configurationMode}}
+        <footer class="holosuite-hacking-launcher-actions hh-quick-configuration-actions">
+          <button type="button" data-action="cancel-configuration">Cancel</button>
+          <button type="button" class="hh-primary" data-action="save-quick-configuration"><i class="fa-solid fa-check"></i> {{configurationAction}}</button>
+        </footer>
+      {{/if}}
+    </section>
 
-  <fieldset class="hh-full-setup" data-full-setup {{#if quickHack}}hidden disabled{{/if}}>
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-skill"><span data-label-help="skillId" tabindex="0" role="button" aria-expanded="false">Skill</span>
-      <span class="hh-skill-warning" data-skill-warning {{#if skills}}hidden{{/if}} tabindex="0" role="button" aria-expanded="false" aria-label="Skill detection help"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
-    </label>
-    <select id="{{fieldIdPrefix}}-skill" name="skillId" {{#if skills}}required{{else}}disabled{{/if}}>
-      {{#each skills}}
-        <option value="{{id}}" data-skill-label="{{name}}" data-skill-modifier="{{modifier}}">{{label}}</option>
-      {{else}}
-        <option value="">No skills detected</option>
-      {{/each}}
-    </select>
-  </div>
+    <fieldset class="hh-full-setup" data-full-setup {{#if quickHack}}hidden disabled{{/if}}>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-roll-source"><span data-label-help="rollSource" tabindex="0" role="button" aria-expanded="false">Roll source</span></label>
-    <select id="{{fieldIdPrefix}}-roll-source" name="rollSource">
-      <option value="system" {{#if systemRoll}}selected{{/if}} {{#unless systemRollSupported}}disabled{{/unless}}>System skill roll{{#unless systemRollSupported}} (not supported){{/unless}}</option>
-      <option value="sheet" {{#if sheetRoll}}selected{{/if}}>Roll from character sheet</option>
-      <option value="custom" {{#if customRoll}}selected{{/if}}>Custom dice roll</option>
-    </select>
-  </div>
+      <div class="form-group">
+        <label for="{{fieldIdPrefix}}-roll-source"><span data-label-help="rollSource" tabindex="0" role="button" aria-expanded="false">Roll source</span></label>
+        <select id="{{fieldIdPrefix}}-roll-source" name="rollSource">
+          <option value="system" {{#if systemRoll}}selected{{/if}} {{#unless systemRollSupported}}disabled{{/unless}}>System skill roll{{#unless systemRollSupported}} (not supported){{/unless}}</option>
+          <option value="sheet" {{#if sheetRoll}}selected{{/if}}>Roll from character sheet</option>
+          <option value="custom" {{#if customRoll}}selected{{/if}}>Custom dice roll</option>
+        </select>
+      </div>
 
-  <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
-    <label for="{{fieldIdPrefix}}-check-die"><span data-label-help="dieSides" tabindex="0" role="button" aria-expanded="false">Check die</span></label>
-    <select id="{{fieldIdPrefix}}-check-die" name="dieSides" required>
-      {{#each dice}}
-        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </div>
+      <div class="form-group">
+        <label for="{{fieldIdPrefix}}-skill"><span data-label-help="skillId" tabindex="0" role="button" aria-expanded="false">Skill</span>
+          <span class="hh-skill-warning" data-skill-warning {{#if skills}}hidden{{/if}} tabindex="0" role="button" aria-expanded="false" aria-label="Skill detection help"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+        </label>
+        <select id="{{fieldIdPrefix}}-skill" name="skillId" {{#if skills}}required{{else}}disabled{{/if}}>
+          {{#each skills}}
+            <option value="{{id}}" data-skill-label="{{name}}" data-skill-modifier="{{modifier}}">{{label}}</option>
+          {{else}}
+            <option value="">No skills detected</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="hh-custom-fields">
+        <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
+          <label for="{{fieldIdPrefix}}-check-die"><span data-label-help="dieSides" tabindex="0" role="button" aria-expanded="false">Check die</span></label>
+          <select id="{{fieldIdPrefix}}-check-die" name="dieSides" required>
+            {{#each dice}}
+              <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </div>
 
-  <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
-    <label for="{{fieldIdPrefix}}-dice-count"><span data-label-help="diceCount" tabindex="0" role="button" aria-expanded="false">Dice count</span></label>
-    <select id="{{fieldIdPrefix}}-dice-count" name="diceCount">
-      {{#each diceCounts}}
-        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
-      {{/each}}
-    </select>
-  </div>
-  <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
-    <label for="{{fieldIdPrefix}}-keep-result"><span data-label-help="keepResult" tabindex="0" role="button" aria-expanded="false">Result to keep</span></label>
-    <select id="{{fieldIdPrefix}}-keep-result" name="keepResult">
-      <option value="best" {{#unless keepWorst}}selected{{/unless}}>Keep best</option>
-      <option value="worst" {{#if keepWorst}}selected{{/if}}>Keep worst</option>
-    </select>
-  </div>
+        <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
+          <label for="{{fieldIdPrefix}}-dice-count"><span data-label-help="diceCount" tabindex="0" role="button" aria-expanded="false">Dice count</span></label>
+          <select id="{{fieldIdPrefix}}-dice-count" name="diceCount">
+            {{#each diceCounts}}
+              <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
+          <label for="{{fieldIdPrefix}}-keep-result"><span data-label-help="keepResult" tabindex="0" role="button" aria-expanded="false">Result to keep</span></label>
+          <select id="{{fieldIdPrefix}}-keep-result" name="keepResult">
+            <option value="best" {{#unless keepWorst}}selected{{/unless}}>Keep best</option>
+            <option value="worst" {{#if keepWorst}}selected{{/if}}>Keep worst</option>
+          </select>
+        </div>
 
-  <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
-    <label for="{{fieldIdPrefix}}-static-modifier"><span data-label-help="staticModifier" tabindex="0" role="button" aria-expanded="false">Static modifier</span></label>
-    <input id="{{fieldIdPrefix}}-static-modifier" type="number" name="staticModifier" value="{{staticModifier}}" step="any" />
-  </div>
+        <div class="form-group" data-custom-roll {{#unless customRoll}}hidden{{/unless}}>
+          <label for="{{fieldIdPrefix}}-static-modifier"><span data-label-help="staticModifier" tabindex="0" role="button" aria-expanded="false">Static modifier</span></label>
+          <input id="{{fieldIdPrefix}}-static-modifier" type="number" name="staticModifier" value="{{staticModifier}}" step="any" />
+        </div>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-roll-direction"><span data-label-help="rollDirection" tabindex="0" role="button" aria-expanded="false">Positive rolls</span></label>
-    <select id="{{fieldIdPrefix}}-roll-direction" name="rollDirection">
-      <option value="high" {{#unless lowRollsGood}}selected{{/unless}}>High rolls are positive (roll ≥ DC)</option>
-      <option value="low" {{#if lowRollsGood}}selected{{/if}}>Low rolls are positive (roll ≤ DC)</option>
-    </select>
-  </div>
+      </div>
+      <div class="hh-roll-target">
+        <div class="form-group">
+          <label for="{{fieldIdPrefix}}-roll-direction"><span data-label-help="rollDirection" tabindex="0" role="button" aria-expanded="false">Positive rolls</span></label>
+          <select id="{{fieldIdPrefix}}-roll-direction" name="rollDirection">
+            <option value="high" {{#unless lowRollsGood}}selected{{/unless}}>High rolls are positive (roll ≥ DC)</option>
+            <option value="low" {{#if lowRollsGood}}selected{{/if}}>Low rolls are positive (roll ≤ DC)</option>
+          </select>
+        </div>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-dc"><span data-label-help="dc" tabindex="0" role="button" aria-expanded="false">DC</span></label>
-    <input id="{{fieldIdPrefix}}-dc" type="number" name="dc" value="{{defaultDc}}" step="1" />
-  </div>
+        <div class="form-group">
+          <label for="{{fieldIdPrefix}}-dc"><span data-label-help="dc" tabindex="0" role="button" aria-expanded="false">DC</span></label>
+          <input id="{{fieldIdPrefix}}-dc" type="number" name="dc" value="{{defaultDc}}" step="1" />
+        </div>
 
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-live-audience"><span data-label-help="liveAudience" tabindex="0" role="button" aria-expanded="false">Live audience</span></label>
-    <select id="{{fieldIdPrefix}}-live-audience" name="liveAudience">
-      {{#each liveAudiences}}
-        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </div>
+      </div>
+      <label class="hh-predetermined-toggle"><input type="checkbox" name="predetermined" {{#if predetermined}}checked{{/if}} /> Predetermined puzzle difficulty</label>
+      <div class="form-group" data-predetermined-result {{#unless predetermined}}hidden{{/unless}}>
+        <label for="{{fieldIdPrefix}}-predetermined-outcome">Predetermined result</label>
+        <select id="{{fieldIdPrefix}}-predetermined-outcome" name="predeterminedOutcome" {{#unless predetermined}}disabled{{/unless}}>
+          {{#each quickOutcomes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        <small class="hh-predetermined-help">The player rolls as usual. This result sets the puzzle difficulty.</small>
+      </div>
+      <div class="hh-audience">
+        <div class="form-group">
+          <label for="{{fieldIdPrefix}}-live-audience"><span data-label-help="liveAudience" tabindex="0" role="button" aria-expanded="false">Live audience</span></label>
+          <select id="{{fieldIdPrefix}}-live-audience" name="liveAudience">
+            {{#each liveAudiences}}
+              <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </div>
 
-  {{#unless configurationMode}}
-  <div class="form-group">
-    <label for="{{fieldIdPrefix}}-test-roll"><span data-label-help="testRollTotal" tabindex="0" role="button" aria-expanded="false">Test roll</span></label>
-    <input id="{{fieldIdPrefix}}-test-roll" type="number" name="testRollTotal" value="{{defaultTestRoll}}" step="1" />
-  </div>
+        {{#unless configurationMode}}
+          <div class="form-group">
+            <label for="{{fieldIdPrefix}}-test-roll"><span data-label-help="testRollTotal" tabindex="0" role="button" aria-expanded="false">Test roll</span></label>
+            <input id="{{fieldIdPrefix}}-test-roll" type="number" name="testRollTotal" value="{{defaultTestRoll}}" step="1" />
+          </div>
 
-    <footer class="holosuite-hacking-launcher-actions">
-      <button type="button" data-action="test-self"><i class="fa-solid fa-gamepad"></i> Test Yourself</button>
-      <button type="submit" data-action="start"><i class="fa-solid fa-paper-plane"></i> Send to Player</button>
-    </footer>
-  {{/unless}}
-  </fieldset>
-  {{#if configurationMode}}
-    <footer class="holosuite-hacking-launcher-actions" data-full-configuration-actions {{#if quickHack}}hidden{{/if}}>
-      <button type="button" data-action="cancel-configuration">Cancel</button>
-      <button type="submit" data-action="start"><i class="fa-solid fa-check"></i> {{configurationAction}}</button>
-    </footer>
-  {{/if}}
+        {{/unless}}
+      </div>
+      {{#unless configurationMode}}
+        <footer class="holosuite-hacking-launcher-actions">
+          <button type="button" data-action="test-self"><i class="fa-solid fa-gamepad"></i> Test Yourself</button>
+          <button type="submit" class="hh-primary" data-action="start"><i class="fa-solid fa-paper-plane"></i> Send to Player</button>
+        </footer>
+      {{/unless}}
+    </fieldset>
+    {{#if configurationMode}}
+      <footer class="holosuite-hacking-launcher-actions" data-full-configuration-actions {{#if quickHack}}hidden{{/if}}>
+        <button type="button" data-action="cancel-configuration">Cancel</button>
+        <button type="submit" class="hh-primary" data-action="start"><i class="fa-solid fa-check"></i> {{configurationAction}}</button>
+      </footer>
+    {{/if}}
+    {{/unless}}
   </form>
-  <div class="hs-effects" aria-hidden="true"></div>
 </section>

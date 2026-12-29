@@ -1,0 +1,62 @@
+<section class="hh-shell hh-intrusion {{shell}} {{#if isReadOnly}}is-read-only{{/if}} {{#unless profile.visualGlitchIntensity}}has-reduced-effects{{/unless}}" data-holosuite-branding="holosuite-hacking" data-intrusion-phase="{{#if state.result}}{{state.result}}{{else}}{{#if state.hasStarted}}active{{else}}standby{{/if}}{{/if}}" style="--hh-effects: {{profile.visualGlitchIntensity}}">
+  <div class="hh-game">
+    <header class="hh-hud-header" data-window-drag>
+      <div class="hh-hud-identity">
+        <p class="hh-brand"><span data-holosuite-brand-name>HoloSuite</span><span class="hh-protocol" aria-hidden="true">{{protocol}}</span></p>
+        <h2><span data-holosuite-brand-icon><span class="hh-module-icon" aria-hidden="true"></span></span> {{title}}</h2>
+      </div>
+      <div class="hh-hud-controls">
+        <div class="hh-hud-context">
+          {{#if isReadOnly}}
+            <span class="hh-live-view-badge {{#if isLiveEnded}}is-ended{{/if}}"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{#if isLiveEnded}}Live View Ended{{else}}Watching Live{{/if}}</span>
+          {{/if}}
+          <strong>{{#if profile.rollOutcomeLabel}}{{profile.rollOutcomeLabel}}{{else}}{{profile.label}}{{/if}}</strong>
+          <span>{{#if quickOutcome}}GM-selected difficulty{{else}}Roll {{rollTotal}} / DC {{dc}}{{/if}}</span>
+        </div>
+        <button type="button" class="hh-window-close" data-action="close" aria-label="Close {{title}}" title="Close {{title}}">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="hh-trace" data-trace data-level="{{hud.level}}">
+      <div class="hh-trace-readout">
+        <span>Trace progress</span>
+        <span class="hh-trace-warning" data-trace-warning>{{hud.warning}}</span>
+        <strong data-trace-text>{{hud.percent}}%</strong>
+      </div>
+      <div class="hh-trace-meter" data-trace-meter role="progressbar" aria-label="Trace progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{hud.percent}}" style="--trace-position: {{hud.percent}}%">
+        <div data-trace-fill style="transform: scaleX({{hud.fraction}})"></div>
+      </div>
+      <span class="hh-trace-sweep" aria-hidden="true"></span>
+    </div>
+
+    {{#if state.result}}
+      <main class="hh-result is-{{state.result}}" aria-label="Intrusion result">
+        <div class="hh-result-content">
+          {{#if hud.success}}
+            <svg class="hh-result-art" viewBox="0 0 150 140" aria-hidden="true"><circle class="hh-result-ring" cx="75" cy="92" r="30"></circle><path class="hh-result-shackle" d="M48 74V48a27 27 0 0 1 54 0V74"></path><rect class="hh-result-solid" x="32" y="68" width="86" height="66" rx="6"></rect><path class="hh-result-cut" d="M75 90v22"></path></svg>
+          {{else}}
+            <svg class="hh-result-art" viewBox="0 0 150 140" aria-hidden="true"><path class="hh-result-solid" d="M75 12L146 132H4Z"></path><path class="hh-result-cut" d="M75 54v38M75 111v2"></path></svg>
+          {{/if}}
+          <h3>{{hud.resultTitle}}</h3>
+          <p>{{resultDetail}}</p>
+          {{#if resultSummary}}<small>{{resultSummary}}</small>{{/if}}
+          <button type="button" class="hh-result-close" data-action="close"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Close</button>
+        </div>
+      </main>
+    {{else}}
+      {{#unless state.hasStarted}}
+        <div class="hh-standby">
+          <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+          <div><strong>Standby</strong><p>{{instruction}}</p></div>
+          {{#unless isReadOnly}}
+            <button type="button" class="hh-primary" data-action="start"><i class="fa-solid fa-play" aria-hidden="true"></i> Start trace</button>
+          {{/unless}}
+        </div>
+      {{/unless}}
+      {{> @partial-block}}
+    {{/if}}
+    <div class="hh-diagnostics" aria-label="Intrusion diagnostics"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span data-diagnostic data-tone="{{diagnostic.tone}}" role="status">{{diagnostic.message}}</span></div>
+  </div>
+</section>

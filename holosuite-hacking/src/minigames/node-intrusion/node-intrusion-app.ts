@@ -1,5 +1,7 @@
 import { getDifficultyProfile } from "../../core/difficulty";
-import { postHackResultMessage } from "../../core/chat";
+import { reportHackResult } from "../../core/hack-result";
+import type { HackPresentation } from "../../ui/hack-presentation";
+import { bindIntrusionWindow, IntrusionFeedback, intrusionHud } from "../../ui/intrusion-hud";
 import { edgeKey, generateIntrusionGraph } from "./node-intrusion-generator";
 import { getLegacyApplicationBase } from "../../../../shared/src/application-base";
 
@@ -10,6 +12,9 @@ declare const ui: any;
 const MODULE_ID = "holosuite-hacking";
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/node-intrusion.html`;
 const LegacyApplication = getLegacyApplicationBase();
+const NODE_ICONS = {
+  start: "fa-terminal", target: "fa-bullseye", normal: "fa-grip", firewall: "fa-shield-halved", decoy: "fa-diamond"
+};
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -52,6 +57,10 @@ export class NodeIntrusionApp extends LegacyApplication {
   onLiveState: any;
   onLiveEnd: any;
   liveEnded: boolean;
+  feedback = new IntrusionFeedback();
+  presentation?: HackPresentation;
+  recentClaim: { id: string; feedback: "captured" | "hazard"; at: number } | null = null;
+  focusRouteAfterClaim = false;
 
   constructor(options: any = {}) {
     super(options);
@@ -111,8 +120,9 @@ export class NodeIntrusionApp extends LegacyApplication {
       const isCurrent = node.id === this.state.currentNodeId;
       const isVisited = this.state.visitedNodeIds.has(node.id);
       const isClaiming = node.id === this.state.claimingNodeId;
-      const isTargetVisible = node.type === "target" && (isVisited || this.profile.showTarget || this.profile.hintsEnabled);
+      const isTargetVisible = node.type === "target" && (isVisited || this.profile.showTarget);
       const isTypeVisible = node.type !== "target" && (this.profile.hintsEnabled || node.revealed || isVisited || node.type === "start");
+      const visualType = isTargetVisible || isTypeVisible ? node.type : "normal";
       const displayType = isTargetVisible || isTypeVisible ? nodeTypeLabel(node.type) : "unknown";
       const radarVisible = radarEnabled && (isCurrent || isVisited || currentConnections.includes(node.id));
       const adjacentDanger = radarVisible && node.type !== "start" && node.type !== "target"
@@ -121,21 +131,23 @@ export class NodeIntrusionApp extends LegacyApplication {
       const dangerSignal = clamp(adjacentDanger, 0, 2);
 
       return {
-        ...node,
-        visualType: isTargetVisible ? "target" : node.type === "target" ? "normal" : node.type,
-        isTargetVisible,
+        id: node.id,
+        x: node.x,
+        y: node.y,
+        visualType,
+        icon: NODE_ICONS[visualType] ?? NODE_ICONS.normal,
+        feedback: this.recentClaim?.id === node.id && performance.now() - this.recentClaim.at < 420 ? this.recentClaim.feedback : "",
         isCurrent,
         isVisited,
         isClaiming,
-        isNeighbor: currentConnections.includes(node.id),
         canMove: currentConnections.includes(node.id)
           && !this.state.claimingNodeId
           && !this.state.blockedEdgeIds.has(edgeKey(currentNode.id, node.id))
           && !this.state.deadNodeIds.has(node.id),
-        isDangerVisible: node.type !== "target" && (this.profile.hintsEnabled || node.revealed || isVisited),
         dangerSignal,
         displayType,
-        displayNumber: index + 1
+        displayNumber: index + 1,
+        displayCode: (index + 1).toString(16).toUpperCase().padStart(2, "0")
       };
     });
 
@@ -147,22 +159,25 @@ export class NodeIntrusionApp extends LegacyApplication {
       isReadOnly: this.readOnly,
       isLiveEnded: this.liveEnded,
       profile: this.profile,
+      radarEnabled,
       nodes,
       edges: this.graph.edges.map((edge) => {
         const from = nodes.find((node) => node.id === edge.from);
         const to = nodes.find((node) => node.id === edge.to);
         const blockedType = this.state.blockedEdgeIds.get(edgeKey(edge.from, edge.to));
+        const openEndpoint = from.isCurrent && to.canMove ? to : to.isCurrent && from.canMove ? from : null;
         return {
           ...edge,
           from,
           to,
           isVisitedPath: this.state.traversedEdgeIds.has(edgeKey(edge.from, edge.to)),
-          isAvailable: !blockedType && (currentConnections.includes(edge.from) || currentConnections.includes(edge.to)),
+          isAvailable: Boolean(openEndpoint),
+          openEndpointId: openEndpoint?.id,
           isFirewallPath: blockedType === "firewall",
           isDecoyPath: blockedType === "decoy"
         };
       }),
-      movement: this.state.movement,
+      movement: this.state.claimingNodeId ? this.state.movement : null,
       currentNode: {
         id: currentNode.id,
         label: nodeTypeLabel(currentNode.type),
@@ -175,9 +190,9 @@ export class NodeIntrusionApp extends LegacyApplication {
         blockedEdgeIds: [...this.state.blockedEdgeIds],
         deadNodeIds: [...this.state.deadNodeIds]
       },
-      resultTitle: this.state.result === "success" ? "Access Granted" : "Intrusion Failed",
-      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Target node breached." : "Trace or countermeasures completed."),
-      glitchClass: this.profile.visualGlitchIntensity > 0.7 ? "glitch-high" : this.profile.visualGlitchIntensity > 0.35 ? "glitch-medium" : "glitch-low"
+      diagnostic: this.feedback.readout(this.state, this.resultMessage),
+      hud: intrusionHud(this.state, this.resultMessage),
+      resultDetail: this.resultMessage ?? (this.state.result === "success" ? "Target node breached." : "Trace or countermeasures completed.")
     };
   }
 
@@ -185,11 +200,24 @@ export class NodeIntrusionApp extends LegacyApplication {
     super.activateListeners(html);
     if (!this.readOnly) {
       html.find("[data-node-id]").on("click", (event) => this.handleNodeClick(event.currentTarget.dataset.nodeId));
+      html.find(".node-intrusion-node.can-move:not(:disabled)").on("pointerenter pointerleave focusin focusout", (event) => {
+        const node = event.currentTarget as HTMLElement;
+        const route = html.find("[data-open-endpoint]").get().find((line: SVGElement) => line.dataset.openEndpoint === node.dataset.nodeId);
+        route?.classList.toggle("is-inspected", node.matches(":hover, :focus-visible"));
+      });
       html.find("[data-action='start']").on("click", () => this.startRun());
       html.find("[data-action='abort']").on("click", () => this.abort());
     }
-    html.find("[data-action='close']").on("click", () => this.close());
+    const root = html.find(".hh-intrusion")[0] ?? html[0];
+    bindIntrusionWindow(root, this);
+    this.presentation?.attach(root);
     this.syncDom();
+    if (this.focusRouteAfterClaim && !this.state.claimingNodeId) {
+      this.focusRouteAfterClaim = false;
+      if (document.activeElement === document.body) {
+        html.find(".node-intrusion-node.can-move:not(:disabled), .hh-result-close").first().trigger("focus");
+      }
+    }
   }
 
   async render(force?: any, options?: any) {
@@ -199,6 +227,7 @@ export class NodeIntrusionApp extends LegacyApplication {
   }
 
   async close(options: any = {}) {
+    if (!this.readOnly && this.state.isRunning) this.finish("failure", "Connection dropped", { render: false });
     const finalState = this.serializeLiveState();
     this.stopTimer();
     if (this.claimTimer) window.clearTimeout(this.claimTimer);
@@ -251,19 +280,12 @@ export class NodeIntrusionApp extends LegacyApplication {
     const node = this.graph.nodes.find((candidate) => candidate.id === nodeId);
     if (!node) return;
 
-    if (!current.connected.includes(nodeId)) {
-      this.element?.find(".node-intrusion-shell").addClass("invalid-pulse");
-      window.setTimeout(() => this.element?.find(".node-intrusion-shell").removeClass("invalid-pulse"), 280);
-      return;
-    }
+    if (!current.connected.includes(nodeId)) return;
 
-    const routeKey = edgeKey(current.id, nodeId);
-    if (this.state.blockedEdgeIds.has(routeKey) || this.state.deadNodeIds.has(nodeId)) {
-      this.element?.find(".node-intrusion-shell").addClass("invalid-pulse");
-      window.setTimeout(() => this.element?.find(".node-intrusion-shell").removeClass("invalid-pulse"), 280);
-      return;
-    }
+    const routeKey = edgeKey(current.id, node.id);
+    if (this.state.blockedEdgeIds.has(routeKey) || this.state.deadNodeIds.has(nodeId)) return;
 
+    this.focusRouteAfterClaim = (document.activeElement as HTMLElement)?.dataset.nodeId === nodeId;
     this.state.movement = {
       fromX: current.x,
       fromY: current.y,
@@ -296,6 +318,7 @@ export class NodeIntrusionApp extends LegacyApplication {
     this.state.traversedEdgeIds.add(routeKey);
     node.visited = true;
     node.revealed = true;
+    this.reportClaim(node);
 
     if (node.type === "firewall") {
       this.state.mistakes += 1;
@@ -337,6 +360,17 @@ export class NodeIntrusionApp extends LegacyApplication {
     this.publishLiveState(true);
   }
 
+  reportClaim(node: { id: string; type: string }) {
+    const hazard = node.type === "firewall" || node.type === "decoy";
+    this.recentClaim = { id: node.id, feedback: hazard ? "hazard" : "captured", at: performance.now() };
+    if (hazard) {
+      this.feedback.report(node.type === "firewall" ? "Firewall contact" : "Decoy triggered", "threat");
+    } else {
+      const index = this.graph.nodes.findIndex((candidate) => candidate.id === node.id) + 1;
+      this.feedback.report("Node 0x" + index.toString(16).toUpperCase().padStart(2, "0") + " compromised", "success");
+    }
+  }
+
   addTracePenalty(seconds: number) {
     const penaltyProgress = (Math.max(0, seconds) / this.getTraceDuration()) * 100;
     this.state.tracePenaltyProgress = clamp(this.state.tracePenaltyProgress + penaltyProgress, 0, 100);
@@ -365,17 +399,18 @@ export class NodeIntrusionApp extends LegacyApplication {
   }
 
   async abort() {
-    await this.finish("failure", "Manual disconnect", { close: true });
+    if (this.state.result) return;
+    this.finish("failure", "Manual disconnect", { render: false });
+    await this.close();
   }
 
-  async finish(result: "success" | "failure", message: string, { close = false } = {}) {
+  finish(result: "success" | "failure", message: string, { render = true } = {}) {
     if (this.state.result) return;
     this.state.isRunning = false;
     this.state.result = result;
     this.stopTimer();
     this.resultMessage = message;
     this.syncDom();
-    await this.render(false);
     this.publishLiveState(true);
 
     const payload = {
@@ -392,33 +427,16 @@ export class NodeIntrusionApp extends LegacyApplication {
       traceProgress: this.state.traceProgress,
       visitedNodeIds: [...this.state.visitedNodeIds]
     };
-
-    if (this.chatOnResult) {
-      await postHackResultMessage({
-        title: "Node Intrusion",
-        result,
-        actorName: this.actorName,
-        message,
-        quickOutcome: this.quickOutcome,
-
-        rollTotal: this.rollTotal,
-        dc: this.dc
-      });
-    }
-
-    if (result === "success") this.onSuccess?.(payload);
-    else this.onFailure?.(payload);
-    if (close) await this.close();
+    reportHackResult(this, "Node Intrusion", payload);
+    // A window that is closing must not render again.
+    if (render) void this.render(false);
   }
 
   syncDom() {
     const element = this.element?.[0];
     if (!element) return;
-    const trace = element.querySelector("[data-trace-fill]");
-    const traceText = element.querySelector("[data-trace-text]");
+    this.feedback.sync(element, this.state, this.state.tracePenaltyProgress, this.resultMessage);
     const penaltyText = element.querySelector("[data-penalty-text]");
-    if (trace) trace.style.width = `${this.state.traceProgress}%`;
-    if (traceText) traceText.textContent = `${Math.round(this.state.traceProgress)}%`;
     if (penaltyText) penaltyText.textContent = `${Math.round(this.state.tracePenaltyProgress)}%`;
     this.publishLiveState();
   }
@@ -455,7 +473,9 @@ export class NodeIntrusionApp extends LegacyApplication {
 
   applyLiveState(snapshot: any) {
     if (!this.readOnly || !snapshot?.state) return;
+    const previousClaim = this.state.claimingNodeId;
     const previousSignature = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       currentNodeId: this.state.currentNodeId,
       claimingNodeId: this.state.claimingNodeId,
       visitedNodeIds: [...this.state.visitedNodeIds],
@@ -473,8 +493,13 @@ export class NodeIntrusionApp extends LegacyApplication {
       const node = this.graph.nodes.find((candidate) => candidate.id === nodeState.id);
       if (node) Object.assign(node, { visited: Boolean(nodeState.visited), revealed: Boolean(nodeState.revealed) });
     }
+    if (previousClaim && !this.state.claimingNodeId && this.state.visitedNodeIds.has(previousClaim)) {
+      const contactedNode = this.graph.nodes.find((node) => node.id === previousClaim && node.revealed);
+      if (contactedNode) this.reportClaim(contactedNode);
+    }
     this.resultMessage = snapshot.resultMessage || undefined;
     const nextSignature = JSON.stringify({
+      hasStarted: this.state.hasStarted,
       currentNodeId: this.state.currentNodeId,
       claimingNodeId: this.state.claimingNodeId,
       visitedNodeIds: [...this.state.visitedNodeIds],

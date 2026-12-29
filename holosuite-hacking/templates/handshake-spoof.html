@@ -1,0 +1,60 @@
+{{#> holosuite-hacking-hud shell="handshake-spoof-shell" title="Handshake Spoof" protocol="HS://BADGE_05" icon="fa-id-card" instruction="Guess the reader's secret code. There is no clock: only wrong badges raise the trace."}}
+  <main class="hh-board handshake-board" aria-label="Badge reader">
+    <section class="handshake-answers" aria-label="Reader answers">
+      <h3>Reader answers</h3>
+      <ol>
+        {{#each answers}}
+          <li class="handshake-answer{{#if isLatest}} is-latest{{/if}}">
+            <span class="handshake-try">{{number}}</span>
+            {{#each cells}}
+              <span class="handshake-cell" data-mark="{{mark}}" style="--slot: {{slot}}" {{#if name}}role="img" aria-label="{{name}}, {{label}}" title="{{name}}: {{label}}"{{/if}}>
+                {{#if name}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{path}}"></path></svg><i class="fa-solid {{icon}}" aria-hidden="true"></i>{{/if}}
+              </span>
+            {{/each}}
+          </li>
+        {{/each}}
+      </ol>
+    </section>
+
+    <section class="handshake-console" aria-label="Forged badge">
+      <div class="handshake-reader" data-reader="{{reader}}" aria-hidden="true">
+        <span class="handshake-light"></span><span class="handshake-mouth"></span><span class="handshake-light"></span>
+      </div>
+      <div class="handshake-badge{{#if isScanning}} is-scanning{{/if}}">
+        <div class="handshake-badge-head"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Your badge</div>
+        <div class="handshake-slots">
+          {{#each badge}}
+            {{#if canClear}}
+              <button type="button" class="handshake-slot" data-action="clear" data-slot="{{slot}}" aria-label="Slot {{number}}: {{name}}. Remove." title="Remove {{name}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{path}}"></path></svg></button>
+            {{else}}
+              <span class="handshake-slot{{#if isFree}} is-free{{/if}}{{#if isNext}} is-next{{/if}}" role="img" aria-label="Slot {{number}}: {{name}}{{#if isFree}}, already known{{/if}}">{{#if path}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{path}}"></path></svg>{{/if}}</span>
+            {{/if}}
+          {{/each}}
+        </div>
+      </div>
+      <div class="handshake-keys" role="group" aria-label="Symbols">
+        {{#each keys}}
+          <button type="button" class="handshake-key" data-action="pick" data-symbol="{{id}}" data-mark="{{mark}}" {{#if disabled}}disabled{{/if}} aria-label="{{name}}{{#if markLabel}}, {{markLabel}}{{/if}}" title="{{name}}{{#if markLabel}}: {{markLabel}}{{/if}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{path}}"></path></svg></button>
+        {{/each}}
+      </div>
+      {{#if showControls}}
+        <button type="button" class="hh-primary handshake-present" data-action="present" {{#unless badgeReady}}disabled{{/unless}}><i class="fa-solid fa-id-badge" aria-hidden="true"></i> Present badge</button>
+      {{/if}}
+    </section>
+  </main>
+  <footer class="hh-game-footer">
+    <div class="hh-objective">
+      <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+      <div><strong>Find the {{codeLength}}-symbol code</strong><small>Every symbol is used once at most{{#if hasFreeSymbols}} · your roll revealed the start{{/if}}</small></div>
+    </div>
+    <dl class="hh-stats">
+      <div><dt>Tries left</dt><dd>{{triesLeft}}</dd></div>
+    </dl>
+    {{#unless isReadOnly}}<button type="button" class="hh-abort" data-action="abort"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Abort</button>{{/unless}}
+    <div class="hh-legend handshake-legend" aria-label="Answer legend">
+      <span data-mark="exact"><i class="fa-solid fa-check" aria-hidden="true"></i> Right symbol, right spot</span>
+      <span data-mark="misplaced"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> Right symbol, wrong spot</span>
+      <span data-mark="absent"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Not in the code</span>
+    </div>
+  </footer>
+{{/holosuite-hacking-hud}}
